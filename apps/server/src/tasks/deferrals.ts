@@ -1,7 +1,7 @@
 // Tasks put off by the user (#116): what is stored at a task, and the
 // actions. The rules (until when, the deadline, a newer letter) are the
 // ones of payments (#88) in deferral.ts and are applied on every read, in
-// taskBoard. A follow-up ("wiedervorlage") is never put off; it has its own
+// board.ts. A follow-up ("wiedervorlage") is never put off; it has its own
 // "Verschieben". This file only reads; the actions are in defer-actions.ts.
 import type { TaskDeferral, TaskKind } from '@postfuchs/shared'
 import type { openDatabase } from '../database.js'
@@ -18,7 +18,6 @@ export type DeferralInput = {
   caseId: number | null
   kind: TaskKind
   dueOn: string | null
-  status: string
   /** Null once the user lifted it. */
   deferredUntil: string | null
   deferredDeadlineCleared: number
@@ -36,13 +35,12 @@ export type DeferralInput = {
  */
 export function taskDeferrals(
   sqlite: Sqlite,
-  tasks: DeferralInput[],
+  openTasks: DeferralInput[],
   today: string,
 ): Map<number, TaskDeferral> {
   const result = new Map<number, TaskDeferral>()
-  const put = tasks.filter(
+  const put = openTasks.filter(
     (task) =>
-      task.status === 'offen' &&
       task.kind !== 'wiedervorlage' &&
       task.deferredUntil !== null &&
       task.deferredAt !== null,

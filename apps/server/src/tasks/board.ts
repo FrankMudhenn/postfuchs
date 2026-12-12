@@ -4,57 +4,45 @@
 // trash, restored, re-analysed or moved into another case is judged anew.
 //
 // "Today" and the day a task was done come from calendar.ts only.
-import type {
-  RelatedTask,
-  TaskItem,
-  TaskKind,
-  TaskState,
-} from '@postfuchs/shared'
+import type { RelatedTask, TaskItem, TaskState } from '@postfuchs/shared'
 import { accountLabelSql } from '../auth/accounts.js'
 import { dayOfStored } from '../calendar.js'
 import type { openDatabase } from '../database.js'
 import { activeDocument, caseTitleSql } from '../documents/active.js'
 import { letterDateState } from '../uncertain-fields.js'
-import { taskDeferrals } from './deferrals.js'
+import { taskDeferrals, type DeferralInput } from './deferrals.js'
 import { taskVersionSql } from './version.js'
 
 type Sqlite = ReturnType<typeof openDatabase>['sqlite']
 
-type TaskRow = {
-  id: number
-  version: string
-  documentId: number
+type TaskRow = DeferralInput & {
   source: 'ki' | 'nutzer'
-  kind: TaskKind
-  title: string
-  dueOn: string | null
   dueTime: string | null
-  place: string | null
-  dueUncertain: number
   status: 'offen' | 'erledigt' | 'nicht_noetig'
   doneAt: string | null
-  doneBy: string | null
   userChangedAt: string | null
-  deletedAt: string | null
+  legacy: number
+  letterDate: string | null
+  receivedAt: string
+}
+
+type BoardRow = TaskRow & {
+  version: string
+  title: string
+  place: string | null
+  dueUncertain: number
+  doneBy: string | null
   noteId: number | null
   noteKind: string | null
   noteText: string | null
   noteContactName: string | null
-  legacy: number
   letterSource: 'scan' | 'privat'
-  caseId: number | null
   caseTitle: string | null
-  letterDate: string | null
-  receivedAt: string
   uncertainFields: string
   letterDateFromArrival: number | null
   occasion: string | null
   senderId: number | null
   senderName: string | null
-  deferredUntil: string | null
-  deferredDeadlineCleared: number
-  deferredAt: string | null
-  deferredBy: string | null
 }
 
 /** A task as worked out here, with what the callers filter on. */
@@ -65,40 +53,44 @@ export type BoardTask = TaskItem & {
   letterDay: string
 }
 
-const selectTasks = `SELECT t.id, ${taskVersionSql} AS version,
-    t.document_id AS documentId, t.source, t.kind,
-    t.title, t.due_on AS dueOn, t.due_time AS dueTime, t.place,
-    t.due_uncertain AS dueUncertain, t.status, t.done_at AS doneAt,
-    ${accountLabelSql('a')} AS doneBy, t.user_changed_at AS userChangedAt,
-    t.deleted_at AS deletedAt, t.note_id AS noteId, n.kind AS noteKind,
-    n.text AS noteText, n.contact_name AS noteContactName, d.legacy,
-    d.source AS letterSource, d.case_id AS caseId,
-    CASE WHEN c.id IS NULL THEN NULL ELSE ${caseTitleSql('c')} END AS caseTitle,
+const statusColumns = `t.id, t.document_id AS documentId, t.source, t.kind,
+    t.due_on AS dueOn, t.due_time AS dueTime, t.status, t.done_at AS doneAt,
+    t.user_changed_at AS userChangedAt, d.legacy, d.case_id AS caseId,
     d.letter_date AS letterDate, d.received_at AS receivedAt,
+    t.deferred_until AS deferredUntil,
+    t.deferred_deadline_cleared AS deferredDeadlineCleared,
+    t.deferred_at AS deferredAt, ${accountLabelSql('f')} AS deferredBy`
+
+const taskTables = `FROM task t
+  JOIN ${activeDocument} d ON d.id = t.document_id
+  LEFT JOIN user_account f ON f.id = t.deferred_by_account_id`
+
+const selectBoard = `SELECT ${statusColumns}, ${taskVersionSql} AS version,
+    t.title, t.place, t.due_uncertain AS dueUncertain,
+    ${accountLabelSql('a')} AS doneBy, t.note_id AS noteId, n.kind AS noteKind,
+    n.text AS noteText, n.contact_name AS noteContactName,
+    d.source AS letterSource,
+    CASE WHEN c.id IS NULL THEN NULL ELSE ${caseTitleSql('c')} END AS caseTitle,
     d.uncertain_fields AS uncertainFields,
     d.letter_date_from_arrival AS letterDateFromArrival,
     coalesce(d.summary, d.subject) AS occasion,
-    s.id AS senderId, s.name AS senderName,
-    t.deferred_until AS deferredUntil,
-    t.deferred_deadline_cleared AS deferredDeadlineCleared,
-    t.deferred_at AS deferredAt, ${accountLabelSql('f')} AS deferredBy
-  FROM task t
-  JOIN ${activeDocument} d ON d.id = t.document_id
+    s.id AS senderId, s.name AS senderName
+  ${taskTables}
   LEFT JOIN note n ON n.id = t.note_id
   LEFT JOIN "case" c ON c.id = d.case_id
   LEFT JOIN sender s ON s.id = coalesce(d.sender_id, c.sender_id)
   LEFT JOIN user_account a ON a.id = t.done_by_account_id
-  LEFT JOIN user_account f ON f.id = t.deferred_by_account_id`
+  WHERE t.deleted_at IS NULL ORDER BY t.id`
 
-type FilingLetter = { id: number; caseId: number | null }
+type TaskLetter = { id: number; caseId: number | null }
 
-function taskRows(sqlite: Sqlite, letters?: readonly FilingLetter[]) {
+function taskRows(sqlite: Sqlite, letters?: readonly TaskLetter[]) {
   if (letters?.length === 0) return []
-  // A task can stand behind one on a letter further down in the filing, so
-  // include all active letters of any case shown on the page.
+  // A detected task can stand behind a task on any other active letter
+  // in the same case, even outside the page or the requested batch.
   return sqlite
     .prepare<[{ ids: string; cases: string }?], TaskRow>(
-      `${selectTasks}
+      `SELECT ${statusColumns} ${taskTables}
        WHERE t.deleted_at IS NULL
        ${
          letters
@@ -192,16 +184,12 @@ function isListed(
   )
 }
 
-function taskContext(sqlite: Sqlite, rows: TaskRow[], today: string) {
+type DoneBefore = Map<number, { task: TaskRow; doneOn: string }>
+
+/** Reading in ID order matters when an earlier detected task is itself a copy. */
+function taskStanding(rows: TaskRow[], doneBefore?: DoneBefore) {
   const states = new Map(rows.map((row) => [row.id, stateOf(row)]))
-  // Tasks put off (#116) by the rules of payments (deferral.ts).
-  const deferrals = taskDeferrals(
-    sqlite,
-    rows.map((row) => ({ ...row, status: states.get(row.id)! })),
-    today,
-  )
   const behind = new Map<number, TaskRow>()
-  const doneBefore = new Map<number, { task: TaskRow; doneOn: string }>()
   // Standing back is decided only among tasks of the same case and matter.
   const byMatter = new Map<string, TaskRow[]>()
   const matter = (task: TaskRow) =>
@@ -247,14 +235,51 @@ function taskContext(sqlite: Sqlite, rows: TaskRow[], today: string) {
       if (closed === null) continue
       if (day < closed) {
         behind.set(task.id, other)
-        doneBefore.delete(task.id)
+        doneBefore?.delete(task.id)
         break
       }
-      if (!doneBefore.has(task.id))
+      if (doneBefore && !doneBefore.has(task.id))
         doneBefore.set(task.id, { task: other, doneOn: closed })
     }
   }
-  return { states, deferrals, behind, doneBefore }
+  const openIds = new Set<number>()
+  for (const [id, state] of states)
+    if (state === 'offen' && !behind.has(id)) openIds.add(id)
+  return { states, openIds, behind }
+}
+
+/** Deferrals and future follow-ups affect visibility only. */
+export function openTaskIds(sqlite: Sqlite) {
+  return taskStanding(taskRows(sqlite)).openIds
+}
+
+function taskContext(
+  sqlite: Sqlite,
+  rows: TaskRow[],
+  today: string,
+  doneBefore?: DoneBefore,
+) {
+  const standing = taskStanding(rows, doneBefore)
+  const deferrals = taskDeferrals(
+    sqlite,
+    rows.filter(({ id }) => standing.openIds.has(id)),
+    today,
+  )
+  return { ...standing, deferrals }
+}
+
+/** Current open tasks and their deferrals across all cases of these letters. */
+export function taskStatusForLetters(
+  sqlite: Sqlite,
+  today: string,
+  letters: readonly TaskLetter[],
+) {
+  const { openIds, deferrals } = taskContext(
+    sqlite,
+    taskRows(sqlite, letters),
+    today,
+  )
+  return { openIds, deferrals }
 }
 
 /**
@@ -272,25 +297,27 @@ function taskContext(sqlite: Sqlite, rows: TaskRow[], today: string) {
  * marked as maybe the same.
  */
 export function taskBoard(sqlite: Sqlite, today: string): BoardTask[] {
-  const rows = taskRows(sqlite)
-  const { states, deferrals, behind, doneBefore } = taskContext(
+  const rows = sqlite.prepare<[], BoardRow>(selectBoard).all()
+  const doneBefore: DoneBefore = new Map()
+  const { states, openIds, deferrals, behind } = taskContext(
     sqlite,
     rows,
     today,
+    doneBefore,
   )
   const alsoIn = new Map<number, RelatedTask[]>()
   const maybeSame = new Map<number, RelatedTask[]>()
-  const byDay = new Map<string, TaskRow[]>()
+  const byDay = new Map<string, BoardRow[]>()
   for (const row of rows) {
     if (row.dueOn === null) continue
     const day = byDay.get(row.dueOn)
     if (day) day.push(row)
     else byDay.set(row.dueOn, [row])
   }
-  const sameDay = (row: TaskRow) =>
+  const sameDay = (row: BoardRow) =>
     row.dueOn === null ? [] : (byDay.get(row.dueOn) ?? [])
   const byId = new Map(rows.map((row) => [row.id, row]))
-  const push = (map: Map<number, RelatedTask[]>, id: number, row: TaskRow) => {
+  const push = (map: Map<number, RelatedTask[]>, id: number, row: BoardRow) => {
     const list = map.get(id)
     if (list) list.push(related(row))
     else map.set(id, [related(row)])
@@ -323,9 +350,9 @@ export function taskBoard(sqlite: Sqlite, today: string): BoardTask[] {
   return rows.map((row) => {
     const state = states.get(row.id)!
     const standing = behind.get(row.id)
-    const open = state === 'offen' && !standing
+    const open = openIds.has(row.id)
     const done = doneBefore.get(row.id)
-    const deferral = open ? (deferrals.get(row.id) ?? null) : null
+    const deferral = deferrals.get(row.id) ?? null
     return {
       id: row.id,
       version: row.version,
@@ -413,17 +440,21 @@ export function byDueDate(
 export function openTasksByLetter(
   sqlite: Sqlite,
   today: string,
-  letters?: readonly FilingLetter[],
+  letters?: readonly TaskLetter[],
 ) {
   const rows = taskRows(sqlite, letters)
-  const { states, deferrals, behind } = taskContext(sqlite, rows, today)
+  const { states, openIds, deferrals, behind } = taskContext(
+    sqlite,
+    rows,
+    today,
+  )
   const pageIds = letters && new Set(letters.map(({ id }) => id))
   const candidates = []
   for (const row of rows) {
     if (pageIds && !pageIds.has(row.documentId)) continue
     if (states.get(row.id) !== 'offen') continue
     const shown = behind.get(row.id) ?? row
-    if (states.get(shown.id) !== 'offen' || behind.has(shown.id)) continue
+    if (!openIds.has(shown.id)) continue
     candidates.push({
       row,
       shown,

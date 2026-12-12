@@ -16,7 +16,7 @@ import {
 import { activeDocument } from '../documents/active.js'
 import { addHistoryEntry } from '../notes/history-entry.js'
 import { compactNoteIndex } from '../notes/queries.js'
-import { taskBoard } from './board.js'
+import { taskStatusForLetters } from './board.js'
 
 type Database = ReturnType<typeof openDatabase>
 
@@ -26,6 +26,7 @@ type StoredRow = {
   dueOn: string | null
   /** Null when the letter is in the trash. */
   letter: number | null
+  caseId: number | null
   until: string | null
   deadlineCleared: 0 | 1
   deferredAt: string | null
@@ -35,7 +36,7 @@ type StoredRow = {
 }
 
 const selectStored = (ids: number[]) =>
-  `SELECT t.id, t.kind, t.due_on AS dueOn, d.id AS letter,
+  `SELECT t.id, t.kind, t.due_on AS dueOn, d.id AS letter, d.case_id AS caseId,
      t.deferred_until AS "until",
      t.deferred_deadline_cleared AS deadlineCleared,
      t.deferred_at AS deferredAt,
@@ -43,6 +44,19 @@ const selectStored = (ids: number[]) =>
      t.deferred_previous AS previous
    FROM task t LEFT JOIN ${activeDocument} d ON d.id = t.document_id
    WHERE t.deleted_at IS NULL AND t.id IN (${ids.map(() => '?').join(',')})`
+
+function currentTasks(
+  sqlite: Database['sqlite'],
+  rows: StoredRow[],
+  now: Date,
+) {
+  // Callers have already rejected letters in the trash.
+  return taskStatusForLetters(
+    sqlite,
+    localToday(now),
+    rows.map(({ letter, caseId }) => ({ id: letter!, caseId })),
+  )
+}
 
 export type DeferResult =
   | { deferredAt: string; backBeforeDeadline: number[] }
@@ -76,17 +90,15 @@ export function deferTasks(
     if (rows.some(({ letter }) => letter === null)) return 'letter-deleted'
     if (rows.length !== defer.ids.length) return 'conflict'
     if (rows.some(({ kind }) => kind === 'wiedervorlage')) return 'follow-up'
-    const board = new Map(
-      taskBoard(sqlite, localToday(now)).map((task) => [task.id, task]),
-    )
+    const { openIds, deferrals } = currentTasks(sqlite, rows, now)
     // Only tasks open in fact: not done, not "Altbestand", not standing back.
-    if (rows.some(({ id }) => board.get(id)?.open !== true)) return 'conflict'
+    if (rows.some(({ id }) => !openIds.has(id))) return 'conflict'
     // "Zurückstellen ändern" from a page that saw another deferral (e.g.
     // changed meanwhile in another tab) changes nothing.
     if (
       defer.expectedDeferredAt !== undefined &&
       rows.some(({ id }) => {
-        const current = board.get(id)!.deferral
+        const current = deferrals.get(id)
         return (
           (current?.state === 'zurueckgestellt' ? current.deferredAt : null) !==
           defer.expectedDeferredAt
@@ -179,17 +191,13 @@ export function undeferTasks(
       .all(...undefer.ids)
     if (rows.some(({ letter }) => letter === null)) return 'letter-deleted'
     if (rows.length !== undefer.ids.length) return 'conflict'
-    const board = new Map(
-      taskBoard(sqlite, localToday(now)).map((task) => [task.id, task]),
-    )
-    if (rows.some(({ id }) => board.get(id)?.open !== true)) return 'conflict'
+    const { openIds, deferrals } = currentTasks(sqlite, rows, now)
+    if (rows.some(({ id }) => !openIds.has(id))) return 'conflict'
     // "Aufheben" only while it is put off: back meanwhile (a new letter, the
     // deadline), there is nothing to lift, and its hint stays.
     if (
       !undefer.undo &&
-      rows.some(
-        ({ id }) => board.get(id)!.deferral?.state !== 'zurueckgestellt',
-      )
+      rows.some(({ id }) => deferrals.get(id)?.state !== 'zurueckgestellt')
     )
       return 'conflict'
     if (

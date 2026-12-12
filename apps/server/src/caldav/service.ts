@@ -9,7 +9,6 @@ import type {
 } from '@postfuchs/shared'
 import type { FastifyBaseLogger } from 'fastify'
 import { loadDataSecret } from '../auth/secret.js'
-import { localToday } from '../calendar.js'
 import { Secret } from '../config.js'
 import type { openDatabase } from '../database.js'
 import { createSecretBox } from '../settings/secret-box.js'
@@ -554,11 +553,7 @@ export function createCalendarService(options: CalendarServiceOptions) {
         )
         advance()
       }
-      const wanted = store.wanted(
-        settings,
-        localToday(now()),
-        options.database.db,
-      )
+      const wanted = store.wanted(settings, options.database.db)
       const nowIso = iso(now())
       // Removals and changes first (a letter that became private leaves
       // the calendar soonest), then new entries; entries that failed
@@ -744,7 +739,7 @@ export function createCalendarService(options: CalendarServiceOptions) {
       .entries()
       .filter((row) => row.calendarUrl === settings.calendarUrl)
     const wanted = settings.enabled
-      ? store.wanted(settings, localToday(now()), options.database.db)
+      ? store.wanted(settings, options.database.db)
       : new Map<number, WantedEntry>()
     let pending = 0
     let failed = 0
