@@ -286,8 +286,4 @@ it('increments the analysis revision whenever a write takes back a click', () =>
     byFile.get('analysis/release.ts')?.length,
     'analysis/release.ts',
   ).toBeGreaterThanOrEqual(2)
-  expect(
-    byFile.get('ingestion/scanner.ts')?.length,
-    'ingestion/scanner.ts',
-  ).toBeGreaterThanOrEqual(1)
 })

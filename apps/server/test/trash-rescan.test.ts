@@ -7,11 +7,17 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import Fastify from 'fastify'
 import { expect, it, vi } from 'vitest'
+import { createAnalysisWorker } from '../src/analysis/index.js'
+import {
+  markPrivate,
+  releaseSelectionForAnalysis,
+} from '../src/analysis/release.js'
 import type { PdfTools } from '../src/ingestion/tools.js'
 import {
   moveToTrash,
   purgeLetters,
   rescannedInTrash,
+  restoreFromTrash,
   sweepTrash,
 } from '../src/trash/trash.js'
 import {
@@ -92,6 +98,63 @@ it('does not file a letter twice that lies in the trash, and says it was scanned
   ).toBe(1)
 })
 
+it('keeps a private rescan private through restoration and worker startup', async () => {
+  const { fixture, database, row } = await letterInTrash()
+  const now = () => new Date('2026-11-23T12:00:00.000Z')
+  // Only a private rescan can change the source in the trash.
+  expect(markPrivate(database.db, row.id, now())).toBe(false)
+  await writeFile(join(fixture.config.scanPrivateDir, 'privat.pdf'), letterPdf)
+  await fixture.elapse()
+  await vi.waitFor(() => expect(rescannedInTrash(fixture.db)).toBe(1), waitFor)
+  expect(fixture.rows()).toMatchObject([
+    {
+      id: 1,
+      deletedAt: '2026-11-22T11:00:00.000Z',
+      source: 'privat',
+      analysisStatus: 'skipped',
+      analysisRevision: 2,
+    },
+  ])
+
+  expect(restoreFromTrash(database, [row.id])).toEqual({ count: 1 })
+  const restored = fixture.rows()
+  expect(restored).toMatchObject([
+    {
+      id: 1,
+      deletedAt: null,
+      rescannedAt: null,
+      source: 'privat',
+      analysisStatus: 'skipped',
+      analysisReleasedAt: null,
+      analysisNextAttemptAt: null,
+      analysisRevision: 3,
+    },
+  ])
+  expect(
+    releaseSelectionForAnalysis(database.db, [{ id: 1, revision: 0 }], now()),
+  ).toEqual({
+    queuedIds: [],
+    skipped: [{ id: 1, reason: 'private' }],
+  })
+
+  const extract = vi.fn(async () => ({ errorCode: 'aborted' as const }))
+  const restarted = createAnalysisWorker({
+    db: database.db,
+    config: fixture.config,
+    getExtractor: () => ({ provider: 'anthropic', model: 'test', extract }),
+    logger,
+    now,
+  })
+  try {
+    restarted.start()
+    expect(await restarted.runOnce()).toBe(0)
+    expect(extract).not.toHaveBeenCalled()
+    expect(fixture.rows()).toEqual(restored)
+  } finally {
+    await restarted.stop()
+  }
+})
+
 it('takes a letter deleted for good as a new letter when it is scanned again', async () => {
   const { fixture, database, row } = await letterInTrash()
   expect(
@@ -125,42 +188,47 @@ it('takes a letter deleted for good as a new letter when it is scanned again', a
   expect(rescannedInTrash(fixture.db)).toBe(0)
 })
 
-it('keeps a scan waiting while the same letter is being deleted for good, then files it anew', async () => {
-  const { fixture, database, row } = await letterInTrash()
-  // As if the deletion were between its steps right now.
-  database.sqlite
-    .prepare(
-      `UPDATE document SET purge_started_at = '2026-11-22T11:00:00.000Z' WHERE id = ?`,
-    )
-    .run(row.id)
+it.each([
+  ['scanDir', 'scan', 'pending'],
+  ['scanPrivateDir', 'privat', 'skipped'],
+] as const)(
+  'keeps a scan in %s waiting during a purge, then files it anew',
+  async (folder, source, analysisStatus) => {
+    const { fixture, database, row } = await letterInTrash()
+    const directory = fixture.config[folder]
+    // As if the deletion were between its steps right now.
+    database.sqlite
+      .prepare(
+        `UPDATE document SET purge_started_at = '2026-11-22T11:00:00.000Z' WHERE id = ?`,
+      )
+      .run(row.id)
 
-  await writeFile(join(fixture.config.scanDir, 'nochmal.pdf'), letterPdf)
-  await fixture.elapse()
-  await fixture.fullPass()
-  await fixture.fullPass()
-  expect(await handedOverScans(fixture.config.scanDir)).toEqual([letterPdf])
-  expect(
-    fixture.rows().map(({ id, rescannedAt }) => ({ id, rescannedAt })),
-  ).toEqual([{ id: row.id, rescannedAt: null }])
+    const purging = fixture.rows()
+    await writeFile(join(directory, 'nochmal.pdf'), letterPdf)
+    await fixture.elapse()
+    await fixture.fullPass()
+    await fixture.fullPass()
+    expect(await handedOverScans(directory)).toEqual([letterPdf])
+    expect(fixture.rows()).toEqual(purging)
+    expect(restoreFromTrash(database, [row.id])).toBe('conflict')
 
-  expect(
-    await sweepTrash(
-      database,
-      fixture.config.archiveDir,
-      new Date('2026-11-22T12:00:00Z'),
-      logger,
-    ),
-  ).toBe(1)
-  // The scan is retried after the retry delay of the test clock.
-  await fixture.elapse()
-  await fixture.elapse()
-  await vi.waitFor(async () => {
-    expect(await handedOverScans(fixture.config.scanDir)).toEqual([])
     expect(
-      fixture
-        .rows()
-        .map(({ ocrStatus, deletedAt }) => ({ ocrStatus, deletedAt })),
-    ).toEqual([{ ocrStatus: 'complete', deletedAt: null }])
-  }, waitFor)
-  expect(fixture.rows()[0]!.id).toBeGreaterThan(row.id)
-})
+      await sweepTrash(
+        database,
+        fixture.config.archiveDir,
+        new Date('2026-11-22T12:00:00Z'),
+        logger,
+      ),
+    ).toBe(1)
+    // The scan is retried after the retry delay of the test clock.
+    await fixture.elapse()
+    await fixture.elapse()
+    await vi.waitFor(async () => {
+      expect(await handedOverScans(directory)).toEqual([])
+      expect(fixture.rows()).toMatchObject([
+        { ocrStatus: 'complete', deletedAt: null, source, analysisStatus },
+      ])
+    }, waitFor)
+    expect(fixture.rows()[0]!.id).toBeGreaterThan(row.id)
+  },
+)

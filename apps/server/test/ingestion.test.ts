@@ -242,13 +242,29 @@ it('immediately drops the analysis filing and suggestion when the same PDF arriv
   const sqlite = fixture.db.$client
   const f = folderData({ db: fixture.db, sqlite })
   await writeFile(join(scanDir, 'brief.pdf'), validPdf)
-  fixture.start({ tools: fakeTools(), clock: fixture.clock })
+  fixture.start({
+    tools: fakeTools(),
+    clock: fixture.clock,
+    now: () => new Date('2026-11-28T10:01:30.000Z'),
+  })
   await fixture.elapse()
   await vi.waitFor(
     () => expect(fixture.rows()[0]?.ocrStatus).toBe('complete'),
     waitFor,
   )
 
+  fixture.db
+    .update(documents)
+    .set({
+      analysisStatus: 'error',
+      analysisAttempts: 1,
+      analysisErrorCode: 'rate_limit',
+      analysisReleasedAt: '2026-11-28T10:00:00.000Z',
+      analysisSentAt: '2026-11-28T10:01:00.000Z',
+      analysisNextAttemptAt: '2026-11-28T10:02:00.000Z',
+      analysisRevision: 4,
+    })
+    .run()
   f.hand(1, f.folder('Haus'))
   f.suggest(1, f.folder('Garten'))
   refile(sqlite, f.now)
@@ -263,13 +279,21 @@ it('immediately drops the analysis filing and suggestion when the same PDF arriv
 
   await writeFile(join(scanPrivateDir, 'brief.pdf'), validPdf)
   await fixture.elapse()
-  await vi.waitFor(() => {
-    expect(
-      fixture
-        .rows()
-        .map(({ id, source, analysisStatus }) => [id, source, analysisStatus]),
-    ).toEqual([[1, 'privat', 'skipped']])
-  }, waitFor)
+  await vi.waitFor(
+    () => expect(fixture.rows()[0]?.source).toBe('privat'),
+    waitFor,
+  )
+  expect(fixture.rows()).toMatchObject([
+    {
+      id: 1,
+      source: 'privat',
+      analysisStatus: 'skipped',
+      analysisReleasedAt: null,
+      analysisNextAttemptAt: null,
+      analysisRevision: 5,
+      analysisSentAt: '2026-11-28T10:01:00.000Z',
+    },
+  ])
   expect(f.links()).toEqual([[1, 1, 'user', null, null]])
   expect(suggestions.all()).toEqual([])
 })
