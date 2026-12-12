@@ -1722,6 +1722,8 @@ it('lifts and undoes a deferral in the payment detail while keeping the GiroCode
   const payment: PaymentDetail = {
     ...deferredPayment,
     ...paymentDetailFields(),
+    sender: { id: 8, name: 'Stadtwerke Beispiel' },
+    letterSenderId: 8,
     principalCents: null,
     iban: 'DE36000000000000000000',
     referenceText: 'RE-12',

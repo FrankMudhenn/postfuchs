@@ -61,6 +61,7 @@ import {
   dunningLabel,
   deletedLetterText,
   formatAmount,
+  ibanWithoutSender,
   refreshPayments,
   formatTotals,
   openedLegacyText,
@@ -1131,10 +1132,11 @@ function OpenRow({
             <Badge variant="destructive">{t('paymentPage.overdue')}</Badge>
           )}
           {dunning && <Badge variant="destructive">{dunning}</Badge>}
-          {item.ibanWarning && (
-            // A sender's new bank account is a typical sign of a forged invoice (#19).
+          {(item.ibanWarning || ibanWithoutSender(item)) && (
             <Badge variant="destructive">
-              {t('paymentPage.newBankDetails')}
+              {item.ibanWarning
+                ? t('paymentPage.newBankDetails')
+                : t('paymentPage.ibanWithoutSender')}
             </Badge>
           )}
         </div>

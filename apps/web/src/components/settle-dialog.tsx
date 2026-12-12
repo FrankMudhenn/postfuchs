@@ -35,6 +35,7 @@ import { errorMessage, isGoneOrChanged, type ApiError } from '@/lib/api'
 import {
   formatAmount,
   formatTotals,
+  ibanWithoutSender,
   paymentActions,
   refreshPayments,
   settlementText,
@@ -199,9 +200,14 @@ function SettleForm({
   const ibanWarnings = paid
     ? [
         ...new Set(
-          request.payments
-            .filter(({ ibanWarning }) => ibanWarning)
-            .map(({ recipient }) => recipient),
+          request.payments.flatMap((payment) => {
+            const recipient = payment.recipient
+            if (ibanWithoutSender(payment))
+              return [t('settleDialog.ibanWithoutSender', { recipient })]
+            return payment.ibanWarning
+              ? [t('settleDialog.newBankDetails', { recipient })]
+              : []
+          }),
         ),
       ]
     : []
@@ -323,12 +329,12 @@ function SettleForm({
           </AlertDescription>
         </Alert>
       )}
-      {ibanWarnings.map((recipient) => (
+      {ibanWarnings.map((warning) => (
         <p
-          key={recipient}
+          key={warning}
           className="text-sm font-medium wrap-anywhere text-red-800 dark:text-red-300"
         >
-          {t('settleDialog.newBankDetails', { recipient })}
+          {warning}
         </p>
       ))}
       <fieldset disabled={settle.isPending} className="grid min-w-0 gap-3">

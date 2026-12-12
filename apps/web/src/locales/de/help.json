@@ -227,8 +227,9 @@
         "bankDetails": {
           "heading": "Neue Bankverbindung",
           "body": [
-            "Bei einer offenen Zahlung warnt eine rote Karte, wenn PostFuchs die IBAN für diesen Absender noch nicht kennt. Das kann schon beim ersten Brief passieren, etwa bei einer unsicher gelesenen oder von Hand eingegebenen IBAN. Ein Kontowechsel kann echt sein, ist aber auch ein typisches Zeichen für gefälschte Rechnungen. Fehlt der Absender, ordne ihn zuerst zu und prüf die IBAN selbst.",
+            "Bei einer offenen Zahlung warnt eine rote Karte, wenn PostFuchs die IBAN für diesen Absender noch nicht kennt. Das kann schon beim ersten Brief passieren, etwa bei einer unsicher gelesenen oder von Hand eingegebenen IBAN. Ein Kontowechsel kann echt sein, ist aber auch ein typisches Zeichen für gefälschte Rechnungen.",
             "Prüf die Bankverbindung, am besten über eine Telefonnummer, die du schon kennst – nicht die aus dem Brief. Dann klick auf „Bankverbindung bestätigen …“. Erst danach kannst du die IBAN kopieren und den GiroCode nutzen.",
+            "Fehlt am Brief der Absender, kann PostFuchs die IBAN nicht vergleichen. Prüfe sie selbst und wähle „IBAN für diese Zahlung geprüft“. Das erlaubt Kopieren und GiroCode nur für die geöffnete Zahlung. Sobald sich ihre Angaben ändern oder du sie erneut öffnest, prüfst du sie wieder. Das gilt auch für eine von Hand eingegebene IBAN.",
             "Als bezahlt markieren bestätigt die Bankverbindung nicht. Eine Bestätigung zurücknehmen kannst du auf der Seite des Absenders."
           ]
         },

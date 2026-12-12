@@ -84,6 +84,7 @@ import {
   fieldLabels,
   formatAmount,
   formatIban,
+  ibanWithoutSender,
   openedLegacyText,
   openLegacyPayments,
   paidInCaseText,
@@ -480,8 +481,15 @@ function PaymentView({
               />
             )}
           <Warnings payment={payment} />
-          <Details payment={payment} checking={checking} />
-          <GiroCodePanel payment={payment} checking={checking} />
+          <PaymentDetails
+            key={
+              ibanWithoutSender(payment)
+                ? `${payment.id}:${payment.stamp}`
+                : undefined
+            }
+            payment={payment}
+            checking={checking}
+          />
           {/* Without its letter a payment stays as it is (#81). */}
           {payment.documentId !== null && (
             <PaymentCard title={t('paymentPage.settle')}>
@@ -1368,12 +1376,50 @@ function Row({
   )
 }
 
-function Details({
+/** The local check expires when this payment changes or the page closes. */
+function PaymentDetails({
   payment,
   checking,
 }: {
   payment: PaymentDetail
   checking: boolean
+}) {
+  const { t } = useTranslation('payments')
+  const [checked, setChecked] = useState(false)
+  const withoutSender = ibanWithoutSender(payment)
+  const needsCheck = withoutSender && !checked
+  const blocked = payment.ibanWarning !== null || needsCheck
+  return (
+    <>
+      {needsCheck && payment.iban && (
+        <PaymentCard tone="danger" title={t('paymentPage.ibanWithoutSender')}>
+          <p>
+            {t('paymentPage.noSenderHint', { iban: formatIban(payment.iban) })}
+          </p>
+          <p>{t('paymentPage.checkScope')}</p>
+          <Button
+            className="max-w-full justify-self-start whitespace-normal"
+            disabled={checking}
+            onClick={() => setChecked(true)}
+          >
+            {t('paymentPage.checkThisIban')}
+          </Button>
+        </PaymentCard>
+      )}
+      <Details payment={payment} checking={checking} blocked={blocked} />
+      <GiroCodePanel payment={payment} checking={checking} blocked={blocked} />
+    </>
+  )
+}
+
+function Details({
+  payment,
+  checking,
+  blocked,
+}: {
+  payment: PaymentDetail
+  checking: boolean
+  blocked: boolean
 }) {
   const { t } = useTranslation('payments')
   return (
@@ -1392,21 +1438,19 @@ function Details({
           field="iban"
           payment={payment}
           // No copying past the warning about a new account (#19).
-          copy={
-            payment.ibanWarning || checking
-              ? undefined
-              : (payment.iban ?? undefined)
-          }
+          copy={blocked || checking ? undefined : (payment.iban ?? undefined)}
         >
           {payment.iban ? (
             <span className="font-mono">
               {formatIban(payment.iban)}
-              {payment.ibanWarning && (
+              {blocked && (
                 <Badge
                   variant="destructive"
                   className="ml-2 px-2 py-0 font-sans text-xs"
                 >
-                  {t('paymentPage.ibanUnconfirmed')}
+                  {payment.ibanWarning
+                    ? t('paymentPage.ibanUnconfirmed')
+                    : t('paymentPage.ibanWithoutSender')}
                 </Badge>
               )}
             </span>
@@ -1526,9 +1570,11 @@ const giroCodeProblems = {
 function GiroCodePanel({
   payment,
   checking,
+  blocked,
 }: {
   payment: PaymentDetail
   checking: boolean
+  blocked: boolean
 }) {
   const { t } = useTranslation('payments')
   // A new analysis may change the QR content or which fields need checking.
@@ -1553,7 +1599,12 @@ function GiroCodePanel({
       'reference',
     ] as const
   )
-    .filter((field) => payment.uncertain.includes(field))
+    // Without a sender the separate check already covers the IBAN.
+    .filter(
+      (field) =>
+        payment.uncertain.includes(field) &&
+        !(field === 'iban' && ibanWithoutSender(payment)),
+    )
     .map((field) => fieldLabels[field])
   const checkKey = result.ok
     ? JSON.stringify([result.payload, needsCheck])
@@ -1569,10 +1620,11 @@ function GiroCodePanel({
         <p role="status" className="text-sm text-muted-foreground">
           {t('paymentPage.checkingDetails')}
         </p>
-      ) : payment.ibanWarning ? (
-        // Never bypassed by "Geprüft": only the confirmed account opens it.
+      ) : blocked ? (
         <p className="text-sm font-medium text-red-800">
-          {t('paymentPage.confirmBankDetailsFirst')}
+          {payment.ibanWarning
+            ? t('paymentPage.confirmBankDetailsFirst')
+            : t('paymentPage.checkThisIbanFirst')}
         </p>
       ) : needsCheck.length > 0 && checkedKey !== checkKey ? (
         <>

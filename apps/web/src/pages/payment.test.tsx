@@ -906,8 +906,6 @@ it('closes the settle dialog and reloads the detail when the payment is gone', a
 it('asks to check an uncertain IBAN before showing a GiroCode', async () => {
   renderPayment({
     ...payment,
-    sender: null,
-    letterSenderId: null,
     uncertain: ['iban'],
   })
   const region = within(await screen.findByRole('region', { name: 'GiroCode' }))
@@ -918,6 +916,79 @@ it('asks to check an uncertain IBAN before showing a GiroCode', async () => {
     region.queryByRole('img', { name: 'GiroCode für die Banking-App' }),
   ).toBeNull()
 })
+
+it.each(['ai', 'user'] as const)(
+  'limits an IBAN check without a letter sender to this open payment and revision (%s)',
+  async (origin) => {
+    // The case has a sender. It cannot vouch for the letter's bank details.
+    const detail: PaymentDetail = {
+      ...payment,
+      letterSenderId: null,
+      origin,
+      uncertain: origin === 'ai' ? ['iban'] : [],
+    }
+    const { user, client, fetchMock } = renderPayment(detail, '', () =>
+      Response.json({ ...letter, sender: null }),
+    )
+    const copy = () => screen.queryByRole('button', { name: 'IBAN kopieren' })
+    const code = () =>
+      screen.queryByRole('img', { name: 'GiroCode für die Banking-App' })
+    const check = { name: 'IBAN für diese Zahlung geprüft' }
+    await screen.findByRole('region', { name: 'GiroCode' })
+    expect(copy()).toBeNull()
+    expect(code()).toBeNull()
+    const warning = await screen.findByRole('alert', {
+      name: 'IBAN ohne Absender',
+    })
+    expect(warning).toHaveTextContent('DE89 3704 0044 0532 0130 00')
+    await user.click(within(warning).getByRole('button', check))
+    expect(copy()).toBeVisible()
+    expect(code()).toBeVisible()
+    expect(
+      fetchMock.mock.calls.some(([, init]) => init?.method === 'POST'),
+    ).toBe(false)
+
+    const key = ['payments', 'detail', 18]
+    for (const change of [
+      { stamp: 'stempel-2', payableCents: 3200 },
+      { stamp: 'stempel-3', iban: 'DE02120300000000202051' },
+      { stamp: 'stempel-1' },
+      { id: 19, stamp: 'stempel-4' },
+    ]) {
+      act(() => {
+        client.setQueryData(key, { ...detail, ...change })
+      })
+      const button = await screen.findByRole('button', check)
+      expect(copy()).toBeNull()
+      expect(code()).toBeNull()
+      await user.click(button)
+      expect(code()).toBeVisible()
+    }
+  },
+)
+
+it.each([
+  { status: 'bezahlt', iban: 'DE89370400440532013000' },
+  { status: 'offen', iban: null },
+] as const)(
+  'skips the sender check for $status with IBAN $iban',
+  async ({ status, iban }) => {
+    renderPayment({
+      ...payment,
+      status,
+      iban,
+      sender: null,
+      letterSenderId: null,
+    })
+    await screen.findByRole('region', { name: 'Zahlungsdetails' })
+    expect(
+      screen.queryByRole('alert', { name: 'IBAN ohne Absender' }),
+    ).toBeNull()
+    expect(
+      screen.queryByRole('img', { name: 'GiroCode für die Banking-App' }),
+    ).toBeNull()
+  },
+)
 
 it('confirms the bank account once and keeps a failure in the save notice until dismissed', async () => {
   const response = Promise.withResolvers<Response>()

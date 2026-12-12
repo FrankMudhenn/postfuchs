@@ -291,6 +291,37 @@ test('Eine Zahlung zeigt Details zum Kopieren, den Brief und die Briefe des Vorg
   await expectNoHorizontalOverflow(page)
 })
 
+test('Ohne Absender gilt die IBAN-Prüfung nur für die geöffnete Zahlung', async ({
+  page,
+}) => {
+  const view = test.info().project.name
+  const warning = page.getByRole('alert', { name: 'IBAN ohne Absender' })
+  const copy = page.getByRole('button', { name: 'IBAN kopieren' })
+  const code = page.getByRole('img', { name: 'GiroCode für die Banking-App' })
+  for (const number of [1, 2]) {
+    await page.goto('/zu-erledigen')
+    const recipient = `Musterbad ${view} ${number}`
+    const row = payments(page).filter({
+      has: page.getByRole('link', { name: recipient, exact: true }),
+    })
+    await expect(row.getByText('IBAN ohne Absender')).toBeVisible()
+    await row.getByRole('link', { name: recipient, exact: true }).click()
+    await expect(warning).toContainText('DE89 3704 0044 0532 0130 00')
+    await expect(copy).toHaveCount(0)
+    await expect(code).toHaveCount(0)
+    await expectNoHorizontalOverflow(page)
+    await warning
+      .getByRole('button', { name: 'IBAN für diese Zahlung geprüft' })
+      .click()
+    await expect(copy).toBeEnabled()
+    await expect(code).toBeVisible()
+  }
+  await page.reload()
+  await expect(warning).toBeVisible()
+  await expect(copy).toHaveCount(0)
+  await expect(code).toHaveCount(0)
+})
+
 test('Bei unsicher erkanntem Betrag erscheint der GiroCode erst nach der Prüfung', async ({
   page,
   senders,

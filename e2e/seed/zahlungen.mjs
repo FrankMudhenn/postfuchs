@@ -146,6 +146,15 @@ export const zahlungen = {
       for (const view of seedViews) {
         const names = viewSenders(view)
 
+        // Same account on two letters, neither with a sender.
+        for (const number of [1, 2]) {
+          claim(
+            null,
+            { summary: `Rechnung ohne Absender ${view} ${number}` },
+            { amountCents: 2950, recipient: `Musterbad ${view} ${number}` },
+          )
+        }
+
         // A stack of old letters, paid before PostFuchs.
         const stack = sender(names.stack)
         stackAmounts.forEach((amountCents, index) =>

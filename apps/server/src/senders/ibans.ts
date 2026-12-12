@@ -114,6 +114,8 @@ export function trustedIbans(trust: IbanTrust, senderId: number): string[] {
  * Warn when an open payment names an IBAN outside the sender's trusted set.
  * This includes a first letter with an uncertain or manually entered IBAN
  * if the user has not confirmed it. See ibanTrust for automatic trust.
+ * Without a letter sender there is no account to confirm for a sender.
+ * The UI separately checks the IBAN for that payment only.
  */
 export function ibanWarning(
   trust: IbanTrust,
