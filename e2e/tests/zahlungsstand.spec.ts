@@ -58,6 +58,7 @@ async function senderOfLetter(page: Page, name: string) {
 
 test.describe('Unterbrochene Verbindungen', () => {
   test('Aus dem Offline-Zahlungscache lässt sich weder der GiroCode noch die IBAN abrufen', async ({
+    isMobile,
     network,
     page,
   }, { project }) => {
@@ -74,11 +75,29 @@ test.describe('Unterbrochene Verbindungen', () => {
     const giroCode = page.getByRole('img', {
       name: 'GiroCode für die Banking-App',
     })
+    const preview = isMobile
+      ? page.getByRole('img', { name: 'Seite 1', exact: true })
+      : page.getByTitle(/^PDF: /u)
+
+    async function expectPreview() {
+      await expect(preview).toBeVisible()
+      if (isMobile) {
+        await preview.scrollIntoViewIfNeeded()
+        await expect
+          .poll(() =>
+            preview.evaluate((image: HTMLImageElement) => image.naturalWidth),
+          )
+          .toBeGreaterThan(0)
+      }
+    }
+
     await link.click()
     await expect(giroCode).toBeVisible()
     await expect(
       page.getByRole('button', { name: 'IBAN kopieren' }),
     ).toBeVisible()
+    // The letter loads independently of the payment. Cache both before leaving.
+    await expectPreview()
     await page.goBack()
     await expect(link).toBeVisible()
 
@@ -87,12 +106,19 @@ test.describe('Unterbrochene Verbindungen', () => {
       await expect(
         page.getByRole('region', { name: 'Zahlungsdetails' }),
       ).toBeVisible()
+      await expect(
+        page.getByText(
+          'Die Briefvorschau erscheint, sobald du wieder online bist.',
+        ),
+      ).toBeVisible()
+      await expect(preview).toHaveCount(0)
       await expect(giroCode).toHaveCount(0)
       await expect(
         page.getByRole('button', { name: 'IBAN kopieren' }),
       ).toHaveCount(0)
     })
     await expect(giroCode).toBeVisible()
+    await expectPreview()
   })
 })
 

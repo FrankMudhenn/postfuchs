@@ -206,6 +206,7 @@
     "editedOn": "edited on {{date}}"
   },
   "preview": {
+    "offline": "The letter preview will appear when you’re back online.",
     "held": "This letter is on hold because it has too many pages. Text and page images are available after you select “Process anyway”.",
     "copied": "Copied",
     "copyPage": "Copy text from page {{page}}",
