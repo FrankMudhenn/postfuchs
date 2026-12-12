@@ -886,6 +886,12 @@ it('reports each outage of the scan folder once and again after it recovered', a
 it('keeps working after the scan folder is remounted as a new directory', async () => {
   const { fixture, logs } = loggedIngestion()
   const { scanDir } = fixture.config
+  // Create both replacements while the original still exists. After the
+  // first rename, mkdir could reuse the original's protected inode.
+  const firstMount = join(dirname(scanDir), 'erster-mount')
+  const secondMount = join(dirname(scanDir), 'zweiter-mount')
+  await mkdir(firstMount)
+  await mkdir(secondMount)
   const remounts = () => logs().match(/"code":"SCAN_DIR_REMOUNTED"/gu) ?? []
   const changes = () => logs().match(/"code":"SCAN_DIR_CHANGED"/gu) ?? []
   await writeFile(join(scanDir, 'vorher.pdf'), validPdf)
@@ -902,14 +908,12 @@ it('keeps working after the scan folder is remounted as a new directory', async 
   // poll ever sees the folder missing. A real mount hides the old handover
   // folder; here it is removed first, as rename() only replaces an empty
   // folder. Without a waiting scan nothing creates it again meanwhile.
-  const mount = join(dirname(scanDir), 'neuer-mount')
-  await mkdir(mount)
   await writeFile(
-    join(mount, 'nachher.pdf'),
+    join(firstMount, 'nachher.pdf'),
     textPdf(['Erfundener Brief nach dem Neu-Einhängen']),
   )
   await rmdir(join(scanDir, '.postfuchs-uebergabe'))
-  await rename(mount, scanDir)
+  await rename(firstMount, scanDir)
 
   await vi.waitFor(() => {
     expect(fixture.rows()).toMatchObject([
@@ -927,11 +931,11 @@ it('keeps working after the scan folder is remounted as a new directory', async 
 
   // A remount with a gap: the folder is missing for a while, then a new one
   // appears. After that, the next outage must be reported again.
-  await rename(scanDir, join(dirname(scanDir), 'alter-mount'))
+  await rename(scanDir, firstMount)
   await vi.waitFor(() => expect(changes()).toHaveLength(1), waitFor)
-  await mkdir(scanDir)
+  await rename(secondMount, scanDir)
   await vi.waitFor(() => expect(remounts()).toHaveLength(2), waitFor)
-  await rename(scanDir, join(dirname(scanDir), 'zweiter-mount'))
+  await rename(scanDir, secondMount)
   await vi.waitFor(() => expect(changes()).toHaveLength(2), waitFor)
 })
 
