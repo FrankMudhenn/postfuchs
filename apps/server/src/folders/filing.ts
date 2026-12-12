@@ -370,7 +370,7 @@ export function markHandFiling(
     .run(documentId, tagId)
 }
 
-/** The rows of a removal by hand; a removal is kept only for folders. */
+/** Remove the link and report whether it was a folder that must stay excluded. */
 export function markHandRemoval(
   sqlite: Sqlite,
   documentId: number,
@@ -379,11 +379,12 @@ export function markHandRemoval(
   sqlite
     .prepare('DELETE FROM document_tag WHERE document_id = ? AND tag_id = ?')
     .run(documentId, tagId)
-  if (isFolder(sqlite, tagId))
-    sqlite
-      .prepare(
-        `INSERT INTO folder_removal (document_id, tag_id) VALUES (?, ?)
-         ON CONFLICT DO NOTHING`,
-      )
-      .run(documentId, tagId)
+  if (!isFolder(sqlite, tagId)) return false
+  sqlite
+    .prepare(
+      `INSERT INTO folder_removal (document_id, tag_id) VALUES (?, ?)
+       ON CONFLICT DO NOTHING`,
+    )
+    .run(documentId, tagId)
+  return true
 }

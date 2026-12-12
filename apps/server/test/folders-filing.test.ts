@@ -25,6 +25,11 @@ import {
 import { folderData, foldersFixture } from './folders-fixture.js'
 import { letters } from './letters/letters.js'
 
+// Each full filing pass reads all rules, even if it writes no links.
+function filingPasses(queries: [string][]) {
+  return queries.filter(([sql]) => /\bFROM\s+filing_rule\b/iu.test(sql)).length
+}
+
 function expectNoFilingWrites(
   sqlite: ReturnType<typeof foldersFixture>['sqlite'],
   now: Date,
@@ -371,12 +376,7 @@ it('previews a hand tag as a folder for both letters of a case with one filing p
       newlyFiled: 2,
       nowUnfiled: 0,
     })
-    // Each filing pass reads the rules, even if it writes no more links.
-    expect(
-      prepare.mock.calls.filter(([sql]) =>
-        /\bFROM\s+filing_rule\b/iu.test(sql),
-      ),
-    ).toHaveLength(1)
+    expect(filingPasses(prepare.mock.calls)).toBe(1)
   } finally {
     prepare.mockRestore()
   }
@@ -678,23 +678,94 @@ it('keeps an analysis-created contract named in a filing rule after reanalysis',
   ).toEqual([[1, 1, 1, 1]])
 })
 
-it('removes and hand-files a folder through the tag editor', () => {
+it('adds and removes two ordinary tags on 50 letters without refiling the archive', () => {
+  const f = foldersFixture()
+  const { sqlite } = f
+  // The chosen tag has the same name as an older folder.
+  f.folder('HAUS')
+  sqlite.exec("INSERT INTO tag (id, name) VALUES (2, 'Haus'), (3, 'Auto')")
+  for (let id = 1; id <= 50; id++) f.letter(id)
+
+  const prepare = vi.spyOn(sqlite, 'prepare')
+  try {
+    for (let id = 1; id <= 50; id++) {
+      expect(addTag(sqlite, id, { tagId: 2 })).toBe('ok')
+      expect(addTag(sqlite, id, { newName: 'Auto' })).toBe('ok')
+    }
+    expect(filingPasses(prepare.mock.calls)).toBe(0)
+    expect(f.links()).toHaveLength(100)
+    expect(f.links()).toContainEqual([1, 2, 'user', null, null])
+    expect(f.links()).toContainEqual([50, 3, 'user', null, null])
+    expect(
+      sqlite
+        .prepare(`SELECT count(*) FROM document WHERE user_fields = '["tags"]'`)
+        .pluck()
+        .get(),
+    ).toBe(50)
+    for (let id = 1; id <= 50; id++) {
+      expect(removeTag(sqlite, id, 2)).toBe(true)
+      expect(removeTag(sqlite, id, 3)).toBe(true)
+    }
+    expect(f.links()).toEqual([])
+    expect(f.removals()).toEqual([])
+    expect(filingPasses(prepare.mock.calls)).toBe(0)
+  } finally {
+    prepare.mockRestore()
+  }
+})
+
+it('removes and hand-files a folder through the tag editor for the whole case', () => {
   const f = foldersFixture()
   const { sqlite, now } = f
   const house = f.folder('Haus')
-  f.letter(1, { docType: 'info' })
+  f.caseFile(10)
+  f.letter(1, { caseId: 10, docType: 'info' })
+  f.letter(2, { caseId: 10 })
   f.rule(1, house, { docType: 'info' })
-  expect(f.links()).toEqual([[1, 1, 'ai', 'rule', 1]])
+  expect(f.links()).toEqual([
+    [1, 1, 'ai', 'rule', 1],
+    [2, 1, 'ai', 'case', null],
+  ])
 
   expect(removeTag(sqlite, 1, house)).toBe(true)
   expect(f.links()).toEqual([])
   expect(f.removals()).toEqual([[1, 1]])
+  expectNoFilingWrites(sqlite, now)
+  expect(f.links()).toEqual([])
 
   expect(addTag(sqlite, 1, { name: 'haus' })).toBe('ok')
-  expect(f.links()).toEqual([[1, 1, 'user', null, null]])
+  expect(f.links()).toEqual([
+    [1, 1, 'user', null, null],
+    [2, 1, 'ai', 'case', null],
+  ])
   expect(f.removals()).toEqual([])
   expectNoFilingWrites(sqlite, now)
+  expect(f.links()).toEqual([
+    [1, 1, 'user', null, null],
+    [2, 1, 'ai', 'case', null],
+  ])
+})
+
+it('lifts the old removal when assigning a dissolved folder as a tag', () => {
+  const f = foldersFixture()
+  const { sqlite, now } = f
+  const house = f.folder('Haus')
+  f.letter(1, { docType: 'info' })
+  f.letter(2, { docType: 'info' })
+  f.rule(1, house, { docType: 'info' })
+  expect(removeFromFolderByHand(sqlite, 1, house, now)).toBe('ok')
+  expect(removeFromFolderByHand(sqlite, 2, house, now)).toBe('ok')
+  expect(dissolveFolder(sqlite, house, now)).toBe('ok')
+  expect(f.removals()).toEqual([
+    [1, 1],
+    [2, 1],
+  ])
+
+  expect(addTag(sqlite, 1, { tagId: house })).toBe('ok')
+  expect(f.removals()).toEqual([[2, 1]])
+  expect(f.folder('Haus')).toBe(1)
   expect(f.links()).toEqual([[1, 1, 'user', null, null]])
+  expect(f.removals()).toEqual([[2, 1]])
 })
 
 it('preserves every hand filing and removal across rule changes in a mixed archive', () => {

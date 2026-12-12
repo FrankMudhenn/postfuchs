@@ -48,7 +48,12 @@ import {
   shownWithActiveLetters,
   visiblePayment,
 } from './active.js'
-import { markHandFiling, markHandRemoval, refile } from '../folders/filing.js'
+import {
+  isFolder,
+  markHandFiling,
+  markHandRemoval,
+  refile,
+} from '../folders/filing.js'
 import {
   documentFolderRefs,
   documentFolders,
@@ -1145,9 +1150,11 @@ export function addTag(
           .get(tagId)
       )
         return 'tag-unavailable'
+      // Even an ordinary tag can lift a removal from a dissolved folder.
       markHandFiling(sqlite, id, tagId)
       markUserFields(sqlite, id, ['tags'], { protectRow: false })
-      refile(sqlite, new Date())
+      if ('name' in assignment && isFolder(sqlite, tagId))
+        refile(sqlite, new Date())
       return 'ok'
     })
     .immediate()
@@ -1166,9 +1173,9 @@ export function removeTag(sqlite: Sqlite, id: number, tagId: number) {
     // changes nothing, so it does not freeze the letter's tags either.
     if (linked !== 1) return false
     // Taking a letter out of a folder keeps it out (#113).
-    markHandRemoval(sqlite, id, tagId)
+    const fromFolder = markHandRemoval(sqlite, id, tagId)
     markUserFields(sqlite, id, ['tags'], { protectRow: false })
-    refile(sqlite, new Date())
+    if (fromFolder) refile(sqlite, new Date())
     return true
   })()
 }
