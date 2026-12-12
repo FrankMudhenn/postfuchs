@@ -30,15 +30,15 @@ Mehr dazu im [Konzept](docs/konzept.md).
 
 ## Stand
 
-PostFuchs ist in Entwicklung. Für den Alltag mit wichtigen Unterlagen ist es noch nicht freigegeben.
+Für wichtige Unterlagen nimm die neueste freigegebene Version unter [GitHub Releases](https://github.com/FrankMudhenn/postfuchs/releases). Solange dort keine Version steht, teste PostFuchs nur mit Musterbriefen.
 
 Öffne PostFuchs über HTTPS, wenn du den KI-Schlüssel von einem anderen Gerät aus einträgst. Per HTTP kann jemand, der die Verbindung mitliest, den Schlüssel sehen. Ein Vorschalt-Dienst verschlüsselt die Verbindung zum Browser. [Anleitung zum Betrieb hinter einem Vorschalt-Dienst](docs/betrieb-hinter-proxy.md)
 
 ## Versionen
 
-[Änderungen](CHANGELOG.md) · [Fertiges Abbild mit Prüfsumme installieren](docs/versionen.md) (in Vorbereitung)
+[Änderungen](CHANGELOG.md) · [Fertiges Abbild mit Prüfsumme installieren](docs/versionen.md)
 
-`main` ist der Entwicklungsstand. Freigegeben wird PostFuchs als Version mit Nummer (zum Beispiel `v1.0.0`) und einer Liste der Änderungen. Du findest sie auf der Projektseite unter „Releases“. Für den Betrieb nimmst du immer die neueste Version. Heute baust du das Docker-Abbild selbst aus dem Repo; ein fertiges Abbild zum Herunterladen kommt mit der ersten Version. [Auf eine neue Fassung aktualisieren](docs/betrieb.md#auf-eine-neue-fassung-aktualisieren)
+`main` ist der Entwicklungsstand. Nennt die Freigabe ein Docker-Abbild für deinen Rechner, kannst du es anhand der Prüfsumme installieren. Die Schritte unter „Ausprobieren“ zeigen den Bau aus dem Quelltext. [Auf eine neue Fassung aktualisieren](docs/betrieb.md#auf-eine-neue-fassung-aktualisieren)
 
 ## Ausblick 2027
 
@@ -52,7 +52,7 @@ Das steht für 2027 auf dem Plan. Es sind Absichten, keine Zusagen.
 
 Eine Instanz ist ein gemeinsamer Haushalt: Alle Konten sehen dieselbe Post, dieselben Zahlungen und Aufgaben. Wer PostFuchs zu zweit mit getrennter Post nutzen möchte, startet heute einfach zwei Instanzen – jede Person ihre eigene.
 
-1. Das Repo mit `git clone https://github.com/FrankMudhenn/postfuchs.git` holen und in den Ordner `postfuchs` wechseln.
+1. Das Repo mit `git clone https://github.com/FrankMudhenn/postfuchs.git` holen und in den Ordner `postfuchs` wechseln. Für eine freigegebene Fassung deren Git-Tag wählen, zum Beispiel `git checkout v1.0.0`.
 2. `.env.example` nach `.env` kopieren.
 3. Die vier Ordner unter `postfuchs-daten/` anlegen und dem Konto mit der Nummer 1000 geben.
 4. PostFuchs mit `docker compose up -d --build` starten.

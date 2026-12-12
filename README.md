@@ -32,15 +32,15 @@ Read more about [how PostFuchs works](docs/konzept.md).
 
 ## Status
 
-PostFuchs is in development. It has not yet been released for everyday use with important documents.
+For important documents, use the latest stable version listed under [GitHub Releases](https://github.com/FrankMudhenn/postfuchs/releases). Until the first release is available, try PostFuchs with sample letters only.
 
 Open PostFuchs over HTTPS when entering your AI key from another device. Over HTTP, someone monitoring the connection can see your key. A reverse proxy encrypts the connection to your browser. [Run PostFuchs behind a reverse proxy](docs/betrieb-hinter-proxy.md)
 
 ## Versions
 
-[Changelog](CHANGELOG.md) · [Installing a prebuilt image by digest](docs/versionen.md) (in preparation, in German)
+[Changelog](CHANGELOG.md) · [Installing a prebuilt image by digest](docs/versionen.md) (in German)
 
-`main` is the development branch. PostFuchs releases come with a version number (for example, `v1.0.0`) and a list of changes. You can find them under Releases on the project page. Always run the latest version. For now, you build the Docker image yourself from the repository. A ready-to-download image will come with the first release. [Update to a new version](docs/betrieb.md#auf-eine-neue-fassung-aktualisieren)
+`main` is the development branch. If a release lists a Docker image for your computer, you can install it using the published digest. The steps under “Try it out” cover building from source. [Update to a new version](docs/betrieb.md#auf-eine-neue-fassung-aktualisieren)
 
 ## Looking ahead to 2027
 
@@ -54,7 +54,7 @@ This is on the plan for 2027. These are intentions, not promises.
 
 One instance is one shared household: every account sees the same post, payments and tasks. If two of you want to keep your post separate, simply run two instances today – one each.
 
-1. Get the repository with `git clone https://github.com/FrankMudhenn/postfuchs.git` and go to the `postfuchs` folder.
+1. Get the repository with `git clone https://github.com/FrankMudhenn/postfuchs.git` and go to the `postfuchs` folder. To use a release, check out its Git tag, for example `git checkout v1.0.0`.
 2. Copy `.env.example` to `.env`.
 3. Create the four folders under `postfuchs-daten/` and give ownership to the account with ID 1000.
 4. Start PostFuchs with `docker compose up -d --build`.

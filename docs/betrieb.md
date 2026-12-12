@@ -53,13 +53,13 @@ Konten und Passwörter, Briefe, Zahlungen, Verträge, Scanner-Konten und die üb
 
 ## Einrichten mit Docker
 
-Die Schritte hier zeigen den Bau aus dem Quelltext. Sobald eine Freigabe ein fertiges Abbild nennt, kannst du [die Version mit ihrer Prüfsumme übernehmen](versionen.md). Dort steht auch, welche Befehle sich bei Update, Wiederherstellung und Rückkehr zur vorherigen Fassung ändern.
+Die Schritte 1 bis 3 gelten für beide Installationswege. Bei einer Erstinstallation mit dem fertigen Abbild fahre danach mit [Abbild und Prüfsumme](versionen.md#erstinstallation) ab Punkt 2 fort. Für den Bau aus dem Quelltext geht es hier mit Schritt 4 weiter.
 
 Alle Befehle laufen in einem Terminal auf dem Server.
 
 ### 1. PostFuchs holen
 
-Ein fertiges Docker-Abbild gibt es noch nicht. Du holst den Quelltext und Docker baut daraus PostFuchs auf deinem Server.
+Hol den Projektordner auf deinen Server. Er enthält die Compose-Dateien für beide Installationswege.
 
 ```sh
 cd ~
@@ -130,7 +130,7 @@ Beides brauchst du nur, wenn du es nutzen willst. Du kannst es auch später eins
 
    Die erste gilt für den Altbestand, die zweite für den Sicherungsordner, die dritte für beides. Stehen zwei solche Zeilen in der Datei, gilt nur die letzte.
 3. **Nur bei anderem Ort:** Liegt der Ordner woanders, trage ihn zusätzlich ein, am besten mit vollem Pfad: `POSTFUCHS_LEGACY_HOST_FOLDER=/pfad/zu/scan-altbestand` oder `POSTFUCHS_BACKUP_HOST_FOLDER=/pfad/zur/freigabe`. Der Altbestand-Ordner muss ein eigener Ordner sein: Er liegt in keinem anderen Ordner von PostFuchs und enthält keinen. Lege ihn nie in `scan-privat`: Sonst gingen private Briefe an den KI-Anbieter.
-4. **Übernehmen:** `docker compose up -d`. Richtest du PostFuchs gerade erst ein, reicht der Start in Schritt 4.
+4. **Übernehmen:** Bei einer laufenden Installation führst du `docker compose up -d` aus. Bei der Ersteinrichtung warte mit dem Start bis zum entsprechenden Schritt deiner Installationsanleitung. Beim Wiederherstellen starte erst nach dem Zurückspielen der Sicherung.
 
 **Geklappt, wenn** bei laufendem PostFuchs dieser Befehl zu jedem Ordner im Container den Ordner auf dem Server zeigt:
 
@@ -242,6 +242,8 @@ Richte die Sicherung ein, bevor du wichtige Briefe einscannst: „Einstellungen�
 
 ## Auf eine neue Fassung aktualisieren
 
+Punkt 1 gilt für alle. Wenn du ein fertiges Abbild nutzt oder vom Selbstbau darauf wechselst, folge nach der Sicherung der Anleitung für [Update und Rückkehr](versionen.md#update-und-rückkehr).
+
 1. **Erst sichern.** Ohne NAS: [Kopie von Hand](#kopie-von-hand-ohne-nas). Sonst wähle unter „Einstellungen“ → „Speicher und Sicherung“ den Knopf „Jetzt sichern“. Warte, bis unter „Letzte erfolgreiche Sicherung“ der Zeitpunkt von eben steht und die Seite keine ausgelassenen Dateien und keine beschädigten Kopien meldet. Dann hast du einen frischen Stand, mit dem du zurückkannst. Notiere Datum und Uhrzeit; daran erkennst du den Stand später in der Liste der Sicherungen. Die Liste nennt jeden Stand nach seinem Beginn in Weltzeit (UTC), die Seite zeigt das Ende in der Zeit des Servers. Eine volle Gewissheit ist das nicht: PostFuchs prüft bei jeder Sicherung nur einen Teil der Kopien auf dem NAS. Probier das Wiederherstellen deshalb ab und zu aus, etwa auf einem zweiten Rechner mit leeren Ordnern. Scheitert die Sicherung, kümmere dich zuerst darum und aktualisiere noch nicht.
 2. **Neuen Stand holen.** Notiere zuerst die Ausgabe von `git log -1 --oneline`; mit der Kennung am Anfang kommst du zu diesem Stand zurück. Dann holst du im Ordner `postfuchs` neue Versionen mit `git fetch --tags`, wählst die neueste unter „Releases“, liest dort die Liste der Änderungen und wechselst mit `git checkout <Version>` auf sie. Gibt es noch keine Version, holst du den Entwicklungsstand mit `git checkout main` und `git pull`; steht danach „Already up to date“, gibt es nichts Neues.
 
@@ -287,7 +289,7 @@ Die Kopie liegt **neben** dem Ordner `postfuchs`, nicht darin, und trägt Datum 
 
 Die genauen Befehle für jeden Sicherungsweg stehen unter [Wiederherstellen](sicherung.md#wiederherstellen). Der Ablauf ist immer derselbe:
 
-1. **Auf einem neuen Server:** Schritte 1 bis 3 der Einrichtung, dann `docker compose build`. Starte PostFuchs noch nicht, sonst legt es eine leere Datenbank an. Hast du `.env` oder eine geänderte `docker-compose.yml` aufgehoben, lege deine Kopien jetzt in den Ordner `postfuchs`, vor `docker compose build`. Steht in deiner `.env` eine Zeile `COMPOSE_FILE`, bereite auch [diese Ordner](#freiwillige-ordner-altbestand-und-sicherungsordner) vor, sonst verweigert Docker die folgenden Befehle. Schalte den alten Server ab, falls er noch läuft: Sichern zwei Installationen in denselben Ordner, nehmen sie sich gegenseitig Dateien weg. Hat der neue Server eine andere Adresse, trägst du sie danach am Scanner und beim Vorschalt-Dienst neu ein. **Auf dem bisherigen Server:** `docker compose stop`. Solange PostFuchs läuft, lehnt das Wiederherstellen ab.
+1. **Auf einem neuen Server:** Folge den Schritten 1 bis 3 der Einrichtung. Starte PostFuchs erst nach der Wiederherstellung, sonst legt es eine leere Datenbank an. Hast du `.env` oder eine geänderte `docker-compose.yml` aufgehoben, lege deine Kopien jetzt in den Ordner `postfuchs`. Bereite auch die verwendeten [freiwilligen Ordner](#freiwillige-ordner-altbestand-und-sicherungsordner) vor. Beim Selbstbau führe `docker compose build` aus. Für ein fertiges Abbild prüfe zuerst die Version und den Digest nach den [Schritten 2 bis 4 der Abbildanleitung](versionen.md#erstinstallation) und lade es mit `docker compose pull postfuchs`. Schalte den alten Server ab, falls er noch läuft: Sichern zwei Installationen in denselben Ordner, nehmen sie sich gegenseitig Dateien weg. Hat der neue Server eine andere Adresse, trägst du sie danach am Scanner und beim Vorschalt-Dienst neu ein. **Auf dem bisherigen Server:** `docker compose stop`. Solange PostFuchs läuft, lehnt das Wiederherstellen ab.
 2. **Stände ansehen:** den Befehl für deinen Weg mit `--liste` ausführen, etwa bei einer Windows-Freigabe:
 
    ```sh
@@ -296,7 +298,7 @@ Die genauen Befehle für jeden Sicherungsweg stehen unter [Wiederherstellen](sic
 
    Das Passwort für das NAS fragt der Befehl selbst ab; die Eingabe bleibt unsichtbar.
 3. **Wiederherstellen:** denselben Befehl ohne `--liste`. Ohne `--stand <Name>` nimmt PostFuchs den neuesten Stand. Auf dem bisherigen Server brauchst du zusätzlich `--ueberschreiben`; alles seit dieser Sicherung ist dann weg. Was dabei sonst noch passiert, steht unter [Was ein älterer Stand bedeutet](sicherung.md#was-ein-älterer-stand-bedeutet).
-4. **Starten:** `docker compose up -d`.
+4. **Starten:** beim Selbstbau mit `docker compose up -d`, mit dem geprüften Abbild über `docker compose up -d --no-build --pull never`.
 5. **Neu eingeben**, was nie in eine Sicherung kommt (siehe [oben](#was-nie-in-eine-sicherung-kommt)).
 
 **Geklappt, wenn** du dich mit einem Konto aus der Sicherung anmelden kannst und die Ablage deine Briefe zeigt.
@@ -306,9 +308,9 @@ Die genauen Befehle für jeden Sicherungsweg stehen unter [Wiederherstellen](sic
 Nicht jede neue Fassung stellt die Datenbank um. Probier es deshalb zuerst so:
 
 1. Halte PostFuchs mit `docker compose stop` an.
-2. Wechsle mit `git checkout <Version>` auf die ältere Fassung. Hast du vor dem Update den Entwicklungsstand genutzt, nimm die Kennung, die du mit `git log -1 --oneline` notiert hast: `git checkout <Kennung>`.
+2. Wechsle mit `git checkout <Version>` auf die ältere Fassung. Hast du vor dem Update den Entwicklungsstand genutzt, nimm die Kennung, die du mit `git log -1 --oneline` notiert hast: `git checkout <Kennung>`. Wenn du ein fertiges Abbild verwendest, stelle vor dem nächsten Compose-Befehl auch [die vorherige Abbildauswahl](versionen.md#update-und-rückkehr) wieder her.
 3. **Nur wenn in `.env` eine Zeile `COMPOSE_FILE` steht:** Führe `ls compose.altbestand.yml` aus. Meldet der Befehl, dass es die Datei nicht gibt, kennt die ältere Fassung die Zusatzdateien nicht. Setze dann ein `#` vor die Zeile `COMPOSE_FILE`, sonst bricht jeder `docker compose`-Befehl ab. Die freiwilligen Ordner trägst du in dieser Fassung wie früher in `docker-compose.yml` ein (die Kommentare dort sagen, wie), sonst läuft sie ohne sie. Wechselst du später wieder auf die neue Fassung, setz die Datei mit `git checkout HEAD -- docker-compose.yml` zurück und entferne das `#`.
-4. Starte sie mit `docker compose up -d --build`.
+4. Beim Selbstbau starte mit `docker compose up -d --build`. Für ein fertiges Abbild lade zuerst die Fassung mit dem bisherigen Digest über `docker compose pull postfuchs`. Wenn das geklappt hat, starte mit `docker compose up -d --no-build --pull never`.
 
 Startet sie, bist du fertig.
 
@@ -316,7 +318,7 @@ Bricht sie den Start mit der Meldung „… stammt wohl von einer neueren Fassun
 
 1. Halte PostFuchs mit `docker compose stop` an.
 2. Stelle die Sicherung von vor dem Update mit `--ueberschreiben` wieder her. Ohne `--stand` nähme PostFuchs den neuesten Stand, und der kann schon nach dem Update entstanden sein. Such deshalb mit `--liste` den Stand von vor dem Update heraus (Datum und Uhrzeit, die du notiert hast) und gib ihn mit `--stand <Name>` an. Alles, was du seit dieser Sicherung getan hast, ist dann weg. [Wiederherstellen](sicherung.md#wiederherstellen)
-3. Starte PostFuchs mit `docker compose up -d`.
+3. Starte PostFuchs wie in [Schritt 4 der Wiederherstellung](#wiederherstellen).
 
 Solange du nichts wiederhergestellt hast, kannst du jederzeit die neuere Fassung wieder starten.
 
@@ -326,7 +328,7 @@ Solange du nichts wiederhergestellt hast, kannst du jederzeit die neuere Fassung
 docker compose stop && sudo mv postfuchs-daten ../postfuchs-daten-kopie-neuer-stand && sudo cp -a ../postfuchs-daten-kopie-<Datum-Uhrzeit> postfuchs-daten
 ```
 
-Hattest du Ordner an eigenen Orten, etwa die Datenbank, legst du auch deren Kopien an genau diese Orte zurück (den jetzigen Ordner vorher ebenso beiseite). Starte erst dann mit `docker compose up -d --build`.
+Hattest du Ordner an eigenen Orten, etwa die Datenbank, legst du auch deren Kopien an genau diese Orte zurück (den jetzigen Ordner vorher ebenso beiseite). Starte erst dann wie oben in Schritt 4.
 
 ## Passwort vergessen
 

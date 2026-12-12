@@ -665,16 +665,24 @@
           </p>
           <ol class="steps prose">
             <li>
-              Hol den Code von GitHub auf deinen Server. Noch gibt es keine
-              fertige Version unter „Releases“, du nimmst also den aktuellen
-              Entwicklungsstand und baust ihn selbst.
+              Hol das Projekt mit Git auf deinen Server. Gibt es unter
+              <a href="https://github.com/FrankMudhenn/postfuchs/releases"
+                >GitHub Releases</a
+              >
+              eine Freigabe, wechsle im Projektordner auf ihren Git-Tag, zum
+              Beispiel mit <code>git checkout v1.0.0</code>.
             </li>
             <li>
               Kopiere <code>.env.example</code> nach <code>.env</code> und lege
               die vier Datenordner an.
             </li>
             <li>
-              Starte PostFuchs mit <code>docker compose up -d --build</code>.
+              Gibt es ein passendes Abbild, folge der
+              <a
+                href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/versionen.md"
+                >Anleitung zur Installation mit Prüfsumme</a
+              >. Beim Selbstbau startest du mit
+              <code>docker compose up -d --build</code>.
             </li>
             <li>
               Lege sofort das erste Konto an, richte HTTPS ein und trag den
@@ -702,8 +710,9 @@
           </p>
           <p class="prose">
             <span class="status-badge">Frühe Version</span><br />
-            PostFuchs ist in Entwicklung. Für den Alltag mit wichtigen
-            Unterlagen ist er noch nicht freigegeben.
+            Teste den Entwicklungsstand mit Musterbriefen. Für wichtige
+            Unterlagen nutze eine freigegebene Version und richte eine Sicherung
+            ein.
           </p>
         </div>
       </section>

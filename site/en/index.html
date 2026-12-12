@@ -647,16 +647,24 @@
           </p>
           <ol class="steps prose">
             <li>
-              Get the code from GitHub onto your server. There is no finished
-              version under Releases yet, so use the current development version
-              and build it yourself.
+              Clone the project onto your server with Git. If a stable version
+              is available under
+              <a href="https://github.com/FrankMudhenn/postfuchs/releases"
+                >GitHub Releases</a
+              >, check out its tag in the project folder, for example with
+              <code>git checkout v1.0.0</code>.
             </li>
             <li>
               Copy <code>.env.example</code> to <code>.env</code> and create the
               four data folders.
             </li>
             <li>
-              Start PostFuchs with <code>docker compose up -d --build</code>.
+              If the release lists an image for your computer, follow the
+              <a
+                href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/versionen.md"
+                >image installation guide (in German)</a
+              >. To build from source, run
+              <code>docker compose up -d --build</code>.
             </li>
             <li>
               Create the first account straight away, set up HTTPS and enter the
@@ -685,8 +693,8 @@
           </p>
           <p class="prose">
             <span class="status-badge">Early version</span><br />
-            PostFuchs is in development. It has not yet been released for
-            everyday use with important documents.
+            Use sample letters to test development builds. For important
+            documents, use a stable release and set up a backup.
           </p>
         </div>
       </section>
