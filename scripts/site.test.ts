@@ -173,9 +173,19 @@ describe.each([
       }
     })
 
+    it('bindet die gemeinsame style.css über einen relativen Pfad ein', () => {
+      const links = document.querySelectorAll('link[rel~="stylesheet" i]')
+      const files = Array.from(links, (link) =>
+        fileURLToPath(
+          new URL(link.getAttribute('href')!, pathToFileURL(index)),
+        ),
+      )
+      const shared = join(root, 'style.css')
+      expect(files).toContain(shared)
+      expect(statSync(shared).size).toBeGreaterThan(0)
+    })
+
     it('lädt aus CSS nur Dateien der Projekt-Webseite', () => {
-      // The page keeps its CSS in one <style> element; the loop below checks it.
-      expect(document.querySelectorAll('style')).toHaveLength(1)
       for (const style of document.querySelectorAll('style'))
         expectLocalCss(style.textContent, index)
       for (const element of document.querySelectorAll('[style]'))

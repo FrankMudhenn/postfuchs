@@ -2,15 +2,17 @@
 
 Du hast einen eigenen Server im Heimnetz und einen KI-Assistenten (zum Beispiel einen Chat mit Claude, ChatGPT oder einem anderen Modell)? Dann kann dich der Assistent Schritt für Schritt durch die Installation von PostFuchs führen. Alles, was er dafür braucht, steht in diesem Repo.
 
+PostFuchs kannst du auf Deutsch oder Englisch bedienen. Die ausführliche Anleitung ist auf Deutsch. Sag deinem Assistenten beim ersten Öffnen, welche Sprache du siehst. Dann kann er dir die passenden Schaltflächen nennen.
+
 ## Was du deinem Assistenten gibst
 
 1. Die Adresse des Repos: `https://github.com/FrankMudhenn/postfuchs`
-2. Die Kurzfassung für Assistenten: [`llms.txt`](../llms.txt) im Wurzelverzeichnis des Repos
+2. Die Kurzfassung für Assistenten auf [Deutsch (`llms.txt`)](../llms.txt) oder [Englisch (`llms.en.txt`)](../llms.en.txt)
 3. Die ausführliche Anleitung: [`docs/betrieb.md`](betrieb.md)
 
 Kann dein Assistent keine Webseiten lesen, kopiere den Inhalt dieser Dateien in den Chat:
 
-- immer `llms.txt`, [`docs/betrieb.md`](betrieb.md), [`.env.example`](../.env.example) und [`docker-compose.yml`](../docker-compose.yml),
+- immer die gewählte Kurzfassung, [`docs/betrieb.md`](betrieb.md), [`.env.example`](../.env.example) und [`docker-compose.yml`](../docker-compose.yml),
 - für die freiwilligen Ordner die passende Zusatzdatei, [`compose.altbestand.yml`](../compose.altbestand.yml) oder [`compose.sicherung.yml`](../compose.sicherung.yml), bei Bedarf beide,
 - für den Scanner [`docs/scanner-einrichten.md`](scanner-einrichten.md),
 - für Sicherung und Wiederherstellen [`docs/sicherung.md`](sicherung.md),
@@ -22,7 +24,7 @@ Läuft Caddy direkt auf demselben Server unter Debian oder Ubuntu, gib deinem As
 
 ## Auftrag zum Kopieren
 
-> Hilf mir, PostFuchs auf meinem Server im Heimnetz zu installieren und einzurichten. Halte dich genau an die Anleitung aus dem Repo `https://github.com/FrankMudhenn/postfuchs`, zuerst an `llms.txt`, für Einzelheiten an `docs/betrieb.md`. Geh Schritt für Schritt vor: Nenne mir je Schritt den genauen Befehl, sag mir, was ich danach sehen sollte, und warte auf meine Rückmeldung, bevor du weitermachst. Wenn etwas nicht in der Anleitung steht, sag das, statt zu raten.
+> Hilf mir, PostFuchs auf meinem Server im Heimnetz zu installieren und einzurichten. Halte dich genau an die Anleitung aus dem Repo `https://github.com/FrankMudhenn/postfuchs`, zuerst an die Kurzfassung (`llms.txt` auf Deutsch oder `llms.en.txt` auf Englisch), für Einzelheiten an `docs/betrieb.md`. Geh Schritt für Schritt vor. Nenne mir jeweils den genauen Befehl oder die Klickfolge mit den Beschriftungen in der Sprache meiner Oberfläche. Sag mir, was ich danach sehen sollte, und warte auf meine Rückmeldung, bevor du weitermachst. Wenn etwas nicht in der Anleitung steht, sag das, statt zu raten.
 >
 > Regeln:
 > - Frag mich nie nach Geheimnissen und schreib keine in den Chat: kein KI-Schlüssel, kein Passwort (auch keins, das PostFuchs erzeugt), kein Einrichtungscode. Ich trage sie selbst ein. Sag mir nur, wo. Benutzernamen und Adressen darfst du erfragen.
@@ -38,7 +40,7 @@ Der Einrichtungscode für das erste Konto ist ein Geheimnis, solange es noch kei
 
 ## Regeln für den Assistenten
 
-Diese Regeln stehen auch in `llms.txt`. Ein Assistent, der PostFuchs installieren hilft,
+Diese Regeln stehen auch in `llms.txt` und `llms.en.txt`. Ein Assistent, der PostFuchs installieren hilft,
 
 - fragt Geheimnisse nie im Chat ab und gibt sie nie aus: KI-Schlüssel, alle Passwörter (Konten, Scanner-Konto, NAS, Kalender, auch von PostFuchs erzeugte), den Einrichtungscode. Benutzernamen, Adressen und Namen von Freigaben sind keine Geheimnisse. Die Person trägt Geheimnisse selbst ein, in der Oberfläche oder an der Eingabeaufforderung eines Befehls, nie über eine Pipe, `-T` oder eine Datei, die der Assistent schreibt. Bittet der Assistent um Ausgaben von `docker compose logs`, dann vor dem ersten Konto ohne die Zeile mit dem Einrichtungscode;
 - lässt vor jedem Update eine Sicherung aufs NAS laufen. Ohne NAS leitet er die Kopie von Hand an. Sie liegt neben dem Ordner `postfuchs`. Er aktualisiert erst, wenn die Sicherung oder Kopie geklappt hat. [Kopie von Hand ohne NAS](betrieb.md#kopie-von-hand-ohne-nas)

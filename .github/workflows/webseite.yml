@@ -5,7 +5,7 @@ name: Webseite
 # push to main changes the site or either guide. It needs Pages switched on in
 # the repository settings with "GitHub Actions" as the source and the custom
 # domain entered there: GitHub does not read site/CNAME for this kind of
-# publication. Until then the deploy step fails without touching anything else.
+# publication. Skip deployment while Pages is disabled.
 on:
   push:
     branches: [main]
@@ -22,6 +22,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event.repository.has_pages
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

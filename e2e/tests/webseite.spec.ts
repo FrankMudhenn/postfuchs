@@ -8,20 +8,22 @@ import { expectNoHorizontalOverflow } from '../support/session'
 // browser, it may only load files from that folder: no fonts, scripts,
 // counters or pictures from other servers. Playwright's Firefox does
 // not report requests for file:// pages, so the test serves the folder under
-// an address of its own (.invalid never resolves) and sees every request.
+// a project path on a host of its own (.invalid never resolves). This also
+// checks that links work when the site is not at the server root.
 const folder = fileURLToPath(new URL('../../site/', import.meta.url))
-const origin = 'http://postfuchs-webseite.invalid'
+const site = new URL('http://postfuchs-webseite.invalid/postfuchs/')
 
 async function serveWebsite(page: Page) {
   const requests: string[] = []
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url())
     requests.push(url.href)
-    if (url.origin !== origin) return route.abort()
+    if (!url.href.startsWith(site.href)) return route.abort()
     const pathname = url.pathname.endsWith('/')
       ? `${url.pathname}index.html`
       : url.pathname
-    const file = fileURLToPath(new URL(`.${pathname}`, pathToFileURL(folder)))
+    const path = pathname.slice(site.pathname.length)
+    const file = fileURLToPath(new URL(`./${path}`, pathToFileURL(folder)))
     if (!file.startsWith(folder.endsWith(sep) ? folder : folder + sep))
       return route.abort()
     return route.fulfill({ path: file })
@@ -30,9 +32,9 @@ async function serveWebsite(page: Page) {
 }
 
 for (const { path, heading, codeLink } of [
-  { path: '/index.html', heading: /Briefpost/u, codeLink: 'Code auf GitHub' },
+  { path: 'index.html', heading: /Briefpost/u, codeLink: 'Code auf GitHub' },
   {
-    path: '/en/index.html',
+    path: 'en/index.html',
     heading: 'Finally, get on top of your letters',
     codeLink: 'Code on GitHub',
   },
@@ -44,7 +46,7 @@ for (const { path, heading, codeLink } of [
       await page.emulateMedia({ colorScheme })
       const requests = await serveWebsite(page)
 
-      await page.goto(`${origin}${path}`)
+      await page.goto(new URL(path, site).href)
       await expect(
         page.getByRole('heading', { level: 1, name: heading, exact: true }),
       ).toBeVisible()
@@ -66,12 +68,17 @@ for (const { path, heading, codeLink } of [
 
       // The page, its icon and at least the banner and eight screenshots.
       expect(requests.length).toBeGreaterThanOrEqual(10)
-      expect(requests.filter((url) => !url.startsWith(`${origin}/`))).toEqual(
-        [],
+      expect(requests.filter((url) => !url.startsWith(site.href))).toEqual([])
+      expect(requests).toContain(new URL('style.css', site).href)
+      const code = page.getByRole('link', { name: codeLink, exact: true })
+      await expect(code).toHaveAttribute(
+        'href',
+        'https://github.com/FrankMudhenn/postfuchs',
       )
-      await expect(
-        page.getByRole('link', { name: codeLink, exact: true }),
-      ).toHaveAttribute('href', 'https://github.com/FrankMudhenn/postfuchs')
+      await expect(code).toHaveCSS(
+        'color',
+        colorScheme === 'light' ? 'rgb(164, 61, 8)' : 'rgb(189, 147, 249)',
+      )
       await expectNoHorizontalOverflow(page)
     })
   }
@@ -81,10 +88,10 @@ test('Webseite wechselt von Deutsch zu Englisch und zurück', async ({
   page,
 }) => {
   await serveWebsite(page)
-  await page.goto(`${origin}/index.html`)
+  await page.goto(site.href)
 
   await page.getByRole('link', { name: 'English', exact: true }).click()
-  await expect(page).toHaveURL(/\/en\/$/u)
+  await expect(page).toHaveURL(new URL('en/', site).href)
   await expect(
     page.getByRole('heading', {
       level: 1,
@@ -94,7 +101,7 @@ test('Webseite wechselt von Deutsch zu Englisch und zurück', async ({
   ).toBeVisible()
 
   await page.getByRole('link', { name: 'Deutsch', exact: true }).click()
-  await expect(page).toHaveURL(`${origin}/`)
+  await expect(page).toHaveURL(site.href)
   await expect(
     page.getByRole('heading', { level: 1, name: /Briefpost/u }),
   ).toBeVisible()
