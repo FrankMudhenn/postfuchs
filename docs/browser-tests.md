@@ -61,12 +61,14 @@ Das alles erledigt `e2e/support/run-e2e.mjs`, das hinter `npm run test:e2e` steh
 | Server | Testdaten | Wofür |
 |---|---|---|
 | Hauptserver | alle Module aus `e2e/seed/index.mjs` | die übrigen Tests |
-| Ablage-Server | nur `basis.mjs` und `ablage.mjs` | `ablage.spec.ts` |
+| Ablage-Server | nur `basis.mjs` und `ablage.mjs` | `ablage.spec.ts` und `ablage-seiten.spec.ts` |
 | Regalstart-Server | nur `regal-start.mjs` | erstes Öffnen des Regals in `regal.spec.ts` |
 | Notiz-Server | nur `notizen.mjs` | Verlauf und Wiedervorlagen in `notizen.spec.ts` bei einer festen Uhrzeit |
 | Webseite-Server | nur `webseite.mjs` | Bildschirmfotos der Projekt-Webseite (`npm run site:shots`), bei einer festen Uhrzeit; startet nur mit `playwright.site.config.ts` |
 
-Die Ablage-Tests prüfen die Gesamtzahl aller Briefe mit einem festen Wert (4.995). Das geht nur, wenn kein anderes Paket mit eigenen Testdaten und kein anderer Test mit einem Hochladen diese Zahl verändert. Deshalb haben sie einen eigenen Server. Tests, die Briefe hinzufügen oder löschen, gehören auf den Hauptserver (wie `ablage-upload.spec.ts`), nicht in `ablage.spec.ts`. Ändert ein Paket die Testdaten in `ablage.mjs` oder `basis.mjs` oder die Zahl der Altbestand-Briefe in `altbestand.mjs` (von den 5.000 Massenbriefen abgezogen), passt es die Zahl in `ablage.spec.ts` an und schreibt im Kommentar dazu, woraus sie sich zusammensetzt.
+Der Ablage-Server startet mit **4.998 Briefen**. `basis.mjs` liefert einen Brief, `ablage.mjs` weitere 4.973 gleichartige Briefe und 24 gezielt vorbereitete Beispiele. Dazu gehören die drei Wiederholungsbriefe, einer je Ansicht. Den Altbestand lädt nur der Hauptserver.
+
+`ablage.spec.ts` und `ablage-seiten.spec.ts` prüfen die feste Gesamtzahl unabhängig von der Erzeugung der Testdaten. So fällt ein fehlender Brief auch nach dem Zurücksetzen der Filter und auf der letzten Seite auf. Tests, die Briefe hinzufügen oder löschen, laufen auf dem Hauptserver, zum Beispiel `ablage-upload.spec.ts`.
 
 Die Platzvergabe lässt pro Arbeitskopie nur einen Lauf zugleich zu. So bleiben die Ergebnisse in `e2e/.output/` vor Überschreiben geschützt.
 
