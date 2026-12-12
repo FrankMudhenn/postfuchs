@@ -63,13 +63,16 @@ function asCrossedLetter(row: OrderedCasePayment, caseId: number) {
   } satisfies CrossedLetter
 }
 
-/** The crossed reminder of a case, also when its hint was dismissed. */
+/** The crossed reminder in this currency, even when its hint was dismissed. */
 export function crossedReminderOfCase(
   tx: AnalysisTransaction,
   caseId: number,
+  currency: string,
 ): CrossedHint | null {
   return crossedReminder(
-    casePaymentsInOrder(tx, caseId).map((row) => asCrossedLetter(row, caseId)),
+    casePaymentsInOrder(tx, caseId)
+      .filter((row) => row.currency === currency)
+      .map((row) => asCrossedLetter(row, caseId)),
   )
 }
 
@@ -87,13 +90,13 @@ function crossedHintsIn(db: AnalysisTransaction): CrossedHint[] {
   // with history: a superseded reminder (not from "Altbestand", not opened)
   // that asks for more than its case paid in its currency and is dated on
   // or before the day of such a payment. The rule (crossedReminder) then
-  // decides with the whole case.
+  // considers all payments in that currency, just like refreshCase.
   // trash-guard: a paid payment counts also without its letter (#81)
   const paidCents = sql`(select sum(coalesce(paid.remainder_cents, paid.amount_cents)) from ${payments} paid where paid.case_id = ${payments.caseId} and paid.status = 'bezahlt' and paid.currency = ${payments.currency})`
   // trash-guard: the same paid payments
   const paidLater = sql`(select 1 from ${payments} paid where paid.case_id = ${payments.caseId} and paid.status = 'bezahlt' and paid.currency = ${payments.currency} and ${letterDateOf(activeDocuments)} <= ${sql.raw(settledOnSql('paid.'))})`
-  const caseIds = db
-    .selectDistinct({ caseId: payments.caseId })
+  const candidates = db
+    .selectDistinct({ caseId: payments.caseId, currency: payments.currency })
     // trash-guard: only reminders of letters not in the trash (inner join)
     .from(payments)
     .innerJoin(activeDocuments, eq(activeDocuments.id, payments.documentId))
@@ -116,21 +119,21 @@ function crossedHintsIn(db: AnalysisTransaction): CrossedHint[] {
       ),
     )
     .all()
-  return caseIds
-    .map(({ caseId }) => crossedReminderOfCase(db, caseId))
+  return candidates
+    .map(({ caseId, currency }) => crossedReminderOfCase(db, caseId, currency))
     .filter((hint): hint is CrossedHint => hint !== null)
 }
 
 /** The crossed reminder whose payment has this id, if it is one now. */
 function hintOfPayment(tx: AnalysisTransaction, paymentId: number) {
   const row = tx
-    .select({ caseId: payments.caseId })
-    // trash-guard: only the case; the rule reads it through active letters
+    .select({ caseId: payments.caseId, currency: payments.currency })
+    // trash-guard: only case and currency, the rule reads active letters
     .from(payments)
     .where(eq(payments.id, paymentId))
     .get()
   if (!row) return null
-  const hint = crossedReminderOfCase(tx, row.caseId)
+  const hint = crossedReminderOfCase(tx, row.caseId, row.currency)
   return hint?.reminder.id === paymentId ? hint : null
 }
 

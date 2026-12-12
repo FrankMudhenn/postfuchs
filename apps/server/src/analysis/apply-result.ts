@@ -739,15 +739,15 @@ export function applyAnalysisResult(
 
   // A letter with a payment the user added keeps its case (#118): the
   // analysis must not move that claim away and reopen another one.
-  // So does a letter whose settled payment this analysis reads no payment
-  // for: a misreading must not move the paid claim into another case and
-  // supersede an open claim there (#156).
+  // So does a settled payment if the reading finds no payment or a
+  // different currency. Moving it could reopen a copy of the paid claim
+  // or supersede an unrelated claim (#156).
+  const settled =
+    aiPayment !== undefined && !isAnalysisPaymentStatus(aiPayment.status)
   const ownCase =
     own('case') ||
     userPayment !== undefined ||
-    (!payable &&
-      aiPayment !== undefined &&
-      !isAnalysisPaymentStatus(aiPayment.status))
+    (settled && payable?.currency !== aiPayment.currency)
   const priorCaseId = ownCase
     ? document.caseId
     : (document.caseId ?? aiPayment?.caseId ?? null)
@@ -755,7 +755,15 @@ export function applyAnalysisResult(
   if (manual.has('invoice_number')) uncertain.delete('invoice_number')
   let caseId = assignCase(
     tx,
-    { id: document.id, origin: ownCase ? 'user' : 'ai' },
+    {
+      id: document.id,
+      origin: ownCase ? 'user' : 'ai',
+      settled,
+      // If the amount is unreadable, the stored payment stays with the letter.
+      currency: converted.paymentUnreadable
+        ? aiPayment?.currency
+        : claim?.currency,
+    },
     priorCaseId,
     sender,
     manual.has('invoice_number')

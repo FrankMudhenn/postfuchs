@@ -659,10 +659,14 @@ export function getDocument(
   const row = documentRow(sqlite, id, options)
   if (!row) return undefined
   const { paymentCaseId } = row
+  const linkedPayments = documentPayments(sqlite, id, row.caseId)
+  const ownPayment = linkedPayments.find((payment) => payment.documentId === id)
   const hint =
-    paymentCaseId === null
+    paymentCaseId === null || !ownPayment
       ? null
-      : db.transaction((tx) => crossedReminderOfCase(tx, paymentCaseId))
+      : db.transaction((tx) =>
+          crossedReminderOfCase(tx, paymentCaseId, ownPayment.currency),
+        )
   const tags = sqlite
     .prepare<[number], { id: number; name: string; origin: 'ai' | 'user' }>(
       `SELECT t.id, t.name, dt.origin FROM ${activeDocumentTag} dt
@@ -785,7 +789,7 @@ export function getDocument(
       : null,
     contracts: documentContracts(sqlite, id),
     onBehalf: onBehalfOf(sqlite, id),
-    payments: documentPayments(sqlite, id, row.caseId),
+    payments: linkedPayments,
     tasks: taskBoard(sqlite, today)
       .filter((task) => task.documentId === id)
       .sort(byDueDate)

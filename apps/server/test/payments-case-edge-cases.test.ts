@@ -342,6 +342,319 @@ describe('Mahnung mit anderem Aktenzeichen', () => {
   })
 })
 
+describe('claims in different currencies', () => {
+  it.each(['invoice', 'reminder'])(
+    'keeps both amounts open for one file number (%s first)',
+    async (firstLetter) => {
+      const t = await setup()
+      const fields = { file_number: 'AKTE-GELD', invoice_number: null }
+      const bill = invoice(fields, { amount: '100.00', reference: null })
+      const notice = reminder(fields, {
+        amount: '500.00',
+        principal_amount: null,
+        currency: 'USD',
+      })
+      const [first, second] =
+        firstLetter === 'invoice' ? [bill, notice] : [notice, bill]
+      const a = await t.analyzePayment(first)
+      const b = await t.analyzePayment(second)
+      const original = await t.payment(a.id)
+      const incoming = await t.payment(b.id)
+      expect.soft(original.status).toBe('offen')
+      expect
+        .soft(incoming)
+        .toMatchObject({ status: 'offen', caseUncertain: true })
+      expect.soft(incoming.caseId).not.toBe(original.caseId)
+      expect((await t.payments()).summary.totals).toEqual([
+        { currency: 'EUR', amountCents: 10000 },
+        { currency: 'USD', amountCents: 50000 },
+      ])
+    },
+  )
+
+  it.each([false, true])(
+    'keeps a reminder open despite a matching invoice number and payment date (trashed: %s)',
+    async (trashed) => {
+      const t = await setup()
+      const bill = await t.analyzePayment(invoice())
+      await t.settle(bill.id)
+      if (trashed) {
+        const moved = await t.send('POST', '/api/trash', {
+          ids: [bill.documentId],
+        })
+        expect(moved.statusCode).toBe(200)
+      }
+      const notice = await t.analyzePayment(
+        reminder({ letter_date: '2026-10-15' }, { currency: 'USD' }),
+      )
+      const first = await t.payment(bill.id)
+      const second = await t.payment(notice.id)
+      expect(first).toMatchObject({
+        status: 'bezahlt',
+        currency: 'EUR',
+        amountCents: 12345,
+      })
+      expect(second.caseId).not.toBe(first.caseId)
+      expect(second).toMatchObject({
+        status: 'offen',
+        caseUncertain: true,
+        paidInCase: null,
+        reopenedAfter: null,
+      })
+      expect((await t.payments()).summary.totals).toEqual([
+        { currency: 'USD', amountCents: 12845 },
+      ])
+    },
+  )
+
+  it.each([sender, null])(
+    'splits a changed currency on re-analysis (sender: %s) and joins a corrected reading again',
+    async (sender_name) => {
+      const t = await setup()
+      const bill = await t.analyzePayment(invoice())
+      const notice = await t.analyzePayment(reminder())
+      const { caseId } = await t.payment(bill.id)
+      expect(await t.payment(bill.id)).toMatchObject({ status: 'ersetzt' })
+      expect(await t.payment(notice.id)).toMatchObject({
+        caseId,
+        status: 'offen',
+      })
+      await t.reanalyze(
+        notice.documentId,
+        reminder({ sender_name }, { currency: 'USD' }),
+      )
+      const dollar = await t.payment(notice.id)
+      expect(dollar.caseId).not.toBe(caseId)
+      expect(dollar.caseUncertain).toBe(true)
+      expect((await t.payments()).summary.totals).toEqual([
+        { currency: 'EUR', amountCents: 12345 },
+        { currency: 'USD', amountCents: 12845 },
+      ])
+      await t.reanalyze(notice.documentId, reminder())
+      expect(await t.payment(notice.id)).toMatchObject({
+        caseId,
+        caseUncertain: false,
+      })
+      expect((await t.payments()).summary.totals).toEqual([
+        { currency: 'EUR', amountCents: 12845 },
+      ])
+    },
+  )
+
+  it('keeps a collection letter separate from the original invoice', async () => {
+    const t = await setup()
+    const bill = await t.analyzePayment(invoice())
+    const collection = await t.analyzePayment(
+      invoice(
+        {
+          sender_name: 'Erfundenes Inkasso Kontor GmbH',
+          sender_kind: 'inkasso_anwalt',
+          creditor_name: sender,
+          letter_date: '2026-10-29',
+        },
+        { currency: 'USD' },
+      ),
+    )
+    const original = await t.payment(bill.id)
+    const incoming = await t.payment(collection.id)
+    expect(original).toMatchObject({ status: 'offen', currency: 'EUR' })
+    expect(incoming).toMatchObject({
+      status: 'offen',
+      currency: 'USD',
+      caseUncertain: true,
+    })
+    expect(incoming.caseId).not.toBe(original.caseId)
+  })
+
+  it.each(['RE-A', invoiceNumber])(
+    'keeps the paid claim and its copy together when a new reading gives a different currency (%s)',
+    async (number) => {
+      const t = await setup()
+      const original = await t.analyzePayment(
+        invoice({ invoice_number: 'RE-A' }),
+      )
+      const paid = await t.analyzePayment(invoice({ invoice_number: 'RE-A' }))
+      await t.settle(paid.id)
+      const { caseId } = await t.payment(paid.id)
+      const bill = await t.analyzePayment(invoice({}, { currency: 'USD' }))
+      await t.reanalyze(
+        paid.documentId,
+        invoice({ invoice_number: number }, { currency: 'USD' }),
+      )
+      expect(await t.payment(paid.id)).toMatchObject({
+        caseId,
+        status: 'bezahlt',
+        currency: 'EUR',
+        amountCents: 12345,
+      })
+      expect(await t.payment(original.id)).toMatchObject({
+        caseId,
+        status: 'ersetzt',
+      })
+      expect(await t.payment(bill.id)).toMatchObject({
+        status: 'offen',
+        amountCents: 12345,
+        currency: 'USD',
+      })
+      expect((await t.payments()).summary.totals).toEqual([
+        { currency: 'USD', amountCents: 12345 },
+      ])
+    },
+  )
+
+  it('keeps an unreadable payment apart from a new reference in another currency', async () => {
+    const t = await setup()
+    const bill = await t.analyzePayment(invoice())
+    const notice = await t.analyzePayment(
+      reminder({ invoice_number: 'RE-B' }, { currency: 'USD' }),
+    )
+    await t.reanalyze(notice.documentId, reminder({}, { amount: 'unreadable' }))
+    const first = await t.payment(bill.id)
+    const second = await t.payment(notice.id)
+    expect(second.caseId).not.toBe(first.caseId)
+    expect(second).toMatchObject({
+      status: 'offen',
+      amountCents: 12845,
+      currency: 'USD',
+    })
+    expect(first.status).toBe('offen')
+  })
+
+  it.each([
+    { paid: 'EUR', open: 'USD', amountCents: 12845 },
+    { paid: 'USD', open: 'EUR', amountCents: 12345 },
+  ])(
+    'keeps a manual assignment and the $open claim open after settling the $paid claim',
+    async ({ paid, open, amountCents }) => {
+      const t = await setup()
+      const bill = await t.analyzePayment(invoice())
+      const { caseId } = await t.payment(bill.id)
+      const reading = reminder(
+        { letter_date: '2026-10-15' },
+        { currency: 'USD' },
+      )
+      const notice = await t.analyzePayment(reading)
+      const assigned = await t.send(
+        'PUT',
+        `/api/documents/${notice.documentId}/case`,
+        { caseId },
+      )
+      expect(assigned.statusCode).toBe(200)
+      expect((await t.payments()).summary.totals).toEqual([
+        { currency: 'EUR', amountCents: 12345 },
+        { currency: 'USD', amountCents: 12845 },
+      ])
+      const [settled, remaining] =
+        paid === 'EUR' ? [bill, notice] : [notice, bill]
+      await t.settle(settled.id)
+      await t.reanalyze(notice.documentId, reading)
+      await t.reanalyze(bill.documentId, invoice())
+      expect((await t.detail(notice.documentId)).case).toMatchObject({
+        id: caseId,
+        status: 'offen',
+        documentCount: 2,
+      })
+      expect(await t.payment(settled.id)).toMatchObject({
+        caseId,
+        status: 'bezahlt',
+        currency: paid,
+      })
+      expect(await t.payment(remaining.id)).toMatchObject({
+        caseId,
+        status: 'offen',
+        currency: open,
+        paidInCase: null,
+        reopenedAfter: null,
+      })
+      expect((await t.payments()).summary.totals).toEqual([
+        { currency: open, amountCents },
+      ])
+
+      // Re-scanning either paid letter must not open another claim.
+      const duplicate = paid === 'EUR' ? invoice() : reading
+      const copy = await t.analyzePayment(duplicate)
+      expect(await t.payment(copy.id)).toMatchObject({
+        caseId,
+        status: 'ersetzt',
+        currency: paid,
+        amountCents: paid === 'EUR' ? 12345 : 12845,
+      })
+      await t.reanalyze(copy.documentId, duplicate)
+      expect(await t.payment(copy.id)).toMatchObject({
+        caseId,
+        status: 'ersetzt',
+      })
+      await t.reanalyze(bill.documentId, invoice())
+      expect((await t.payment(bill.id)).caseId).toBe(caseId)
+      expect((await t.payment(settled.id)).status).toBe('bezahlt')
+      expect((await t.payment(remaining.id)).status).toBe('offen')
+      expect((await t.payments()).summary.totals).toEqual([
+        { currency: open, amountCents },
+      ])
+    },
+  )
+
+  it('compares the currency of the matching invoice in a mixed case', async () => {
+    const t = await setup()
+    const euro = await t.analyzePayment(invoice({ invoice_number: 'RE-A' }))
+    const { caseId } = await t.payment(euro.id)
+    const dollars = await t.analyzePayment(
+      invoice(
+        { invoice_number: 'RE-B' },
+        { amount: '500.00', currency: 'USD' },
+      ),
+    )
+    const assigned = await t.send(
+      'PUT',
+      `/api/documents/${dollars.documentId}/case`,
+      { caseId },
+    )
+    expect(assigned.statusCode).toBe(200)
+    const notice = await t.analyzePayment(
+      reminder(
+        { invoice_number: 'RE-B' },
+        { amount: '510.00', principal_amount: '500.00' },
+      ),
+    )
+    expect(await t.payment(notice.id)).toMatchObject({
+      status: 'offen',
+      caseUncertain: true,
+    })
+    expect((await t.payment(euro.id)).status).toBe('offen')
+    expect((await t.payments()).summary.totals).toEqual([
+      { currency: 'EUR', amountCents: 63345 },
+      { currency: 'USD', amountCents: 50000 },
+    ])
+  })
+
+  it('still matches copies and confirms only the remainder in the matching currency', async () => {
+    const t = await setup()
+    const original = await t.analyzePayment(invoice())
+    const copy = await t.analyzePayment(invoice())
+    const dollars = await t.analyzePayment(invoice({}, { currency: 'USD' }))
+    const { caseId } = await t.payment(original.id)
+    expect(await t.payment(original.id)).toMatchObject({ status: 'ersetzt' })
+    expect(await t.payment(copy.id)).toMatchObject({ caseId, status: 'offen' })
+    await t.settle(copy.id)
+    const notice = await t.analyzePayment(reminder())
+    expect(await t.payment(notice.id)).toMatchObject({
+      caseId,
+      status: 'offen',
+      caseUncertain: false,
+      paidInCase: { suggestedRemainderCents: 500 },
+    })
+    await t.confirmRemainder(notice.id)
+    expect(await t.payment(dollars.id)).toMatchObject({
+      status: 'offen',
+      amountCents: 12345,
+    })
+    expect((await t.payments()).summary.totals).toEqual([
+      { currency: 'EUR', amountCents: 500 },
+      { currency: 'USD', amountCents: 12345 },
+    ])
+  })
+})
+
 describe('Mahnung in einem bezahlten Vorgang liest ein anderes Aktenzeichen', () => {
   it('öffnet die Mahnung in einem eigenen, unsicheren Vorgang', async () => {
     const t = await setup()
