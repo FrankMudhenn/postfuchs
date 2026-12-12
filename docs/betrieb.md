@@ -140,7 +140,7 @@ docker inspect --format '{{range .Mounts}}{{println .Source "->" .Destination}}{
 
 Bei `/data/scan-altbestand` (Altbestand) und `/data/sicherung` (Sicherungsordner) muss links der Ordner stehen, den du meinst. Auch die anderen vier Zeilen müssen deine gewohnten Ordner nennen.
 
-Die Zeile `COMPOSE_FILE` wirkt von jetzt an bei jedem `docker compose`-Befehl in diesem Ordner, auch beim Update und beim Wiederherstellen. Fehlt dann einer der eingeschalteten Ordner, verweigert Docker den Befehl. Die Dateien `compose.altbestand.yml` und `compose.sicherung.yml` änderst du nicht. Zum Ausschalten entfernst du die Zeile und führst `docker compose up -d` aus.
+Die Zeile `COMPOSE_FILE` wirkt von jetzt an bei jedem `docker compose`-Befehl in diesem Ordner, auch beim Update und beim Wiederherstellen. Fehlt dann einer der eingeschalteten Ordner, verweigert Docker den Befehl. Die Dateien `compose.altbestand.yml` und `compose.sicherung.yml` änderst du nicht. Zum Ausschalten eines Ordners entfernst du nur den zugehörigen Dateinamen samt Doppelpunkt aus der Zeile. Behalte alle übrigen Dateien, auch `compose.image.yml`, wenn du das fertige Abbild verwendest. Bleibt allein `docker-compose.yml` übrig, kannst du die Zeile löschen. Führe anschließend `docker compose up -d` aus.
 
 ### 4. Starten
 

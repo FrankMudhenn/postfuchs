@@ -13,12 +13,14 @@
    ```
 
 3. Vergleiche die ganze Zeile für `ghcr.io/frankmudhenn/postfuchs` mit der Angabe in der Freigabe. Fehlt sie oder weicht eine Stelle ab, brich ab. Die Zahl nach `sha256:` heißt Digest. Die lokale Image-ID ist ein anderer Wert. [GitHub erklärt den Bezug über den Digest](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#pull-by-digest).
-4. Trage in deiner lokalen Datei `.env` die folgenden beiden Zeilen ein. Ersetze den Platzhalter durch alle 64 Zeichen des geprüften Digests. Hast du schon eine Zeile `COMPOSE_FILE`, ergänze darin `compose.image.yml` direkt nach `docker-compose.yml` und behalte weitere Dateien, etwa für den Altbestand. Auf Linux trennt ein Doppelpunkt die Dateinamen.
+4. Trage den geprüften Digest mit allen 64 Zeichen in deiner lokalen Datei `.env` ein. Im einfachsten Fall brauchst du diese beiden Zeilen.
 
    ```text
    COMPOSE_FILE=docker-compose.yml:compose.image.yml
    POSTFUCHS_IMAGE=ghcr.io/frankmudhenn/postfuchs@sha256:<Digest aus der Freigabe>
    ```
+
+   **Bei einer bestehenden Installation** behalte alle bisherigen Compose-Dateien. Fehlt die Zeile `COMPOSE_FILE`, prüfe vor dem Eintragen mit `ls *override*`, ob Compose bisher automatisch eine eigene Datei wie `docker-compose.override.yml` verwendet hat. Hänge ihren Namen mit einem Doppelpunkt an die gezeigte Zeile an. Sonst können sich deine Datenordner oder die freigegebenen Ports ändern. Gibt es die Zeile schon, füge nur `compose.image.yml` direkt hinter `docker-compose.yml` ein. Ist sie bereits enthalten, ändere nur `POSTFUCHS_IMAGE`.
 
 5. Starte PostFuchs mit dem festgelegten Abbild. Die [Zusatzdatei](../compose.image.yml) entfernt die Bauanweisung aus der Compose-Konfiguration. Falls Compose den Eintrag `!reset` ablehnt, aktualisiere das Compose-Plugin.
 
@@ -46,6 +48,6 @@ Der Prüflauf `docker` baut den Quellstand und prüft Hilfsprogramme, Lizenztext
 ### Vor der Veröffentlichung
 
 - Prüfe den endgültigen Quellstand und die drei Pflichtprüfungen. Kontrolliere die Nummer noch einmal. Das Ergebnis des Prüflaufs liegt 14 Tage als `abbild-…` in GitHub Actions. Es enthält die lokale Image-ID und Architektur, die npm-Übersicht, die Debian-Pakete samt Quellpaketen und die Pfade der Copyright-Dateien. Gleiche die Angaben am tatsächlich zu verteilenden Abbild mit der [Lizenzübersicht](lizenzen.md) ab. Kläre offene Fragen zu Lizenztexten und zugehörigen Quellen vor der Weitergabe.
-- Halte den vollständigen Quellstand einschließlich Bauanleitung und Lockfile zur selben Version bereit. Ein neuer Bau kann durch Änderungen an Basisabbild und Systempaketen abweichen. Verwende für die spätere Veröffentlichung genau das geprüfte Abbild und archiviere dessen Inventar.
+- Halte den vollständigen Quellstand einschließlich Bauanleitung und Lockfile zur selben Version bereit. Der reguläre Prüflauf bewahrt nur das Inventar auf. Ein neuer Bau kann durch Änderungen an Basisabbild und Systempaketen abweichen. Prüfe deshalb bei der späteren Freigabe das dafür gebaute Abbild mit `scripts/check-image.sh`, archiviere sein Inventar und veröffentliche genau dieses Abbild.
 - Plane den Git-Tag, die Liste der Änderungen und das Abbild unter `ghcr.io/frankmudhenn/postfuchs` mit der festen Versionsnummer gemeinsam. Der reguläre Prüflauf hat keine Schreibrechte für die Registry und veröffentlicht nichts.
 - Nach gesonderter Freigabe prüfe den öffentlichen Abruf ohne Anmeldung und den Digest der übertragenen Fassung. Gib in der Veröffentlichung Version, Architektur, vollständige Referenz mit `@sha256:`, Quellstand und Updatehinweise an. Prüfe den Abruf auf einem leeren Rechner. Setze für die weitere Entwicklung die nächste Nummer mit `-dev.0`.

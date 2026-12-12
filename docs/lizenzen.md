@@ -35,13 +35,14 @@ Quelle: Paketangaben der Distribution, Stand 2026-11-28. Nicht jedes Programm is
 | Leptonica | BSD-2-Clause-ähnlich (Leptonica-Lizenz) |
 | Ghostscript | AGPL-3.0-or-later |
 | Poppler-Werkzeuge (pdftoppm) | GPL-2.0-only oder GPL-3.0-only |
+| [smbclient für Sicherungen](https://packages.debian.org/trixie/smbclient) | Lizenzhinweise des Samba-Pakets unter `/usr/share/doc/smbclient/copyright` |
 | qpdf | Apache-2.0 |
 | pikepdf | MPL-2.0 |
 | img2pdf | LGPL-3.0-or-later |
 | Pillow | MIT-CMU (HPND) |
 | pdfminer.six | MIT |
-| unpaper | GPL-2.0-only |
-| pngquant | GPL-3.0-or-later |
+| unpaper (optional) | GPL-2.0-only |
+| pngquant (optional) | GPL-3.0-or-later |
 | Python | PSF-2.0 |
 | tzdata | gemeinfrei |
 | Debian-Basis | gemischt |
