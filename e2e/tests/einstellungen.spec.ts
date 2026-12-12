@@ -5,11 +5,10 @@ import { fakeStatusNotices } from '../support/fake-status-notices'
 import { expect, test } from '../support/fixtures'
 import { expectNoHorizontalOverflow, signIn } from '../support/session'
 
-// All views share one test server, and other tests read whether analysis is
-// set up. So only the firefox view (the one the CI runs) changes the real
-// settings, and only the OpenAI key (the active provider stays Anthropic
-// without a key). The other steps run against a stand-in for the settings API
-// in every view.
+// A local run shares one test server across views, and other tests read
+// whether analysis is set up. Only Firefox changes the real settings, and
+// only the OpenAI key (the active provider stays Anthropic without a key).
+// The other steps run against a stand-in for the settings API in every view.
 
 function keySection(page: Page, provider: string) {
   return page.locator('section').filter({
@@ -66,7 +65,6 @@ test('KI-Einstellungen: Hinweis „Schlüssel fehlt“, Anbieter wählen, Schlü
 }, testInfo) => {
   await signIn(page, testAccounts.einstellungen)
 
-  // Once per run, in the view the CI checks.
   if (testInfo.project.name === 'firefox') {
     const firstKey = 'sk-proj-e2e-erfunden-Ahorn5Birke2-M3N4'
     const secondKey = 'sk-proj-e2e-erfunden-Eiche8Linde1-P6Q7'

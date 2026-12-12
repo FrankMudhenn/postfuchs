@@ -1,18 +1,28 @@
 # Browser-Tests (Playwright)
 
-Stand: 2026-11-29.
+Stand: 2026-12-12.
 
 PostFuchs hat automatische Tests, die die Oberfläche in echten Browsern bedienen. Sie fangen ab, wenn etwas kaputtgeht, das schon einmal funktioniert hat (Regressionstests).
 
-## Befehl
+## Prüfung in GitHub Actions
 
-Einmalig auf einem neuen Rechner (lädt die passenden Browser, rund 300 MB):
+Bei jedem Pull Request und jedem Push auf `main` prüft GitHub Actions Chromium, Firefox und die Handy-Ansicht parallel. Für jede Ansicht führt ein eigener GitHub-Runner mit `npm run test:e2e -- --project=<Ansicht>` alle zugehörigen Tests aus. Scheitert ein Lauf, laufen die anderen weiter. Der Pflichtcheck `e2e` wird nur grün, wenn alle drei Läufe erfolgreich sind. Fehlt ein Lauf oder wird er übersprungen oder abgebrochen, schlägt die Prüfung fehl.
+
+So prüft die CI auch die schmale Navigation und die Regel gegen schwebende Leisten am Handy sowie den Inhalt der Zwischenablage in Chromium. Manche Tests laufen nur in Firefox, etwa die Prüfung des App-Manifests und die Änderung der Sicherungseinstellungen auf dem Testserver.
+
+Die Berichte findest du beim jeweiligen Workflow-Lauf als `playwright-ergebnisse-<Ansicht>-<Versuch>`, zum Beispiel `playwright-ergebnisse-mobile-1`. GitHub bewahrt sie 14 Tage lang auf. Auch wenn ein Test erst bei der Wiederholung bestanden hat, kannst du den ersten Versuch im Bericht nachsehen.
+
+## Ergänzende lokale Läufe
+
+Die Browser-Tests haben einen eigenen Befehl außerhalb von `npm run check`. Lokal kannst du neue Tests ausprobieren oder Fehler untersuchen. Vor einem Pull Request und nach einem Merge ist kein zusätzlicher lokaler Durchlauf nötig. Für eine einzelne Datei in der Handy-Ansicht genügt `npm run test:e2e -- e2e/tests/navigation.spec.ts --project=mobile`.
+
+Auf einem neuen Rechner lädst du einmal die passenden Browser herunter (rund 300 MB).
 
 ```sh
 npx playwright install chromium firefox
 ```
 
-Danach jedes Mal:
+Mit dem folgenden Befehl prüfst du alle drei Ansichten.
 
 ```sh
 npm run test:e2e
@@ -30,9 +40,7 @@ Safari/WebKit ist bewusst nicht dabei: Die Handy-Ansicht wird unter Android gepr
 
 Die Browser-Tests laufen standardmäßig auf Deutsch (`locale: 'de-DE'` in `playwright.config.ts`), und `e2e/tests/sprache.spec.ts` prüft die wichtigsten Wege auf Englisch.
 
-Die Browser laufen immer ohne Fenster. Die Testumgebung liegt während des Laufs in `e2e/.run/`, temporäre Browserdateien in `e2e/.tmp/<Nummer>`; beides wird danach gelöscht, Reste abgebrochener Läufe beim nächsten Start. Die Zwischenspeicher `e2e/.tmp/transform-cache` (Playwright) und `e2e/.tmp/node-compile-cache` (Node) liegen außerhalb des jeweiligen Lauf-Ordners und bleiben für den nächsten Start erhalten. Deshalb immer über `npm run test:e2e` starten, nicht direkt mit `npx playwright test`: Sonst landet dieser Zwischenspeicher in `/tmp`. Ergebnisse von fehlgeschlagenen Tests (Bildschirmfoto, Ablaufprotokoll, Bericht) landen in `e2e/.output/`; den Bericht öffnet `npx playwright show-report e2e/.output/report`. In der CI stehen sie nach jedem Lauf als Download `playwright-ergebnisse` bereit.
-
-Die Browser-Tests gehören nicht zu `npm run check`, sie sind langsamer und haben deshalb ihren eigenen Befehl. In der CI laufen sie als eigener Job `e2e`, und zwar nur in Firefox (`npm run test:e2e -- --project=firefox`): Alle drei Ansichten in einem Job brauchten 15 bis 20 Minuten je PR. Chromium und die Handy-Ansicht werden nur lokal geprüft; `npm run test:e2e` ohne Angabe läuft weiter in allen drei Ansichten, nur diese beiden mit `npm run test:e2e -- --project=chromium --project=mobile`. Was nur einmal je Lauf geprüft wird (KI-Schlüssel in `einstellungen.spec.ts`, App-Manifest in `pwa.spec.ts`, Sicherung in `speicher.spec.ts`), läuft deshalb in Firefox. Nur lokal geprüft werden dagegen die Tests, die es nur in der Handy-Ansicht gibt (etwa die schmale Navigation und die Regel gegen schwebende Leisten), und der Inhalt der Zwischenablage in `zahlungen.spec.ts`, den Playwright nur in Chromium lesen kann. Deshalb gilt: Vor jedem PR läuft lokal `npm run test:e2e` über alle drei Ansichten, nach der letzten Änderung noch einmal; die CI prüft nur Firefox. Nach jedem Merge laufen alle drei Ansichten auf `main` noch einmal lokal.
+Die Browser laufen immer ohne Fenster. Die Testumgebung liegt während des Laufs in `e2e/.run/`, temporäre Browserdateien in `e2e/.tmp/<Nummer>`; beides wird danach gelöscht, Reste abgebrochener Läufe beim nächsten Start. Die Zwischenspeicher `e2e/.tmp/transform-cache` (Playwright) und `e2e/.tmp/node-compile-cache` (Node) liegen außerhalb des jeweiligen Lauf-Ordners und bleiben für den nächsten Start erhalten. Deshalb immer über `npm run test:e2e` starten, nicht direkt mit `npx playwright test`: Sonst landet dieser Zwischenspeicher in `/tmp`. Ergebnisse von fehlgeschlagenen Tests (Bildschirmfoto, Ablaufprotokoll, Bericht) landen in `e2e/.output/`; den Bericht öffnet `npx playwright show-report e2e/.output/report`.
 
 ## Mehrere Arbeitskopien auf einem Rechner
 

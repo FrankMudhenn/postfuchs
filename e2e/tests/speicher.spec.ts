@@ -316,7 +316,6 @@ test.describe('backup settings', () => {
   // They change the one backup of the shared test server.
   test.describe.configure({ mode: 'serial' })
   test.skip(
-    // Once per run, in Firefox as in the CI.
     ({ browserName }) => browserName !== 'firefox',
     'Die Sicherung gibt es auf dem Testserver nur einmal.',
   )
