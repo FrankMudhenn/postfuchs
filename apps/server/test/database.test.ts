@@ -1,39 +1,25 @@
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import Database from 'better-sqlite3'
 import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { expect, it, onTestFinished } from 'vitest'
-import migrationJournal from '../drizzle/meta/_journal.json' with { type: 'json' }
 import { loadConfig } from '../src/config.js'
 import { isDatabaseCurrent, openDatabase } from '../src/database.js'
 import { documents, payments, userAccounts } from '../src/db/schema.js'
 import { tempEnvironment } from './fixtures.js'
+import { stageMigrations } from './stage-migrations.js'
 
 it('preserves existing account and payment references when upgrading to soft deletion', () => {
   const { dataDir } = loadConfig(tempEnvironment())
   const dbPath = join(dataDir, 'postfuchs.sqlite')
-  const migrationsFolder = join(dataDir, 'old-migrations')
-  const entries = migrationJournal.entries.slice(0, 4) // everything before the login migration
-  mkdirSync(join(migrationsFolder, 'meta'), { recursive: true })
-  writeFileSync(
-    join(migrationsFolder, 'meta', '_journal.json'),
-    JSON.stringify({ ...migrationJournal, entries }),
+  // Everything before the login migration.
+  const migrationsFolder = stageMigrations(
+    dataDir,
+    4,
+    '0003_document_processing_error',
   )
-  for (const { tag } of entries) {
-    copyFileSync(
-      new URL(`../drizzle/${tag}.sql`, import.meta.url),
-      join(migrationsFolder, `${tag}.sql`),
-    )
-  }
 
   const old = new Database(dbPath)
   try {
@@ -172,18 +158,11 @@ it('never marks private documents for AI analysis', () => {
 
 it('preserves already paid claims when upgrading an existing database', () => {
   const { dataDir } = loadConfig(tempEnvironment())
-  const source = fileURLToPath(new URL('../drizzle/', import.meta.url))
-  const staged = join(dataDir, 'legacy-migrations')
-  mkdirSync(join(staged, 'meta'), { recursive: true })
-  const journal = JSON.parse(
-    readFileSync(join(source, 'meta', '_journal.json'), 'utf8'),
-  ) as {
-    entries: { tag: string; idx: number }[]
-  }
-  journal.entries = journal.entries.filter(({ idx }) => idx <= 2)
-  for (const { tag } of journal.entries)
-    copyFileSync(join(source, `${tag}.sql`), join(staged, `${tag}.sql`))
-  writeFileSync(join(staged, 'meta', '_journal.json'), JSON.stringify(journal))
+  const staged = stageMigrations(
+    dataDir,
+    3,
+    '0002_private_documents_never_analyzed',
+  )
 
   const legacy = new Database(join(dataDir, 'postfuchs.sqlite'))
   try {

@@ -1,45 +1,22 @@
-import {
-  copyFileSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { expect, it, onTestFinished } from 'vitest'
-import migrationJournal from '../drizzle/meta/_journal.json' with { type: 'json' }
 import { buildApp } from '../src/app.js'
 import { hashPassword } from '../src/auth/passwords.js'
 import { loadConfig } from '../src/config.js'
 import { migrateDatabase } from '../src/database.js'
 import { apiClient } from './api-client.js'
 import { tempEnvironment } from './fixtures.js'
+import { stageMigrations } from './stage-migrations.js'
 import { taskApi } from './tasks-fixture.js'
-
-function stageOldMigrations(dataDir: string) {
-  const folder = join(dataDir, 'migrations-before-tasks')
-  const entries = migrationJournal.entries.slice(0, 19)
-  expect(entries.at(-1)?.tag).toBe('0018_notes')
-  mkdirSync(join(folder, 'meta'), { recursive: true })
-  writeFileSync(
-    join(folder, 'meta', '_journal.json'),
-    JSON.stringify({ ...migrationJournal, entries }),
-  )
-  for (const { tag } of entries)
-    copyFileSync(
-      new URL(`../drizzle/${tag}.sql`, import.meta.url),
-      join(folder, `${tag}.sql`),
-    )
-  return folder
-}
 
 function oldDatabase(passwordHash = 'synthetic-placeholder') {
   const config = loadConfig(tempEnvironment())
-  const folder = stageOldMigrations(config.dataDir)
+  const folder = stageMigrations(config.dataDir, 19, '0018_notes')
   const sqlite = new Database(join(config.dataDir, 'postfuchs.sqlite'))
   onTestFinished(() => {
     sqlite.close()

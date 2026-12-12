@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { copyFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { eq } from 'drizzle-orm'
@@ -9,15 +9,16 @@ import { expect, it, onTestFinished, vi } from 'vitest'
 import { buildApp, isPageNavigation } from '../src/app.js'
 import { loadConfig } from '../src/config.js'
 import { migrateDatabase, openDatabase } from '../src/database.js'
-import migrationJournal from '../drizzle/meta/_journal.json' with { type: 'json' }
 import { documents } from '../src/db/schema.js'
 import type { PdfTools } from '../src/ingestion/tools.js'
 import { fakeAnthropic, message } from './fake-anthropic.js'
 import { letters } from './letters/letters.js'
 import { createTextPdf } from './letters/pdf.js'
 import { apiClient } from './api-client.js'
+import { expectedMigrations } from './expected-migrations.js'
 import { tempEnvironment } from './fixtures.js'
 import { fakeJpeg } from './photo-fixtures.js'
+import { stageMigrations } from './stage-migrations.js'
 
 it('reports the migrated database and key configuration without exposing private data', async () => {
   const environment = tempEnvironment()
@@ -45,7 +46,11 @@ it('reports the migrated database and key configuration without exposing private
     // Fixed value from the root package.json; a version bump updates this test.
     version: '0.1.0',
     sourceUrl: 'https://github.com/FrankMudhenn/postfuchs',
-    database: { ok: true, migrationsApplied: 49, fts5: true },
+    database: {
+      ok: true,
+      migrationsApplied: expectedMigrations.count,
+      fts5: true,
+    },
     analysisConfigured: true,
     // Ingestion is switched off in this test.
     ingestionWorking: false,
@@ -188,19 +193,7 @@ it('sends a recognized legacy PDF exactly once when retry is clicked after migra
     ...tempEnvironment(),
     ANTHROPIC_API_KEY: 'test-key-not-real',
   })
-  const migrations = join(config.dataDir, 'migrations-through-0032')
-  mkdirSync(join(migrations, 'meta'), { recursive: true })
-  const entries = migrationJournal.entries.slice(0, 33)
-  expect(entries.at(-1)?.tag).toBe('0032_page_limit')
-  writeFileSync(
-    join(migrations, 'meta', '_journal.json'),
-    JSON.stringify({ ...migrationJournal, entries }),
-  )
-  for (const { tag } of entries)
-    copyFileSync(
-      new URL(`../drizzle/${tag}.sql`, import.meta.url),
-      join(migrations, `${tag}.sql`),
-    )
+  const migrations = stageMigrations(config.dataDir, 33, '0032_page_limit')
 
   const pdf = createTextPdf(letters.info.lines)
   const sha256 = createHash('sha256').update(pdf).digest('hex')
