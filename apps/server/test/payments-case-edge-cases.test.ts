@@ -571,12 +571,18 @@ describe('claims in different currencies', () => {
       ])
 
       // Re-scanning either paid letter must not open another claim.
-      const copy = await t.analyzePayment(paid === 'EUR' ? invoice() : reading)
+      const duplicate = paid === 'EUR' ? invoice() : reading
+      const copy = await t.analyzePayment(duplicate)
       expect(await t.payment(copy.id)).toMatchObject({
         caseId,
         status: 'ersetzt',
         currency: paid,
         amountCents: paid === 'EUR' ? 12345 : 12845,
+      })
+      await t.reanalyze(copy.documentId, duplicate)
+      expect(await t.payment(copy.id)).toMatchObject({
+        caseId,
+        status: 'ersetzt',
       })
       expect((await t.payment(settled.id)).status).toBe('bezahlt')
       expect((await t.payment(remaining.id)).status).toBe('offen')

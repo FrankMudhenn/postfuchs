@@ -693,12 +693,13 @@ function otherCurrencyCases(
         inArray(payments.caseId, caseIds),
         or(isNull(payments.documentId), ne(payments.documentId, document.id)),
         or(isNotNull(activeDocuments.id), eq(payments.status, 'bezahlt')),
-        // A letter assigned here by hand must not push the original out
-        // of its case on re-analysis.
+        // A manual assignment in another currency must not push the original
+        // out on re-analysis. One in the same currency still counts.
         previousCaseId === null
           ? undefined
           : or(
               ne(payments.caseId, previousCaseId),
+              eq(payments.currency, document.currency),
               sql`'case' NOT IN (SELECT value FROM json_each(${activeDocuments.userFields}))`,
             ),
       ),
