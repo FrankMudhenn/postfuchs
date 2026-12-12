@@ -84,6 +84,8 @@ export const germanErrorMessages: Record<ApiErrorCode, string> = {
   'case-not-found': 'Der Vorgang wurde nicht gefunden.',
   'contract-not-found': 'Der Vertrag wurde nicht gefunden.',
   'folder-not-found': 'Der Ordner wurde nicht gefunden.',
+  'tag-unavailable':
+    'Dieses Schlagwort ist nicht mehr verfügbar. Wähle die Zuordnung erneut.',
   'payment-not-found': 'Die Zahlung wurde nicht gefunden.',
   'pdf-too-large':
     'Die Datei ist zu groß. Erlaubt sind höchstens {{maxMb}} MB.',

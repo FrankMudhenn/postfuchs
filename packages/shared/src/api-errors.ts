@@ -83,6 +83,7 @@ export const apiErrorCodes = [
   'case-not-found',
   'contract-not-found',
   'folder-not-found',
+  'tag-unavailable',
   'payment-not-found',
   'pdf-too-large',
   'photos-too-large',

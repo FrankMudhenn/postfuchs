@@ -1077,6 +1077,120 @@ describe('corrections', () => {
     ).toBe(400)
   })
 
+  it('assigns visible tags of any stored length by ID and limits new names', async () => {
+    const { send, insert } = await start()
+    const first = 'A'.repeat(101)
+    const second = 'B'.repeat(200)
+    const third = 'C'.repeat(350)
+    insert({ tags: [first, second, third] })
+    const id = insert()
+    const path = `/api/documents/${id}/tags`
+    for (const tagId of [1, 2, 3])
+      expect(
+        (await send('POST', path, { payload: { tagId } })).statusCode,
+      ).toBe(200)
+    for (const payload of [
+      { name: first },
+      { newName: first },
+      { newName: 'D'.repeat(101) },
+    ])
+      expect((await send('POST', path, { payload })).statusCode).toBe(400)
+
+    const added = await send('POST', path, {
+      payload: { newName: 'D'.repeat(100) },
+    })
+    expect(added.statusCode).toBe(200)
+    expect(added.json()).toMatchObject({
+      tags: [
+        { id: 1, name: first, origin: 'user' },
+        { id: 2, name: second, origin: 'user' },
+        { id: 3, name: third, origin: 'user' },
+        { id: 4, name: 'D'.repeat(100), origin: 'user' },
+      ],
+      folders: [],
+      userFields: ['tags'],
+    })
+  })
+
+  it('uses the selected tag even with older namesakes and allows unused tags', async () => {
+    const { send, sqlite, insert } = await start()
+    const id = insert()
+    sqlite.exec(`
+      INSERT INTO tag (id, name, shelf_position) VALUES
+        (1, 'HAUS', 1), (2, 'haus', NULL), (3, 'Haus', NULL);
+    `)
+    const added = await send('POST', `/api/documents/${id}/tags`, {
+      payload: { tagId: 3 },
+    })
+    expect(added.statusCode).toBe(200)
+    expect(added.json()).toMatchObject({
+      folders: [],
+      tags: [{ id: 3, name: 'Haus', origin: 'user' }],
+    })
+  })
+
+  it('rejects stale choices and a new name taken by a folder without changing the letter', async () => {
+    const { send, sqlite, insert } = await start()
+    const privateId = insert({ source: 'privat', tags: ['Haus'] })
+    const trashed = insert({ tags: ['Alt'] })
+    const target = insert()
+    sqlite.exec("INSERT INTO tag (id, name) VALUES (3, 'Wasser')")
+    const before = await send('GET', '/api/documents/filters')
+    expect(before.json()).toMatchObject({
+      tags: [
+        { id: 2, name: 'Alt' },
+        { id: 1, name: 'Haus' },
+        { id: 3, name: 'Wasser' },
+      ],
+    })
+    const folder = await send('POST', '/api/folders', {
+      payload: { name: 'Haus', color: 'blau', aiFiling: false },
+    })
+    expect(folder.statusCode).toBe(201)
+    sqlite
+      .prepare(
+        'UPDATE document SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?',
+      )
+      .run(trashed)
+    sqlite.exec(
+      "DELETE FROM tag WHERE id = 3; INSERT INTO tag (id, name) VALUES (4, 'Wasser')",
+    )
+    for (const payload of [
+      { tagId: 1 },
+      { tagId: 2 },
+      { tagId: 3 },
+      { newName: 'haus' },
+    ]) {
+      const response = await send('POST', `/api/documents/${target}/tags`, {
+        payload,
+      })
+      expect(response.statusCode).toBe(409)
+      expect(response.json()).toMatchObject({ code: 'tag-unavailable' })
+    }
+    expect(
+      (await send('GET', `/api/documents/${target}`)).json(),
+    ).toMatchObject({
+      tags: [],
+      folders: [],
+      userFields: [],
+    })
+    expect(
+      (await send('GET', `/api/documents/${privateId}`)).json(),
+    ).toMatchObject({
+      tags: [{ id: 1, name: 'Haus', origin: 'ai' }],
+      folders: [],
+    })
+    const removed = await send('DELETE', `/api/documents/${privateId}/tags/1`)
+    expect(removed.json()).toMatchObject({ tags: [], folders: [] })
+    const legacy = await send('POST', `/api/documents/${target}/tags`, {
+      payload: { name: 'haus' },
+    })
+    expect(legacy.json()).toMatchObject({
+      tags: [],
+      folders: [{ id: 1, name: 'Haus', filedBy: 'user' }],
+    })
+  })
+
   it('assigns a letter to an existing or a new case and shows its letters', async () => {
     const context = await start()
     const caseId = context.insertCase('Wasser Abrechnung')

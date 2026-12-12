@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   documentListQuerySchema,
   statusResponseSchema,
+  tagAssignmentSchema,
   type StatusResponse,
 } from './index.js'
 
@@ -65,5 +66,40 @@ describe('filing page parameters', () => {
     expect(documentListQuerySchema.parse({ groesse })).toEqual({
       groesse: pageSize,
     })
+  })
+})
+
+describe('tag assignments', () => {
+  it('distinguishes a selected tag, a new tag and the original name request', () => {
+    expect(tagAssignmentSchema.parse({ tagId: 7 })).toEqual({ tagId: 7 })
+    expect(tagAssignmentSchema.parse({ newName: '  Haus ' })).toEqual({
+      newName: 'Haus',
+    })
+    expect(tagAssignmentSchema.parse({ name: ' Wohnung ' })).toEqual({
+      name: 'Wohnung',
+    })
+  })
+
+  it('accepts at most 100 characters for either name and no ambiguous assignment', () => {
+    for (const field of ['name', 'newName']) {
+      expect(
+        tagAssignmentSchema.safeParse({ [field]: 'a'.repeat(100) }).success,
+      ).toBe(true)
+      expect(
+        tagAssignmentSchema.safeParse({ [field]: 'a'.repeat(101) }).success,
+      ).toBe(false)
+      expect(tagAssignmentSchema.safeParse({ [field]: ' ' }).success).toBe(
+        false,
+      )
+    }
+    for (const invalid of [
+      { tagId: 0 },
+      { tagId: '7' },
+      { tagId: 1.5 },
+      { tagId: 7, name: 'Haus' },
+      { tagId: 7, newName: 'Haus' },
+      { newName: 'Haus', name: 'Haus' },
+    ])
+      expect(tagAssignmentSchema.safeParse(invalid).success).toBe(false)
   })
 })

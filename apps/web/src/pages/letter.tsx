@@ -4,6 +4,7 @@ import {
   documentTypes,
   documentTypeSchema,
   maxAutoProcessedPages,
+  tagAssignmentSchema,
   type AnalysisPolicy,
   type DeferResponse,
   type DocumentDetail,
@@ -1514,20 +1515,32 @@ function TagsPanel({ letter, writes, onDirtyChange }: DraftPanelProps) {
   const card = useRef<HTMLElement>(null)
   const field = useRef<HTMLInputElement>(null)
   const [name, setName] = useState('')
+  const [tagId, setTagId] = useState<number>()
   const adding = writes.active === 'add-tag'
+  const tooLong =
+    tagId === undefined &&
+    name.trim() !== '' &&
+    !tagAssignmentSchema.safeParse({ newName: name }).success
 
   function changeName(next: string) {
     setName(next)
-    onDirtyChange(next.trim() !== '')
+    const value = next.trim()
+    // Remember the suggestion when picked, even if the list refreshes.
+    const tags = options.data?.tags
+    const match =
+      tags?.find((tag) => tag.name === value) ??
+      tags?.find((tag) => tag.name.toLowerCase() === value.toLowerCase())
+    setTagId(match?.id)
+    onDirtyChange(value !== '')
   }
 
   function addTag(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!name.trim()) return
+    if (!name.trim() || tooLong) return
     void writes.save(
       'add-tag',
       async () => {
-        await documentActions.addTag(client, letter.id, name.trim())
+        await documentActions.addTag(client, letter.id, tagId ?? name.trim())
         changeName('')
       },
       i18n.t('letter:page.tagAdded'),
@@ -1608,10 +1621,11 @@ function TagsPanel({ letter, writes, onDirtyChange }: DraftPanelProps) {
             disabled={adding}
             list={`${id}-tags`}
             value={name}
-            maxLength={100}
+            aria-invalid={tooLong}
             autoComplete="off"
             onChange={(event) => changeName(event.target.value)}
           />
+          <FormError message={tooLong ? t('page.tagTooLong') : null} />
           <datalist id={`${id}-tags`}>
             {options.data?.tags.map(({ id: tagId, name: tagName }) => (
               <option key={tagId} value={tagName} />
@@ -1621,7 +1635,7 @@ function TagsPanel({ letter, writes, onDirtyChange }: DraftPanelProps) {
         <Button
           type="submit"
           variant="outline"
-          disabled={writes.locked}
+          disabled={writes.locked || tooLong}
           busy={adding}
           busyLabel={t('page.adding')}
         >

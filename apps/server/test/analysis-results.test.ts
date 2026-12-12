@@ -1410,7 +1410,7 @@ it('fills in every field the user did not correct before the analysis', async ()
   expect(
     updateDocument(database, invoice.id, { letterDate: '2026-10-02' }),
   ).toBe('ok')
-  expect(addTag(f.sqlite, invoice.id, 'Wichtig')).toBe(true)
+  expect(addTag(f.sqlite, invoice.id, { newName: 'Wichtig' })).toBe('ok')
   expect(assignCase(database, invoice.id, { caseId: ownCase.id })).toBe('ok')
   expect(f.getDocument(invoice.id)).toMatchObject({ origin: 'ai' })
   // "Kein Vorgang" chosen by hand stays, even for a payable letter.

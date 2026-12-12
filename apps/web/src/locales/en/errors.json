@@ -63,6 +63,7 @@
   "case-not-found": "The case was not found.",
   "contract-not-found": "The contract was not found.",
   "folder-not-found": "The folder was not found.",
+  "tag-unavailable": "This tag is no longer available. Please choose again.",
   "payment-not-found": "The payment was not found.",
   "pdf-too-large": "The file is too large. The limit is {{maxMb}} MB.",
   "photos-too-large": "The photos are too large together. The limit is {{maxMb}} MB per letter.",

@@ -690,7 +690,7 @@ it('removes and hand-files a folder through the tag editor', () => {
   expect(f.links()).toEqual([])
   expect(f.removals()).toEqual([[1, 1]])
 
-  expect(addTag(sqlite, 1, 'haus')).toBe(true)
+  expect(addTag(sqlite, 1, { name: 'haus' })).toBe('ok')
   expect(f.links()).toEqual([[1, 1, 'user', null, null]])
   expect(f.removals()).toEqual([])
   expectNoFilingWrites(sqlite, now)
