@@ -15,7 +15,10 @@ import Database from 'better-sqlite3'
 import Fastify from 'fastify'
 import { beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { folderTarget } from '../src/backup/folder-target.js'
-import { allocationUnit, planRestoreSpace } from '../src/backup/restore-smb.js'
+import {
+  allocationUnit,
+  planRestoreSpace,
+} from '../src/backup/restore-remote.js'
 import { restoreBackup } from '../src/backup/restore.js'
 import { runBackup } from '../src/backup/run.js'
 import {

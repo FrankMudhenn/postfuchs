@@ -1,16 +1,5 @@
-import {
-  listRemoteStands,
-  restoreFromRemote,
-  type RemoteSource,
-} from './restore-remote.js'
-import type { RestoreOptions } from './restore.js'
+import type { RemoteSource } from './restore-remote.js'
 import { smbTarget, type SmbTargetOptions } from './smb-target.js'
-
-export {
-  allocationUnit,
-  planRestoreSpace,
-  skipDamagedRemote as skipDamagedSmb,
-} from './restore-remote.js'
 
 const connectionErrors: RemoteSource['connectionErrors'] = {
   'encryption-unavailable':
@@ -31,17 +20,4 @@ const connectionErrors: RemoteSource['connectionErrors'] = {
 
 export function smbSource(options: SmbTargetOptions): RemoteSource {
   return { open: (signal) => smbTarget(options).open(signal), connectionErrors }
-}
-
-export function listSmbStands(options: SmbTargetOptions) {
-  return listRemoteStands(smbSource(options))
-}
-
-export function restoreFromSmb(
-  smb: SmbTargetOptions,
-  options: Omit<RestoreOptions, 'source'>,
-  onDownloadProgress: (done: number, total: number) => void,
-  signal?: AbortSignal,
-) {
-  return restoreFromRemote(smbSource(smb), options, onDownloadProgress, signal)
 }
