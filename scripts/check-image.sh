@@ -16,7 +16,10 @@ PF_TEST_ID=$(node -p "require('node:crypto').randomBytes(16).toString('hex')")
 # Use fresh bind mounts and the installation's Compose files. Empty out the
 # list of additional environment files. No data or ports from an installation.
 cp docker-compose.yml compose.image.yml "$work/"
-sudo install -d -o 1000 -g 1000 -m 700 "$work/postfuchs-daten/"{scan,scan-privat,archiv,db}
+empty_data_dirs() {
+  sudo install -d -o 1000 -g 1000 -m 700 "$work/postfuchs-daten/"{scan,scan-privat,archiv,db}
+}
+empty_data_dirs
 cat >"$work/probe.yml" <<'YAML'
 services:
   postfuchs:
@@ -79,6 +82,15 @@ compose restart postfuchs
 smoke verify "$development"
 export POSTFUCHS_IMAGE="$second"
 compose up -d --no-build --pull never
+smoke verify "$release"
+
+# Also exercise first-time setup on the release itself, with empty mounts.
+compose down --timeout 15
+mv "$work/postfuchs-daten" "$work/upgraded-data"
+empty_data_dirs
+compose up -d --no-build --pull never
+smoke setup "$release"
+compose restart postfuchs
 smoke verify "$release"
 
 # Collect only package data and public source identifiers, never environment

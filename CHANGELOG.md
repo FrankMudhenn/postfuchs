@@ -1,13 +1,27 @@
 # Änderungen an PostFuchs
 
-## 1.0.0-dev.0 – in Entwicklung
+## 1.0.0
 
-Die erste öffentliche Version ist in Vorbereitung. Es gibt noch kein freigegebenes Abbild.
+### Deutsch
 
-- PostFuchs liest Briefe aus Scanordnern, per SFTP oder über die Oberfläche ein. Der private Eingang ist von der KI-Analyse getrennt.
-- Du ordnest Briefe Absendern, Vorgängen und Ordnern zu. Offene Zahlungen, Mahnungen und Fristen findest du unter „Zu erledigen“.
-- Die Oberfläche erklärt, wann eine Bankverbindung zum ersten Mal als bekannt gilt. Änderungen an Zahlungsangaben lassen sich vor der Übernahme prüfen.
-- Nach einer Wiederherstellung erinnert PostFuchs daran, die regelmäßige Sicherung wieder einzurichten.
-- Die englische und die deutsche Oberfläche werden in Chromium, Firefox und einer schmalen Handy-Ansicht geprüft.
+PostFuchs nimmt gescannte Briefe per SFTP, aus einem Ordner oder als PDF- und Foto-Upload entgegen. Die Texterkennung läuft bei dir zu Hause. Für die Auswertung kannst du einen KI-Anbieter wählen. Briefe im privaten Eingang bleiben von dieser Auswertung ausgeschlossen. Alle Konten eines Haushalts teilen sich die Ablage.
 
-Vor einem Wechsel von einem Entwicklungsstand lies bitte die [Hinweise zu Sicherung und Update](docs/betrieb.md#auf-eine-neue-fassung-aktualisieren).
+Unter „Zu erledigen“ siehst du Zahlungen, Mahnungen und Aufgaben zusammen mit dem zugehörigen Brief. Änderungen an Zahlungsangaben kannst du vor der Übernahme prüfen. Nach einer Wiederherstellung erinnert dich PostFuchs daran, die regelmäßige Sicherung wieder einzurichten.
+
+**Erstinstallation im Heimnetz.** Sobald die Freigabe ein Abbild für deinen Prozessor nennt, hole den Quellstand `v1.0.0` für die passenden Compose-Dateien. Lade `ghcr.io/frankmudhenn/postfuchs:1.0.0`. Vergleiche die Prüfsumme mit der Freigabe und trage die vollständige Adresse mit `@sha256:` als `POSTFUCHS_IMAGE` ein. Die Installationsanleitung zeigt, wie du die vier Datenordner einrichtest, `compose.image.yml` einbindest und das erste Konto anlegst. [Abbild installieren](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/versionen.md#erstinstallation)
+
+**Update von einer Entwicklungsfassung.** Erstelle eine frische Sicherung, prüfe ihr Ergebnis und bewahre deine Einstellungen getrennt auf. Notiere den bisherigen Quellstand und gegebenenfalls den Abbild-Digest. Behalte deine Datenordner und zusätzlichen Compose-Dateien bei. Prüfe nach dem Start die Anmeldung, die Version unter „Über PostFuchs“, einen bekannten Brief und die Sicherung. Für die Rückkehr zu einer älteren Datenbankfassung brauchst du die Sicherung von vor dem Update. [Aktualisieren](https://github.com/FrankMudhenn/postfuchs/wiki/Aktualisieren)
+
+**Bekannte Einschränkung.** Bricht die Verbindung beim Speichern einer Notiz oder einer selbst angelegten Aufgabe ab, kann der Eintrag schon gespeichert sein. Lass den Entwurf offen und öffne denselben Brief in einem zweiten Tab. Speichere erst erneut, wenn der Eintrag dort fehlt. [Details zu diesem Fall](https://github.com/FrankMudhenn/postfuchs/issues/76)
+
+### English
+
+PostFuchs accepts scanned letters via SFTP, a watched folder, or PDF and photo uploads. Text recognition runs at home. You can choose an AI provider to analyse letters. Letters in the private inbox stay out of that analysis. All accounts in a household share the same archive.
+
+Your to-do list brings together payments, reminders and tasks with the letters they came from. You can check changes to payment details before accepting them. After a restore, PostFuchs reminds you to set up regular backups again.
+
+**First installation on your home network.** Once the release lists an image for your processor, check out `v1.0.0` for the matching Compose files. Pull `ghcr.io/frankmudhenn/postfuchs:1.0.0`. Compare its digest with the release and set `POSTFUCHS_IMAGE` to the full verified image reference containing `@sha256:`. Set up the four data folders, include `compose.image.yml` alongside the base Compose file and start the service. When it shows `healthy`, create your first account. [Getting started](https://github.com/FrankMudhenn/postfuchs/wiki/Getting-started) · [Image installation commands (German)](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/versionen.md#erstinstallation)
+
+**Updating from a development build.** Make a fresh backup, check that it completed successfully and save your settings separately. Record the previous revision and image digest, if applicable. Keep the same data folders and additional Compose files. After startup, check sign-in, the version under “About PostFuchs”, a familiar letter and your backup settings. Returning to an older database format requires the backup from before the update. [Update guide](https://github.com/FrankMudhenn/postfuchs/wiki/Updating)
+
+**Known limitation.** If the connection drops while saving a note or a task you created, the entry may already have been saved. Leave the draft open and check the same letter in a second tab. Submit again only if the entry is missing. [Issue details](https://github.com/FrankMudhenn/postfuchs/issues/76)
