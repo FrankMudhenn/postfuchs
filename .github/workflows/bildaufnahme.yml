@@ -21,7 +21,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps firefox chromium
       - run: command -v pdftoppm >/dev/null || sudo apt-get install -y --no-install-recommends poppler-utils
-      - run: npm run test:e2e -- e2e/tests/webseite.spec.ts
+      - run: npm run test:e2e -- e2e/tests/webseite.spec.ts --retries=0
+        env:
+          DEBUG: pw:browser
       - uses: actions/upload-artifact@v7
         if: always()
         with:

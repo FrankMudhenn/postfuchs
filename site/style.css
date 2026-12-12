@@ -294,6 +294,7 @@ html:has(dialog[open]) {
 }
 .photo img {
   margin: auto;
+  width: auto;
   max-width: var(--photo-width);
 }
 /* On short screens, scroll inside the photo instead of shrinking it

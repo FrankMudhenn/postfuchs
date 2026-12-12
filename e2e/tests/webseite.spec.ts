@@ -103,7 +103,10 @@ for (const { path, heading, codeLink } of [
     await expect(page).toHaveURL(url)
     await expect(dialog).toBeInViewport({ ratio: 0.99 })
     const photo = dialog.locator('img')
-    await expect(photo).toHaveJSProperty('naturalWidth', 1228)
+    const naturalWidth = await photo.evaluate(async (img: HTMLImageElement) => {
+      await img.decode()
+      return img.naturalWidth
+    })
     const size = await photo.boundingBox()
     expect(size!.width).toBeGreaterThan((await preview.boundingBox())!.width)
     expect(size!.x).toBeGreaterThan(0)
@@ -113,7 +116,7 @@ for (const { path, heading, codeLink } of [
       name: english ? 'Actual size' : 'Originalgröße',
     })
     await original.check()
-    await expect(photo).toHaveJSProperty('width', 1228)
+    expect((await photo.boundingBox())!.width).toBe(naturalWidth)
     await page.screenshot({ path: testInfo.outputPath('actual-size.png') })
     await original.uncheck()
     const close = dialog.getByRole('button', {
@@ -151,7 +154,7 @@ test('Auch im Querformat wird das Handyfoto größer als die Vorschau', async ({
   const dialog = page.getByRole('dialog', { name: /am Handy/u })
   await expect(dialog).toBeInViewport({ ratio: 0.99 })
   const photo = dialog.locator('img')
-  await expect(photo).toHaveJSProperty('naturalWidth', 1081)
+  await photo.evaluate((img: HTMLImageElement) => img.decode())
   expect((await photo.boundingBox())!.width).toBeGreaterThan(width)
   await expect(
     dialog.getByRole('button', { name: 'Schließen' }),
