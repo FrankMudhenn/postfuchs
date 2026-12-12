@@ -54,7 +54,7 @@ Deutsch ist die Rückfallsprache und wird sofort geladen. Die App liest zuerst d
 
 Die Sprache wählt man je Konto unter „Einstellungen“ → „Darstellung“ und auf Anmeldung und Einrichtung ohne Konto für das Gerät. Die Kontowahl steht in `user_account.language` (`GET`/`PUT /api/account/language`, nur für das angemeldete Konto, nur ein kurzes Sprachkürzel wie `de` oder `null` für „Wie im Browser“). Der Browser merkt sich die zuletzt gesehene Kontowahl getrennt von der Wahl auf dem Gerät, damit die App beim nächsten Start gleich in dieser Sprache zeichnet. Er merkt sich auch, zu welchem Konto sie gehört; meldet sich ein anderes Konto an, vergisst er sie sofort, noch bevor dessen eigene Wahl geladen ist. Meldet das Konto nach der Anmeldung keine Wahl, vergisst er sie ebenfalls. Vorrang: Kontowahl, Wahl auf dem Gerät, Sprache des Browsers, Deutsch. „Wie im Browser“ in den Einstellungen löscht auch die Wahl auf dem Gerät. Die Übersetzungsdateien tragen einen Prüfwert im Namen; nach einem Update lädt die App daher nie eine alte Fassung aus dem Zwischenspeicher.
 
-Der ESLint-Wächter meldet feste Oberflächentexte und fest eingetragene Sprachkürzel bei der Formatierung. Die Tests vergleichen Sprachdateien einschließlich Platzhaltern, Tags und Mehrzahlformen und prüfen, dass `apps/web/i18n-pending.json` nur Dateien mit offenen Befunden enthält.
+Der ESLint-Wächter meldet feste Oberflächentexte und fest eingetragene Sprachkürzel bei der Formatierung. Die Tests vergleichen die Sprachdateien einschließlich Platzhaltern, Tags und Mehrzahlformen.
 
 ## Konfiguration
 

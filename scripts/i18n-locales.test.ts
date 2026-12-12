@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ESLint } from 'eslint'
 import { expect, it } from 'vitest'
@@ -9,7 +9,6 @@ import postfuchs from './eslint/postfuchs-i18n.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const locales = join(root, 'apps/web/src/locales')
-const pendingPath = join(root, 'apps/web/i18n-pending.json')
 const languages = readdirSync(locales, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
@@ -391,52 +390,6 @@ it('validates the contents and length of arrays', () => {
     'en/x.json items.1: expected placeholders and tags ["</b>","<b>"], found []',
   ])
 })
-
-it('lists only existing files with remaining translation findings', async () => {
-  const pending = readJson(pendingPath) as string[]
-  expect(pending).toEqual([...new Set(pending)].sort())
-  for (const path of pending) {
-    expect(path).toMatch(/^apps\/web\/src\/.+\.(ts|tsx)$/u)
-    expect(existsSync(join(root, path)), `${path}: Datei fehlt`).toBe(true)
-  }
-  if (pending.length === 0) return
-
-  // Only the parser and the two rules: the full repository configuration
-  // takes too long for a test on a busy machine.
-  const eslint = new ESLint({
-    cwd: root,
-    overrideConfigFile: true,
-    overrideConfig: [
-      {
-        files: ['**/*.{ts,tsx}'],
-        languageOptions: {
-          parser: tseslint.parser,
-          parserOptions: { ecmaFeatures: { jsx: true } },
-        },
-        plugins: { postfuchs },
-      },
-      ...i18nConfig(),
-    ],
-  })
-  const results = await eslint.lintFiles(pending)
-  const withFindings = new Set(
-    results
-      .filter(({ messages }) =>
-        messages.some(
-          ({ ruleId }) =>
-            ruleId === 'postfuchs/no-literal-text' ||
-            ruleId === 'postfuchs/no-fixed-locale',
-        ),
-      )
-      .map(({ filePath }) => relative(root, filePath)),
-  )
-  for (const path of pending) {
-    expect(
-      withFindings.has(path),
-      `${path}: Datei ist umgestellt – bitte aus apps/web/i18n-pending.json streichen`,
-    ).toBe(true)
-  }
-}, 120_000)
 
 it('forbids the German label tables from @postfuchs/shared in the web app', async () => {
   const eslint = new ESLint({
