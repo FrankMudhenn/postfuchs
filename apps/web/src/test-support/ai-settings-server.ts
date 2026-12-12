@@ -92,8 +92,10 @@ export function createAiSettingsServer(
     state.analysisReady = source === 'settings' || source === 'environment'
   }
 
-  function recordChange() {
-    state.revision += 1
+  function recordChange(revision = state.revision + 1) {
+    state.revision = revision
+    if (state.automaticRelease)
+      state.automaticRelease.stamp = revision.toString(16).padStart(64, '0')
     return { at: new Date().toISOString(), by: account.displayName }
   }
 
@@ -334,17 +336,17 @@ export function createAiSettingsServer(
     },
     change(update: (draft: AiSettings) => AiSettings | void) {
       const draft = aiSettingsSchema.parse(state)
-      const updated = update(draft) ?? draft
-      state = aiSettingsSchema.parse({
-        ...updated,
-        revision: state.revision + 1,
-      })
+      const revision = state.revision + 1
+      state = aiSettingsSchema.parse(update(draft) ?? draft)
+      recordChange(revision)
     },
     setHold(hold: AiSettings['analysisHold']) {
       state = aiSettingsSchema.parse({ ...state, analysisHold: hold })
     },
     setState(partial: Partial<AiSettings>) {
+      const previous = state.revision
       state = aiSettingsSchema.parse({ ...state, ...partial })
+      if (state.revision !== previous) recordChange(state.revision)
     },
   }
 }

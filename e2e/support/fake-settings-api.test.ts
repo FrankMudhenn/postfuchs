@@ -12,6 +12,8 @@ async function setup() {
   const saved = await fakeSettingsApi(
     page,
     {
+      analysis: { automatic: false, delayMinutes: 0 },
+      automaticRelease: { dueNow: 2, dueLater: 0, stamp: 'a'.repeat(64) },
       analysisHold: {
         reason: 'billing',
         run: 13,
@@ -47,7 +49,7 @@ async function setup() {
   return { send, saved, abort }
 }
 
-it('checks the requested provider and uses its currently saved model', async () => {
+it('uses the saved model for checks and rejects approval for the previous model', async () => {
   const { send, saved } = await setup()
   expect(await send('POST', '/keys/openai/check')).toEqual({
     json: { result: 'ok', model: 'example-model', message: 'Test response.' },
@@ -58,6 +60,18 @@ it('checks the requested provider and uses its currently saved model', async () 
       result: 'model_missing',
       model: 'different-model',
       message: 'Test response.',
+    },
+  })
+  expect(
+    await send('PATCH', '/analysis', {
+      automatic: true,
+      ifWaiting: 'a'.repeat(64),
+    }),
+  ).toMatchObject({
+    status: 409,
+    json: {
+      code: 'analysis-release-changed',
+      settings: { analysis: { automatic: false } },
     },
   })
   expect(saved).toEqual([

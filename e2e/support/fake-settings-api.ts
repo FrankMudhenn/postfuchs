@@ -75,6 +75,15 @@ export async function fakeSettingsApi(
     ...initial,
   }
   const saved: unknown[] = []
+  function recordChange() {
+    settings.revision += 1
+    if (settings.automaticRelease) {
+      settings.automaticRelease = {
+        ...settings.automaticRelease,
+        stamp: settings.revision.toString(16).padStart(64, '0'),
+      }
+    }
+  }
   // Like the server, every answer takes the next place in its order (#297).
   let seq = settings.served.seq
   const served = () => {
@@ -160,9 +169,9 @@ export async function fakeSettingsApi(
       if (!patch.success) return route.fulfill(invalid)
       const body = patch.data
       saved.push({ method: request.method(), path, body })
+      recordChange()
       settings = {
         ...settings,
-        revision: settings.revision + 1,
         activeProvider: body.activeProvider ?? settings.activeProvider,
         providers: {
           anthropic: {
@@ -191,9 +200,9 @@ export async function fakeSettingsApi(
       )
         return conflict('analysis-release-changed')
       saved.push({ method: request.method(), path, body: patch.data })
+      recordChange()
       settings = {
         ...settings,
-        revision: settings.revision + 1,
         analysis: {
           automatic: automatic ?? settings.analysis.automatic,
           delayMinutes: delayMinutes ?? settings.analysis.delayMinutes,
@@ -210,10 +219,9 @@ export async function fakeSettingsApi(
       const body = aiKeyUpdateSchema.safeParse(request.postDataJSON())
       if (!body.success) return route.fulfill(invalid)
       saved.push(body.data)
-      const revision = settings.revision + 1
+      recordChange()
       settings = {
         ...settings,
-        revision,
         // Like the server: only a key for the provider in use makes it ready.
         analysisReady:
           settings.activeProvider === provider ? true : settings.analysisReady,
@@ -223,7 +231,7 @@ export async function fakeSettingsApi(
             ...settings.providers[provider],
             keySource: 'settings',
             keyHint: 'K9L8',
-            keyRevision: revision,
+            keyRevision: settings.revision,
             keyChanged: {
               at: '2026-11-22T05:00:00.000Z',
               by: 'Einstellungen.Test',
