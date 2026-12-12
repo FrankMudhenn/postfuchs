@@ -13,7 +13,7 @@ import { expectNoHorizontalOverflow } from '../support/session'
 const folder = fileURLToPath(new URL('../../site/', import.meta.url))
 const site = new URL('http://postfuchs-webseite.invalid/postfuchs/')
 
-async function serveWebsite(page: Page, directory = folder) {
+async function serveWebsite(page: Page) {
   const requests: string[] = []
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url())
@@ -23,147 +23,123 @@ async function serveWebsite(page: Page, directory = folder) {
       ? `${url.pathname}index.html`
       : url.pathname
     const path = pathname.slice(site.pathname.length)
-    const file = fileURLToPath(new URL(`./${path}`, pathToFileURL(directory)))
-    if (!file.startsWith(directory.endsWith(sep) ? directory : directory + sep))
+    const file = fileURLToPath(new URL(`./${path}`, pathToFileURL(folder)))
+    if (!file.startsWith(folder.endsWith(sep) ? folder : folder + sep))
       return route.abort()
     return route.fulfill({ path: file })
   })
   return requests
 }
 
-const previews = [
-  {
-    id: 'aktuell',
-    directory: fileURLToPath(
-      new URL('../.tmp/leseprobe-bisher/', import.meta.url),
-    ),
-  },
-  {
-    id: 'erster',
-    directory: fileURLToPath(
-      new URL('../.tmp/leseprobe-erster/', import.meta.url),
-    ),
-  },
-  { id: 'kompakt', directory: folder },
-]
-
-for (const { id, directory } of previews) {
+for (const language of ['de', 'en']) {
   test(
-    'Firefox-Leseprobe – ' + id,
-    async ({ page, browser, browserName }, info) => {
-      test.skip(
-        browserName !== 'firefox',
-        'Die Vergleichsaufnahmen entstehen in Firefox.',
-      )
+    'Seitenränder und Bildvorschau in Firefox – ' + language,
+    async ({ page, browser }, info) => {
       test.setTimeout(150_000)
-      await serveWebsite(page, directory)
+      await serveWebsite(page)
       const screens = [
-        { width: 1920, height: 1080 },
-        { width: 1920, height: 960 },
+        { width: 320, height: 740, side: 16 },
+        { width: 390, height: 844, side: 16 },
+        { width: 768, height: 1024, side: 96 },
+        { width: 1024, height: 768, side: 160 },
+        { width: 1152, height: 864, side: 192 },
+        { width: 1280, height: 800, side: 213.33 },
+        { width: 1536, height: 768, side: 256 },
+        { width: 1920, height: 960, side: 320 },
+        { width: 1920, height: 1080, side: 320 },
+        { width: 2560, height: 1080, side: 426.67 },
+        { width: 3840, height: 2160, side: 640 },
       ]
-      if (id === 'kompakt') {
-        screens.push(
-          { width: 320, height: 740 },
-          { width: 390, height: 844 },
-          { width: 1280, height: 800 },
-          { width: 1536, height: 768 },
-          { width: 2560, height: 1080 },
-        )
-      }
-      for (const language of ['de', 'en']) {
-        const url = new URL(language === 'de' ? '' : 'en/', site).href
-        for (const { width, height } of screens) {
-          await page.setViewportSize({ width, height })
-          const schemes: ('light' | 'dark')[] =
-            height === 960 ? ['light', 'dark'] : ['light']
-          for (const colorScheme of schemes) {
-            await page.emulateMedia({ colorScheme })
-            await page.goto(url)
-            await page
-              .locator('.banner img')
-              .evaluate((img: HTMLImageElement) => img.decode())
-            await page.evaluate(async () => {
-              await document.fonts.ready
-              window.scrollTo(0, 0)
-            })
-            const measured = await page.evaluate(() => {
-              const text =
-                document.querySelector<HTMLElement>('.feature .text p')!
-              const heading = document.querySelector<HTMLElement>('h1')!
+      for (const { width, height, side } of screens) {
+        await page.setViewportSize({ width, height })
+        const schemes: ('light' | 'dark')[] =
+          height === 960 ? ['light', 'dark'] : ['light']
+        for (const colorScheme of schemes) {
+          await page.emulateMedia({ colorScheme })
+          await page.goto(new URL(language === 'de' ? '' : 'en/', site).href)
+          await page
+            .locator('.banner img')
+            .evaluate((img: HTMLImageElement) => img.decode())
+          await page.evaluate(async () => {
+            await document.fonts.ready
+            window.scrollTo(0, 0)
+          })
+          const boxes = await page.locator('.wrap').evaluateAll((elements) =>
+            elements.map((el) => {
+              const box = el.getBoundingClientRect()
               return {
-                width: innerWidth,
-                height: innerHeight,
-                scale: devicePixelRatio,
-                text: parseFloat(getComputedStyle(text).fontSize),
-                heading: parseFloat(getComputedStyle(heading).fontSize),
-                firstLine: Math.round(text.getBoundingClientRect().top),
-                lineHeight: parseFloat(getComputedStyle(text).lineHeight),
-                content: Math.round(
-                  document.querySelector('header.wrap')!.getBoundingClientRect()
-                    .width,
-                ),
+                left: box.left,
+                right: document.documentElement.clientWidth - box.right,
+                width: box.width,
               }
-            })
-            const prefix = [
-              'firefox',
-              id,
-              language,
-              width + 'x' + height,
-              colorScheme,
-            ].join('-')
-            console.log(
-              'FIREFOX ' +
-                browser.version() +
-                ' ' +
-                prefix +
-                ' ' +
-                JSON.stringify(measured),
+            }),
+          )
+          await expectNoHorizontalOverflow(page)
+          expect(boxes.length).toBeGreaterThan(1)
+          for (const box of boxes) {
+            expect(Math.abs(box.left - side)).toBeLessThan(1)
+            expect(Math.abs(box.right - side)).toBeLessThan(1)
+          }
+          const prefix = [
+            'firefox',
+            'zweidrittel',
+            language,
+            width + 'x' + height,
+            colorScheme,
+          ].join('-')
+          console.log(
+            'SEITENRAND Firefox ' +
+              browser.version() +
+              ' ' +
+              prefix +
+              ' ' +
+              JSON.stringify(boxes[0]),
+          )
+          if (width === 1920) {
+            expect(boxes[0].width).toBeCloseTo(1280)
+            await expect(page.locator('.feature .text p').first()).toHaveCSS(
+              'font-size',
+              '22px',
             )
-            expect(measured.width).toBe(width)
-            expect(measured.height).toBe(height)
-            expect(measured.scale).toBe(1)
-            await expectNoHorizontalOverflow(page)
-            if (id === 'kompakt' && width === 1920) {
-              expect(measured.text).toBeCloseTo(22)
-              expect(measured.heading).toBeCloseTo(52)
-              expect(measured.firstLine + measured.lineHeight).toBeLessThan(
-                height,
-              )
-            }
-            if (width === 1920 || width === 390) {
-              await page.screenshot({
-                path: info.outputPath(prefix + '-start.png'),
-              })
-              await page
-                .locator('.feature')
-                .first()
-                .evaluate((el) => el.scrollIntoView({ block: 'start' }))
-              await page
-                .locator('.feature .zoom img')
-                .first()
-                .evaluate((img: HTMLImageElement) => img.decode())
-              await page.screenshot({
-                path: info.outputPath(prefix + '-funktion.png'),
-              })
-            }
-            if (id === 'kompakt' && (width === 320 || width === 2560)) {
-              for (const button of await page.locator('.shot .zoom').all()) {
-                await button.scrollIntoViewIfNeeded()
-                const thumb = await button.locator('img').boundingBox()
-                await button.click()
-                const dialog = page.getByRole('dialog')
-                await expect(dialog).toBeVisible()
-                const image = dialog.locator('img')
-                await image.evaluate((img: HTMLImageElement) => img.decode())
-                const enlarged = await image.boundingBox()
-                expect(
-                  enlarged!.width,
-                  (await button.getAttribute('commandfor')) ?? '',
-                ).toBeGreaterThan(thumb!.width)
-                await expect(dialog.getByRole('button')).toBeInViewport()
-                await page.keyboard.press('Escape')
-                await expect(dialog).toBeHidden()
-              }
+            await expect(page.locator('h1')).toHaveCSS('font-size', '52px')
+            const first = await page
+              .locator('.feature .text p')
+              .first()
+              .boundingBox()
+            expect(first!.y + 35).toBeLessThan(height)
+          }
+          if ([390, 1024, 1280, 1920].includes(width)) {
+            await page.screenshot({
+              path: info.outputPath(prefix + '-start.png'),
+            })
+            await page
+              .locator('.feature')
+              .first()
+              .evaluate((el) => el.scrollIntoView({ block: 'start' }))
+            await page
+              .locator('.feature .zoom img')
+              .first()
+              .evaluate((img: HTMLImageElement) => img.decode())
+            await page.screenshot({
+              path: info.outputPath(prefix + '-funktion.png'),
+            })
+          }
+          if (width === 320 || width === 3840) {
+            for (const button of await page.locator('.shot .zoom').all()) {
+              await button.scrollIntoViewIfNeeded()
+              const thumb = await button.locator('img').boundingBox()
+              await button.click()
+              const dialog = page.getByRole('dialog')
+              await expect(dialog).toBeVisible()
+              const image = dialog.locator('img')
+              await image.evaluate((img: HTMLImageElement) => img.decode())
+              expect(
+                (await image.boundingBox())!.width,
+                (await button.getAttribute('commandfor')) ?? '',
+              ).toBeGreaterThan(thumb!.width)
+              await expect(dialog.getByRole('button')).toBeInViewport()
+              await page.keyboard.press('Escape')
+              await expect(dialog).toBeHidden()
             }
           }
         }
