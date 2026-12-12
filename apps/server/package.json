@@ -20,7 +20,7 @@
     "live-test": "node --env-file-if-exists=../../.env --import tsx scripts/live-analysis.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0",
+    "@anthropic-ai/sdk": "^1.18.0",
     "@fastify/cookie": "^11.1.5",
     "@fastify/csrf-protection": "^8.0.2",
     "@fastify/proxy-addr": "^5.1.3",
