@@ -11,7 +11,6 @@ import {
   type PaidInCase,
   type PaymentDeferral,
   type PaymentDetail,
-  type PaymentField,
   type PaymentListItem,
   type PaymentListResponse,
   type PaymentSort,
@@ -773,6 +772,80 @@ function compareAgenda(today: string, sort: PaymentSort) {
   }
 }
 
+function orderedOpenPayments(
+  open: Row[],
+  deferrals: Map<number, PaymentDeferral>,
+  today: string,
+  sort: PaymentSort = defaultPaymentSort,
+) {
+  // Payments put off (#88) leave the main list for a section of their own.
+  const rows = open
+    .filter((row) => !isDeferred(row, deferrals))
+    .sort(compareOpen(today, sort))
+  const deferredRows = open
+    .filter((row) => isDeferred(row, deferrals))
+    .sort(
+      (first, second) =>
+        compareValues(
+          deferrals.get(first.id)!.returnsOn,
+          deferrals.get(second.id)!.returnsOn,
+          1,
+        ) ||
+        compareValues(first.dueDate, second.dueDate, 1) ||
+        first.id - second.id,
+    )
+  return { rows, deferredRows }
+}
+
+/** The sender page lists open payments followed by those put off (#88). */
+export function openPaymentsForSender(
+  sqlite: Sqlite,
+  senderId: number,
+  today: string,
+) {
+  const open = sqlite
+    .prepare<[number], Row>(
+      `${selectRows()} WHERE p.status = 'offen' AND ${senderSql} = ?`,
+    )
+    .all(senderId)
+  const deferrals = paymentDeferrals(sqlite, open, today)
+  const { rows, deferredRows } = orderedOpenPayments(open, deferrals, today)
+
+  // Only a confirmed remainder can change what is payable (#35). Include
+  // every paid claim of those cases, even one from a different sender.
+  const caseIds = open
+    .filter((row) => row.remainderCents !== null)
+    .map((row) => row.caseId)
+  const paid =
+    caseIds.length === 0
+      ? []
+      : sqlite
+          .prepare<[string], Row>(
+            `${selectRows()} WHERE p.status = 'bezahlt'
+             AND p.case_id IN (SELECT value FROM json_each(?))`,
+          )
+          .all(JSON.stringify(caseIds))
+  const byCase = groupBy(paid.map(asReminder), (row) => row.caseId)
+  return [...rows, ...deferredRows].flatMap((row) => {
+    // Only paid payments can outlive their letters (#81).
+    if (row.documentId === null) return []
+    const { payableCents } = assessReminder(
+      asReminder(row),
+      byCase.get(row.caseId) ?? [],
+    )
+    return [
+      {
+        id: row.id,
+        documentId: row.documentId,
+        amountCents: payableCents,
+        currency: row.currency,
+        dueDate: row.dueDate,
+        dunningLevel: row.dunningLevel,
+      },
+    ]
+  })
+}
+
 export function listPayments(
   sqlite: Sqlite,
   query: ListQuery,
@@ -794,31 +867,18 @@ export function listPayments(
       (query.von === undefined || row.effectiveDate >= query.von) &&
       (query.bis === undefined || row.effectiveDate <= query.bis),
   )
-  // Payments put off (#88) leave the main list for a section of their own.
-  const rows = all.filter((row) => !isDeferred(row, deferrals))
-  const deferredRows =
-    view === 'offen'
-      ? all
-          .filter((row) => isDeferred(row, deferrals))
-          .sort(
-            (first, second) =>
-              compareValues(
-                deferrals.get(first.id)!.returnsOn,
-                deferrals.get(second.id)!.returnsOn,
-                1,
-              ) ||
-              compareValues(first.dueDate, second.dueDate, 1) ||
-              first.id - second.id,
-          )
-      : []
   const sort = query.sortierung ?? defaultPaymentSort
-  rows.sort(
+  const { rows, deferredRows } =
     view === 'offen'
-      ? compareOpen(today, sort)
-      : (first, second) =>
-          (second.settledAt ?? '').localeCompare(first.settledAt ?? '') ||
-          second.id - first.id,
-  )
+      ? orderedOpenPayments(all, deferrals, today, sort)
+      : {
+          rows: [...all].sort(
+            (first, second) =>
+              (second.settledAt ?? '').localeCompare(first.settledAt ?? '') ||
+              second.id - first.id,
+          ),
+          deferredRows: [],
+        }
   // Listed tasks (#104) stand among the open payments, with the same filters.
   const board = taskBoard(sqlite, today)
   const allTasks = board.filter((task) => task.listed)
@@ -930,9 +990,43 @@ function withFollowUpSenders(
   )
 }
 
-function uncertainPaymentFields(value: string): PaymentField[] {
-  const stored = storedUncertain(value)
-  return paymentFields.filter((field) => stored.includes(`payment.${field}`))
+/**
+ * The detail page and the write transaction must agree about which fields
+ * the user could have checked against the letter (#118, #214).
+ */
+export function paymentFieldState(row: Row) {
+  const stored = storedUncertain(row.uncertainFields)
+  const uncertain = new Set(
+    paymentFields.filter((field) => stored.includes(`payment.${field}`)),
+  )
+  // The analysis uses this placeholder if neither the letter nor its sender
+  // names a recipient. It must never reach a GiroCode unchecked.
+  if (row.recipient === unknownRecipient) uncertain.add('recipient')
+  // Only the letter's own sender can vouch for its account.
+  if (
+    row.status === 'offen' &&
+    row.iban !== null &&
+    row.documentSenderId === null
+  )
+    uncertain.add('iban')
+  // A recipient taken from an uncertain sender is uncertain too.
+  if (row.recipient === row.senderName && stored.includes('sender_name'))
+    uncertain.add('recipient')
+
+  const userFields = handFields(row)
+  for (const field of userFields) {
+    // A sender change marks a previously checked account for review again,
+    // unless the user typed it by hand.
+    if (
+      field === 'iban' &&
+      row.origin !== 'user' &&
+      row.ibanByHand !== 1 &&
+      stored.includes('payment.iban')
+    )
+      continue
+    uncertain.delete(field)
+  }
+  return { userFields, uncertain: [...uncertain] }
 }
 
 export function getPayment(sqlite: Sqlite, id: number, today: string) {
@@ -950,7 +1044,6 @@ export function getPaymentWithHistory(
     .get(id)
   if (!row) return undefined
   const history = paymentHistory(sqlite)
-  const hand = handFields(row)
   const selected = [row]
   const { item } = readPayments(sqlite, today, history, selected).forRows(
     selected,
@@ -965,40 +1058,9 @@ export function getPaymentWithHistory(
     invalidIban: row.invalidIban,
     referenceText: row.referenceText,
     origin: row.origin,
-    userFields: hand,
+    ...paymentFieldState(row),
     letterInvoiceNumber: row.letterInvoiceNumber,
     crossedOpened: row.crossedOpened === 1,
-    // A field the user set or confirmed by hand is never uncertain (#118).
-    uncertain: [
-      ...new Set([
-        ...uncertainPaymentFields(row.uncertainFields),
-        // The analysis writes this when neither the letter nor its sender
-        // names a recipient; it must never reach a GiroCode unchecked.
-        ...(row.recipient === unknownRecipient ? (['recipient'] as const) : []),
-        // No known sender vouches for an account of a letter without one:
-        // the user compares it with the letter before a GiroCode (#214).
-        ...(row.status === 'offen' &&
-        row.iban !== null &&
-        row.documentSenderId === null
-          ? (['iban'] as const)
-          : []),
-        // Without a recipient in the letter, the analysis takes the sender's
-        // name; a sender read uncertainly makes that recipient uncertain too.
-        ...(row.recipient === row.senderName &&
-        storedUncertain(row.uncertainFields).includes('sender_name')
-          ? (['recipient'] as const)
-          : []),
-      ]),
-    ].filter(
-      (field) =>
-        !(hand as PaymentField[]).includes(field) ||
-        // The mark a change of sender sets on an account the user only
-        // checked stays until the user checks it again or types it (#214).
-        (field === 'iban' &&
-          row.origin !== 'user' &&
-          row.ibanByHand !== 1 &&
-          uncertainPaymentFields(row.uncertainFields).includes('iban')),
-    ),
   }
   return { payment, history }
 }
