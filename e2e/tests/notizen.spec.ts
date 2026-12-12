@@ -170,16 +170,18 @@ test('Leere und vor dem Server abgebrochene Notizen ändern nichts; Marker bleib
   expect((await created).status()).toBe(201)
   expect(requests).toBe(2)
 
-  let entry = history(page).getByRole('listitem').filter({ hasText: marker })
+  const entry = history(page).getByRole('listitem').filter({ hasText: marker })
+  const savedNote = entry.getByText(text, { exact: true })
   await expect(entry).toHaveCount(1)
-  await expect(entry.getByText(text, { exact: true })).toBeVisible()
+  await expect(savedNote).toBeVisible()
   await expect(page.locator('em[data-marker="robust"]')).toHaveCount(0)
   await expectNoHorizontalOverflow(page)
 
   await page.reload()
-  entry = history(page).getByRole('listitem').filter({ hasText: marker })
   await expect(entry).toHaveCount(1)
-  await expect(entry.getByText(text, { exact: true })).toBeVisible()
+  await expect(savedNote).toBeVisible()
+  // getByText normalizes whitespace, including line breaks.
+  expect(await savedNote.textContent()).toBe(text)
 
   await page.goto(`/ablage?q=${encodeURIComponent(marker)}`)
   const letters = page.getByRole('region', { name: 'Briefe' })
