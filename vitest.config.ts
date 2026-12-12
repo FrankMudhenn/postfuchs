@@ -4,6 +4,8 @@ import { sanitizeTestProcessEnvironment } from './scripts/test-environment.mjs'
 sanitizeTestProcessEnvironment()
 
 export default defineConfig({
+  // Inline projects share this config. The web project loads its own.
+  envDir: false,
   test: {
     projects: [
       {
@@ -37,6 +39,7 @@ export default defineConfig({
       {
         extends: './apps/web/vite.config.ts',
         root: './apps/web',
+        envDir: false,
         test: {
           name: 'web',
           environment: 'jsdom',
