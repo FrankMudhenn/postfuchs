@@ -1190,7 +1190,7 @@ it.each([
   {
     toggleCount: 2,
     expected: [
-      ['/api/documents/72/tags/21', 'DELETE', undefined],
+      ['/api/documents/72/tags/21?ifKind=tag', 'DELETE', undefined],
       ['/api/documents/72/folders/11', 'DELETE', undefined],
     ],
   },
@@ -1209,7 +1209,10 @@ it.each([
           return Response.json({ ...detail, id: 73, tags: [powerTag] })
         if (path === '/api/folders/file' && method === 'POST')
           return Response.json({ filed: 1 })
-        if (path === '/api/documents/72/tags/21' && method === 'DELETE')
+        if (
+          path === '/api/documents/72/tags/21?ifKind=tag' &&
+          method === 'DELETE'
+        )
           return Response.json(detail)
         if (path === '/api/documents/72/folders/11' && method === 'DELETE')
           return new Response(null, { status: 204 })
@@ -1254,7 +1257,10 @@ it('only offers removal for a private keyword that has become a folder', async (
       ],
     },
     reply: (path, method) => {
-      if (path === '/api/documents/72/tags/11' && method === 'DELETE')
+      if (
+        path === '/api/documents/72/tags/11?ifKind=tag' &&
+        method === 'DELETE'
+      )
         return Response.json(detail)
     },
   })
@@ -1269,7 +1275,9 @@ it('only offers removal for a private keyword that has become a folder', async (
   await user.click(remove)
   await user.click(dialog.getByRole('button', { name: 'Übernehmen' }))
   expect(await screen.findByText('Entfernt: Schlagwort Wohnung.')).toBeVisible()
-  expect(writes()).toEqual([['/api/documents/72/tags/11', 'DELETE', undefined]])
+  expect(writes()).toEqual([
+    ['/api/documents/72/tags/11?ifKind=tag', 'DELETE', undefined],
+  ])
 })
 
 it('assigns the visible namesake of a former keyword and removes every spelling', async () => {
@@ -1313,8 +1321,58 @@ it('assigns the visible namesake of a former keyword and removes every spelling'
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect(writes()).toEqual([
     ['/api/documents/73/tags', 'POST', { tagId: 31 }],
-    ['/api/documents/72/tags/32', 'DELETE', undefined],
-    ['/api/documents/72/tags/21', 'DELETE', undefined],
+    ['/api/documents/72/tags/32?ifKind=tag', 'DELETE', undefined],
+    ['/api/documents/72/tags/21?ifKind=tag', 'DELETE', undefined],
+  ])
+})
+
+it('retries only the failed tag ID when a namesake is removed after a folder conversion', async () => {
+  const variant = { id: 32, name: 'STROM' }
+  const { user, writes } = renderDialog({
+    target: {
+      letters: [
+        { ...letter, tags: [power, variant] },
+        { ...letter, id: 73, originalFileName: 'zweiter.pdf', tags: [variant] },
+      ],
+    },
+    reply: (path, method) => {
+      if (method !== 'DELETE') return
+      if (path === '/api/documents/72/tags/21?ifKind=tag')
+        return Response.json({ code: 'tag-unavailable' }, { status: 409 })
+      if (path === '/api/documents/72/tags/32?ifKind=tag')
+        return Response.json({
+          ...detail,
+          folders: [
+            {
+              id: 21,
+              name: 'Strom',
+              color: 'blau',
+              filedBy: 'user',
+              rule: null,
+            },
+          ],
+          tags: [{ id: 44, name: 'strom', origin: 'user' }],
+        })
+      if (path === '/api/documents/73/tags/32?ifKind=tag')
+        return Response.json({ ...detail, id: 73 })
+    },
+  })
+  await user.click(screen.getByRole('button', { name: 'Zuordnen öffnen' }))
+  const dialog = within(screen.getByRole('dialog'))
+  await user.click(await dialog.findByRole('checkbox', { name: 'Strom' }))
+  const apply = dialog.getByRole('button', { name: 'Übernehmen' })
+  await user.click(apply)
+  const alert = await dialog.findByRole('alert')
+  expect(alert).toHaveTextContent(
+    'bei „pegelbrief.pdf“ entfernen: Dieses Schlagwort ist nicht mehr verfügbar.',
+  )
+  await user.click(apply)
+  await waitFor(() => expect(writes()).toHaveLength(4))
+  expect(writes()).toEqual([
+    ['/api/documents/72/tags/21?ifKind=tag', 'DELETE', undefined],
+    ['/api/documents/72/tags/32?ifKind=tag', 'DELETE', undefined],
+    ['/api/documents/73/tags/32?ifKind=tag', 'DELETE', undefined],
+    ['/api/documents/72/tags/21?ifKind=tag', 'DELETE', undefined],
   ])
 })
 

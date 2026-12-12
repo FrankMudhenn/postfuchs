@@ -818,6 +818,27 @@ const linkedLetter: DocumentDetail = {
   ],
 }
 
+it('shows a conflict when the chosen tag has become a folder', async () => {
+  const { user, fetchMock } = renderLetterOnPage(
+    linkedLetter,
+    (_path, init) => {
+      if (init?.method === 'DELETE')
+        return Response.json({ code: 'tag-unavailable' }, { status: 409 })
+    },
+  )
+  const remove = await screen.findByRole('button', {
+    name: 'Schlagwort Probetag entfernen',
+  })
+  await user.click(remove)
+  await expectSaveError(
+    'Dieses Schlagwort ist nicht mehr verfügbar. Wähle die Zuordnung erneut.',
+  )
+  expect(screen.queryByText('Schlagwort entfernt.')).toBeNull()
+  expect(letterWrites(fetchMock)).toEqual([
+    ['/api/documents/7/tags/21?ifKind=tag', 'DELETE', undefined],
+  ])
+})
+
 it('blocks other writes while saving type and releases the shared lock after a refusal', async () => {
   const reply = Promise.withResolvers<Response>()
   const { user, fetchMock, client } = renderLetterOnPage(
@@ -964,7 +985,7 @@ it.each([
   },
   {
     button: 'Schlagwort Probetag entfernen',
-    path: '/api/documents/7/tags/21',
+    path: '/api/documents/7/tags/21?ifKind=tag',
     method: 'DELETE',
     body: undefined,
     notice: 'Schlagwort entfernt.',
@@ -1016,7 +1037,8 @@ it.each([
     expect(letterWrites(fetchMock)).toEqual([[path, method, body]])
     if (method === 'POST') expect(tag).toHaveValue('')
     else expect(trigger).not.toBeInTheDocument()
-    if (path === '/api/documents/7/tags/21') expect(tag).toHaveFocus()
+    if (path === '/api/documents/7/tags/21?ifKind=tag')
+      expect(tag).toHaveFocus()
     if (path === '/api/documents/7/contracts/12')
       expect(
         screen.getByRole('button', { name: 'Vertrag zuordnen …' }),
@@ -1027,7 +1049,7 @@ it.each([
 it.each([
   {
     button: 'Schlagwort Probetag entfernen',
-    path: '/api/documents/7/tags/21',
+    path: '/api/documents/7/tags/21?ifKind=tag',
     notice: 'Schlagwort entfernt.',
     detail: { ...linkedLetter, tags: [] },
   },

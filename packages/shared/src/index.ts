@@ -681,6 +681,11 @@ export const tagAssignmentSchema = z.union([
 ])
 export type TagAssignment = z.infer<typeof tagAssignmentSchema>
 
+// The old tag editor also removed folders through this route.
+export const tagRemovalQuerySchema = z.strictObject({
+  ifKind: z.literal('tag').optional(),
+})
+
 /** Marks a letter as "Altbestand" or takes it out again (#15). */
 export const documentLegacyUpdateSchema = z.strictObject({
   legacy: z.boolean(),
