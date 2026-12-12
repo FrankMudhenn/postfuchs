@@ -237,12 +237,13 @@ section {
   outline: 3px solid var(--primary);
   outline-offset: -4px;
 }
-html:has(.shot :popover-open) {
+html:has(dialog[open]) {
   overflow: hidden;
 }
-.shot [popover] {
-  display: none;
-  max-width: 95vw;
+.shot dialog {
+  --photo-width: calc(100vw - 1.5rem - 2px);
+  --photo-height: calc(92dvh - 3rem - 3px);
+  max-width: calc(100vw - 1.5rem);
   max-height: 92dvh;
   padding: 0;
   border: 1px solid var(--frame);
@@ -252,18 +253,12 @@ html:has(.shot :popover-open) {
   box-shadow: 0 1rem 4rem #0004;
   font-size: 0.95rem;
 }
-.shot :popover-open {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-rows: auto minmax(0, 1fr);
-  align-items: center;
-}
-.shot [popover]::backdrop {
+.shot dialog::backdrop {
   background: rgb(10 20 32 / 45%);
 }
-.shot [popover] label,
-.shot [popover] button {
-  display: flex;
+.shot dialog label,
+.shot dialog button {
+  display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   min-height: 3rem;
@@ -276,21 +271,22 @@ html:has(.shot :popover-open) {
   height: 1.1rem;
   margin: 0;
 }
-.shot [popover] button {
+.shot dialog button {
+  float: right;
   border: none;
   background: transparent;
   font: inherit;
   font-weight: 600;
   color: var(--primary);
 }
-.shot [popover] button::after {
+.shot dialog button::after {
   content: '×' / '';
   font-size: 1.4rem;
   line-height: 1;
 }
 .photo {
-  grid-column: 1 / -1;
-  align-self: stretch;
+  clear: both;
+  max-height: var(--photo-height);
   overflow: auto;
   overscroll-behavior: contain;
   border-top: 1px solid var(--border);
@@ -298,10 +294,16 @@ html:has(.shot :popover-open) {
 }
 .photo img {
   margin: auto;
-  max-width: calc(95vw - 2px);
-  max-height: calc(92dvh - 3rem - 3px);
+  max-width: var(--photo-width);
 }
-.shot :has(input:checked) > .photo img {
+/* On short screens, scroll inside the photo instead of shrinking it
+   below its preview. The single-column layout uses the full width. */
+@media (min-width: 52rem) {
+  .photo img {
+    max-height: max(42rem, var(--photo-height));
+  }
+}
+.shot dialog:has(input:checked) img {
   max-width: none;
   max-height: none;
 }

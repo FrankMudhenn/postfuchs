@@ -352,14 +352,12 @@ describe.each([
         'absender',
         'handy',
       ]
-      const buttons = document.querySelectorAll(
-        'figure > button[popovertarget]',
-      )
+      const buttons = document.querySelectorAll('figure > button[commandfor]')
       expect(buttons).toHaveLength(pictures.length)
       buttons.forEach((button, i) => {
         const file = `${directory}/${pictures[i]}.webp`
         const popup = document.getElementById(
-          button.getAttribute('popovertarget')!,
+          button.getAttribute('commandfor')!,
         )
         expect(path(button.querySelector('img')!)).toBe(file)
         expect(path(popup!.querySelector('img')!)).toBe(file)

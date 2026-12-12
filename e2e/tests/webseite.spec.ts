@@ -101,9 +101,9 @@ for (const { path, heading, codeLink } of [
     await preview.click()
     await expect(dialog).toBeVisible()
     await expect(page).toHaveURL(url)
+    await expect(dialog).toBeInViewport({ ratio: 0.99 })
     const photo = dialog.locator('img')
     await expect(photo).toHaveJSProperty('naturalWidth', 1228)
-    await expect(photo).toBeInViewport({ ratio: 0.99 })
     const size = await photo.boundingBox()
     expect(size!.width).toBeGreaterThan((await preview.boundingBox())!.width)
     expect(size!.x).toBeGreaterThan(0)
@@ -116,14 +116,18 @@ for (const { path, heading, codeLink } of [
     await expect(photo).toHaveJSProperty('width', 1228)
     await page.screenshot({ path: testInfo.outputPath('actual-size.png') })
     await original.uncheck()
-    await dialog
-      .getByRole('button', { name: english ? 'Close' : 'Schließen' })
-      .click()
+    const close = dialog.getByRole('button', {
+      name: english ? 'Close' : 'Schließen',
+    })
+    await close.click()
     await expect(dialog).toBeHidden()
     await expect(preview).toBeFocused()
 
     await page.keyboard.press('Enter')
     await expect(dialog).toBeVisible()
+    await expect(original).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(close).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
     await expect(preview).toBeFocused()
@@ -134,6 +138,26 @@ for (const { path, heading, codeLink } of [
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollY)
   })
 }
+
+test('Auch im Querformat wird das Handyfoto größer als die Vorschau', async ({
+  page,
+}, testInfo) => {
+  await serveWebsite(page)
+  await page.setViewportSize({ width: 812, height: 375 })
+  await page.goto(site.href)
+  const preview = page.getByRole('button', { name: /auf dem Handy/u })
+  const width = (await preview.boundingBox())!.width
+  await preview.click()
+  const dialog = page.getByRole('dialog', { name: /am Handy/u })
+  await expect(dialog).toBeInViewport({ ratio: 0.99 })
+  const photo = dialog.locator('img')
+  await expect(photo).toHaveJSProperty('naturalWidth', 1081)
+  expect((await photo.boundingBox())!.width).toBeGreaterThan(width)
+  await expect(
+    dialog.getByRole('button', { name: 'Schließen' }),
+  ).toBeInViewport()
+  await page.screenshot({ path: testInfo.outputPath('landscape.png') })
+})
 
 test('Webseite wechselt von Deutsch zu Englisch und zurück', async ({
   page,
