@@ -228,11 +228,9 @@ test('Ablage filtert offene Aufgaben und verlinkt bei der Erinnerung den früher
 })
 
 test.describe('Aufgabenbearbeitung mit älterem Stand', () => {
-  // The expected save request returns HTTP 409.
-  test.use({ failOnPageErrors: false })
-
   test('Eine ältere Aufgabenbearbeitung überschreibt keine korrigierte Frist', async ({
     page,
+    network,
     senders,
   }) => {
     await openLetter(page, senders.filing, 'Gebührenbrief mit Frist')
@@ -268,24 +266,18 @@ test.describe('Aufgabenbearbeitung mit älterem Stand', () => {
     await dialog.getByLabel('Titel').fill('Gebührenbescheid beantworten')
     expect((await setDeadline('2026-12-05')).status()).toBe(200)
 
-    const [saveResponse] = await Promise.all([
-      page.waitForResponse(
-        (response) =>
-          new URL(response.url()).pathname === taskPath &&
-          response.request().method() === 'PUT',
-      ),
-      dialog.getByRole('button', { name: 'Änderung speichern' }).click(),
-    ])
-    expect(saveResponse.status()).toBe(409)
-    await expect(dialog).toHaveCount(0)
-    await expect(
-      letterTasks(page)
-        .getByRole('alert')
-        .getByText(
-          'Die Aufgabe wurde inzwischen geändert. Bitte prüfe die Angaben und versuche es noch einmal.',
-          { exact: true },
-        ),
-    ).toBeVisible()
+    await network.httpError(page, 'PUT', taskPath, 409, async () => {
+      await dialog.getByRole('button', { name: 'Änderung speichern' }).click()
+      await expect(dialog).toHaveCount(0)
+      await expect(
+        letterTasks(page)
+          .getByRole('alert')
+          .getByText(
+            'Die Aufgabe wurde inzwischen geändert. Bitte prüfe die Angaben und versuche es noch einmal.',
+            { exact: true },
+          ),
+      ).toBeVisible()
+    })
     await expect(row.getByText(/05\.12\.2026$/u)).toBeVisible()
     const latestResponse = await page.request.get(detailPath)
     expect(latestResponse.status()).toBe(200)

@@ -217,21 +217,27 @@ test.describe('Englisches Gerät', () => {
   })
 
   test.describe('mit abgelehnter Anmeldung', () => {
-    // Chromium logs the expected 401 of the sign-in as a console error.
-    test.use({ failOnPageErrors: false })
-
     test('Zeigt eine Fehlermeldung des Servers auf Englisch', async ({
       page,
+      network,
     }) => {
       await page.goto('/anmelden')
       await page.getByLabel('Username').fill(testAccounts.spracheGeraet)
       await page
         .getByLabel('Password', { exact: true })
         .fill(`${testPassword}-falsch`)
-      await page.getByRole('button', { name: 'Sign in' }).click()
-      await expect(
-        page.getByText('The username or password is incorrect.'),
-      ).toBeVisible()
+      await network.httpError(
+        page,
+        'POST',
+        '/api/auth/login',
+        401,
+        async () => {
+          await page.getByRole('button', { name: 'Sign in' }).click()
+          await expect(
+            page.getByText('The username or password is incorrect.'),
+          ).toBeVisible()
+        },
+      )
       await expect(
         page.getByText('Benutzername oder Passwort ist falsch.'),
       ).toHaveCount(0)

@@ -64,21 +64,21 @@ test('Anmelden, nach dem Neuladen angemeldet bleiben und abmelden', async ({
 })
 
 test.describe('Falsches Passwort', () => {
-  // The browser logs the expected 401 response as a console error.
-  test.use({ failOnPageErrors: false })
-
   test('zeigt eine verständliche Meldung und bleibt auf der Anmeldeseite', async ({
     page,
+    network,
   }) => {
     await page.goto('/anmelden')
     await page.getByLabel('Benutzername').fill(testAccounts.fehlversuch)
     await page
       .getByLabel('Passwort', { exact: true })
       .fill('Falsches-Testpasswort-1')
-    await page.getByRole('button', { name: 'Anmelden' }).click()
-    await expect(page.getByRole('alert')).toHaveText(
-      'Benutzername oder Passwort ist falsch.',
-    )
+    await network.httpError(page, 'POST', '/api/auth/login', 401, async () => {
+      await page.getByRole('button', { name: 'Anmelden' }).click()
+      await expect(page.getByRole('alert')).toHaveText(
+        'Benutzername oder Passwort ist falsch.',
+      )
+    })
     await expect(page).toHaveURL(/\/anmelden$/)
   })
 })
@@ -301,36 +301,18 @@ test('Die erste Aktion nach dem Anmelden geht mit dem neuen Schlüssel hinaus, a
 })
 
 test.describe('Ablehnung mit 403 (#58)', () => {
-  // The browser logs the expected 403 of the login as a console error, so the
-  // general check is off; `unexpectedErrors` keeps every other error.
-  test.use({ failOnPageErrors: false })
-
-  function unexpectedErrors(page: Page) {
-    const errors: string[] = []
-    page.on('pageerror', (error) => errors.push(error.message))
-    page.on('console', (message) => {
-      const expected =
-        message.text().includes('403') &&
-        new URL(message.location().url, 'http://localhost').pathname ===
-          '/api/auth/login'
-      if (message.type() === 'error' && !expected) errors.push(message.text())
-    })
-    return errors
-  }
-
-  async function submitLogin(page: Page) {
+  async function fillLogin(page: Page) {
     await page.goto('/anmelden')
     await page.getByLabel('Benutzername').fill(testAccounts.anmeldung)
     await page
       .getByLabel('Passwort', { exact: true })
       .fill('Erfundenes-Testpasswort-1')
-    await page.getByRole('button', { name: 'Anmelden' }).click()
   }
 
   test('Lehnt der Server einen veralteten Schlüssel ab, geht die Anmeldung genau einmal erneut hinaus und klappt', async ({
     page,
+    network,
   }) => {
-    const errors = unexpectedErrors(page)
     const statuses: number[] = []
     page.on('response', (response) => {
       if (new URL(response.url()).pathname === '/api/auth/login')
@@ -349,18 +331,20 @@ test.describe('Ablehnung mit 403 (#58)', () => {
         : route.continue(),
     )
 
-    await submitLogin(page)
-    await expect(
-      page.getByRole('navigation', { name: 'Hauptnavigation' }),
-    ).toBeVisible()
+    await fillLogin(page)
+    await network.httpError(page, 'POST', '/api/auth/login', 403, async () => {
+      await page.getByRole('button', { name: 'Anmelden' }).click()
+      await expect(
+        page.getByRole('navigation', { name: 'Hauptnavigation' }),
+      ).toBeVisible()
+    })
     expect(statuses).toEqual([403, 200])
-    expect(errors).toEqual([])
   })
 
   test('Kommt die Ablehnung nicht vom Server, geht die Anmeldung nur einmal hinaus, und die Meldung erscheint', async ({
     page,
+    network,
   }) => {
-    const errors = unexpectedErrors(page)
     // Stands in for a proxy in front of PostFuchs.
     let sent = 0
     await page.route('**/api/auth/login', (route) => {
@@ -372,12 +356,14 @@ test.describe('Ablehnung mit 403 (#58)', () => {
       })
     })
 
-    await submitLogin(page)
-    await expect(page.getByRole('alert')).toHaveText(
-      'Die Anfrage konnte nicht verarbeitet werden.',
-    )
+    await fillLogin(page)
+    await network.httpError(page, 'POST', '/api/auth/login', 403, async () => {
+      await page.getByRole('button', { name: 'Anmelden' }).click()
+      await expect(page.getByRole('alert')).toHaveText(
+        'Die Anfrage konnte nicht verarbeitet werden.',
+      )
+    })
     await expect(page).toHaveURL(/\/anmelden$/)
     expect(sent).toBe(1)
-    expect(errors).toEqual([])
   })
 })

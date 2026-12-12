@@ -1,4 +1,4 @@
-import { expect, test } from '../support/fixtures'
+import { expect, test, withCheckedContext } from '../support/fixtures'
 
 // Issue #44: Firefox rejects the service worker registration when the page is
 // left before it finishes. Unhandled, that showed up as a browser error in
@@ -14,13 +14,8 @@ test('Schnelles Neuladen hinterlässt keine Fehler, und der Service Worker läuf
 }) => {
   for (let round = 1; round <= 3; round += 1) {
     const context = await browser.newContext({ baseURL, locale, timezoneId })
-    try {
+    await withCheckedContext(context, async () => {
       const page = await context.newPage()
-      const errors: string[] = []
-      page.on('pageerror', (error) => errors.push(error.message))
-      page.on('console', (message) => {
-        if (message.type() === 'error') errors.push(message.text())
-      })
       // goto and reload return on the load event, when the registration starts.
       await page.goto('/anmelden')
       await page.reload()
@@ -29,9 +24,6 @@ test('Schnelles Neuladen hinterlässt keine Fehler, und der Service Worker läuf
         async () => (await navigator.serviceWorker.ready).scope,
       )
       expect(scope).toBe(`${baseURL}/`)
-      expect(errors, `Fehler im Browser in Runde ${round}`).toEqual([])
-    } finally {
-      await context.close()
-    }
+    })
   }
 })

@@ -57,12 +57,9 @@ async function senderOfLetter(page: Page, name: string) {
 }
 
 test.describe('Unterbrochene Verbindungen', () => {
-  // The tests deliberately drop the network or the response to a request.
-  test.use({ failOnPageErrors: false })
-
   test('Aus dem Offline-Zahlungscache lässt sich weder der GiroCode noch die IBAN abrufen', async ({
+    network,
     page,
-    context,
   }, { project }) => {
     const name = viewSenders(project.name).detail
     const details = await read<PaymentListResponse>(page, '/api/payments')
@@ -85,23 +82,22 @@ test.describe('Unterbrochene Verbindungen', () => {
     await page.goBack()
     await expect(link).toBeVisible()
 
-    await context.setOffline(true)
-    await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false)
-    await link.click()
-    await expect(
-      page.getByRole('region', { name: 'Zahlungsdetails' }),
-    ).toBeVisible()
-    await expect(giroCode).toHaveCount(0)
-    await expect(
-      page.getByRole('button', { name: 'IBAN kopieren' }),
-    ).toHaveCount(0)
-
-    await context.setOffline(false)
+    await network.whileOffline(page, async () => {
+      await link.click()
+      await expect(
+        page.getByRole('region', { name: 'Zahlungsdetails' }),
+      ).toBeVisible()
+      await expect(giroCode).toHaveCount(0)
+      await expect(
+        page.getByRole('button', { name: 'IBAN kopieren' }),
+      ).toHaveCount(0)
+    })
     await expect(giroCode).toBeVisible()
   })
 
   test('Nach verlorener Antwort trägt ein zweiter Klick dieselbe Überweisung nur einmal ein', async ({
     page,
+    network,
   }, { project, retry }) => {
     const name = manualPaymentSender('Wiederholen', project.name, retry)
     const { senderId } = await senderOfLetter(page, name)
@@ -129,8 +125,10 @@ test.describe('Unterbrochene Verbindungen', () => {
       name: 'Eintragen',
       exact: true,
     })
-    await submit.click()
-    await expect(dialog.getByRole('alert')).toBeVisible()
+    await network.aborted(page, [['POST', '/api/transfers']], async () => {
+      await submit.click()
+      await expect(dialog.getByRole('alert')).toBeVisible()
+    })
     await submit.click()
     await expect(page.getByText('Überweisung eingetragen.')).toBeVisible()
     expect(ids).toHaveLength(2)
@@ -144,10 +142,9 @@ test.describe('Unterbrochene Verbindungen', () => {
 })
 
 test.describe('Veraltete Zahlungen', () => {
-  test.use({ failOnPageErrors: false })
-
   test('Eine Sammelzahlung über 100 € bleibt nach dem Absenderwechsel offen', async ({
     page,
+    network,
   }, { project, retry }) => {
     const original = manualPaymentSender(
       'Sammelzahlung wechseln',
@@ -186,19 +183,21 @@ test.describe('Veraltete Zahlungen', () => {
       data: { senderId },
     })
     expect(patch.status()).toBe(200)
-    const rejected = page.waitForResponse(
-      (entry) =>
-        new URL(entry.url()).pathname === '/api/payments/settle' &&
-        entry.request().method() === 'POST',
+    await network.httpError(
+      page,
+      'POST',
+      '/api/payments/settle',
+      409,
+      async () => {
+        await dialog
+          .getByRole('button', { name: '1 Zahlung als bezahlt markieren' })
+          .click()
+        await expect(dialog).toHaveCount(0)
+        await expect(
+          page.getByText(/Mindestens eine Zahlung wurde inzwischen geändert/u),
+        ).toBeVisible()
+      },
     )
-    await dialog
-      .getByRole('button', { name: '1 Zahlung als bezahlt markieren' })
-      .click()
-    expect((await rejected).status()).toBe(409)
-    await expect(dialog).toHaveCount(0)
-    await expect(
-      page.getByText(/Mindestens eine Zahlung wurde inzwischen geändert/u),
-    ).toBeVisible()
     await expect(
       page
         .getByRole('region', { name: 'Briefe im Vorgang' })

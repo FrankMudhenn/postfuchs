@@ -51,21 +51,10 @@ test('opens settings from the archive hold notice and retries the held analysis'
 })
 
 test.describe('Halt mit inzwischen geändertem Brief', () => {
-  // Chromium logs the expected refusal (409) as a console error; the test
-  // checks the errors itself.
-  test.use({ failOnPageErrors: false })
   test('„Erneut versuchen“ nach Papierkorb und Wiederherstellen in einem anderen Tab sagt erst „inzwischen geändert“ und wirkt beim zweiten Klick', async ({
     page,
+    network,
   }) => {
-    const unexpected: string[] = []
-    const refusals: string[] = []
-    page.on('pageerror', (error) => unexpected.push(error.message))
-    page.on('console', (message) => {
-      if (message.type() !== 'error') return
-      if (message.location().url.endsWith('/api/settings/ai/hold/retry'))
-        refusals.push(message.text())
-      else unexpected.push(message.text())
-    })
     await signIn(page, testAccounts.einstellungen)
     const requests = await fakeSettingsApi(page, {
       analysisReady: true,
@@ -90,17 +79,26 @@ test.describe('Halt mit inzwischen geändertem Brief', () => {
       await route.fallback()
     })
     requests.changeHeldLetter(2)
-    const stale = page.waitForRequest('**/api/settings/ai/hold/retry')
-    const answer = page.waitForResponse('**/api/settings/ai/hold/retry')
-    await retry.click()
-    expect((await stale).postDataJSON()).toEqual({ run: 2, revision: 0 })
-    expect((await answer).status()).toBe(409)
-    readAgain()
-    await expect(
-      notice.getByText(
-        'Der Stand der Analyse hat sich inzwischen geändert, deshalb hat PostFuchs keinen Brief geschickt. Sieh dir den neuen Stand an, bevor du es erneut versuchst.',
-      ),
-    ).toBeVisible()
+    const response = await network.httpError(
+      page,
+      'POST',
+      '/api/settings/ai/hold/retry',
+      409,
+      async (answer) => {
+        try {
+          await retry.click()
+          await answer
+        } finally {
+          readAgain()
+        }
+        await expect(
+          notice.getByText(
+            'Der Stand der Analyse hat sich inzwischen geändert, deshalb hat PostFuchs keinen Brief geschickt. Sieh dir den neuen Stand an, bevor du es erneut versuchst.',
+          ),
+        ).toBeVisible()
+      },
+    )
+    expect(response.request().postDataJSON()).toEqual({ run: 2, revision: 0 })
     expect(requests).toEqual([])
 
     await expect(retry).toBeEnabled()
@@ -117,10 +115,6 @@ test.describe('Halt mit inzwischen geändertem Brief', () => {
         body: { run: 2, revision: 2 },
       },
     ])
-    // Only the console error of the one expected refusal is tolerated
-    // (Chromium logs it, Firefox does not).
-    expect(unexpected).toEqual([])
-    expect(refusals.length).toBeLessThanOrEqual(1)
   })
 })
 

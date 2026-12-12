@@ -74,6 +74,12 @@ Die Platzvergabe lässt pro Arbeitskopie nur einen Lauf zugleich zu. So bleiben 
 
 Fast alle Seiten liegen hinter der Anmeldung. Die Tests melden sich mit den erfundenen Konten aus `e2e/seed/konten.mjs` an (Passwort steht dort), über `signIn` aus `e2e/support/session.ts`. Die Bremse gegen Passwort-Ausprobieren gilt auch hier, und alle Anfragen kommen von `127.0.0.1`: höchstens 10 fehlgeschlagene Passwortprüfungen je Benutzername und 50 insgesamt in 15 Minuten. Anmeldungen und Passwortbestätigungen für Kontoanlage, Deaktivierung und Passwortwechsel nutzen dieselben Zähler. Tests mit absichtlich falschem Passwort nehmen deshalb ein eigenes Testkonto und bleiben selten.
 
+## Fehler im Browser
+
+Die Prüfung in `e2e/support/fixtures.ts` gilt für alle Tabs. Ungefangene JavaScript-Ausnahmen und unerwartete Konsolenfehler lassen den Test scheitern. Für selbst angelegte Browserkontexte nutzt du `withCheckedContext` schon vor dem Öffnen des ersten Tabs. Die Funktion räumt die Routen auf und schließt den Kontext.
+
+Erwartest du einen HTTP-Fehler, prüfe mit `network.httpError` den auslösenden Schritt bis zur sichtbaren Reaktion. Gib Seite, Methode, Pfad und Status an. Die passende Browsermeldung darf einmal erscheinen oder ganz ausbleiben. Prüfe danach, was mit den Daten passiert ist. Für gezielt abgebrochene Anfragen gibt es `network.aborted`. Mit `network.whileOffline` schaltest du für einen Schritt das Netz ab. Alle Fehlerprüfungen bleiben dabei aktiv.
+
 ## Aufbau
 
 | Ort | Inhalt |

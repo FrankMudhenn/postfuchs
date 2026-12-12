@@ -416,12 +416,11 @@ test('KI-Einstellungen: Modell aus der Liste des Anbieters oder frei wählen, Li
 })
 
 test.describe('KI-Einstellungen ohne Netz', () => {
-  // In-flight background requests may fail when the connection drops.
-  test.use({ failOnPageErrors: false, serviceWorkers: 'block' })
+  test.use({ serviceWorkers: 'block' })
 
   test('Der Schalter für automatische Analyse springt ohne Netz zurück und speichert nicht nach', async ({
+    network,
     page,
-    context,
   }) => {
     await signIn(page, testAccounts.einstellungen)
     const changes = await fakeSettingsApi(page, {
@@ -442,9 +441,7 @@ test.describe('KI-Einstellungen ohne Netz', () => {
       )
         writes++
     })
-    await context.setOffline(true)
-    try {
-      await page.waitForFunction(() => navigator.onLine === false)
+    await network.whileOffline(page, async () => {
       await off.click()
       await expect(
         page.getByText(
@@ -454,10 +451,7 @@ test.describe('KI-Einstellungen ohne Netz', () => {
       ).toBeVisible()
       await expect(off).not.toHaveAttribute('aria-busy', 'true')
       expect(writes).toBe(0)
-    } finally {
-      await context.setOffline(false)
-    }
-    await page.waitForFunction(() => navigator.onLine === true)
+    })
     const saved = await page.evaluate(async () => {
       const response = await fetch('/api/settings/ai')
       return ((await response.json()) as { analysis: { automatic: boolean } })
@@ -587,10 +581,9 @@ test.describe('Zustand der KI-Einstellungen am Testserver', () => {
   })
 
   test.describe('mit unterbrochenen Anfragen', () => {
-    test.use({ failOnPageErrors: false })
-
     test('Zeigt nach zwei fehlgeschlagenen Anfragen einen unklaren Stand und lädt neu', async ({
       page,
+      network,
     }) => {
       // Both requests are aborted in the browser, so the shared server never
       // sees the write; the test runs in every view.
@@ -617,10 +610,19 @@ test.describe('Zustand der KI-Einstellungen am Testserver', () => {
       await page.route(analysisPolicyRoute, abortPatch)
       await page.route(aiSettingsRoute, abortCheck)
       try {
-        await off.click()
-        await expect(
-          page.getByText('Stand unklar', { exact: true }),
-        ).toBeVisible()
+        await network.aborted(
+          page,
+          [
+            ['PATCH', '/api/settings/ai/analysis'],
+            ['GET', '/api/settings/ai'],
+          ],
+          async () => {
+            await off.click()
+            await expect(
+              page.getByText('Stand unklar', { exact: true }),
+            ).toBeVisible()
+          },
+        )
         await expect(
           page.getByText(
             'PostFuchs konnte die Einstellungen gerade nicht lesen. Ob und wohin Briefe von selbst gehen, ist deshalb unklar.',
