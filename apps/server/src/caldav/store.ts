@@ -238,7 +238,7 @@ export function createCalendarStore(sqlite: Sqlite) {
      ORDER BY t.id`,
   )
 
-  const privateOf = sqlite.prepare<[number], { source: string }>(
+  const taskSource = sqlite.prepare<[number], { source: string }>(
     `SELECT d.source FROM task t JOIN ${activeDocument} d ON d.id = t.document_id
      WHERE t.id = ? AND t.deleted_at IS NULL`,
   )
@@ -250,19 +250,9 @@ export function createCalendarStore(sqlite: Sqlite) {
     entries: () => allEntries.all(),
     entry: (taskId: number) => oneEntry.get(taskId),
 
-    /**
-     * Whether the letter of this task is private right now (or the task or
-     * letter is gone, which counts the same). Asked again directly before
-     * every write, since a letter can become private at any moment.
-     */
-    isPrivateOrGone(taskId: number) {
-      const row = privateOf.get(taskId)
-      return row === undefined || row.source === 'privat'
-    },
-
     /** Where the letter of this task comes from now; undefined if gone. */
     sourceOf(taskId: number) {
-      return privateOf.get(taskId)?.source
+      return taskSource.get(taskId)?.source
     },
 
     /** Every task as it should stand in the calendar now. */

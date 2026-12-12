@@ -131,11 +131,3 @@ export function parseMultistatus(
 export function prop(response: DavResponse, ns: string, name: string) {
   return response.props.find((p) => p.ns === ns && p.name === name)
 }
-
-/** Escapes text for use inside an XML element. */
-export function escapeXml(value: string) {
-  return value
-    .replace(/&/gu, '&amp;')
-    .replace(/</gu, '&lt;')
-    .replace(/>/gu, '&gt;')
-}

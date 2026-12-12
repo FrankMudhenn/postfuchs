@@ -175,7 +175,7 @@ const offlineFetch: ProviderFetch = () =>
 declare module 'fastify' {
   interface FastifyInstance {
     analysisWorker: ReturnType<typeof createAnalysisWorker>
-    /** The backup to the NAS (#69); also how deleted letters ask for its retention. */
+    /** The backup to the NAS (#69). */
     backupService: BackupService
     calendarService: CalendarService
   }

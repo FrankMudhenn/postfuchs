@@ -787,18 +787,6 @@ export function createBackupService(options: BackupServiceOptions) {
   return {
     status,
 
-    /** The settings that determine how long deleted letters stay in backups. */
-    retention() {
-      const settings = row()
-      return {
-        enabled: settings.enabled,
-        keepDays: settings.keepDays,
-        keepWeeks: settings.keepWeeks,
-        keepMonths: settings.keepMonths,
-        keepYears: settings.keepYears,
-      }
-    },
-
     async updateSettings(
       update: BackupSettingsUpdate | BackupSettingsPatch,
       accountId: number,
