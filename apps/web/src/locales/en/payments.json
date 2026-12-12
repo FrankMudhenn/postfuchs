@@ -237,7 +237,6 @@
     "earlierPayment": "Earlier payment",
     "assignToTransfer": "Assign to this transfer",
     "manualBankDetailsHint": "You entered this IBAN yourself. It only counts as known once you confirm it.",
-    "differentBankDetails": "The sender’s letters give different bank details. You have yet to confirm any of them.",
     "bankDetailsFraudHint": "A change of bank details may be genuine, but it is also a common sign of invoice fraud. Check the new bank details, for example by calling a number you already know. Do not use the number in the letter. The GiroCode is only available once you have confirmed the new bank details.",
     "bankDetailsChecked": "Yes, checked – the bank details are correct",
     "confirmBankDetails": "Confirm bank details …",

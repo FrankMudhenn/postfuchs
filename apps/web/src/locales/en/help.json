@@ -227,7 +227,7 @@
         "bankDetails": {
           "heading": "New bank details",
           "body": [
-            "If a letter gives an IBAN you have not confirmed for this sender and that does not come from its first letter, a red card warns you. A change of bank details may be genuine, but it is also a common sign of invoice fraud. This only works if the payment has a sender. If it has none, assign one first and check the IBAN yourself.",
+            "A red card warns you when an open payment gives an IBAN that PostFuchs does not recognise for this sender. This can happen even on the first letter if PostFuchs could not read the IBAN with certainty or you entered it by hand. A change of bank details may be genuine, but it is also a common sign of invoice fraud. If the payment has no sender, assign one first and check the IBAN yourself.",
             "Check the bank details, ideally by calling a number you already know – not the one in the letter. Then select “Confirm bank details …”. Only then can you copy the IBAN and use the GiroCode.",
             "Marking a payment as paid does not confirm the bank details. You can undo a confirmation on the sender’s page."
           ]
@@ -714,7 +714,7 @@
         "bank": {
           "heading": "Bank details",
           "body": [
-            "These are the IBANs from this sender’s letters. PostFuchs only trusts by itself the IBAN that was read reliably from this sender’s very first letter; if that letter had none, it trusts none. Every other one is “New – awaiting confirmation” until you confirm it with “Confirm bank details …”. Until then, every payment to that IBAN shows a warning.",
+            "These are the IBANs from this sender’s letters. PostFuchs automatically trusts an IBAN only if it was read reliably from the letter that arrived first and also has the earliest letter date. If the date is missing, the date of receipt counts. If the first letter gave no IBAN, check the bank details on the first invoice that follows. They appear as “New – awaiting confirmation” until you confirm them.",
             "Always check new bank details through a channel you already know – not the phone number in the letter. “Undo confirmation” reverses a confirmation without asking."
           ]
         },

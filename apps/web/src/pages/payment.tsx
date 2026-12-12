@@ -1219,11 +1219,7 @@ function IbanWarning({ payment }: { payment: PaymentDetail }) {
           </>
         )}
         {warning.trustedIbans.length === 0 ? (
-          warning.enteredByHand ? (
-            t('paymentPage.noConfirmedBankDetails')
-          ) : (
-            <>{t('paymentPage.differentBankDetails')}</>
-          )
+          t('paymentPage.noConfirmedBankDetails')
         ) : (
           <Trans
             t={t}

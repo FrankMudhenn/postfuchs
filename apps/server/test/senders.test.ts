@@ -284,7 +284,7 @@ describe('warning about a changed bank account', () => {
     })
   })
 
-  it('shows no warning on settled payments, on the first letter of a sender, or because of another sender', async () => {
+  it('skips settled payments and trusts a reliably read IBAN on another sender’s first letter', async () => {
     const { sender, letter, warning } = await start()
     const one = sender('Muster Telekom', 'muster telekom')
     const other = sender('Muster Strom', 'muster strom')
@@ -296,7 +296,7 @@ describe('warning about a changed bank account', () => {
       status: 'bezahlt',
       paidAt: '2026-02-03',
     })
-    // The other sender's only account is B: its first letter never warns.
+    // The other sender's first letter establishes its own trusted IBAN.
     const firstOfOther = letter({
       sender: other,
       letterDate: '2026-04-01',
