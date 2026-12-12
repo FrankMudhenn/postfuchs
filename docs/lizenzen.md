@@ -4,33 +4,20 @@ Hier steht, welche Lizenzen die npm-Pakete und Programme von PostFuchs haben. Di
 
 ## npm-Pakete
 
-`npm run licenses` prüft die Lizenzangaben in `package-lock.json`, auch für indirekte Abhängigkeiten und Pakete für die Entwicklung. Die Prüfung läuft bei jeder Änderung in der CI. Mit `node scripts/check-licenses.mjs --markdown` erhältst du die folgende Übersicht.
+`npm run licenses` prüft die Lizenzangaben in `package-lock.json`, auch für indirekte Abhängigkeiten und Pakete für die Entwicklung. Die Prüfung läuft bei jeder Änderung in der CI.
 
-Stand: 2026-12-06.
+So erzeugst du die Übersicht im Markdown-Format mit der Paketanzahl je Lizenz und der Anzahl der reinen Entwicklungsabhängigkeiten. Führe dazu beide Befehle im Wurzelverzeichnis des Projekts aus.
 
-| Lizenz | Anzahl Pakete | davon nur zum Entwickeln |
-| --- | ---: | ---: |
-| MIT | 769 | 590 |
-| Apache-2.0 | 46 | 41 |
-| ISC | 28 | 19 |
-| BlueOak-1.0.0 | 16 | 10 |
-| BSD-3-Clause | 14 | 7 |
-| MPL-2.0 | 13 | 13 |
-| BSD-2-Clause | 11 | 11 |
-| LGPL-3.0-or-later | 10 | 10 |
-| Unlicense | 4 | 2 |
-| Apache-2.0 AND LGPL-3.0-or-later | 3 | 3 |
-| fehlt | 3 | 0 |
-| 0BSD | 2 | 1 |
-| (MIT OR CC0-1.0) | 1 | 1 |
-| Apache-2.0 AND LGPL-3.0-or-later AND MIT | 1 | 1 |
-| CC-BY-4.0 | 1 | 1 |
+```sh
+npm run licenses
+node scripts/check-licenses.mjs --markdown
+```
+
+Beide Befehle werten das Lockfile der aktuellen Arbeitskopie aus. Wenn du eine Übersicht für eine bestimmte Version ablegen möchtest, verwende den unveränderten Quellstand dieser Version und speichere die Markdown-Ausgabe zusammen mit der Versionsangabe.
 
 Für FTP verwendet PostFuchs `basic-ftp` (MIT). `webdav-server` (Unlicense) wird nur für Tests in der Entwicklung verwendet.
 
-### Problemfälle
-
-Keine.
+### Geprüfte Ausnahmen
 
 Die drei Pakete mit „fehlt“ (`buildcheck`, `cpu-features`, `ssh2`, gebraucht für den Scanner-Empfang per SFTP) geben ihre Lizenz in einem älteren Format an, das `package-lock.json` nicht übernimmt. Laut npm-Register stehen alle drei unter MIT. Sie sind deshalb im Prüfskript als geprüfte Ausnahme für genau diese Version eingetragen; bei einer neuen Version prüft man sie erneut.
 
