@@ -179,14 +179,6 @@ export const folderPreviewSchema = z.strictObject({
 })
 export type FolderPreview = z.infer<typeof folderPreviewSchema>
 
-/** How a change to rules or folders would move letters. */
-export const filingChangeSchema = z.strictObject({
-  documentId: idSchema,
-  added: z.array(idSchema),
-  removed: z.array(idSchema),
-})
-export type FilingChange = z.infer<typeof filingChangeSchema>
-
 /** A rule matches on exactly one of sender, contract or letter type. */
 const filingRuleConditionSchema = z.union([
   z.strictObject({ senderId: idSchema }),

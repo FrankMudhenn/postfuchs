@@ -106,7 +106,7 @@ export function registerFilingRuleRoutes(
           ? change.update.condition
           : undefined
     let status: RuleStatus = 'ok'
-    const result = previewCounts(sqlite, at, () => {
+    const result = previewCounts(sqlite, () => {
       if ('create' in change) status = create(change.create, at).status
       else if ('update' in change) {
         const { id, ...fields } = change.update

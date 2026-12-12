@@ -23,7 +23,7 @@ import {
   activeDocument,
   activeDocumentTag,
 } from '../documents/active.js'
-import type { FilingChange, FilingSource } from '@postfuchs/shared'
+import type { FilingSource } from '@postfuchs/shared'
 
 type Sqlite = ReturnType<typeof openDatabase>['sqlite']
 
@@ -67,11 +67,10 @@ function groupBy<T>(rows: T[], key: (row: T) => number) {
 
 /**
  * Works out every letter's folders again and writes the difference. Runs in
- * one transaction (nested in the caller's, if any). Returns the letters whose
- * folders changed, with the folders added and removed.
+ * one transaction (nested in the caller's, if any).
  */
-export function refile(sqlite: Sqlite, now: Date): FilingChange[] {
-  return sqlite.transaction(() => {
+export function refile(sqlite: Sqlite, now: Date) {
+  sqlite.transaction(() => {
     const folderIds = new Set(
       sqlite
         .prepare<[], number>(
@@ -82,7 +81,7 @@ export function refile(sqlite: Sqlite, now: Date): FilingChange[] {
     )
     // Without folders there is nothing to file: links on tags that are no
     // folder are never PostFuchs' filing.
-    if (folderIds.size === 0) return []
+    if (folderIds.size === 0) return
     const letters = sqlite
       .prepare<[], Letter>(
         `SELECT id, sender_id AS senderId, doc_type AS docType,
@@ -244,23 +243,17 @@ export function refile(sqlite: Sqlite, now: Date): FilingChange[] {
        WHERE document_id = ? AND tag_id = ? AND origin = 'ai'`,
     )
     const filedByRules = new Set<number>()
-    const changes: FilingChange[] = []
     for (const letter of letters) {
       const wanted = wantedFor(letter)
       const current = managed.get(letter.id) ?? new Map<number, ManagedLink>()
-      const added: number[] = []
-      const dropped: number[] = []
-      for (const [tagId] of current) {
-        if (wanted.has(tagId)) continue
-        remove.run(letter.id, tagId)
-        dropped.push(tagId)
+      for (const tagId of current.keys()) {
+        if (!wanted.has(tagId)) remove.run(letter.id, tagId)
       }
       for (const [tagId, want] of wanted) {
         const link = current.get(tagId)
         if (!link) {
           if (kept.get(letter.id)?.has(tagId)) continue
           insert.run(letter.id, tagId, want.filedBy, want.ruleId)
-          added.push(tagId)
         } else if (
           link.filedBy !== want.filedBy ||
           link.ruleId !== want.ruleId
@@ -269,43 +262,12 @@ export function refile(sqlite: Sqlite, now: Date): FilingChange[] {
         } else continue
         if (want.ruleId !== null) filedByRules.add(want.ruleId)
       }
-      if (added.length > 0 || dropped.length > 0)
-        changes.push({
-          documentId: letter.id,
-          added: added.sort((a, b) => a - b),
-          removed: dropped.sort((a, b) => a - b),
-        })
     }
     const stamp = sqlite.prepare(
       'UPDATE filing_rule SET last_filed_at = ? WHERE id = ?',
     )
     for (const ruleId of filedByRules) stamp.run(now.toISOString(), ruleId)
-    return changes
   })()
-}
-
-const rollback = Symbol('preview')
-
-/**
- * What a change to folders or rules would do to the letters' folders,
- * without keeping it: runs the change and refile() and rolls both back.
- */
-export function previewFiling(
-  sqlite: Sqlite,
-  now: Date,
-  change: () => void,
-): FilingChange[] {
-  let changes: FilingChange[] = []
-  try {
-    sqlite.transaction(() => {
-      change()
-      changes = refile(sqlite, now)
-      throw rollback
-    })()
-  } catch (error) {
-    if (error !== rollback) throw error
-  }
-  return changes
 }
 
 export function isActiveLetter(sqlite: Sqlite, documentId: number) {

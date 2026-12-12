@@ -12,7 +12,6 @@ import {
 import { effectiveLetterDateSql } from '../calendar.js'
 import type { openDatabase } from '../database.js'
 import { activeDocument, activeDocumentTag } from '../documents/active.js'
-import { previewFiling } from './filing.js'
 
 type Sqlite = ReturnType<typeof openDatabase>['sqlite']
 
@@ -149,14 +148,20 @@ function foldersByLetter(sqlite: Sqlite) {
 // The folder operations already file their letters, and hand links can
 // become folder links without changing rows. Compare membership inside
 // the preview transaction, including the change of the tag itself.
-export function previewCounts(sqlite: Sqlite, at: Date, change: () => void) {
+export function previewCounts(sqlite: Sqlite, change: () => void) {
+  const rollback = Symbol('preview')
   let before: ReturnType<typeof foldersByLetter> = new Map()
   let after = before
-  previewFiling(sqlite, at, () => {
-    before = foldersByLetter(sqlite)
-    change()
-    after = foldersByLetter(sqlite)
-  })
+  try {
+    sqlite.transaction(() => {
+      before = foldersByLetter(sqlite)
+      change()
+      after = foldersByLetter(sqlite)
+      throw rollback
+    })()
+  } catch (error) {
+    if (error !== rollback) throw error
+  }
   let letters = 0
   let nowUnfiled = 0
   let newlyFiled = 0
