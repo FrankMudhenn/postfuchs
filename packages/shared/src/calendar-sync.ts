@@ -52,7 +52,7 @@ export const calendarIssueMessages = {
   'invalid-input': invalidInputMessage,
   'calendar-username-colon':
     'Der Benutzername darf keinen Doppelpunkt enthalten.',
-  'calendar-input-invalid': 'Invalid input',
+  'calendar-input-invalid': 'Bitte überprüfe die Kalenderangaben.',
 } satisfies Partial<Record<ApiErrorCode, string>>
 
 export function calendarIssueErrorCode(

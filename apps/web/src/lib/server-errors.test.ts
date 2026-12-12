@@ -39,6 +39,21 @@ it('shows the text for the code in the chosen language', async () => {
   expect(error.status).toBe(400)
 })
 
+it.each([
+  ['de', 'Bitte überprüfe die Kalenderangaben.'],
+  ['en', 'Please check the calendar entries.'],
+] as const)(
+  'shows an invalid calendar request in %s',
+  async (language, expected) => {
+    await setLanguage(language)
+    const error = await errorFor(400, {
+      code: 'calendar-input-invalid',
+      message: 'Bitte überprüfe die Kalenderangaben.',
+    })
+    expect(error.message).toBe(expected)
+  },
+)
+
 it('keeps the German text word for word', async () => {
   const error = await errorFor(429, {
     code: 'rate-limited',

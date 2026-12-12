@@ -2,6 +2,7 @@ import type { BackupStatus } from '@postfuchs/shared'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { backupNoticeText, formatDateTime } from './backup'
 import { setServerTimeZone } from './calendar'
+import { setLanguage } from './i18n'
 
 const status: BackupStatus = {
   enabled: true,
@@ -22,8 +23,14 @@ const status: BackupStatus = {
   notice: null,
 }
 
-beforeEach(() => setServerTimeZone('Europe/Berlin'))
-afterEach(() => setServerTimeZone('Europe/Berlin'))
+beforeEach(async () => {
+  setServerTimeZone('Europe/Berlin')
+  await setLanguage('de')
+})
+afterEach(async () => {
+  setServerTimeZone('Europe/Berlin')
+  await setLanguage('de')
+})
 
 it('shows the backup time on the server clock in Berlin and New York', () => {
   const instant = '2026-11-22T23:05:00Z'
@@ -32,9 +39,16 @@ it('shows the backup time on the server clock in Berlin and New York', () => {
   expect(formatDateTime(instant)).toBe('22.11.2026, 18:05')
 })
 
-it('shows an invalid backup timestamp as Invalid Date', () => {
-  expect(formatDateTime('unreadable')).toBe('Invalid Date')
-})
+it.each([
+  ['de', 'Ungültiges Datum'],
+  ['en', 'Invalid Date'],
+] as const)(
+  'shows an invalid backup timestamp in %s',
+  async (language, expected) => {
+    await setLanguage(language)
+    expect(formatDateTime('unreadable')).toBe(expected)
+  },
+)
 
 it.each([
   [

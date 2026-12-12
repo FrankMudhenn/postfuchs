@@ -250,7 +250,7 @@ it('applies task kind changes to the saved list in order', async () => {
   })
 
   for (const [kinds, code, message] of [
-    [{}, 'calendar-input-invalid', 'Invalid input'],
+    [{}, 'calendar-input-invalid', 'Bitte überprüfe die Kalenderangaben.'],
     [{ unbekannt: true }, 'invalid-input', 'Bitte überprüfe deine Eingaben.'],
     [['frist'], 'invalid-input', 'Bitte überprüfe deine Eingaben.'],
     [{ frist: 'true' }, 'invalid-input', 'Bitte überprüfe deine Eingaben.'],

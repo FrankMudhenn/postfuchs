@@ -74,7 +74,7 @@
       "label": "Windows network share on the NAS (SMB)",
       "hint": "Works with almost any NAS. Create a separate user on the NAS for PostFuchs.",
       "share": "Network share name",
-      "shareHint": "For example, Sicherung.",
+      "shareHint": "For example, Backup.",
       "subfolder": "Subfolder (optional)",
       "subfolderHint": "Leave this blank to back up directly to the network share. The folder already exists on the NAS. PostFuchs creates a folder called “postfuchs-sicherung” inside it."
     },
@@ -82,7 +82,7 @@
       "label": "Direct to the NAS using SFTP (encrypted)",
       "hint": "Always encrypted. Your NAS must support SFTP.",
       "passwordNewEndpoint": "Enter the password again when you change the address or port. The saved password only applies to the previous NAS.",
-      "folderHint": "For example, /shares/Sicherung. The folder already exists on the NAS. PostFuchs creates a folder called “postfuchs-sicherung” inside it."
+      "folderHint": "For example, /shares/Backup. The folder already exists on the NAS. PostFuchs creates a folder called “postfuchs-sicherung” inside it."
     },
     "folder": {
       "label": "Folder on the server (mounted NAS network share)",
