@@ -17,7 +17,6 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { errorMessage } from '@/lib/api'
@@ -26,20 +25,16 @@ import {
   contractListQuery,
   contractTitle,
 } from '@/lib/contracts'
-import { documentActions, filterOptionsQuery } from '@/lib/documents'
 import { senderActions, type SenderChoice } from '@/lib/senders'
 import { sendWhenOnline } from '@/lib/offline-write'
 
 export type AssignTarget = {
-  kind: 'tag' | 'contract' | 'sender'
+  kind: 'contract' | 'sender'
   documentId: number
   title: string
 }
 
-/**
- * The keyboard and phone way to do what drag-and-drop does: assign a
- * letter to a tag, a contract or a sender.
- */
+/** Assign a sender or a contract on the letter page. */
 export function AssignDialog({
   target,
   mutationKey,
@@ -77,8 +72,8 @@ export function AssignDialog({
           />
         ) : (
           target && (
-            <AssignForm
-              key={`${target.kind}-${target.documentId}`}
+            <AssignContractForm
+              key={target.documentId}
               target={target}
               mutationKey={mutationKey}
               onSavingChange={setSaving}
@@ -161,7 +156,7 @@ function AssignSenderForm({
   )
 }
 
-function AssignForm({
+function AssignContractForm({
   target,
   mutationKey,
   onSavingChange,
@@ -175,13 +170,8 @@ function AssignForm({
   const { t } = useTranslation('letter')
 
   const client = useQueryClient()
-  const options = useQuery(filterOptionsQuery(client))
-  const contracts = useQuery({
-    ...contractListQuery(client),
-    enabled: target.kind === 'contract',
-  })
+  const contracts = useQuery(contractListQuery(client))
   const [contractChoice, setContractChoice] = useState('')
-  const [tag, setTag] = useState('')
   const id = useId()
 
   const submitting = useRef(false)
@@ -189,20 +179,14 @@ function AssignForm({
     mutationKey,
     networkMode: 'always',
     mutationFn: async () => {
-      if (target.kind === 'contract') {
-        const contractId = Number(contractChoice)
-        await sendWhenOnline(() =>
-          contractActions.assign(client, target.documentId, contractId),
-        )
-        const chosen = contracts.data?.find(({ id }) => id === contractId)
-        return i18n.t('letter:assign.contractAssigned', {
-          contract: chosen ? contractTitle(chosen) : '',
-        })
-      }
+      const contractId = Number(contractChoice)
       await sendWhenOnline(() =>
-        documentActions.addTag(client, target.documentId, tag.trim()),
+        contractActions.assign(client, target.documentId, contractId),
       )
-      return i18n.t('letter:assign.tagAssigned', { tag: tag.trim() })
+      const chosen = contracts.data?.find(({ id }) => id === contractId)
+      return i18n.t('letter:assign.contractAssigned', {
+        contract: chosen ? contractTitle(chosen) : '',
+      })
     },
     onSuccess: onDone,
     onSettled: () => {
@@ -225,62 +209,38 @@ function AssignForm({
   const ended = (contracts.data ?? []).filter(({ endedOn }) => endedOn !== null)
   return (
     <form className="grid min-w-0 gap-4" onSubmit={submit}>
-      <DialogTitle>
-        {target.kind === 'contract'
-          ? t('assign.assignContract')
-          : t('assign.assignTag')}
-      </DialogTitle>
+      <DialogTitle>{t('assign.assignContract')}</DialogTitle>
       <DialogDescription>{target.title}</DialogDescription>
-      {target.kind === 'contract' ? (
-        <div className="grid gap-2">
-          <Label htmlFor={`${id}-contract`}>{t('assign.contract')}</Label>
-          <NativeSelect
-            id={`${id}-contract`}
-            value={contractChoice}
-            required
-            onChange={(event) => setContractChoice(event.target.value)}
-          >
-            <option value="">{t('assign.choose')}</option>
-            {[...running, ...ended].map((item) => (
-              <option key={item.id} value={item.id}>
-                {contractTitle(item)} – {item.provider.name}
-                {item.endedOn ? t('assign.ended') : ''}
-              </option>
-            ))}
-          </NativeSelect>
-          {contracts.isPending && (
-            <p role="status" className="text-sm text-muted-foreground">
-              {t('assign.loadingContracts')}
-            </p>
-          )}
-          <FormError
-            message={contracts.isError ? errorMessage(contracts.error) : null}
-          />
-          {contracts.data?.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              {t('assign.noContracts')}
-            </p>
-          )}
-        </div>
-      ) : (
-        <div className="grid gap-2">
-          <Label htmlFor={`${id}-tag`}>{t('assign.tag')}</Label>
-          <Input
-            id={`${id}-tag`}
-            list={`${id}-tags`}
-            value={tag}
-            onChange={(event) => setTag(event.target.value)}
-            maxLength={100}
-            required
-            autoComplete="off"
-          />
-          <datalist id={`${id}-tags`}>
-            {options.data?.tags.map(({ id: tagId, name }) => (
-              <option key={tagId} value={name} />
-            ))}
-          </datalist>
-        </div>
-      )}
+      <div className="grid gap-2">
+        <Label htmlFor={id}>{t('assign.contract')}</Label>
+        <NativeSelect
+          id={id}
+          value={contractChoice}
+          required
+          onChange={(event) => setContractChoice(event.target.value)}
+        >
+          <option value="">{t('assign.choose')}</option>
+          {[...running, ...ended].map((item) => (
+            <option key={item.id} value={item.id}>
+              {contractTitle(item)} – {item.provider.name}
+              {item.endedOn ? t('assign.ended') : ''}
+            </option>
+          ))}
+        </NativeSelect>
+        {contracts.isPending && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t('assign.loadingContracts')}
+          </p>
+        )}
+        <FormError
+          message={contracts.isError ? errorMessage(contracts.error) : null}
+        />
+        {contracts.data?.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            {t('assign.noContracts')}
+          </p>
+        )}
+      </div>
       <FormError message={assign.isError ? errorMessage(assign.error) : null} />
       <Button
         type="submit"

@@ -31,44 +31,23 @@ export type FilingFeedback = {
   ruleOffer: RuleOffer | null
 }
 
-type FilingTarget = { documentId: number } | { documentIds: number[] }
-
 export function useFileLetter(onFiled: (feedback: FilingFeedback) => void) {
   const client = useQueryClient()
   return useMutation({
     networkMode: 'always',
     mutationFn: async ({
+      documentId,
       folders,
-      ...target
-    }: FilingTarget & {
+    }: {
+      documentId: number
       folders: FolderRef[]
     }): Promise<FilingFeedback> => {
       const folderIds = folders.map(({ id }) => id)
       const names = folders.map(({ name }) =>
         i18n.t('filing:fileLetter.quotedFolder', { name }),
       )
-      if ('documentIds' in target) {
-        const { filed } = await sendWhenOnline(() =>
-          folderActions.fileMany(client, target.documentIds, folderIds),
-        )
-        const destination =
-          names.length === 1
-            ? names[0]
-            : i18n.t('filing:fileLetter.folderCount', {
-                count: names.length,
-                locale: formatLocale(),
-              })
-        return {
-          message: i18n.t('filing:fileLetter.filedMany', {
-            count: filed,
-            destination,
-            locale: formatLocale(),
-          }),
-          ruleOffer: null,
-        }
-      }
       const { ruleOffer } = await sendWhenOnline(() =>
-        folderActions.file(client, target.documentId, folderIds),
+        folderActions.file(client, documentId, folderIds),
       )
       const joined = new Intl.ListFormat(formatLocale()).format(names)
       return {
@@ -95,55 +74,44 @@ export function FolderLabel({ folder }: { folder: FolderRef }) {
 }
 
 export function FileLetterDialog({
-  occupied = [],
+  documentId,
+  occupied,
   onFiled,
-  letterName,
-  disabled,
-  ...target
-}: FilingTarget & {
-  occupied?: FolderRef[]
+}: {
+  documentId: number
+  occupied: FolderRef[]
   onFiled: (feedback: FilingFeedback) => void
-  letterName?: string
-  disabled?: boolean
 }) {
   const { t } = useTranslation('filing')
-  const [openTarget, setOpenTarget] = useState<FilingTarget | null>(null)
+  const [openDocumentId, setOpenDocumentId] = useState<number | null>(null)
   const file = useFileLetter((feedback) => {
     onFiled(feedback)
-    setOpenTarget(null)
+    setOpenDocumentId(null)
   })
 
   return (
     <Dialog
-      open={openTarget !== null}
+      open={openDocumentId !== null}
       onOpenChange={(next) => {
         if (file.isPending) return
         if (next) file.reset()
-        setOpenTarget(next ? target : null)
+        setOpenDocumentId(next ? documentId : null)
       }}
     >
       <DialogTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          className="justify-self-start"
-          disabled={disabled}
-          aria-label={
-            letterName ? t('fileLetter.openNamed', { letterName }) : undefined
-          }
-        >
+        <Button variant="outline" size="sm" className="justify-self-start">
           {t('fileLetter.open')}
         </Button>
       </DialogTrigger>
       <DialogContent closeDisabled={file.isPending}>
         <DialogTitle>{t('fileLetter.title')}</DialogTitle>
-        <DialogDescription>
-          {'documentIds' in target
-            ? t('fileLetter.chooseMany')
-            : t('fileLetter.chooseOne')}
-        </DialogDescription>
-        {openTarget && (
-          <FileLetterForm target={openTarget} occupied={occupied} file={file} />
+        <DialogDescription>{t('fileLetter.chooseOne')}</DialogDescription>
+        {openDocumentId !== null && (
+          <FileLetterForm
+            documentId={openDocumentId}
+            occupied={occupied}
+            file={file}
+          />
         )}
       </DialogContent>
     </Dialog>
@@ -151,11 +119,11 @@ export function FileLetterDialog({
 }
 
 function FileLetterForm({
-  target,
+  documentId,
   occupied,
   file,
 }: {
-  target: FilingTarget
+  documentId: number
   occupied: FolderRef[]
   file: ReturnType<typeof useFileLetter>
 }) {
@@ -198,7 +166,7 @@ function FileLetterForm({
         if (!choices.length || submitting.current || file.isPending) return
         submitting.current = true
         file.mutate(
-          { ...target, folders: choices },
+          { documentId, folders: choices },
           {
             onSettled: () => {
               submitting.current = false
