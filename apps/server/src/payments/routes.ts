@@ -163,7 +163,7 @@ export function registerPaymentRoutes(
     const hint =
       payment.status === 'bezahlt'
         ? database.db.transaction((tx) =>
-            crossedReminderOfCase(tx, payment.caseId),
+            crossedReminderOfCase(tx, payment.caseId, payment.currency),
           )
         : null
     const crossedHint =

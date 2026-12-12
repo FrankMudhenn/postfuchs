@@ -166,6 +166,47 @@ it('shows the crossed reminder in the list, on the paid invoice and on the remin
   expect((await ctx.document(bill.documentId)).crossedHint).toBeNull()
 })
 
+it('keeps a crossed EUR reminder visible and openable beside an open USD invoice in the same case', async () => {
+  const ctx = await crossed()
+  const { caseId } = await ctx.payment(ctx.bill.id)
+  const dollars = await ctx.analyse({
+    ...invoice,
+    payment: { ...invoice.payment!, currency: 'USD' },
+  })
+  const assigned = await ctx.send(
+    'PUT',
+    `/api/documents/${dollars.documentId}/case`,
+    { caseId },
+  )
+  expect(assigned.statusCode).toBe(200)
+  expect(await ctx.payment(dollars.id)).toMatchObject({
+    caseId,
+    status: 'offen',
+    currency: 'USD',
+  })
+
+  const hint = {
+    reminderPaymentId: ctx.letter.id,
+    currency: 'EUR',
+    remainderCents: 500,
+  }
+  expect((await ctx.list()).crossedHints).toMatchObject([hint])
+  expect((await ctx.payment(ctx.bill.id)).crossedHint).toMatchObject(hint)
+  expect((await ctx.document(ctx.letter.documentId)).crossedHint).toMatchObject(
+    hint,
+  )
+
+  const opened = await ctx.send('POST', ctx.url, {
+    amountCents: 12500,
+    remainderCents: 500,
+  })
+  expect(opened.statusCode).toBe(200)
+  expect((await ctx.list()).summary.totals).toEqual([
+    { currency: 'EUR', amountCents: 500 },
+    { currency: 'USD', amountCents: 12000 },
+  ])
+})
+
 it('keeps the hint on a letter removed from its payment case', async () => {
   const ctx = await crossed()
   expect(

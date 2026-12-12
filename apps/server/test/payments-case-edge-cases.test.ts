@@ -584,6 +584,8 @@ describe('claims in different currencies', () => {
         caseId,
         status: 'ersetzt',
       })
+      await t.reanalyze(bill.documentId, invoice())
+      expect((await t.payment(bill.id)).caseId).toBe(caseId)
       expect((await t.payment(settled.id)).status).toBe('bezahlt')
       expect((await t.payment(remaining.id)).status).toBe('offen')
       expect((await t.payments()).summary.totals).toEqual([
@@ -591,6 +593,39 @@ describe('claims in different currencies', () => {
       ])
     },
   )
+
+  it('compares the currency of the matching invoice in a mixed case', async () => {
+    const t = await setup()
+    const euro = await t.analyzePayment(invoice({ invoice_number: 'RE-A' }))
+    const { caseId } = await t.payment(euro.id)
+    const dollars = await t.analyzePayment(
+      invoice(
+        { invoice_number: 'RE-B' },
+        { amount: '500.00', currency: 'USD' },
+      ),
+    )
+    const assigned = await t.send(
+      'PUT',
+      `/api/documents/${dollars.documentId}/case`,
+      { caseId },
+    )
+    expect(assigned.statusCode).toBe(200)
+    const notice = await t.analyzePayment(
+      reminder(
+        { invoice_number: 'RE-B' },
+        { amount: '510.00', principal_amount: '500.00' },
+      ),
+    )
+    expect(await t.payment(notice.id)).toMatchObject({
+      status: 'offen',
+      caseUncertain: true,
+    })
+    expect((await t.payment(euro.id)).status).toBe('offen')
+    expect((await t.payments()).summary.totals).toEqual([
+      { currency: 'EUR', amountCents: 63345 },
+      { currency: 'USD', amountCents: 50000 },
+    ])
+  })
 
   it('still matches copies and confirms only the remainder in the matching currency', async () => {
     const t = await setup()

@@ -670,44 +670,67 @@ type CaseDocument = {
 }
 
 /**
- * A reference number never makes payments in different currencies comparable.
- * Exclude cases with payments only in other currencies. A mixed case can
- * still contain the original of a re-scanned invoice or reminder. The
- * letter's old reading is not another claim. A paid one still counts even
- * if its letter was removed.
+ * Check the currency of the matching invoice, then the file number, just
+ * like matchByReference. A different invoice in a mixed case cannot supply
+ * the currency. Without a matching number, consider all its payments.
  */
 function otherCurrencyCases(
   tx: AnalysisTransaction,
   caseIds: number[],
   document: CaseDocument,
-  previousCaseId: number | null,
+  invoice: string,
+  file: string,
 ) {
-  if (!document.currency || caseIds.length === 0) return new Set<number>()
+  const excluded = new Set<number>()
+  if (!document.currency || caseIds.length === 0) return excluded
   const rows = tx
-    .select({ caseId: payments.caseId })
+    .select({
+      caseId: payments.caseId,
+      currency: payments.currency,
+      invoice: sql<
+        string | null
+      >`coalesce(${activeDocuments.invoiceNumber}, ${payments.deletedLetterInvoiceNumber})`,
+      file: activeDocuments.fileNumber,
+    })
     // trash-guard: payments of active letters and retained paid claims
     .from(payments)
     .leftJoin(activeDocuments, eq(activeDocuments.id, payments.documentId))
     .where(
       and(
         inArray(payments.caseId, caseIds),
-        or(isNull(payments.documentId), ne(payments.documentId, document.id)),
         or(isNotNull(activeDocuments.id), eq(payments.status, 'bezahlt')),
-        // A manual assignment in another currency must not push the original
-        // out on re-analysis. One in the same currency still counts.
-        previousCaseId === null
-          ? undefined
-          : or(
-              ne(payments.caseId, previousCaseId),
-              eq(payments.currency, document.currency),
-              sql`'case' NOT IN (SELECT value FROM json_each(${activeDocuments.userFields}))`,
-            ),
+        // Keep the original in its own mixed case on an unchanged reading.
+        // Its old currency must not count against a corrected reading.
+        or(
+          isNull(payments.documentId),
+          ne(payments.documentId, document.id),
+          eq(payments.currency, document.currency),
+        ),
       ),
     )
-    .groupBy(payments.caseId)
-    .having(sql`sum(${payments.currency} = ${document.currency}) = 0`)
     .all()
-  return new Set(rows.map(({ caseId }) => caseId))
+  const byCase = new Map<number, typeof rows>()
+  for (const row of rows) {
+    const group = byCase.get(row.caseId) ?? []
+    group.push(row)
+    byCase.set(row.caseId, group)
+  }
+  for (const [id, group] of byCase) {
+    const byInvoice = group.filter(
+      (p) => invoice && normalizeReference(p.invoice) === invoice,
+    )
+    const byFile = group.filter(
+      (p) => file && normalizeReference(p.file) === file,
+    )
+    const relevant = byInvoice.length
+      ? byInvoice
+      : byFile.length
+        ? byFile
+        : group
+    if (!relevant.some((p) => p.currency === document.currency))
+      excluded.add(id)
+  }
+  return excluded
 }
 
 export function assignCase(
@@ -745,6 +768,8 @@ export function assignCase(
   // letter's own old numbers do not count, so a corrected reading can move it
   // to the right case; without a new match it stays where it was.
   let current = previous
+  const invoice = normalizeReference(result.invoice_number)
+  const file = normalizeReference(result.file_number)
   if (sender) {
     const otherLetters =
       previous === undefined
@@ -811,14 +836,13 @@ export function assignCase(
       tx,
       all.map((entry) => entry.case.id),
       document,
-      previousCaseId,
+      invoice,
+      file,
     )
-    const invoice = normalizeReference(result.invoice_number)
     // Without a new match the letter stays in its previous case only if that
     // case is its own or still fits the new reading (same sender, no other
     // invoice number).
     const previousEntry = all.find((c) => c.case.id === previous?.id)
-    const file = normalizeReference(result.file_number)
     // Whether the letter names another file number than the case's claim:
     // for a reminder only the claim's own letters count, since reminders
     // and letters on a creditor's behalf may print numbers of their own;
@@ -1033,7 +1057,7 @@ export function assignCase(
       uncertain.add('case')
   } else if (
     previous &&
-    otherCurrencyCases(tx, [previous.id], document, previous.id).size > 0
+    otherCurrencyCases(tx, [previous.id], document, invoice, file).size > 0
   ) {
     // A re-analysis without a sender must not fall back to another currency.
     current = undefined
