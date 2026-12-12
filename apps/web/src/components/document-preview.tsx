@@ -1,7 +1,7 @@
 import { formatLocale } from '@/lib/i18n'
 import { useTranslation } from 'react-i18next'
 import type { DocumentDetail } from '@postfuchs/shared'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { onlineManager, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   useCallback,
   useEffect,
@@ -178,6 +178,18 @@ export function DocumentPreview(props: PreviewProps) {
 function Preview({ letter, wide }: PreviewProps) {
   const { t } = useTranslation('letter')
 
+  // Cached letter details do not include page images or the PDF. Wait only
+  // on opening: losing the connection must leave an open preview in place.
+  const [ready, setReady] = useState(() => onlineManager.isOnline())
+  useEffect(() => {
+    if (ready) return
+    const check = () => {
+      if (onlineManager.isOnline()) setReady(true)
+    }
+    check()
+    return onlineManager.subscribe(check)
+  }, [ready])
+
   const client = useQueryClient()
   const [mode, setMode] = useState<Mode>('image')
   const [zoom, setZoom] = useState(initialZoom)
@@ -273,6 +285,7 @@ function Preview({ letter, wide }: PreviewProps) {
           </Button>
         </div>
         {mode === 'image' &&
+          ready &&
           !wide &&
           !ocrFailed &&
           letter.hasPdf &&
@@ -295,7 +308,9 @@ function Preview({ letter, wide }: PreviewProps) {
             </p>
           ) : !text.data ? (
             <p role="status" className="text-sm">
-              {t('preview.textLoading')}
+              {text.fetchStatus === 'paused'
+                ? t('preview.offline')
+                : t('preview.textLoading')}
             </p>
           ) : text.data.pages.length ? (
             <div className="grid gap-3">
@@ -329,6 +344,8 @@ function Preview({ letter, wide }: PreviewProps) {
           <p className="rounded-lg border border-border bg-card p-4 text-sm">
             {t('preview.noPreview')}
           </p>
+        ) : !ready ? (
+          <p role="status">{t('preview.offline')}</p>
         ) : wide ? (
           <iframe
             src={`${base}/pdf${pdfPage > 1 ? `#page=${pdfPage}` : ''}`}
@@ -377,7 +394,7 @@ function Preview({ letter, wide }: PreviewProps) {
           </p>
         )}
       </div>
-      {letter.hasPdf && (
+      {letter.hasPdf && ready && (
         <Button variant="outline" className="justify-self-start" asChild>
           <a href={`${base}/pdf`} target="_blank" rel="noopener">
             {t('preview.openPdf')}

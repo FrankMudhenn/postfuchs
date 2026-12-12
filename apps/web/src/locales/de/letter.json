@@ -206,6 +206,7 @@
     "editedOn": "bearbeitet am {{date}}"
   },
   "preview": {
+    "offline": "Die Briefvorschau erscheint, sobald du wieder online bist.",
     "held": "Dieser Brief ist wegen seiner vielen Seiten angehalten. Text und Seitenbilder gibt es erst nach „Trotzdem verarbeiten“.",
     "copied": "Kopiert",
     "copyPage": "Text von Seite {{page}} kopieren",

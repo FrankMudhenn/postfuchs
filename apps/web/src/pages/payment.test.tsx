@@ -99,6 +99,11 @@ function renderPayment(
     return Response.json({ message: 'Unerwartete Anfrage.' }, { status: 404 })
   })
   vi.stubGlobal('fetch', fetchMock)
+  mountPayment(client, search)
+  return { user: userEvent.setup(), fetchMock, client }
+}
+
+function mountPayment(client: QueryClient, search = '') {
   render(
     <QueryClientProvider client={client}>
       <SaveNoticeProvider>
@@ -110,7 +115,6 @@ function renderPayment(
       </SaveNoticeProvider>
     </QueryClientProvider>,
   )
-  return { user: userEvent.setup(), fetchMock, client }
 }
 
 const harborCase = {
@@ -348,6 +352,57 @@ function setWideScreen(matches: boolean) {
     removeEventListener: vi.fn(),
   }))
 }
+
+it.each([false, true])(
+  'keeps an open preview but waits for a connection when reopening offline (wide: %s)',
+  async (wide) => {
+    setWideScreen(wide)
+    const { client, user } = renderPayment(payment, '', undefined, (path) =>
+      path === '/api/documents/7/text'
+        ? Response.json({ pages: ['Erfundener Brieftext'] })
+        : undefined,
+    )
+    const preview = () =>
+      wide
+        ? screen.queryByTitle('PDF: Rechnung von Erfundene Energie AG')
+        : screen.queryByRole('img', { name: 'Seite 1' })
+    await waitFor(() => expect(preview()).toBeVisible())
+    const readText = async () => {
+      await user.click(screen.getByRole('button', { name: 'Text' }))
+      expect(await screen.findByText('Erfundener Brieftext')).toBeVisible()
+      await user.click(screen.getByRole('button', { name: 'Bild' }))
+    }
+    await readText()
+    const original = preview()
+    onTestFinished(() => onlineManager.setOnline(true))
+    act(() => {
+      onlineManager.setOnline(false)
+      // A paused background refresh must keep the already displayed letter.
+      void client.invalidateQueries()
+    })
+    expect(preview()).toBe(original)
+
+    cleanup()
+    mountPayment(client)
+    expect(preview()).not.toBeInTheDocument()
+    const offline = 'Die Briefvorschau erscheint, sobald du wieder online bist.'
+    expect(screen.getByText(offline)).toBeVisible()
+    await readText()
+
+    await user.click(screen.getByRole('button', { name: 'Korrigieren' }))
+    const dialog = within(
+      await screen.findByRole('dialog', { name: 'Zahlung korrigieren' }),
+    )
+    if (!wide) await user.click(dialog.getByRole('button', { name: 'Brief' }))
+    expect(dialog.queryByRole('img', { name: 'Seite 1' })).toBeNull()
+    expect(dialog.getByText(offline)).toBeVisible()
+
+    await act(async () => onlineManager.setOnline(true))
+    expect(await dialog.findByRole('img', { name: 'Seite 1' })).toBeVisible()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(preview()).toBeVisible())
+  },
+)
 
 it('shows the letter next to the correction form using the loaded letter', async () => {
   setWideScreen(true)
