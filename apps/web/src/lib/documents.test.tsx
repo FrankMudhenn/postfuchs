@@ -521,7 +521,10 @@ it('keeps the new state when an older reload of the letter answers late', async 
   const reload = client
     .fetchQuery(documentQuery(client, 7))
     .catch(() => undefined)
-  await documentActions.reanalyze(client, 7, 0)
+  await documentActions.reanalyze(client, 7, {
+    revision: 0,
+    settings: { boot: 'b1', revision: 1, activeProvider: 'anthropic' },
+  })
   answerReload()
   await reload
 

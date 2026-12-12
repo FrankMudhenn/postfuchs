@@ -1409,16 +1409,15 @@ export function reanalyzeDocument(
       .get(id)
   const before = state()
   if (!before) return 'not-found'
+  if (before.analysisRevision !== revision) return 'changed'
   // Anything but the scan folder stays on the server, whatever its state.
   if (before.source !== 'scan') return 'private'
   // Only a letter filed without analysis (#49) is skipped in the scan folder;
   // a new key does not take that back.
   if (before.analysisStatus === 'skipped') return 'filed'
   // Its request is still out, whatever the letter shows or the key is now
-  // (#297). A page showing an older state of the letter hears that first
-  // (#293).
-  if (options.isSending?.(id))
-    return before.analysisRevision !== revision ? 'changed' : 'running'
+  // (#297).
+  if (options.isSending?.(id)) return 'running'
   if (!options.analysisConfigured) return 'no-key'
   // A second try covers an analysis that finished just between the two.
   for (let attempt = 0; attempt < 2; attempt += 1) {

@@ -5,7 +5,7 @@ import { Secret } from '../src/config.js'
 import { documents } from '../src/db/schema.js'
 import { reprocessDocument } from '../src/ingestion/processor.js'
 import { analysisFixture, dummyKey } from './analysis-fixture.js'
-import { apiClient } from './api-client.js'
+import { apiClient, shownAiSettings } from './api-client.js'
 import { message } from './fake-anthropic.js'
 import { letters } from './letters/letters.js'
 
@@ -32,12 +32,15 @@ async function start({ key = true } = {}) {
     (await client.send('GET', `/api/documents/${id}`)).json<
       Record<string, unknown>
     >()
-  const clickAnalysis = (
+  const clickAnalysis = async (
     id: number,
     action: 'analyze' | 'reanalyze' | 'retry',
   ) =>
     client.send('POST', `/api/documents/${id}/${action}`, {
       revision: f.shown(id),
+      ...(action === 'reanalyze' && {
+        settings: await shownAiSettings(client.send),
+      }),
     })
   return { ...f, app, send: client.send, clickAnalysis, detail }
 }

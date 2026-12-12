@@ -25,6 +25,7 @@ import {
   maxPhotoPixels,
   maxPhotoUploadBytes,
   maxUploadBytes,
+  reanalysisClickSchema,
   tagAssignmentSchema,
   tagRemovalQuerySchema,
   uploadResponseSchema,
@@ -32,6 +33,7 @@ import {
   type ApiErrorParams,
   type Intake,
   type PhotoProblem,
+  type ReanalysisClick,
 } from '@postfuchs/shared'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { sendError } from '../api-errors.js'
@@ -233,13 +235,18 @@ export function registerDocumentRoutes(
   /** Larger page images for zooming (#146). */
   largePages?: LargePages,
   analysis: {
+    matchesSettings: (shown: ReanalysisClick['settings']) => boolean
     /** Starts a pass of the analysis for letters released by a click. */
     wake: () => void
     /** Cancels a request running for one of these letters right away. */
     withdraw: (documentIds: readonly number[]) => void
     /** Whether the analysis is sending this letter right now (#297). */
     isSending?: (documentId: number) => boolean
-  } = { wake: () => undefined, withdraw: () => undefined },
+  } = {
+    matchesSettings: () => false,
+    wake: () => undefined,
+    withdraw: () => undefined,
+  },
   wakeTextRecognition: () => void = () => undefined,
 ) {
   const { sqlite } = database
@@ -479,14 +486,29 @@ export function registerDocumentRoutes(
   app.post('/api/documents/:id/reanalyze', (request, reply) => {
     const params = documentIdParamsSchema.safeParse(request.params)
     if (!params.success) return sendError(reply, 404, 'letter-not-found')
-    const revision = clickedRevision(request, reply, params.data.id)
-    if (revision === undefined) return reply
-    const result = reanalyzeDocument(
-      database,
-      params.data.id,
-      revision,
-      statusOptions,
+    if (
+      !carriesFields(request.body, ['revision']) ||
+      !carriesFields(request.body, ['settings'])
     )
+      return sendOutdatedPage(reply)
+    const click = reanalysisClickSchema.safeParse(request.body)
+    if (!click.success) return sendError(reply, 400, 'invalid-input')
+    // No settings write may separate the check from the release. Once
+    // released, the worker still uses the household's choice at dispatch.
+    const result = sqlite
+      .transaction(() => {
+        if (!analysis.matchesSettings(click.data.settings))
+          return 'settings-changed'
+        return reanalyzeDocument(
+          database,
+          params.data.id,
+          click.data.revision,
+          statusOptions,
+        )
+      })
+      .immediate()
+    if (result === 'settings-changed')
+      return sendError(reply, 409, 'analysis-settings-changed')
     if (result === 'not-found') return sendError(reply, 404, 'letter-not-found')
     if (result === 'changed') return sendError(reply, 409, 'changed-letter')
     if (result === 'private') return sendError(reply, 409, 'private-letter')

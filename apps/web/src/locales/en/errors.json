@@ -41,6 +41,7 @@
   "processing-photo-conversion-failed": "The photos could not be converted to a PDF.",
   "letter-not-found": "The letter was not found.",
   "file-unavailable": "The file for this letter is unavailable.",
+  "analysis-settings-changed": "The AI settings changed or PostFuchs restarted. Reload the settings and confirm again.",
   "changed-letter": "The letter has changed. Take another look at it.",
   "letter-processing": "The letter is being processed. Try again later.",
   "held-for-pages": "The letter is on hold because of its page count. Choose “Process anyway” on the letter.",

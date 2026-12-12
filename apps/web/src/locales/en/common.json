@@ -23,6 +23,7 @@
     "previewLoading": "Loading preview …",
     "name": "Name"
   },
+  "analysisAtSend": "PostFuchs uses the AI provider selected for your household at the time of sending.",
   "navigation": {
     "label": "Main navigation",
     "toDo": "To do",

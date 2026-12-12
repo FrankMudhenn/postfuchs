@@ -1566,7 +1566,11 @@ it.each([
     await user.click(first)
     await user.click(second)
     expect(third).not.toBeChecked()
-    await user.click(basket.getByRole('button', { name: 'Analysieren' }))
+    const analyse = basket.getByRole('button', { name: 'Analysieren' })
+    expect(analyse).toHaveAccessibleDescription(
+      'PostFuchs sendet an den KI-Anbieter, den dein Haushalt beim Versand ausgewählt hat.',
+    )
+    await user.click(analyse)
     const pending = await basket.findByRole('button', {
       name: 'Analyse wird gestartet …',
     })

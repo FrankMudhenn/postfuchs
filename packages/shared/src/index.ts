@@ -401,7 +401,7 @@ export type QualityWarning = z.infer<typeof qualityWarningSchema>
  */
 export const analysisRevisionSchema = z.int().nonnegative()
 
-/** The body of every click that lets one letter go to the analysis (#293). */
+/** The letter revision carried by every click that releases it (#293). */
 export const analysisClickSchema = z.strictObject({
   revision: analysisRevisionSchema,
 })
@@ -942,6 +942,18 @@ export const aiKeyUpdateSchema = z.strictObject({ apiKey: aiApiKeySchema })
  */
 export const aiRevisionSchema = z.int().nonnegative()
 
+const aiBootSchema = z.string().min(1).max(64)
+
+/** The letter and the provider choice the user saw before confirming. */
+export const reanalysisClickSchema = analysisClickSchema.extend({
+  settings: z.strictObject({
+    boot: aiBootSchema,
+    revision: aiRevisionSchema,
+    activeProvider: aiProviderSchema,
+  }),
+})
+export type ReanalysisClick = z.infer<typeof reanalysisClickSchema>
+
 /**
  * Deleting a key (#297): `ifKey` names the key state the page showed
  * (`keyRevision`), so an old click never deletes a key saved after it.
@@ -1101,7 +1113,7 @@ export const aiSettingsSchema = z.strictObject({
   // (a random name, no time), `seq` counts the states it handed out in that
   // run. Pages order answers by it; `revision` only names a stored change.
   served: z.strictObject({
-    boot: z.string().min(1).max(64),
+    boot: aiBootSchema,
     seq: z.int().positive(),
   }),
   activeProvider: aiProviderSchema,

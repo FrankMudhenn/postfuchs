@@ -12,7 +12,7 @@ import { buildApp } from '../src/app.js'
 import { Secret } from '../src/config.js'
 import { analysisRuns, cases, senders } from '../src/db/schema.js'
 import { analysisFixture, dummyKey } from './analysis-fixture.js'
-import { apiClient } from './api-client.js'
+import { apiClient, shownAiSettings } from './api-client.js'
 import { message } from './fake-anthropic.js'
 import { letters } from './letters/letters.js'
 
@@ -145,6 +145,7 @@ it('keeps a merged spelling with the surviving sender after reanalysis', async (
     'POST',
     `/api/documents/${second.id}/reanalyze`,
     {
+      settings: await shownAiSettings(api.send),
       revision: f.shown(second.id),
     },
   )

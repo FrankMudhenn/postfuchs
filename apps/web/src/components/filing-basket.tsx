@@ -79,6 +79,7 @@ export function FilingBasket({
   const panelId = useId()
   const assignmentLimitId = useId()
   const waitingId = useId()
+  const providerNote = useId()
   const toggle = useRef<HTMLButtonElement>(null)
   const removeButtons = useRef(new Map<number, HTMLButtonElement>())
   const focusIndex = useRef<number | null>(null)
@@ -257,6 +258,9 @@ export function FilingBasket({
               })}
             </p>
           )}
+          <p id={providerNote} className="text-sm text-muted-foreground">
+            {t('common:analysisAtSend')}
+          </p>
           <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
@@ -265,7 +269,7 @@ export function FilingBasket({
               busy={analyzing}
               busyLabel={t('basket.startingAnalysis')}
               showBusyLabel
-              aria-describedby={ready ? undefined : waitingId}
+              aria-describedby={ready ? providerNote : waitingId}
               onClick={onAnalyze}
             >
               {t('basket.analyse')}

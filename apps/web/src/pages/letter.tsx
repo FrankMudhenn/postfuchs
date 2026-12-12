@@ -10,6 +10,7 @@ import {
   type DocumentDetail,
   type DocumentType,
   type DocumentUpdate,
+  type ReanalysisClick,
   type TaskUndefer,
   type UserEditableField,
 } from '@postfuchs/shared'
@@ -73,6 +74,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { aiSettingsOptions, providerNames } from '@/lib/ai-settings'
+import { readSettings, useAiSettingsState } from '@/lib/ai-settings-state'
 import { ApiError, errorMessage } from '@/lib/api'
 import { analysisErrorText, processingErrorText } from '@/lib/server-texts'
 import { formatServerTime, today, wallClockOf } from '@/lib/calendar'
@@ -972,6 +974,7 @@ function AnalysisControls({
   const { notify } = useSaveNotice()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const providerNote = useId()
   const marking = writes.privacyBusy('private')
   // Under its own key, so trash in the filing waits for the answer too, also
   // after this page was left (#289, #291).
@@ -1037,9 +1040,15 @@ function AnalysisControls({
           {t('page.automaticAnalysisOff')}
         </p>
       )}
+      {(waiting || manual) && (
+        <p id={providerNote} className="text-sm text-muted-foreground">
+          {t('common:analysisAtSend')}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {(waiting || manual) && (
           <Button
+            aria-describedby={providerNote}
             disabled={writes.locked}
             busy={writes.active === 'analyze'}
             busyLabel={t('page.startingAnalysis')}
@@ -1121,17 +1130,39 @@ function Reanalyze({ letter, writes, card, reload }: AnalysisControlProps) {
   const { notify } = useSaveNotice()
   const [error, setError] = useState<string | null>(null)
   const analyzing = writes.active === 'reanalyze'
+  const state = useAiSettingsState(client)
+  // Keep the choice shown in this dialog separate from background reads.
+  const check = useMutation({
+    networkMode: 'always',
+    retry: false,
+    mutationFn: async (revision: number): Promise<ReanalysisClick> => {
+      const current = await readSettings(client)
+      return {
+        revision,
+        settings: {
+          boot: current.served.boot,
+          revision: current.revision,
+          activeProvider: current.activeProvider,
+        },
+      }
+    },
+  })
+  function refresh() {
+    setError(null)
+    check.mutate(letter.analysisRevision)
+  }
 
-  function reanalyze(revision: number) {
+  function reanalyze(click: ReanalysisClick) {
     void writes.run('reanalyze', async () => {
       setError(null)
       try {
         await sendWhenOnline(() =>
-          documentActions.reanalyze(client, letter.id, revision),
+          documentActions.reanalyze(client, letter.id, click),
         )
         setOpen(false)
         notify('ok', i18n.t('letter:page.reanalysisStarted'), card.current)
       } catch (error) {
+        check.reset()
         setError(errorMessage(error))
         await reload()
       }
@@ -1143,10 +1174,17 @@ function Reanalyze({ letter, writes, card, reload }: AnalysisControlProps) {
     if (open) setOpen(false)
     return null
   }
-  const ready = settings.data?.analysisReady === true
-  const provider = settings.data
-    ? providerNames[settings.data.activeProvider]
-    : t('page.aiProvider')
+  const current = settings.data
+  const ready = current?.analysisReady === true
+  const click = check.data
+  const confirmed =
+    offered &&
+    ready &&
+    state === 'confirmed' &&
+    click?.revision === letter.analysisRevision &&
+    click.settings.boot === current.served.boot &&
+    click.settings.revision === current.revision &&
+    click.settings.activeProvider === current.activeProvider
   // Corrected details stay; depending on when they were corrected, the
   // analysis may change little else about the letter (apply-result.ts).
   const corrected = letter.userFields.some((field) =>
@@ -1158,7 +1196,8 @@ function Reanalyze({ letter, writes, card, reload }: AnalysisControlProps) {
         open={open}
         onOpenChange={(next) => {
           if (writes.isRunning('reanalyze')) return
-          if (next) setError(null)
+          if (next) refresh()
+          else check.reset()
           setOpen(next)
         }}
       >
@@ -1172,7 +1211,7 @@ function Reanalyze({ letter, writes, card, reload }: AnalysisControlProps) {
             {t('page.reanalyse')}
           </Button>
         </DialogTrigger>
-        {settings.isError && (
+        {settings.isError && !settings.data && (
           <p className="text-sm text-muted-foreground">
             {t('page.settingsFailed')}
           </p>
@@ -1190,8 +1229,16 @@ function Reanalyze({ letter, writes, card, reload }: AnalysisControlProps) {
         )}
         <DialogContent closeDisabled={analyzing}>
           <DialogTitle>{t('page.reanalyseTitle')}</DialogTitle>
-          <DialogDescription>
-            {t('page.reanalysisDescription', { provider })}
+          <DialogDescription aria-live="polite">
+            {confirmed
+              ? t('page.reanalysisDescription', {
+                  provider: providerNames[click.settings.activeProvider],
+                })
+              : check.isPending
+                ? t('common:actions.loading')
+                : !ready && state === 'confirmed'
+                  ? t('page.reanalysisNeedsKey')
+                  : t('page.reanalysisUnclear')}
           </DialogDescription>
           {corrected && (
             <p className="text-sm text-muted-foreground">
@@ -1205,11 +1252,22 @@ function Reanalyze({ letter, writes, card, reload }: AnalysisControlProps) {
                 {t('common:actions.cancel')}
               </Button>
             </DialogClose>
+            {!confirmed && offered && (
+              <Button
+                variant="outline"
+                disabled={analyzing}
+                busy={check.isPending}
+                busyLabel={t('common:actions.loading')}
+                onClick={refresh}
+              >
+                {t('common:actions.reload')}
+              </Button>
+            )}
             <Button
-              disabled={writes.locked || !offered}
+              disabled={writes.locked || !confirmed}
               busy={analyzing}
               busyLabel={t('page.startingReanalysis')}
-              onClick={() => reanalyze(letter.analysisRevision)}
+              onClick={() => confirmed && reanalyze(click)}
             >
               {t('page.confirmReanalyse')}
             </Button>

@@ -1,5 +1,9 @@
 import { testSetupCode } from './fixtures.js'
-import { accountSchema, sessionResponseSchema } from '@postfuchs/shared'
+import {
+  accountSchema,
+  sessionResponseSchema,
+  type AiSettings,
+} from '@postfuchs/shared'
 import type { FastifyInstance, InjectOptions } from 'fastify'
 import { expect } from 'vitest'
 
@@ -75,4 +79,14 @@ export function apiClient(app: FastifyInstance) {
   }
 
   return { send, session, signUp }
+}
+
+/** The provider choice a page can show before asking for another analysis. */
+export async function shownAiSettings(
+  send: ReturnType<typeof apiClient>['send'],
+) {
+  const response = await send('GET', '/api/settings/ai')
+  expect(response.statusCode).toBe(200)
+  const { served, revision, activeProvider } = response.json<AiSettings>()
+  return { boot: served.boot, revision, activeProvider }
 }

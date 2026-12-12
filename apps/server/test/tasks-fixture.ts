@@ -9,7 +9,7 @@ import type { Extraction } from '../src/analysis/extraction-schema.js'
 import { buildApp } from '../src/app.js'
 import { Secret } from '../src/config.js'
 import { analysisFixture, dummyKey } from './analysis-fixture.js'
-import { apiClient } from './api-client.js'
+import { apiClient, shownAiSettings } from './api-client.js'
 import { message } from './fake-anthropic.js'
 
 export function taskApi(client: ReturnType<typeof apiClient>) {
@@ -93,7 +93,10 @@ export async function analysisTasksApp() {
       const response = await client.send(
         'POST',
         `/api/documents/${documentId}/reanalyze`,
-        { revision: f.shown(documentId) },
+        {
+          settings: await shownAiSettings(client.send),
+          revision: f.shown(documentId),
+        },
       )
       expect(response.statusCode, response.body).toBe(200)
     }

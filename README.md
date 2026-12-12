@@ -25,7 +25,7 @@ The detailed documentation linked from this page is in German for now. An AI ass
 ## What happens to your letters
 
 - PostFuchs runs in your home. Your letters, database and archive are stored on your server.
-- PostFuchs sends the contents of a letter to the AI provider you selected so it can analyse the letter. Anything you put in the `privat` inbox is never sent to a provider. You can mark an already imported letter as private in PostFuchs. Moving its file to the private inbox will not do this.
+- PostFuchs sends the contents of a letter to the AI provider you selected so it can analyse the letter. Anything you put in the `privat` inbox is never sent to a provider. For a letter you have already imported, choose “Make private”. Putting an exact copy of the original file in the private inbox also marks the existing letter as private. A new scan may create a separate letter. You cannot recall anything already sent to a provider.
 - PostFuchs never changes your originals and never transfers money itself.
 
 Read more about [how PostFuchs works](docs/konzept.md).

@@ -11,7 +11,7 @@ import { analysisRuns, documents } from '../src/db/schema.js'
 import { retryDocument } from '../src/documents/queries.js'
 import { reprocessDocument } from '../src/ingestion/processor.js'
 import { analysisFixture, dummyKey } from './analysis-fixture.js'
-import { apiClient } from './api-client.js'
+import { apiClient, shownAiSettings } from './api-client.js'
 import {
   apiError,
   fakeAnthropic,
@@ -561,7 +561,10 @@ it('refuses retrying or reanalyzing a letter at the letter while its request is 
     const reanalyze = await f.send(
       'POST',
       `/api/documents/${first.id}/reanalyze`,
-      { revision: f.getDocument(first.id)!.analysisRevision },
+      {
+        settings: await shownAiSettings(f.send),
+        revision: f.getDocument(first.id)!.analysisRevision,
+      },
     )
     expect(reanalyze.statusCode).toBe(409)
     expect(reanalyze.json<unknown>()).toEqual({

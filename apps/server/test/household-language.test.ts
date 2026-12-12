@@ -11,7 +11,7 @@ import {
   householdSettings,
 } from '../src/db/schema.js'
 import { analysisFixture } from './analysis-fixture.js'
-import { apiClient } from './api-client.js'
+import { apiClient, shownAiSettings } from './api-client.js'
 import { setHouseholdLanguage } from '../src/settings/household.js'
 import { message } from './fake-anthropic.js'
 import { openAiResponse } from './fake-openai.js'
@@ -348,6 +348,7 @@ it('re-analyses a letter in the language that applies at the click, never becaus
   })
 
   const click = await send('POST', `/api/documents/${letter.id}/reanalyze`, {
+    settings: await shownAiSettings(send),
     revision: 0,
   })
   expect(click.statusCode).toBe(200)

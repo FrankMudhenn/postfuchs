@@ -13,7 +13,7 @@ import type { Extraction } from '../src/analysis/extraction-schema.js'
 import { buildApp } from '../src/app.js'
 import { Secret } from '../src/config.js'
 import { analysisFixture, dummyKey } from './analysis-fixture.js'
-import { apiClient } from './api-client.js'
+import { apiClient, shownAiSettings } from './api-client.js'
 import { message } from './fake-anthropic.js'
 import { letters } from './letters/letters.js'
 import { taskApi } from './tasks-fixture.js'
@@ -107,6 +107,7 @@ async function setup() {
       'POST',
       `/api/documents/${documentId}/reanalyze`,
       {
+        settings: await shownAiSettings(send),
         revision: f.shown(documentId),
       },
     )

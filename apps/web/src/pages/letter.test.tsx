@@ -1763,7 +1763,11 @@ it('offers manual analysis and shows the conflict from the server', async () => 
   ).toBeVisible()
   expect(screen.getByText('Noch nicht analysiert')).toHaveClass('bg-secondary')
   expect(screen.getByRole('button', { name: 'Doch privat' })).toBeEnabled()
-  await user.click(screen.getByRole('button', { name: /^Analysieren$/u }))
+  const analyse = screen.getByRole('button', { name: /^Analysieren$/u })
+  expect(analyse).toHaveAccessibleDescription(
+    'PostFuchs sendet an den KI-Anbieter, den dein Haushalt beim Versand ausgewählt hat.',
+  )
+  await user.click(analyse)
 
   expect(await screen.findByText('Wird verarbeitet')).toBeVisible()
   expect(
@@ -2221,7 +2225,14 @@ it.each([
       fetchMock.mock.calls
         .filter(([path, init]) => path === route && init?.method === 'POST')
         .map(([, init]) => JSON.parse(String(init?.body)) as unknown),
-    ).toEqual([{ revision: 7 }])
+    ).toEqual([
+      button === 'Neu analysieren'
+        ? {
+            revision: 7,
+            settings: { boot: 'b1', revision: 1, activeProvider: 'anthropic' },
+          }
+        : { revision: 7 },
+    ])
     expect(
       await status.findByText('Wird verarbeitet', { exact: true }),
     ).toBeInTheDocument()
@@ -2290,6 +2301,159 @@ it('sends the revision at the click when the letter changes before sending', asy
   ).toEqual([{ revision: 7 }])
 })
 
+const switchedProvider: AiSettings = {
+  ...withKey,
+  activeProvider: 'openai',
+  revision: 2,
+  served: { boot: 'b1', seq: 3 },
+  providers: {
+    ...providerPresets,
+    openai: {
+      ...providerPresets.openai,
+      keySource: 'settings',
+      keyHint: 'K4L5',
+      keyRevision: 1,
+    },
+  },
+}
+
+it('hides a cached provider until the dialog read succeeds, including after a failure', async () => {
+  let reads = 0
+  const read = Promise.withResolvers<Response>()
+  const posts: unknown[] = []
+  const { user } = renderLetterOnPage(analyzed, (path, init) => {
+    if (path === '/api/settings/ai') {
+      reads++
+      if (reads === 1) return Response.json(withKey)
+      if (reads === 2) return read.promise
+      return Response.json(switchedProvider)
+    }
+    if (path === '/api/documents/7/reanalyze') {
+      posts.push(JSON.parse(String(init?.body)) as unknown)
+      return Response.json(pending)
+    }
+  })
+  const trigger = await screen.findByRole('button', { name: 'Neu analysieren' })
+  await waitFor(() => expect(trigger).toBeEnabled())
+  await user.click(trigger)
+  const dialog = screen.getByRole('dialog')
+  const confirm = within(dialog).getByRole('button', {
+    name: 'Ja, neu analysieren',
+  })
+  expect(confirm).toBeDisabled()
+  expect(dialog).not.toHaveTextContent('Anthropic')
+  read.resolve(Response.json({}, { status: 500 }))
+  expect(
+    await within(dialog).findByText(
+      'PostFuchs konnte die aktuelle Auswahl nicht bestätigen.',
+    ),
+  ).toBeVisible()
+  expect(confirm).toBeDisabled()
+  expect(dialog).not.toHaveTextContent('Anthropic')
+  expect(
+    within(dialog).getByRole('button', { name: 'Abbrechen' }),
+  ).toBeEnabled()
+  await user.click(within(dialog).getByRole('button', { name: 'Erneut laden' }))
+  await waitFor(() => expect(confirm).toBeEnabled())
+  expect(dialog).toHaveTextContent('OpenAI (ChatGPT)')
+  expect(posts).toEqual([])
+  await user.click(confirm)
+  await waitFor(() =>
+    expect(posts).toEqual([
+      {
+        revision: 7,
+        settings: { boot: 'b1', revision: 2, activeProvider: 'openai' },
+      },
+    ]),
+  )
+})
+
+it('requires a new confirmation after the server reports a provider change in another tab', async () => {
+  onTestFinished(async () => {
+    await setLanguage('de')
+  })
+  await setLanguage('en')
+  const clicks: unknown[] = []
+  const { user } = renderLetterOnPage(analyzed, (path, init) => {
+    if (path === '/api/settings/ai' && clicks.length > 0)
+      return Response.json(switchedProvider)
+    if (path === '/api/documents/7/reanalyze') {
+      clicks.push(JSON.parse(String(init?.body)) as unknown)
+      if (clicks.length === 1)
+        return Response.json(
+          { code: 'analysis-settings-changed' },
+          { status: 409 },
+        )
+      return Response.json(pending)
+    }
+  })
+  const trigger = await screen.findByRole('button', { name: 'Analyse again' })
+  await waitFor(() => expect(trigger).toBeEnabled())
+  await user.click(trigger)
+  const dialog = screen.getByRole('dialog')
+  const confirm = within(dialog).getByRole('button', {
+    name: 'Yes, analyse again',
+  })
+  await waitFor(() => expect(confirm).toBeEnabled())
+  expect(dialog).toHaveTextContent(
+    'Your household currently uses Anthropic (Claude). If someone switches AI providers after you confirm and before the letter is sent, the new provider receives it.',
+  )
+  await user.click(confirm)
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+    'The AI settings changed or PostFuchs restarted. Reload the settings and confirm again.',
+  )
+  expect(confirm).toBeDisabled()
+  expect(dialog).not.toHaveTextContent('Anthropic')
+  const reload = within(dialog).getByRole('button', { name: 'Reload' })
+  await waitFor(() => expect(reload).toBeEnabled())
+  await user.click(reload)
+  await waitFor(() => expect(confirm).toBeEnabled())
+  expect(dialog).toHaveTextContent(
+    'Your household currently uses OpenAI (ChatGPT).',
+  )
+  expect(clicks).toEqual([
+    {
+      revision: 7,
+      settings: { boot: 'b1', revision: 1, activeProvider: 'anthropic' },
+    },
+  ])
+  await user.click(confirm)
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+  )
+  expect(clicks).toHaveLength(2)
+  expect(clicks[1]).toEqual({
+    revision: 7,
+    settings: { boot: 'b1', revision: 2, activeProvider: 'openai' },
+  })
+})
+
+it('blocks confirmation when a background read reports a different provider', async () => {
+  let changed = false
+  const { user, client, fetchMock } = renderLetterOnPage(analyzed, (path) => {
+    if (changed && path === '/api/settings/ai')
+      return Response.json(switchedProvider)
+  })
+  const trigger = await screen.findByRole('button', { name: 'Neu analysieren' })
+  await waitFor(() => expect(trigger).toBeEnabled())
+  await user.click(trigger)
+  const dialog = screen.getByRole('dialog')
+  const confirm = within(dialog).getByRole('button', {
+    name: 'Ja, neu analysieren',
+  })
+  await waitFor(() => expect(confirm).toBeEnabled())
+  changed = true
+  await act(async () => client.invalidateQueries({ queryKey: ['ai-settings'] }))
+  await waitFor(() => expect(confirm).toBeDisabled())
+  expect(dialog).not.toHaveTextContent(/Anthropic|OpenAI/u)
+  await user.click(within(dialog).getByRole('button', { name: 'Abbrechen' }))
+  expect(
+    fetchMock.mock.calls.some(
+      ([path]) => path === '/api/documents/7/reanalyze',
+    ),
+  ).toBe(false)
+})
+
 it('asks before sending a letter to the AI again and sends it once', async () => {
   const user = userEvent.setup()
   const server = withServer(<StatusWithWrites letter={analyzed} />, withKey)
@@ -2299,7 +2463,7 @@ it('asks before sending a letter to the AI again and sends it once', async () =>
 
   await user.click(button)
   expect(screen.getByRole('dialog')).toHaveTextContent(
-    'Der Brief geht dafür noch einmal an den KI-Anbieter, der beim Senden in den Einstellungen gewählt ist (zurzeit Anthropic (Claude)). Das kostet beim Anbieter etwas, meist ein paar Cent. Was du von Hand geändert hast, bleibt erhalten.',
+    'Für deinen Haushalt ist gerade Anthropic (Claude) ausgewählt. Wechselt jemand nach deiner Bestätigung und vor dem Versand den KI-Anbieter, bekommt der neue Anbieter den Brief. Die neue Analyse kostet meist ein paar Cent. Was du von Hand geändert hast, bleibt erhalten.',
   )
   expect(
     screen.queryByText(/schon von Hand korrigiert/u),

@@ -652,6 +652,7 @@ export function buildApp(
     options.now,
     largePages,
     {
+      matchesSettings: aiSettings.matchesSettings,
       wake: () => analysisWorker.wake(),
       withdraw: (documentIds) => analysisWorker.withdraw(documentIds),
       isSending: (documentId) => analysisWorker.isSending(documentId),

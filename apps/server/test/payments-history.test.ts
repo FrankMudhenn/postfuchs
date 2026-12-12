@@ -14,7 +14,7 @@ import { buildApp } from '../src/app.js'
 import { Secret } from '../src/config.js'
 import { sweepTrash } from '../src/trash/trash.js'
 import { analysisFixture, dummyKey } from './analysis-fixture.js'
-import { apiClient } from './api-client.js'
+import { apiClient, shownAiSettings } from './api-client.js'
 import { message } from './fake-anthropic.js'
 import { letters } from './letters/letters.js'
 import { taskApi } from './tasks-fixture.js'
@@ -138,6 +138,7 @@ async function setup(logs?: string[]) {
 
   async function reanalyze(documentId: number, extraction: Extraction) {
     await request('POST', `/api/documents/${documentId}/reanalyze`, 200, {
+      settings: await shownAiSettings(send),
       revision: f.shown(documentId),
     })
     await runAnalysis(documentId, extraction)
