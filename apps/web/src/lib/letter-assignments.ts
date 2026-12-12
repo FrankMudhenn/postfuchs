@@ -84,9 +84,33 @@ export async function saveLetterAssignments(
   const failedIds = new Set<number>()
   let refreshDocuments = false
 
-  function updateLetter(id: number, patch: Partial<DocumentListItem>) {
+  const removalNames = new Set(
+    draft.tags
+      .filter(({ checked }) => !checked)
+      .map(({ value }) => value.name.toLowerCase()),
+  )
+  const removing = (tag: NamedChoice) =>
+    removalNames.has(tag.name.toLowerCase())
+
+  function updateLetter(
+    id: number,
+    patch: Partial<DocumentListItem>,
+    removedTagId?: number,
+  ) {
     const letter = letters.get(id)
-    if (letter) letters.set(id, { ...letter, ...patch })
+    if (!letter) return
+    const next = { ...letter, ...patch }
+    // A reply to another write can already show a new namesake or omit a
+    // failed removal. Retry only the IDs shown when the user chose removal.
+    if (patch.tags && removalNames.size) {
+      next.tags = [
+        ...patch.tags.filter((tag) => !removing(tag)),
+        ...letter.tags.filter(
+          (tag) => removing(tag) && tag.id !== removedTagId,
+        ),
+      ]
+    }
+    letters.set(id, next)
   }
 
   async function save(
@@ -160,7 +184,12 @@ export async function saveLetterAssignments(
                 letter.id,
                 tag.id,
               )
-              updateLetter(letter.id, { tags: detail.tags })
+              // A rule can file this letter before the folder edits below.
+              updateLetter(
+                letter.id,
+                { tags: detail.tags, folders: detail.folders },
+                tag.id,
+              )
             },
             context,
           )

@@ -277,6 +277,9 @@ export function tagIdsByName(sqlite: Sqlite, name: string) {
     .map(({ id }) => id)
 }
 
+// The same link must count as a keyword in the list, the letter and a removal.
+const keywordLinkSql = `(t.shelf_position IS NULL OR NOT ${isFolderLinkSql('dt')})`
+
 function tagsByDocument(sqlite: Sqlite, ids: number[]) {
   const result = new Map<number, { id: number; name: string }[]>()
   if (ids.length === 0) return result
@@ -285,7 +288,7 @@ function tagsByDocument(sqlite: Sqlite, ids: number[]) {
       `SELECT dt.document_id AS documentId, t.id, t.name
        FROM ${activeDocumentTag} dt JOIN tag t ON t.id = dt.tag_id
        WHERE dt.document_id IN (${ids.map(() => '?').join(',')})
-         AND (t.shelf_position IS NULL OR NOT ${isFolderLinkSql('dt')})
+         AND ${keywordLinkSql}
        ORDER BY t.name COLLATE NOCASE, t.name`,
     )
     .all(...ids)
@@ -665,7 +668,7 @@ export function getDocument(
       `SELECT t.id, t.name, dt.origin FROM ${activeDocumentTag} dt
        JOIN tag t ON t.id = dt.tag_id
        WHERE dt.document_id = ?
-         AND (t.shelf_position IS NULL OR NOT ${isFolderLinkSql('dt')})
+         AND ${keywordLinkSql}
        ORDER BY t.name COLLATE NOCASE, t.name`,
     )
     .all(id)
@@ -1160,24 +1163,31 @@ export function addTag(
     .immediate()
 }
 
-export function removeTag(sqlite: Sqlite, id: number, tagId: number) {
-  return sqlite.transaction(() => {
-    const linked = sqlite
-      .prepare(
-        // trash-guard: a write helper by ID, like the delete below
-        'SELECT 1 FROM document_tag WHERE document_id = ? AND tag_id = ?',
-      )
-      .pluck()
-      .get(id, tagId)
-    // A request for a tag the letter no longer has (double click, old page)
-    // changes nothing, so it does not freeze the letter's tags either.
-    if (linked !== 1) return false
-    // Taking a letter out of a folder keeps it out (#113).
-    const fromFolder = markHandRemoval(sqlite, id, tagId)
-    markUserFields(sqlite, id, ['tags'], { protectRow: false })
-    if (fromFolder) refile(sqlite, new Date())
-    return true
-  })()
+export function removeTag(
+  sqlite: Sqlite,
+  id: number,
+  tagId: number,
+  ifKind?: 'tag',
+): boolean | 'tag-unavailable' {
+  return sqlite
+    .transaction(() => {
+      const link = sqlite
+        .prepare<[number, number], { keyword: number; onShelf: number }>(
+          `SELECT ${keywordLinkSql} AS keyword, t.shelf_position IS NOT NULL AS onShelf
+           FROM ${activeDocumentTag} dt JOIN tag t ON t.id = dt.tag_id
+           WHERE dt.document_id = ? AND dt.tag_id = ?`,
+        )
+        .get(id, tagId)
+      // A second click on a tag already gone must not freeze the letter's tags.
+      if (!link) return false
+      if (!link.keyword && ifKind === 'tag') return 'tag-unavailable'
+      markHandRemoval(sqlite, id, tagId, link.keyword ? 'keyword' : 'folder')
+      markUserFields(sqlite, id, ['tags'], { protectRow: false })
+      // Removing an old keyword on a private letter can free a folder for a rule.
+      if (link.onShelf) refile(sqlite, new Date())
+      return true
+    })
+    .immediate()
 }
 
 export function assignCase(

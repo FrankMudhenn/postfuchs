@@ -26,6 +26,7 @@ import {
   maxPhotoUploadBytes,
   maxUploadBytes,
   tagAssignmentSchema,
+  tagRemovalQuerySchema,
   uploadResponseSchema,
   type ApiErrorCode,
   type ApiErrorParams,
@@ -361,9 +362,11 @@ export function registerDocumentRoutes(
   app.delete('/api/documents/:id/tags/:tagId', (request, reply) => {
     const params = documentTagParamsSchema.safeParse(request.params)
     if (!params.success) return sendError(reply, 404, 'letter-not-found')
-    // A tag the letter no longer has (double click, old page) changes
-    // nothing; the answer is the letter as it is (404 if it is gone).
-    removeTag(sqlite, params.data.id, params.data.tagId)
+    const query = tagRemovalQuerySchema.safeParse(request.query)
+    if (!query.success) return sendError(reply, 400, 'invalid-input')
+    const { id, tagId } = params.data
+    if (removeTag(sqlite, id, tagId, query.data.ifKind) === 'tag-unavailable')
+      return sendError(reply, 409, 'tag-unavailable')
     return detail(reply, params.data.id)
   })
 

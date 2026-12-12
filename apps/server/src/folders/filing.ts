@@ -320,7 +320,7 @@ export function removeFromFolderByHand(
   return sqlite.transaction(() => {
     if (!isActiveLetter(sqlite, documentId)) return 'not-found' as const
     if (!isFolder(sqlite, tagId)) return 'not-a-folder' as const
-    markHandRemoval(sqlite, documentId, tagId)
+    markHandRemoval(sqlite, documentId, tagId, 'folder')
     refile(sqlite, now)
     return 'ok' as const
   })()
@@ -370,21 +370,21 @@ export function markHandFiling(
     .run(documentId, tagId)
 }
 
-/** Remove the link and report whether it was a folder that must stay excluded. */
+/** Remove the link. Only a folder removal opts out of future filing. */
 export function markHandRemoval(
   sqlite: Sqlite,
   documentId: number,
   tagId: number,
+  kind: 'keyword' | 'folder',
 ) {
   sqlite
     .prepare('DELETE FROM document_tag WHERE document_id = ? AND tag_id = ?')
     .run(documentId, tagId)
-  if (!isFolder(sqlite, tagId)) return false
+  if (kind === 'keyword') return
   sqlite
     .prepare(
       `INSERT INTO folder_removal (document_id, tag_id) VALUES (?, ?)
        ON CONFLICT DO NOTHING`,
     )
     .run(documentId, tagId)
-  return true
 }

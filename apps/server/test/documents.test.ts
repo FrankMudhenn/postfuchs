@@ -1112,6 +1112,67 @@ describe('corrections', () => {
     })
   })
 
+  it('does not turn a stale tag removal into a folder removal for the whole case', async () => {
+    const { send, insert, insertCase } = await start()
+    const caseId = insertCase('Wohnung')
+    insert({ caseId })
+    insert({ caseId })
+    const tagged = await send('POST', '/api/documents/1/tags', {
+      payload: { newName: 'Haus' },
+    })
+    expect(tagged.json()).toMatchObject({
+      tags: [{ id: 1, name: 'Haus', origin: 'user' }],
+      folders: [],
+    })
+    const folder = await send('POST', '/api/folders', {
+      payload: { name: 'HAUS', color: 'blau', aiFiling: false },
+    })
+    expect(folder.statusCode).toBe(201)
+    const first = () => send('GET', '/api/documents/1')
+    const second = () => send('GET', '/api/documents/2')
+    const hand = { id: 1, name: 'Haus', filedBy: 'user' }
+    const inherited = { id: 1, name: 'Haus', filedBy: 'case' }
+    expect((await first()).json()).toMatchObject({ tags: [], folders: [hand] })
+    expect((await second()).json()).toMatchObject({
+      tags: [],
+      folders: [inherited],
+    })
+
+    for (const path of [
+      '/api/documents/1/tags/1?ifKind=tag',
+      '/api/documents/2/tags/1?ifKind=tag',
+    ]) {
+      const stale = await send('DELETE', path)
+      expect(stale.statusCode).toBe(409)
+      expect(stale.json()).toMatchObject({ code: 'tag-unavailable' })
+    }
+    const invalid = await send(
+      'DELETE',
+      '/api/documents/1/tags/1?ifKind=unknown',
+    )
+    expect(invalid.statusCode).toBe(400)
+    expect((await first()).json()).toMatchObject({
+      folders: [hand],
+      removedFolders: [],
+    })
+    expect((await second()).json()).toMatchObject({
+      folders: [inherited],
+      removedFolders: [],
+      userFields: [],
+    })
+
+    const removed = await send('DELETE', '/api/documents/1/folders/1')
+    expect(removed.statusCode).toBe(204)
+    expect((await first()).json()).toMatchObject({
+      folders: [],
+      removedFolders: [{ id: 1, name: 'Haus' }],
+    })
+    expect((await second()).json()).toMatchObject({
+      folders: [],
+      removedFolders: [],
+    })
+  })
+
   it('uses the selected tag even with older namesakes and allows unused tags', async () => {
     const { send, sqlite, insert } = await start()
     const id = insert()
@@ -1126,6 +1187,16 @@ describe('corrections', () => {
     expect(added.json()).toMatchObject({
       folders: [],
       tags: [{ id: 3, name: 'Haus', origin: 'user' }],
+    })
+    const removed = await send(
+      'DELETE',
+      `/api/documents/${id}/tags/3?ifKind=tag`,
+    )
+    expect(removed.statusCode).toBe(200)
+    expect(removed.json()).toMatchObject({
+      tags: [],
+      folders: [],
+      removedFolders: [],
     })
   })
 
@@ -1180,14 +1251,26 @@ describe('corrections', () => {
       tags: [{ id: 1, name: 'Haus', origin: 'ai' }],
       folders: [],
     })
-    const removed = await send('DELETE', `/api/documents/${privateId}/tags/1`)
-    expect(removed.json()).toMatchObject({ tags: [], folders: [] })
+    const removed = await send(
+      'DELETE',
+      `/api/documents/${privateId}/tags/1?ifKind=tag`,
+    )
+    expect(removed.json()).toMatchObject({
+      tags: [],
+      folders: [],
+      removedFolders: [],
+    })
     const legacy = await send('POST', `/api/documents/${target}/tags`, {
       payload: { name: 'haus' },
     })
     expect(legacy.json()).toMatchObject({
       tags: [],
       folders: [{ id: 1, name: 'Haus', filedBy: 'user' }],
+    })
+    const oldEditor = await send('DELETE', `/api/documents/${target}/tags/1`)
+    expect(oldEditor.json()).toMatchObject({
+      folders: [],
+      removedFolders: [{ id: 1, name: 'Haus' }],
     })
   })
 

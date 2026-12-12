@@ -380,7 +380,12 @@ export const documentActions = {
       ),
     ),
   removeTag: (client: QueryClient, id: number, tagId: number) =>
-    changeDocument(client, id, `/api/documents/${id}/tags/${tagId}`, 'DELETE'),
+    changeDocument(
+      client,
+      id,
+      `/api/documents/${id}/tags/${tagId}?ifKind=tag`,
+      'DELETE',
+    ),
   assignCase: (client: QueryClient, id: number, assignment: CaseAssignment) =>
     changeDocument(client, id, `/api/documents/${id}/case`, 'PUT', assignment),
   retry: (client: QueryClient, id: number, revision: number) =>

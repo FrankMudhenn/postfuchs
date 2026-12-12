@@ -1136,6 +1136,11 @@ it('keeps an old analysis keyword of a private letter when the tag becomes a fol
     shelf.folders.map(({ name, letterCount }) => [name, letterCount]),
   ).toEqual([['Haus', 0]])
   expect(shelf.unfiled.letterCount).toBe(1)
+
+  // Removing the keyword frees the link for the rule, without opting out.
+  expect(removeTag(sqlite, 1, 7, 'tag')).toBe(true)
+  expect(f.removals()).toEqual([])
+  expect(f.links()).toEqual([[1, 7, 'ai', 'rule', 1]])
 })
 
 it('adds no second link when the analysis suggests a folder the letter lies in by hand', () => {
