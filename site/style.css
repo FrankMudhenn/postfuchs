@@ -35,6 +35,7 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
+  font-size: clamp(118.75%, 100% + 0.625vw, 175%);
 }
 body {
   margin: 0;
@@ -43,8 +44,8 @@ body {
   font-family:
     ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
     'Segoe UI Symbol', 'Noto Color Emoji';
-  font-size: 1.0625rem;
   line-height: 1.6;
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
 }
 img {
@@ -74,7 +75,7 @@ a:focus-visible,
   z-index: 1;
 }
 .wrap {
-  width: min(100% - 2rem, 68rem);
+  width: min(100% - 2rem, 92%, 84rem);
   margin-inline: auto;
 }
 header.site-header {
@@ -126,9 +127,9 @@ nav.toc a,
   align-items: center;
   padding-block: 1.5rem 3rem;
 }
-@media (min-width: 52rem) {
+@media (min-width: 60rem) {
   .hero {
-    grid-template-columns: 1.05fr 1fr;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   }
 }
 .banner {
@@ -194,7 +195,7 @@ section {
   scroll-margin-top: 1rem;
 }
 .prose {
-  max-width: 44rem;
+  max-width: 68ch;
 }
 .features {
   display: grid;
@@ -206,9 +207,9 @@ section {
   gap: 1rem 2rem;
   align-items: center;
 }
-@media (min-width: 52rem) {
+@media (min-width: 60rem) {
   .feature {
-    grid-template-columns: 1fr 1.3fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .feature:nth-child(even) .text {
     order: 2;
@@ -299,9 +300,9 @@ html:has(dialog[open]) {
 }
 /* On short screens, scroll inside the photo instead of shrinking it
    below its preview. The single-column layout uses the full width. */
-@media (min-width: 52rem) {
+@media (min-width: 60rem) {
   .photo img {
-    max-height: max(42rem, var(--photo-height));
+    max-height: max(48rem, var(--photo-height));
   }
   .phone .photo img {
     max-height: none;
@@ -357,11 +358,12 @@ html:has(dialog[open]) {
 }
 .private-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 1.25rem;
   align-items: center;
 }
 .private-row img {
-  width: 6rem;
+  width: clamp(4rem, 8vw, 6rem);
   flex: none;
 }
 ol.steps {
@@ -388,9 +390,12 @@ footer {
   display: grid;
   gap: 2rem;
 }
-@media (min-width: 52rem) {
+@media (min-width: 60rem) {
+  .install-columns,
   .footer-grid:has(> :nth-child(2)) {
-    grid-template-columns: 1fr 1fr;
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 footer a {
