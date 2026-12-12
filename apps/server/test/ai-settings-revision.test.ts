@@ -363,14 +363,18 @@ it('reports a retry in progress and does not release the running letter again, b
       .statusCode,
   ).toBe(200)
 
+  // SQLite's CURRENT_TIMESTAMP uses its own clock. Start with an older
+  // timestamp so the retry always changes it, even within the same second.
+  const previousUpdate = '2000-01-01 00:00:00'
   f.db
     .update(documents)
-    .set({ analysisStatus: 'running' })
+    .set({ analysisStatus: 'running', updatedAt: previousUpdate })
     .where(eq(documents.id, letter))
     .run()
   const before = f.getDocument(letter)
   expect(before).toMatchObject({
     analysisStatus: 'running',
+    updatedAt: previousUpdate,
     analysisReleasedAt: '2026-11-21T10:00:00.000Z',
     analysisRevision: 1,
   })
@@ -394,8 +398,14 @@ it('reports a retry in progress and does not release the running letter again, b
     revision: 2,
   })
   expect(resume).not.toHaveBeenCalled()
-  // Nothing released again; only its state changed, like after any click.
-  expect(f.getDocument(letter)).toEqual({ ...before, analysisRevision: 2 })
+  // Only the revision and the automatic update timestamp may change.
+  const after = f.getDocument(letter)
+  expect(after).toEqual({
+    ...before,
+    analysisRevision: 2,
+    updatedAt: expect.any(String),
+  })
+  expect(after?.updatedAt).not.toBe(previousUpdate)
 })
 
 it('rejects a click for the previous run after the provider rejects the letter again', async () => {
