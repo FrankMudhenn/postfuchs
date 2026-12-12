@@ -1,43 +1,20 @@
 import type { Page } from '@playwright/test'
 import { ablageAccounts } from '../seed/ablage.mjs'
 import { trashSenders } from '../seed/papierkorb.mjs'
-import { expect, test as base } from '../support/fixtures'
+import { expect } from '../support/fixtures'
 import {
   filingRows,
   filterByTag,
   openFilingBasket,
   openShelf,
 } from '../support/filing'
-import { expectNoHorizontalOverflow, signIn } from '../support/session'
+import { expectNoHorizontalOverflow } from '../support/session'
+import { signedInTest } from '../support/signed-in-test'
 
-type StorageState = Awaited<
-  ReturnType<import('@playwright/test').BrowserContext['storageState']>
->
-
-const test = base.extend<
-  { senders: ReturnType<typeof trashSenders> },
-  { signedInState: StorageState }
->({
-  signedInState: [
-    async ({ browser }, use, workerInfo) => {
-      const account = ablageAccounts[workerInfo.project.name]
-      if (!account) throw new Error('Kein Ablage-Testkonto für diese Ansicht.')
-      const context = await browser.newContext({
-        baseURL: workerInfo.project.use.baseURL,
-        locale: workerInfo.project.use.locale,
-        timezoneId: workerInfo.project.use.timezoneId,
-      })
-      try {
-        const page = await context.newPage()
-        await signIn(page, account)
-        await use(await context.storageState())
-      } finally {
-        await context.close()
-      }
-    },
-    { scope: 'worker' },
-  ],
-  storageState: async ({ signedInState }, use) => use(signedInState),
+const test = signedInTest(
+  ablageAccounts,
+  'Kein Ablage-Testkonto für diese Ansicht.',
+).extend<{ senders: ReturnType<typeof trashSenders> }>({
   // eslint-disable-next-line no-empty-pattern -- Playwright needs the pattern.
   senders: async ({}, use, testInfo) =>
     use(trashSenders(testInfo.project.name, testInfo.retry)),
@@ -406,12 +383,11 @@ test('Ein zweiter Klick auf „Endgültig löschen“ sendet keine zweite Anfrag
 })
 
 test.describe('Endgültig löschen ohne Netz', () => {
-  // The browser may log failed background requests while the network is off.
-  test.use({ failOnPageErrors: false, serviceWorkers: 'block' })
+  test.use({ serviceWorkers: 'block' })
 
   test('Ohne Netz bleibt der Brief im Papierkorb und wird später nicht gelöscht', async ({
+    network,
     page,
-    context,
     senders,
   }) => {
     await page.goto('/papierkorb')
@@ -432,18 +408,13 @@ test.describe('Endgültig löschen ohne Netz', () => {
       hasText:
         'Keine Verbindung. Es wurde nichts gespeichert. Versuch es noch einmal, wenn du wieder online bist.',
     })
-    try {
-      await context.setOffline(true)
-      await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false)
+    await network.whileOffline(page, async () => {
       await dialog.getByRole('button', { name: 'Endgültig löschen' }).click()
       await expect(offline).toBeVisible()
       await expect(dialog).toHaveCount(0)
       expect(requests).toBe(0)
-    } finally {
-      await context.setOffline(false)
-    }
+    })
 
-    await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(true)
     await page.waitForTimeout(500)
     expect(requests).toBe(0)
     await expect(offline).toBeVisible()
@@ -457,11 +428,9 @@ test.describe('Endgültig löschen ohne Netz', () => {
 })
 
 test.describe('Brief nach dem endgültigen Löschen', () => {
-  // The expected document request returns HTTP 404.
-  test.use({ failOnPageErrors: false })
-
   test('Der Eintrag verschwindet und die alte Adresse meldet den Brief als fehlend', async ({
     page,
+    network,
     senders,
   }) => {
     await page.goto('/papierkorb')
@@ -488,15 +457,11 @@ test.describe('Brief nach dem endgültigen Löschen', () => {
       '/ablage/',
       '/api/documents/',
     )
-    const missingResponse = page.waitForResponse(
-      (response) =>
-        new URL(response.url()).pathname === documentPath &&
-        response.status() === 404,
-    )
-    await page.goto(oldUrl)
-    await missingResponse
     const main = page.getByRole('main')
-    await expect(main.getByText(/nicht gefunden/iu)).toBeVisible()
+    await network.httpError(page, 'GET', documentPath, 404, async () => {
+      await page.goto(oldUrl)
+      await expect(main.getByText(/nicht gefunden/iu)).toBeVisible()
+    })
     await expect(
       main.getByRole('link', { name: 'Zum Papierkorb' }),
     ).toHaveCount(0)

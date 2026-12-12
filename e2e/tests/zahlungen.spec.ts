@@ -746,15 +746,13 @@ function correctionFields(payment: PaymentDetail) {
 }
 
 test.describe('Veraltete Zahlungsdialoge', () => {
-  // Browsers may log the intentionally rejected HTTP request as a console error.
-  test.use({ failOnPageErrors: false })
-
   for (const [field, change] of [
     ['Währung', { currency: 'CHF' }],
     ['IBAN', { iban: 'DE02120300000000202051' }],
   ] as const) {
     test(`Eine veraltete Abhakbestätigung schließt sich nach Korrektur der ${field}`, async ({
       page,
+      network,
       senders,
     }) => {
       const view = test.info().project.name
@@ -783,21 +781,24 @@ test.describe('Veraltete Zahlungsdialoge', () => {
             response.request().method() === 'GET' &&
             response.ok(),
         )
-        const rejected = page.waitForResponse(
-          (response) =>
-            new URL(response.url()).pathname === '/api/payments/settle' &&
-            response.request().method() === 'POST',
+        const response = await network.httpError(
+          page,
+          'POST',
+          '/api/payments/settle',
+          409,
+          async () => {
+            await dialog
+              .getByRole('button', { name: '1 Zahlung als bezahlt markieren' })
+              .click()
+            await expect(dialog).toHaveCount(0)
+            await expect(
+              page.getByText(
+                /Mindestens eine Zahlung wurde inzwischen geändert/u,
+              ),
+            ).toBeVisible()
+          },
         )
-        await dialog
-          .getByRole('button', { name: '1 Zahlung als bezahlt markieren' })
-          .click()
-        const response = await rejected
-        expect(response.status()).toBe(409)
         expect(await response.json()).toMatchObject({ code: 'seen-changed' })
-        await expect(dialog).toHaveCount(0)
-        await expect(
-          page.getByText(/Mindestens eine Zahlung wurde inzwischen geändert/u),
-        ).toBeVisible()
         await refreshed
         expect(await read()).toMatchObject({
           status: 'offen',
@@ -821,6 +822,7 @@ test.describe('Veraltete Zahlungsdialoge', () => {
 
   test('Ein offener Löschdialog lässt eine in der Zwischenzeit korrigierte Zahlung bestehen', async ({
     page,
+    network,
     senders,
   }) => {
     const view = test.info().project.name
@@ -841,21 +843,22 @@ test.describe('Veraltete Zahlungsdialoge', () => {
       ).status(),
     ).toBe(204)
     try {
-      const rejected = page.waitForResponse(
-        (response) =>
-          new URL(response.url()).pathname === url &&
-          response.request().method() === 'DELETE',
+      const response = await network.httpError(
+        page,
+        'DELETE',
+        url,
+        409,
+        async () => {
+          await dialog
+            .getByRole('button', { name: 'Entfernen', exact: true })
+            .click()
+          await expect(dialog).toHaveCount(0)
+          await expect(
+            page.getByText(/Die Zahlung wurde inzwischen geändert/u),
+          ).toBeVisible()
+        },
       )
-      await dialog
-        .getByRole('button', { name: 'Entfernen', exact: true })
-        .click()
-      const response = await rejected
-      expect(response.status()).toBe(409)
       expect(await response.json()).toMatchObject({ code: 'seen-changed' })
-      await expect(dialog).toHaveCount(0)
-      await expect(
-        page.getByText(/Die Zahlung wurde inzwischen geändert/u),
-      ).toBeVisible()
       await expect(page.getByRole('heading', { name: /88,00/u })).toBeVisible()
       expect(await read()).toMatchObject({ status: 'offen', amountCents: 8800 })
     } finally {
@@ -873,6 +876,7 @@ test.describe('Veraltete Zahlungsdialoge', () => {
 
   test('Ein offener Entfernen-Dialog lässt einen inzwischen bestätigten Rest bestehen', async ({
     page,
+    network,
     senders,
   }) => {
     const { url, headers, read } = await readPayment(
@@ -889,19 +893,15 @@ test.describe('Veraltete Zahlungsdialoge', () => {
       (await page.request.post(restUrl, { headers, data: rest })).status(),
     ).toBe(200)
     try {
-      const rejected = page.waitForResponse(
-        (response) =>
-          new URL(response.url()).pathname === url &&
-          response.request().method() === 'DELETE',
-      )
-      await dialog
-        .getByRole('button', { name: 'Entfernen', exact: true })
-        .click()
-      expect((await rejected).status()).toBe(409)
-      await expect(dialog).toHaveCount(0)
-      await expect(
-        page.getByText(/Die Zahlung wurde inzwischen geändert/u),
-      ).toBeVisible()
+      await network.httpError(page, 'DELETE', url, 409, async () => {
+        await dialog
+          .getByRole('button', { name: 'Entfernen', exact: true })
+          .click()
+        await expect(dialog).toHaveCount(0)
+        await expect(
+          page.getByText(/Die Zahlung wurde inzwischen geändert/u),
+        ).toBeVisible()
+      })
       // The page title shows the refreshed amount, not the old 120,00 €.
       await expect(
         page.getByRole('heading', { level: 1, name: /: 20,00\s€$/u }),
@@ -927,6 +927,7 @@ test.describe('Veraltete Zahlungsdialoge', () => {
 
   test('Ein alter Rücknahmedialog lässt eine neu bestätigte Restsumme bestehen', async ({
     page,
+    network,
     senders,
   }) => {
     const { url, headers, read } = await readPayment(
@@ -949,23 +950,24 @@ test.describe('Veraltete Zahlungsdialoge', () => {
       (await page.request.post(restUrl, { headers, data: rest })).status(),
     ).toBe(200)
     try {
-      const rejected = page.waitForResponse(
-        (response) =>
-          new URL(response.url()).pathname === restUrl &&
-          response.request().method() === 'DELETE',
+      const response = await network.httpError(
+        page,
+        'DELETE',
+        restUrl,
+        409,
+        async () => {
+          await dialog
+            .getByRole('button', { name: 'Bestätigung zurücknehmen' })
+            .click()
+          await expect(dialog).toHaveCount(0)
+          await expect(
+            page.getByText(
+              /Die Angaben zu dieser Zahlung haben sich inzwischen geändert/u,
+            ),
+          ).toBeVisible()
+        },
       )
-      await dialog
-        .getByRole('button', { name: 'Bestätigung zurücknehmen' })
-        .click()
-      const response = await rejected
-      expect(response.status()).toBe(409)
       expect(await response.json()).toMatchObject({ code: 'seen-changed' })
-      await expect(dialog).toHaveCount(0)
-      await expect(
-        page.getByText(
-          /Die Angaben zu dieser Zahlung haben sich inzwischen geändert/u,
-        ),
-      ).toBeVisible()
       expect(await read()).toMatchObject({
         payableCents: 2000,
         remainder: { current: true, ...rest },
@@ -986,12 +988,12 @@ test.describe('Veraltete Zahlungsdialoge', () => {
 })
 
 test.describe('Zahlungen ohne Netz', () => {
-  // In-flight background requests may fail when the connection drops.
-  test.use({ failOnPageErrors: false, serviceWorkers: 'block' })
+  test.use({ serviceWorkers: 'block' })
 
   test('Eine bezahlte Zahlung bleibt nach „Wieder öffnen“ ohne Netz erledigt', async ({
+    network,
+    isMobile,
     page,
-    context,
     senders,
   }) => {
     await page.goto('/zu-erledigen')
@@ -999,7 +1001,9 @@ test.describe('Zahlungen ohne Netz', () => {
     // Until the filtered list is shown, the list holds every view's copy of
     // this seed; wait for the one open payment and use its own entry (#250).
     await expect(payments(page)).toHaveCount(1)
-    await payments(page)
+    // The preview starts after the letter fetch. Going offline at the
+    // first enabled button can interrupt the image or PDF request.
+    const earlier = payments(page)
       .filter({
         has: page.getByRole('link', {
           name: `${senders.twice} zweite`,
@@ -1007,12 +1011,39 @@ test.describe('Zahlungen ohne Netz', () => {
         }),
       })
       .getByRole('link', { name: 'Frühere Zahlung' })
-      .click()
+    if (isMobile) {
+      await earlier.click()
+      const firstPage = page.getByRole('img', { name: 'Seite 1', exact: true })
+      await firstPage.scrollIntoViewIfNeeded()
+      await expect
+        .poll(() =>
+          firstPage.evaluate(
+            (image: HTMLImageElement) =>
+              image.complete && image.naturalWidth > 0,
+          ),
+        )
+        .toBe(true)
+    } else {
+      // Chromium hands the stream to its PDF viewer and may never signal
+      // response.finished(). Buffer the real one-page PDF before the viewer
+      // gets the headers, so going offline cannot cut the download short.
+      const pdf = /\/api\/documents\/\d+\/pdf$/u
+      await page.route(pdf, async (route) => {
+        const response = await route.fetch()
+        await route.fulfill({ response, body: await response.body() })
+      })
+      const [preview] = await Promise.all([
+        page.waitForResponse(pdf),
+        earlier.click(),
+      ])
+      expect(preview.ok()).toBe(true)
+      await expect(page.getByTitle(/^PDF: /u)).toBeVisible()
+    }
     const reopen = page.getByRole('button', { name: 'Wieder öffnen' })
     await expect(reopen).toBeEnabled()
     const path = new URL(page.url()).pathname
     const paymentUrl = `/api/payments/${path.split('/').at(-1)}`
-    // No mocked route: a resent request would reopen the real payment.
+    // No payment route is intercepted: a resend would reopen the real payment.
     let writes = 0
     page.on('request', (request) => {
       if (
@@ -1021,9 +1052,7 @@ test.describe('Zahlungen ohne Netz', () => {
       )
         writes++
     })
-    await context.setOffline(true)
-    try {
-      await page.waitForFunction(() => navigator.onLine === false)
+    await network.whileOffline(page, async () => {
       await reopen.click()
       await expect(
         page.getByText(
@@ -1033,10 +1062,7 @@ test.describe('Zahlungen ohne Netz', () => {
       ).toBeVisible()
       await expect(reopen).not.toHaveAttribute('aria-busy', 'true')
       expect(writes).toBe(0)
-    } finally {
-      await context.setOffline(false)
-    }
-    await page.waitForFunction(() => navigator.onLine === true)
+    })
     const saved = await page.evaluate(async (url) => {
       const response = await fetch(url)
       return ((await response.json()) as { status: string }).status

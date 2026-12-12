@@ -67,10 +67,9 @@ test('Ein wartender Brief zeigt seine Wartezeit und kann sofort analysiert werde
 })
 
 test.describe('Klick aus einer veralteten Ansicht', () => {
-  // The refused click is an expected HTTP 409 in the browser console.
-  test.use({ failOnPageErrors: false })
   test('wird abgelehnt; danach geht der Klick mit dem neuen Stand durch', async ({
     page,
+    network,
   }) => {
     const { path, detail } = await testLetter(page)
     let letter: DocumentDetail = {
@@ -104,12 +103,14 @@ test.describe('Klick aus einer veralteten Ansicht', () => {
     await page.goto(`/ablage/${detail.id}`)
     const status = page.getByRole('region', { name: 'Status' })
     const analyze = status.getByRole('button', { name: 'Jetzt analysieren' })
-    await analyze.click()
-    await expect(
-      page.getByText(
-        'Der Brief wurde inzwischen geändert. Sieh ihn dir noch einmal an.',
-      ),
-    ).toBeVisible()
+    await network.httpError(page, 'POST', `${path}/analyze`, 409, async () => {
+      await analyze.click()
+      await expect(
+        page.getByText(
+          'Der Brief wurde inzwischen geändert. Sieh ihn dir noch einmal an.',
+        ),
+      ).toBeVisible()
+    })
     expect(sent).toEqual([{ revision: 4 }])
 
     // The letter was read again: the next click carries the new state.

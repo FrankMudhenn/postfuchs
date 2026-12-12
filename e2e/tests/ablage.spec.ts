@@ -325,32 +325,37 @@ test('Die Brief-Ansicht zeigt das PDF und die Angaben', async ({
 })
 
 test.describe('Brief mit fehlendem Original', () => {
-  // The embedded PDF can produce an expected HTTP 404 in the browser console.
-  test.use({ failOnPageErrors: false })
   test('zeigt den Hinweis und lässt die Briefseite weiter bedienen', async ({
     page,
+    network,
+    isMobile,
   }) => {
-    const errors: string[] = []
-    page.on('pageerror', (error) => errors.push(error.message))
-    // Only the console error of the one expected 404 (the PDF of this letter)
-    // is tolerated; Chromium and Firefox word it differently, so match by URL.
-    page.on('console', (msg) => {
-      if (msg.type() !== 'error') return
-      const expected404 =
-        msg.text().includes('404') && msg.location().url.includes('/pdf')
-      if (!expected404) errors.push(msg.text())
-    })
     await page.goto('/ablage')
     await openFilingFilters(page)
     await page.getByLabel('Status').selectOption({ label: 'Fehlgeschlagen' })
-    await letters(page)
-      .getByRole('link', { name: 'unlesbarer-scan-2024.pdf' })
-      .click()
-    await expect(
-      page.getByText('Das Original fehlt im Archiv.', { exact: true }),
-    ).toBeVisible()
+    const link = letters(page).getByRole('link', {
+      name: 'unlesbarer-scan-2024.pdf',
+    })
+    const id = await link.getAttribute('data-letter-id')
+    const open = async () => {
+      await link.click()
+      await expect(
+        page.getByText('Das Original fehlt im Archiv.', { exact: true }),
+      ).toBeVisible()
+    }
+    // Only the wide layout embeds the PDF. On phones the link is still available.
+    if (isMobile) await open()
+    else
+      await network.httpError(
+        page,
+        'GET',
+        `/api/documents/${id}/pdf`,
+        404,
+        open,
+      )
     const pdf = page.getByRole('link', { name: 'PDF öffnen' })
     await expect(pdf).toBeVisible()
+    await expect(pdf).toHaveAttribute('href', `/api/documents/${id}/pdf`)
     const response = await page.request.get((await pdf.getAttribute('href'))!)
     expect(response.status()).toBe(404)
     expect(await response.json()).toEqual({
@@ -361,7 +366,6 @@ test.describe('Brief mit fehlendem Original', () => {
     await expect(
       page.getByText('Zu diesem Brief gibt es keinen erkannten Text.'),
     ).toBeVisible()
-    expect(errors).toEqual([])
   })
 })
 
@@ -521,18 +525,21 @@ test('Das Zuordnen-Fenster speichert ein neues Schlagwort und einen Vorgang am B
 })
 
 test.describe('Unterbrochene Antwort beim Anlegen eines Vorgangs', () => {
-  test.use({ failOnPageErrors: false })
-
   test('Nach verlorener Antwort legt erneutes Übernehmen denselben Vorgang nur einmal an', async ({
     page,
+    network,
   }, { project, retry }) => {
     const { retrySender } = viewLetter(project.name)
     const title = `Mietvertrag Musterweg ${project.name} ${retry + 1}`
     await page.goto(`/ablage?q=${encodeURIComponent(retrySender)}`)
     await expect(letters(page)).toHaveCount(1)
 
+    const id = await letters(page)
+      .getByRole('link', { name: retrySender, exact: true })
+      .getAttribute('data-letter-id')
+    const path = `/api/documents/${id}/case`
     let submissions = 0
-    await page.route('**/api/documents/*/case', async (route) => {
+    await page.route(`**${path}`, async (route) => {
       if (route.request().method() !== 'PUT' || ++submissions > 1) {
         await route.continue()
         return
@@ -551,8 +558,10 @@ test.describe('Unterbrochene Antwort beim Anlegen eines Vorgangs', () => {
       .getByRole('textbox', { name: 'Name des neuen Vorgangs' })
       .fill(title)
     const submit = dialog.getByRole('button', { name: 'Übernehmen' })
-    await submit.click()
-    await expect(dialog.getByRole('alert')).toContainText('Nicht gespeichert')
+    await network.aborted(page, [['PUT', path]], async () => {
+      await submit.click()
+      await expect(dialog.getByRole('alert')).toContainText('Nicht gespeichert')
+    })
     await submit.click()
     await expect(dialog).toBeHidden()
     await expect(

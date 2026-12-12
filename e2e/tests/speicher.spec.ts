@@ -707,12 +707,11 @@ test.describe('backup settings', () => {
 })
 
 test.describe('Verbindungsprüfung ohne Netz', () => {
-  // In-flight background requests may fail when the connection drops.
-  test.use({ failOnPageErrors: false, serviceWorkers: 'block' })
+  test.use({ serviceWorkers: 'block' })
 
   test('„Verbindung prüfen“ bricht ohne Netz sofort ab und läuft nicht nach', async ({
+    network,
     page,
-    context,
   }) => {
     await page.route('**/api/backup', (route) =>
       route.fulfill({ json: emptyBackup }),
@@ -731,9 +730,7 @@ test.describe('Verbindungsprüfung ohne Netz', () => {
       )
         writes++
     })
-    await context.setOffline(true)
-    try {
-      await page.waitForFunction(() => navigator.onLine === false)
+    await network.whileOffline(page, async () => {
       await check.click()
       await expect(
         page.getByText(
@@ -743,10 +740,7 @@ test.describe('Verbindungsprüfung ohne Netz', () => {
       ).toBeVisible()
       await expect(check).not.toHaveAttribute('aria-busy', 'true')
       expect(writes).toBe(0)
-    } finally {
-      await context.setOffline(false)
-    }
-    await page.waitForFunction(() => navigator.onLine === true)
+    })
     const refreshed = await page.evaluate(
       async () => (await fetch('/api/backup')).ok,
     )

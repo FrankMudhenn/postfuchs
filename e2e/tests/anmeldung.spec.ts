@@ -64,21 +64,21 @@ test('Anmelden, nach dem Neuladen angemeldet bleiben und abmelden', async ({
 })
 
 test.describe('Falsches Passwort', () => {
-  // The browser logs the expected 401 response as a console error.
-  test.use({ failOnPageErrors: false })
-
   test('zeigt eine verständliche Meldung und bleibt auf der Anmeldeseite', async ({
     page,
+    network,
   }) => {
     await page.goto('/anmelden')
     await page.getByLabel('Benutzername').fill(testAccounts.fehlversuch)
     await page
       .getByLabel('Passwort', { exact: true })
       .fill('Falsches-Testpasswort-1')
-    await page.getByRole('button', { name: 'Anmelden' }).click()
-    await expect(page.getByRole('alert')).toHaveText(
-      'Benutzername oder Passwort ist falsch.',
-    )
+    await network.httpError(page, 'POST', '/api/auth/login', 401, async () => {
+      await page.getByRole('button', { name: 'Anmelden' }).click()
+      await expect(page.getByRole('alert')).toHaveText(
+        'Benutzername oder Passwort ist falsch.',
+      )
+    })
     await expect(page).toHaveURL(/\/anmelden$/)
   })
 })
@@ -186,151 +186,139 @@ test('Abmelden entfernt auch im zweiten Tab die Konten und stoppt geschützte Ab
   }
 })
 
-test('Eine verspätete Abmeldung meldet die neue Anmeldung im anderen Tab nicht ab', async ({
-  page,
-  context,
-}) => {
-  await signIn(page, testAccounts.anmeldung)
-  await page.goto('/einstellungen/konten')
-  const accepted = deferred<number>()
-  const release = deferred<void>()
-  await page.route('**/api/auth/logout', async (route) => {
-    const response = await route.fetch()
-    accepted.resolve(response.status())
-    await release.promise
-    await route.fulfill({ response })
+test.describe('Verzögerte Antwort bei der Abmeldung', () => {
+  // Both tests rely on the page intercepting the session or logout request.
+  test.use({ serviceWorkers: 'block' })
+
+  test('Eine verspätete Abmeldung meldet die neue Anmeldung im anderen Tab nicht ab', async ({
+    page,
+    context,
+  }) => {
+    await signIn(page, testAccounts.anmeldung)
+    await page.goto('/einstellungen/konten')
+    await expect(page.getByLabel('Anzeigename', { exact: true })).toBeVisible()
+    const accepted = deferred<number>()
+    const release = deferred<void>()
+    await page.route('**/api/auth/logout', async (route) => {
+      const response = await route.fetch()
+      accepted.resolve(response.status())
+      await release.promise
+      await route.fulfill({ response })
+    })
+
+    let secondTab: Page | undefined
+    try {
+      await page.getByRole('button', { name: 'Abmelden' }).click()
+      expect(await accepted.promise).toBe(204)
+      secondTab = await context.newPage()
+      await signIn(secondTab, testAccounts.anmeldung)
+      await secondTab.goto('/einstellungen/konten')
+      const draft = secondTab.getByLabel('Anzeigename', { exact: true })
+      await draft.fill('Entwurf nach erneuter Anmeldung')
+
+      // The late answer makes every tab reload (#209). The new sign-in in the
+      // second tab must survive it.
+      const refresh = deferred<void>()
+      await secondTab.route('**/api/auth/session', async (route) => {
+        await refresh.promise
+        await route.continue()
+      })
+      try {
+        const reloaded = secondTab.waitForEvent('load')
+        // An ended session reloads without asking, even with a draft open.
+        const dialogs: string[] = []
+        secondTab.on('dialog', async (dialog) => {
+          dialogs.push(dialog.type())
+          await dialog.accept()
+        })
+        release.resolve()
+        await reloaded
+        expect(dialogs).toEqual([])
+        refresh.resolve()
+        await expect(
+          secondTab.getByRole('navigation', { name: 'Hauptnavigation' }),
+        ).toBeVisible()
+        await expect(
+          secondTab.getByLabel('Anzeigename', { exact: true }),
+        ).not.toHaveValue('Entwurf nach erneuter Anmeldung')
+      } finally {
+        refresh.resolve()
+        await secondTab.unrouteAll({ behavior: 'ignoreErrors' })
+      }
+    } finally {
+      release.resolve()
+      await page.unrouteAll({ behavior: 'ignoreErrors' })
+      await secondTab?.close()
+    }
   })
 
-  let secondTab: Page | undefined
-  try {
-    await page.getByRole('button', { name: 'Abmelden' }).click()
-    expect(await accepted.promise).toBe(204)
-    secondTab = await context.newPage()
-    await signIn(secondTab, testAccounts.anmeldung)
-    await secondTab.goto('/einstellungen/konten')
-    const draft = secondTab.getByLabel('Anzeigename', { exact: true })
-    await draft.fill('Entwurf nach erneuter Anmeldung')
-
-    // The late answer makes every tab reload (#209). The new sign-in in the
-    // second tab must survive it.
-    const refresh = deferred<void>()
-    await secondTab.route('**/api/auth/session', async (route) => {
-      await refresh.promise
+  test('Die erste Aktion nach dem Anmelden geht mit dem neuen Schlüssel hinaus, auch wenn die Sitzung langsam lädt (#53)', async ({
+    page,
+  }) => {
+    const rejected: string[] = []
+    page.on('response', (response) => {
+      if (response.status() === 403) rejected.push(response.url())
+    })
+    // Holds back every session request after the login was sent until the test
+    // releases them, like a busy server. The login is sent before its answer
+    // starts the reload, so no earlier session request is held by mistake.
+    let hold = false
+    page.on('request', (request) => {
+      if (new URL(request.url()).pathname === '/api/auth/login') hold = true
+    })
+    let release = () => {}
+    const released = new Promise<void>((resolve) => (release = resolve))
+    let reloadHeld = () => {}
+    const reloadIsHeld = new Promise<void>((resolve) => (reloadHeld = resolve))
+    await page.route('**/api/auth/session', async (route) => {
+      if (hold) {
+        reloadHeld()
+        await released
+      }
       await route.continue()
     })
-    try {
-      const reloaded = secondTab.waitForEvent('load')
-      // An ended session reloads without asking, even with a draft open.
-      const dialogs: string[] = []
-      secondTab.on('dialog', async (dialog) => {
-        dialogs.push(dialog.type())
-        await dialog.accept()
-      })
-      release.resolve()
-      await reloaded
-      expect(dialogs).toEqual([])
-      refresh.resolve()
-      await expect(
-        secondTab.getByRole('navigation', { name: 'Hauptnavigation' }),
-      ).toBeVisible()
-      await expect(
-        secondTab.getByLabel('Anzeigename', { exact: true }),
-      ).not.toHaveValue('Entwurf nach erneuter Anmeldung')
-    } finally {
-      refresh.resolve()
-      await secondTab.unrouteAll({ behavior: 'ignoreErrors' })
-    }
-  } finally {
-    release.resolve()
-    await page.unrouteAll({ behavior: 'ignoreErrors' })
-    await secondTab?.close()
-  }
-})
 
-test('Die erste Aktion nach dem Anmelden geht mit dem neuen Schlüssel hinaus, auch wenn die Sitzung langsam lädt (#53)', async ({
-  page,
-}) => {
-  const rejected: string[] = []
-  page.on('response', (response) => {
-    if (response.status() === 403) rejected.push(response.url())
-  })
-  // Holds back every session request after the login was sent until the test
-  // releases them, like a busy server. The login is sent before its answer
-  // starts the reload, so no earlier session request is held by mistake.
-  let hold = false
-  page.on('request', (request) => {
-    if (new URL(request.url()).pathname === '/api/auth/login') hold = true
-  })
-  let release = () => {}
-  const released = new Promise<void>((resolve) => (release = resolve))
-  let reloadHeld = () => {}
-  const reloadIsHeld = new Promise<void>((resolve) => (reloadHeld = resolve))
-  await page.route('**/api/auth/session', async (route) => {
-    if (hold) {
-      reloadHeld()
-      await released
-    }
-    await route.continue()
-  })
-
-  await page.goto('/anmelden')
-  await page.getByLabel('Benutzername').fill(testAccounts.anmeldung)
-  await page
-    .getByLabel('Passwort', { exact: true })
-    .fill('Erfundenes-Testpasswort-1')
-  await page.getByRole('button', { name: 'Anmelden' }).click()
-  await expect(
-    page.getByRole('navigation', { name: 'Hauptnavigation' }),
-  ).toBeVisible()
-  await reloadIsHeld
-
-  // Abmelden is the first request that needs the token of the new session.
-  const logout = page.waitForRequest('**/api/auth/logout')
-  await page.getByRole('button', { name: 'Abmelden' }).click()
-  await expect(page.getByRole('button', { name: 'Abmelden' })).toBeDisabled()
-  hold = false
-  release()
-  // Three answers in a row: the held session, then the logout that waited
-  // for it (#53), then the session asked again. Measured in CI (Firefox):
-  // the logout left 3.2 s after the click, the page came 5.3 s after it.
-  await expect(
-    page.getByRole('heading', { name: 'Bei PostFuchs anmelden' }),
-  ).toBeVisible({ timeout: 15_000 })
-  expect((await (await logout).response())?.status()).toBe(204)
-  expect(rejected).toEqual([])
-})
-
-test.describe('Ablehnung mit 403 (#58)', () => {
-  // The browser logs the expected 403 of the login as a console error, so the
-  // general check is off; `unexpectedErrors` keeps every other error.
-  test.use({ failOnPageErrors: false })
-
-  function unexpectedErrors(page: Page) {
-    const errors: string[] = []
-    page.on('pageerror', (error) => errors.push(error.message))
-    page.on('console', (message) => {
-      const expected =
-        message.text().includes('403') &&
-        new URL(message.location().url, 'http://localhost').pathname ===
-          '/api/auth/login'
-      if (message.type() === 'error' && !expected) errors.push(message.text())
-    })
-    return errors
-  }
-
-  async function submitLogin(page: Page) {
     await page.goto('/anmelden')
     await page.getByLabel('Benutzername').fill(testAccounts.anmeldung)
     await page
       .getByLabel('Passwort', { exact: true })
       .fill('Erfundenes-Testpasswort-1')
     await page.getByRole('button', { name: 'Anmelden' }).click()
+    await expect(
+      page.getByRole('navigation', { name: 'Hauptnavigation' }),
+    ).toBeVisible()
+    await reloadIsHeld
+
+    // Abmelden is the first request that needs the token of the new session.
+    const logout = page.waitForRequest('**/api/auth/logout')
+    await page.getByRole('button', { name: 'Abmelden' }).click()
+    await expect(page.getByRole('button', { name: 'Abmelden' })).toBeDisabled()
+    hold = false
+    release()
+    // Three answers in a row: the held session, then the logout that waited
+    // for it (#53), then the session asked again. Measured in CI (Firefox):
+    // the logout left 3.2 s after the click, the page came 5.3 s after it.
+    await expect(
+      page.getByRole('heading', { name: 'Bei PostFuchs anmelden' }),
+    ).toBeVisible({ timeout: 15_000 })
+    expect((await (await logout).response())?.status()).toBe(204)
+    expect(rejected).toEqual([])
+  })
+})
+
+test.describe('Ablehnung mit 403 (#58)', () => {
+  async function fillLogin(page: Page) {
+    await page.goto('/anmelden')
+    await page.getByLabel('Benutzername').fill(testAccounts.anmeldung)
+    await page
+      .getByLabel('Passwort', { exact: true })
+      .fill('Erfundenes-Testpasswort-1')
   }
 
   test('Lehnt der Server einen veralteten Schlüssel ab, geht die Anmeldung genau einmal erneut hinaus und klappt', async ({
     page,
+    network,
   }) => {
-    const errors = unexpectedErrors(page)
     const statuses: number[] = []
     page.on('response', (response) => {
       if (new URL(response.url()).pathname === '/api/auth/login')
@@ -349,18 +337,20 @@ test.describe('Ablehnung mit 403 (#58)', () => {
         : route.continue(),
     )
 
-    await submitLogin(page)
-    await expect(
-      page.getByRole('navigation', { name: 'Hauptnavigation' }),
-    ).toBeVisible()
+    await fillLogin(page)
+    await network.httpError(page, 'POST', '/api/auth/login', 403, async () => {
+      await page.getByRole('button', { name: 'Anmelden' }).click()
+      await expect(
+        page.getByRole('navigation', { name: 'Hauptnavigation' }),
+      ).toBeVisible()
+    })
     expect(statuses).toEqual([403, 200])
-    expect(errors).toEqual([])
   })
 
   test('Kommt die Ablehnung nicht vom Server, geht die Anmeldung nur einmal hinaus, und die Meldung erscheint', async ({
     page,
+    network,
   }) => {
-    const errors = unexpectedErrors(page)
     // Stands in for a proxy in front of PostFuchs.
     let sent = 0
     await page.route('**/api/auth/login', (route) => {
@@ -372,12 +362,14 @@ test.describe('Ablehnung mit 403 (#58)', () => {
       })
     })
 
-    await submitLogin(page)
-    await expect(page.getByRole('alert')).toHaveText(
-      'Die Anfrage konnte nicht verarbeitet werden.',
-    )
+    await fillLogin(page)
+    await network.httpError(page, 'POST', '/api/auth/login', 403, async () => {
+      await page.getByRole('button', { name: 'Anmelden' }).click()
+      await expect(page.getByRole('alert')).toHaveText(
+        'Die Anfrage konnte nicht verarbeitet werden.',
+      )
+    })
     await expect(page).toHaveURL(/\/anmelden$/)
     expect(sent).toBe(1)
-    expect(errors).toEqual([])
   })
 })

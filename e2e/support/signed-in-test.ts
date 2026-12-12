@@ -1,5 +1,5 @@
 import type { BrowserContext } from '@playwright/test'
-import { test as base } from './fixtures'
+import { test as base, withCheckedContext } from './fixtures'
 import { signIn } from './session'
 
 type StorageState = Awaited<ReturnType<BrowserContext['storageState']>>
@@ -22,10 +22,11 @@ export function signedInTest(
           locale: project.use.locale,
           timezoneId: project.use.timezoneId,
         })
-        const page = await context.newPage()
-        await signIn(page, account)
-        const state = await context.storageState()
-        await context.close()
+        const state = await withCheckedContext(context, async () => {
+          const page = await context.newPage()
+          await signIn(page, account)
+          return context.storageState()
+        })
         await use(state)
       },
       { scope: 'worker' },

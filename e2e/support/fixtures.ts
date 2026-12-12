@@ -1,39 +1,46 @@
-import { expect, test as base } from '@playwright/test'
+import { expect, test as base, type BrowserContext } from '@playwright/test'
+import { watchBrowserErrors } from './browser-errors'
 
-// Shared entry point for all browser tests: import `test` and `expect` from here.
-// Every test automatically fails if the page throws an uncaught error or logs a
-// console error. Tests that expect such an error can opt out with
-// `test.use({ failOnPageErrors: false })`.
-//
+type Network = ReturnType<typeof watchBrowserErrors>['network']
+
 // Route handlers still running when a test ends would fail with "Test ended."
-// once the context closes (e.g. a route.fetch for a background refetch) and
-// fail the test after all its steps passed. So every test drops its routes
-// first and lets Playwright ignore errors of handlers still in flight.
-export const test = base.extend<{
-  failOnPageErrors: boolean
-  pageErrors: void
-  routesInFlight: void
-}>({
-  routesInFlight: [
-    async ({ page, context }, use) => {
-      await use()
-      await page.unrouteAll({ behavior: 'ignoreErrors' })
-      await context.unrouteAll({ behavior: 'ignoreErrors' })
-    },
-    { auto: true },
-  ],
-  failOnPageErrors: [true, { option: true }],
-  pageErrors: [
-    async ({ page, failOnPageErrors }, use) => {
-      const errors: string[] = []
-      page.on('pageerror', (error) => errors.push(error.message))
-      page.on('console', (message) => {
-        if (message.type() === 'error') errors.push(message.text())
-      })
-      await use()
-      if (failOnPageErrors) {
-        expect(errors, 'Fehler im Browser während des Tests').toEqual([])
-      }
+// once the context closes (e.g. a route.fetch for a background refetch).
+async function checkContext<T>(
+  context: BrowserContext,
+  run: (network: Network) => Promise<T>,
+) {
+  const monitor = watchBrowserErrors(context)
+  try {
+    return await run(monitor.network)
+  } finally {
+    try {
+      await Promise.all(
+        [...context.pages(), context].map((owner) =>
+          owner.unrouteAll({ behavior: 'ignoreErrors' }),
+        ),
+      )
+    } finally {
+      expect(monitor.stop(), 'Fehler im Browser während des Tests').toEqual([])
+    }
+  }
+}
+
+// For worker sign-in and service worker tests that own their browser context.
+export async function withCheckedContext<T>(
+  context: BrowserContext,
+  run: (network: Network) => Promise<T>,
+) {
+  try {
+    return await checkContext(context, run)
+  } finally {
+    await context.close()
+  }
+}
+
+export const test = base.extend<{ network: Network }>({
+  network: [
+    async ({ context }, use) => {
+      await checkContext(context, use)
     },
     { auto: true },
   ],
