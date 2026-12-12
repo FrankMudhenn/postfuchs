@@ -125,7 +125,11 @@ test('KI-Einstellungen: Hinweis „Schlüssel fehlt“, Anbieter wählen, Schlü
     expect(await page.content()).not.toContain('Eiche8Linde1')
   }
 
-  const saved = await fakeSettingsApi(page)
+  const saved = await fakeSettingsApi(
+    page,
+    {},
+    { checks: ['ok', 'model_missing'] },
+  )
   await page.goto('/')
   const banner = page.getByRole('alert').filter({ hasText: 'Schlüssel fehlt' })
   await expect(banner).toContainText(
@@ -170,9 +174,15 @@ test('KI-Einstellungen: Hinweis „Schlüssel fehlt“, Anbieter wählen, Schlü
   ).toBeVisible()
   await anthropic.getByRole('button', { name: 'Verbindung prüfen' }).click()
   await expect(
-    anthropic.getByText('Verbindung erfolgreich', { exact: false }),
+    anthropic.getByText(
+      'Verbindung erfolgreich: Der Schlüssel gilt, und das Modell „claude-opus-5-5“ ist verfügbar. Ob genug Guthaben da ist, zeigt erst die erste Auswertung.',
+    ),
   ).toBeVisible()
   await expectNoHorizontalOverflow(page)
+  await anthropic.getByRole('button', { name: 'Verbindung prüfen' }).click()
+  await expect(anthropic.getByRole('alert')).toHaveText(
+    'Der Schlüssel gilt, aber das Modell „claude-opus-5-5“ ist mit diesem Schlüssel nicht verfügbar. Bitte prüfe den Modellnamen.',
+  )
 
   expect(saved).toEqual([
     {
@@ -181,6 +191,7 @@ test('KI-Einstellungen: Hinweis „Schlüssel fehlt“, Anbieter wählen, Schlü
       body: { activeProvider: 'openai' },
     },
     { apiKey: 'sk-ant-e2e-erfunden-Kiefer3Buche4-K9L8' },
+    { check: '/api/settings/ai/keys/anthropic/check' },
     { check: '/api/settings/ai/keys/anthropic/check' },
   ])
 })
@@ -321,13 +332,15 @@ test('KI-Einstellungen: Modell aus der Liste des Anbieters oder frei wählen, Li
       },
     },
     {
-      anthropic: {
-        models: [
-          'claude-opus-5-5',
-          'claude-sonnet-5-5',
-          'claude-erfunden-e2e-7',
-        ],
-        problem: null,
+      models: {
+        anthropic: {
+          models: [
+            'claude-opus-5-5',
+            'claude-sonnet-5-5',
+            'claude-erfunden-e2e-7',
+          ],
+          problem: null,
+        },
       },
     },
   )
@@ -502,7 +515,7 @@ async function restoreAutomaticAnalysis(page: Page) {
   expect(requestDetails(await patch)).toEqual({
     method: 'PATCH',
     path: '/api/settings/ai/analysis',
-    body: { automatic: true },
+    body: { automatic: true, ifRevision: expect.any(Number) },
   })
   await expect(
     page.getByText('Gespeichert: Automatische Analyse ist an.'),

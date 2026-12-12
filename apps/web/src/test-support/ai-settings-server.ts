@@ -92,8 +92,10 @@ export function createAiSettingsServer(
     state.analysisReady = source === 'settings' || source === 'environment'
   }
 
-  function recordChange() {
-    state.revision += 1
+  function recordChange(revision = state.revision + 1) {
+    state.revision = revision
+    if (state.automaticRelease)
+      state.automaticRelease.stamp = revision.toString(16).padStart(64, '0')
     return { at: new Date().toISOString(), by: account.displayName }
   }
 
@@ -151,7 +153,25 @@ export function createAiSettingsServer(
     if (method === 'PATCH' && pathname === settingsPath + '/analysis') {
       const patch = analysisPolicyPatchSchema.safeParse(body)
       if (!patch.success) return error(400, invalidInput)
-      Object.assign(state.analysis, patch.data)
+      const { automatic, delayMinutes, ifWaiting, ifAutomatic } = patch.data
+      if (
+        (patch.data.ifRevision !== undefined &&
+          patch.data.ifRevision !== state.revision) ||
+        (ifAutomatic !== undefined &&
+          state.analysis.automatic !== ifAutomatic) ||
+        (automatic === true && ifWaiting !== state.automaticRelease?.stamp)
+      )
+        return Response.json(
+          {
+            code: 'analysis-release-changed',
+            message: 'Der Stand hat sich geändert.',
+            settings: served(),
+          },
+          { status: 409 },
+        )
+      if (automatic !== undefined) state.analysis.automatic = automatic
+      if (delayMinutes !== undefined) state.analysis.delayMinutes = delayMinutes
+      if (state.analysis.automatic) delete state.automaticRelease
       state.changed = recordChange()
       return settingsResponse()
     }
@@ -316,17 +336,17 @@ export function createAiSettingsServer(
     },
     change(update: (draft: AiSettings) => AiSettings | void) {
       const draft = aiSettingsSchema.parse(state)
-      const updated = update(draft) ?? draft
-      state = aiSettingsSchema.parse({
-        ...updated,
-        revision: state.revision + 1,
-      })
+      const revision = state.revision + 1
+      state = aiSettingsSchema.parse(update(draft) ?? draft)
+      recordChange(revision)
     },
     setHold(hold: AiSettings['analysisHold']) {
       state = aiSettingsSchema.parse({ ...state, analysisHold: hold })
     },
     setState(partial: Partial<AiSettings>) {
+      const previous = state.revision
       state = aiSettingsSchema.parse({ ...state, ...partial })
+      if (state.revision !== previous) recordChange(state.revision)
     },
   }
 }

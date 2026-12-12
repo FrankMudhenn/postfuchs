@@ -11,7 +11,6 @@ import {
   type AiKeyCheck,
   type AiProvider,
   type AiSettings,
-  type AnalysisPolicy,
   type AnalysisPolicyPatch,
 } from '@postfuchs/shared'
 import {
@@ -47,6 +46,12 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import {
@@ -276,42 +281,50 @@ function LastConfirmed({ children }: { children: ReactNode }) {
   )
 }
 
+type DelayDraft = { value: string; whileOff: boolean }
+
 function AnalysisPolicyForm({
-  policy,
+  settings,
   state,
   updatedAt,
   draft,
   setDraft,
 }: {
-  policy: AnalysisPolicy
+  settings: AiSettings
   state: AiSettingsState
   updatedAt: number
-  draft: string | null
-  setDraft: (draft: string | null) => void
+  draft: DelayDraft | null
+  setDraft: (draft: DelayDraft | null) => void
 }) {
-  const { t } = useTranslation(['ai', 'common'])
+  const { t } = useTranslation(['ai', 'common', 'errors'])
   const client = useQueryClient()
   const { notify } = useSaveNotice()
   const delayId = useId()
   const automaticId = useId()
+  const { analysis: policy, automaticRelease: release } = settings
+  const [approval, setApproval] = useState<{
+    stamp: string
+    anchor: HTMLInputElement
+  } | null>(null)
   const [validation, setValidation] = useState<string | null>(null)
   const unclear = state === 'unclear'
-  // While the page checks its state, the shown one may be outdated, too.
-  const unknown = unclear || state === 'checking'
-  const delay = draft ?? String(policy.delayMinutes)
+  const delay = draft?.value ?? String(policy.delayMinutes)
   const dirty = delay !== String(policy.delayMinutes)
-  const saveDelay = useSettingsWrite(
-    aiWriteKeys.delay,
-    (delayMinutes: number) => patchAnalysis({ delayMinutes }),
-  )
+  const staleDraft = dirty && draft?.whileOff && policy.automatic
+  const saveDelay = useSettingsWrite(aiWriteKeys.delay, patchAnalysis)
   const delayWriting = useWriting(aiWriteKeys.delay)
   const {
     write: saveAutomatic,
     writing: automaticWriting,
     sending: automaticSending,
-  } = useInstantWrite(aiWriteKeys.automatic, (automatic: boolean) =>
-    patchAnalysis({ automatic }),
-  )
+  } = useInstantWrite(aiWriteKeys.automatic, patchAnalysis)
+  const waitingText = release
+    ? t('policy.waiting', { count: release.dueNow + release.dueLater })
+    : t('policy.noneWaiting')
+  const currentApproval =
+    state === 'confirmed' &&
+    approval !== null &&
+    release?.stamp === approval.stamp
   // Never a promise the server has not confirmed: while unclear or checked,
   // nothing is chosen, so "An" and "Aus" can both be clicked (#297). Only a
   // click on its way shows its value; after a failed one the check decides.
@@ -319,18 +332,35 @@ function AnalysisPolicyForm({
     state === 'checking'
       ? null
       : automaticWriting
-        ? (automaticSending ?? null)
+        ? (automaticSending?.automatic ?? null)
         : unclear
           ? null
           : policy.automatic
-  // The waiting time is locked only while "Aus" is confirmed and no "An" is
-  // on its way: a running "Aus" does not lock it, a click on "An" unlocks it
-  // at once (as before #297), and while unclear it stays editable.
-  const confirmedOff =
-    !unknown && !policy.automatic && !(automaticWriting && automatic === true)
 
-  function changeAutomatic(next: boolean, anchor: Element | null) {
-    saveAutomatic(next, {
+  function chooseAutomatic(next: boolean, anchor: HTMLInputElement) {
+    if (automaticWriting) return
+    if (next && !policy.automatic && (dirty || delayWriting)) {
+      notify('error', t('policy.saveDelayFirst'), anchor)
+      return
+    }
+    if (next && release) {
+      setApproval({ stamp: release.stamp, anchor })
+      return
+    }
+    changeAutomatic(
+      {
+        automatic: next,
+        ...(next && !policy.automatic && { ifRevision: settings.revision }),
+      },
+      anchor,
+    )
+  }
+
+  function changeAutomatic(
+    patch: AnalysisPolicyPatch,
+    anchor: HTMLInputElement,
+  ) {
+    saveAutomatic(patch, {
       onSuccess: ({ answer, overtaken, unconfirmed }) =>
         notify(
           'ok',
@@ -355,7 +385,7 @@ function AnalysisPolicyForm({
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    if ((!dirty && !unclear) || delayWriting) return
+    if ((!dirty && !unclear) || delayWriting || staleDraft) return
     const delayMinutes = delay === '' ? NaN : Number(delay)
     if (
       !analysisPolicySchema.shape.delayMinutes.safeParse(delayMinutes).success
@@ -367,20 +397,23 @@ function AnalysisPolicyForm({
     }
     const anchor = event.nativeEvent.submitter
     setValidation(null)
-    saveDelay.mutate(delayMinutes, {
-      onSuccess: ({ answer, overtaken, unconfirmed }) => {
-        setDraft(null)
-        notify(
-          'ok',
-          savedText(
-            { overtaken, unconfirmed },
-            t('policy.delaySaved', { count: answer.analysis.delayMinutes }),
-          ),
-          anchor,
-        )
+    saveDelay.mutate(
+      { delayMinutes, ...(!policy.automatic && { ifAutomatic: false }) },
+      {
+        onSuccess: ({ answer, overtaken, unconfirmed }) => {
+          setDraft(null)
+          notify(
+            'ok',
+            savedText(
+              { overtaken, unconfirmed },
+              t('policy.delaySaved', { count: answer.analysis.delayMinutes }),
+            ),
+            anchor,
+          )
+        },
+        onError: (error) => notify('error', writeFailureText(error), anchor),
       },
-      onError: (error) => notify('error', writeFailureText(error), anchor),
-    })
+    )
   }
 
   const statement =
@@ -409,7 +442,14 @@ function AnalysisPolicyForm({
         <SettingRow
           label={t('policy.automaticLabel')}
           labelId={automaticId}
-          hint={<p id={`${automaticId}-hint`}>{t('policy.automaticHint')}</p>}
+          hint={
+            <div className="grid gap-1" id={`${automaticId}-hint`}>
+              <p>{t('policy.automaticHint')}</p>
+              {state === 'confirmed' && !policy.automatic && (
+                <p>{waitingText}</p>
+              )}
+            </div>
+          }
         >
           <div className="grid justify-items-start gap-2">
             <div
@@ -434,7 +474,7 @@ function AnalysisPolicyForm({
                     aria-disabled={automaticWriting || undefined}
                     aria-busy={automaticWriting || undefined}
                     onChange={(event) =>
-                      changeAutomatic(option.value, event.currentTarget)
+                      chooseAutomatic(option.value, event.currentTarget)
                     }
                   />
                   {option.label}
@@ -466,7 +506,7 @@ function AnalysisPolicyForm({
             hint={
               <div id={`${delayId}-hint`} className="grid gap-1">
                 <p>{t('policy.delayHint')}</p>
-                {!confirmedOff && <p>{t('policy.noDelay')}</p>}
+                <p>{t('policy.noDelay')}</p>
                 {unclear && <p>{t('policy.delayLastConfirmed')}</p>}
               </div>
             }
@@ -478,20 +518,25 @@ function AnalysisPolicyForm({
               max={analysisDelayMaxMinutes}
               step={1}
               value={delay}
-              disabled={confirmedOff || delayWriting}
+              disabled={delayWriting}
               aria-describedby={`${delayId}-hint`}
               onChange={(event) => {
-                setDraft(event.target.value)
+                setDraft({
+                  value: event.target.value,
+                  whileOff: !policy.automatic,
+                })
                 setValidation(null)
               }}
             />
           </SettingRow>
           <PartFooter>
-            <FormError message={validation} />
+            <FormError
+              message={staleDraft ? t('policy.delayWhileOff') : validation}
+            />
             <DraftActions
               dirty={dirty}
               busy={delayWriting}
-              disabled={(!dirty && !unclear) || (confirmedOff && delay === '')}
+              disabled={staleDraft || (!dirty && !unclear)}
               discard={() => {
                 setDraft(null)
                 setValidation(null)
@@ -500,6 +545,73 @@ function AnalysisPolicyForm({
           </PartFooter>
         </form>
       </SettingsPart>
+      {approval && (
+        <Dialog open onOpenChange={(open) => !open && setApproval(null)}>
+          <DialogContent
+            onCloseAutoFocus={(event) => {
+              event.preventDefault()
+              approval.anchor.focus()
+            }}
+          >
+            <DialogTitle>{t('policy.confirmTitle')}</DialogTitle>
+            {currentApproval ? (
+              <>
+                <DialogDescription>
+                  {waitingText}
+                  {release.dueNow > 0 && (
+                    <span className="block">
+                      {t('policy.dueNow', { count: release.dueNow })}
+                    </span>
+                  )}
+                  {release.dueLater > 0 && (
+                    <>
+                      <span className="block">
+                        {t('policy.dueLater', { count: release.dueLater })}
+                      </span>
+                      <span className="block">{t('policy.awaitingText')}</span>
+                    </>
+                  )}
+                </DialogDescription>
+                <p className="text-sm">
+                  {policy.delayMinutes === 0
+                    ? t('policy.noDelay')
+                    : t('policy.delayFromArrival', {
+                        count: policy.delayMinutes,
+                      })}
+                </p>
+                <p className="text-sm">
+                  {t('policy.releaseWarning', {
+                    provider: providerNames[settings.activeProvider],
+                  })}
+                </p>
+              </>
+            ) : (
+              <DialogDescription>
+                {state === 'confirmed'
+                  ? t('errors:analysis-release-changed')
+                  : t('policy.unclear')}
+              </DialogDescription>
+            )}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="outline" onClick={() => setApproval(null)}>
+                {t('common:actions.cancel')}
+              </Button>
+              <Button
+                disabled={!currentApproval}
+                onClick={() => {
+                  setApproval(null)
+                  changeAutomatic(
+                    { automatic: true, ifWaiting: approval.stamp },
+                    approval.anchor,
+                  )
+                }}
+              >
+                {t('policy.confirm')}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </Card>
   )
 }
@@ -1383,7 +1495,7 @@ export function SettingsPage() {
   const { t } = useTranslation('ai')
   const client = useQueryClient()
   const settings = useQuery(aiSettingsOptions(client))
-  const [delay, setDelay] = useState<string | null>(null)
+  const [delay, setDelay] = useState<DelayDraft | null>(null)
   const [models, setModels] = useState<Record<AiProvider, string | null>>({
     anthropic: null,
     openai: null,
@@ -1391,7 +1503,7 @@ export function SettingsPage() {
   const [keys, setKeys] = useState({ anthropic: false, openai: false })
   const dirty = Boolean(
     (delay !== null &&
-      delay !== String(settings.data?.analysis.delayMinutes)) ||
+      delay.value !== String(settings.data?.analysis.delayMinutes)) ||
     aiProviders.some((provider) => Boolean(models[provider]) || keys[provider]),
   )
   const state = useAiSettingsState(client)
@@ -1528,7 +1640,7 @@ export function SettingsPage() {
             />
           </Card>
           <AnalysisPolicyForm
-            policy={settings.data.analysis}
+            settings={settings.data}
             state={state}
             updatedAt={settings.dataUpdatedAt}
             draft={delay}

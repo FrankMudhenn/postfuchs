@@ -818,7 +818,8 @@
           "heading": "When letters are sent to AI",
           "body": [
             "If “Automatic analysis” is on (the default), a new letter goes to the AI by itself after the “Waiting time”. The waiting time counts from when the letter arrives, from 0 minutes up to a week. The default is 0 minutes: a letter is then sent straight after text recognition. If you want time to hold letters back with “Make private”, set a waiting time.",
-            "If it is off, no letter is sent by itself. The text is still recognised and the letter is filed and searchable, but without a summary, payment or tasks. You then start the analysis on the letter, or for several letters through the basket in the archive. If you turn it back on, all letters not analysed so far go to the AI, usually straight away, because their waiting time has long passed. Mark anything that should not go to the AI with “Make private” first.",
+            "If it is off, no letter is sent by itself. The text is still recognised and the letter is filed and searchable, but without a summary, payment or tasks. You then start the analysis on the letter, or for several letters through the basket in the archive. You can save the waiting time before turning automatic analysis on. It still counts from when each letter arrived.",
+            "If letters are waiting for automatic analysis, PostFuchs shows how many are due immediately and how many are due later. This includes older documents and scheduled retries. Check the numbers before you confirm. Choose “Make private” first for any letters you want to keep private. Private letters and letters in the bin stay excluded. Letters you have already approved stay approved and are not counted here.",
             "PostFuchs always holds letters with more than 50 pages until you release them on the letter. You cannot change this here."
           ]
         },

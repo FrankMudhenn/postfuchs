@@ -820,7 +820,8 @@
           "heading": "Wann Briefe zur KI gehen",
           "body": [
             "Ist die „Automatische Analyse“ an (so ist es voreingestellt), geht ein neuer Brief nach der „Wartezeit“ von selbst zur KI. Die Wartezeit zählt ab dem Eingang, von 0 Minuten bis zu einer Woche. Voreingestellt sind 0 Minuten: Dann geht ein Brief gleich nach der Texterkennung los. Willst du Briefe vorher noch mit „Doch privat“ zurückhalten können, stell eine Wartezeit ein.",
-            "Ist sie aus, geht kein Brief von selbst. Die Schrift wird trotzdem erkannt, der Brief ist abgelegt und durchsuchbar, aber ohne Kurzfassung, Zahlung und Aufgaben. Du startest die Analyse dann am Brief oder für mehrere Briefe über den Korb in der Ablage. Schaltest du sie wieder ein, gehen alle bis dahin nicht analysierten Briefe an die KI, meist sofort, weil ihre Wartezeit längst um ist. Was nicht an die KI soll, markierst du vorher mit „Doch privat“.",
+            "Ist sie aus, geht kein Brief von selbst. Die Schrift wird trotzdem erkannt, der Brief ist abgelegt und durchsuchbar, aber ohne Kurzfassung, Zahlung und Aufgaben. Du startest die Analyse dann am Brief oder für mehrere Briefe über den Korb in der Ablage. Du kannst zuerst die Wartezeit speichern, ohne die Automatik einzuschalten. Sie zählt auch dann ab dem Eingang.",
+            "Warten Briefe auf die automatische Analyse, zeigt PostFuchs beim Einschalten, wie viele sofort und wie viele später fällig sind. Dazu zählen auch Briefe aus dem Altbestand und geplante Wiederholungen. Prüfe die Anzahl, bevor du bestätigst. Was nicht an die KI soll, markierst du vorher mit „Doch privat“. Private Briefe und Briefe im Papierkorb bleiben ausgeschlossen. Briefe, die du schon selbst freigegeben hast, behalten ihre Freigabe und zählen hier nicht mit.",
             "Briefe mit mehr als 50 Seiten hält PostFuchs immer an, bis du sie am Brief freigibst. Das lässt sich hier nicht einstellen."
           ]
         },

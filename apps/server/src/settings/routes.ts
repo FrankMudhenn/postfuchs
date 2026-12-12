@@ -106,7 +106,11 @@ export function registerSettingsRoutes(
   app.patch('/api/settings/ai/analysis', (request, reply) => {
     const parsed = analysisPolicyPatchSchema.safeParse(request.body)
     if (!parsed.success) return sendError(reply, 400, 'invalid-input')
-    aiSettings.updatePolicy(accountId(request), parsed.data)
+    const result = aiSettings.updatePolicy(accountId(request), parsed.data)
+    if (!result.saved)
+      return sendError(reply, 409, 'analysis-release-changed', {
+        extra: { settings: aiSettingsSchema.parse(result.settings) },
+      })
     onChange()
     return sendSettings(reply)
   })

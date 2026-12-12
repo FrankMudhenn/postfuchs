@@ -1016,10 +1016,26 @@ export const analysisPolicySchema = z.strictObject({
 })
 export type AnalysisPolicy = z.infer<typeof analysisPolicySchema>
 
+const waitingStampSchema = z.string().regex(/^[a-f0-9]{64}$/u)
+
 export const analysisPolicyPatchSchema = z
-  .strictObject(analysisPolicySchema.shape)
+  .strictObject({
+    ...analysisPolicySchema.shape,
+    // Approve only the letters and timing the page showed.
+    ifWaiting: waitingStampSchema,
+    // An empty queue has no stamp, but the provider or delay may change.
+    ifRevision: aiRevisionSchema,
+    // Preparing a delay while off must never shorten a running delay.
+    ifAutomatic: z.literal(false),
+  })
   .partial()
-  .refine((patch) => Object.keys(patch).length > 0)
+  .refine(
+    ({ automatic, delayMinutes, ifWaiting, ifRevision, ifAutomatic }) =>
+      (automatic !== undefined || delayMinutes !== undefined) &&
+      (automatic === true ||
+        (ifWaiting === undefined && ifRevision === undefined)) &&
+      (ifAutomatic === undefined || automatic === undefined),
+  )
 export type AnalysisPolicyPatch = z.infer<typeof analysisPolicyPatchSchema>
 
 /** Letters to analyse by hand (#170), e.g. selected in the list. */
@@ -1093,6 +1109,14 @@ export const aiSettingsSchema = z.strictObject({
   analysisReady: z.boolean(),
   // Letters whose analysis waits to start (without a key: for the key).
   waitingDocuments: z.int().nonnegative(),
+  // Only while off, and only for letters newly released by switching on.
+  automaticRelease: z
+    .strictObject({
+      dueNow: z.int().nonnegative(),
+      dueLater: z.int().nonnegative(),
+      stamp: waitingStampSchema,
+    })
+    .optional(),
   // Letters that failed on the key, the balance or the model, by the most
   // common of these reasons; they are tried again after a change.
   keyProblem: z

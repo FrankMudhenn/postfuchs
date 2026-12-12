@@ -14,6 +14,8 @@ import {
 } from 'drizzle-orm'
 import type { Config } from '../config.js'
 import { analysisRuns, documents } from '../db/schema.js'
+import type { activeDocuments } from '../documents/active.js'
+import { canProcessPages } from '../documents/page-limit.js'
 import { refile } from '../folders/filing.js'
 import { householdLanguage } from '../settings/household.js'
 import {
@@ -136,24 +138,39 @@ export function nextAttemptAt(
  * automatic analysis once the waiting time is over.
  */
 function due(now: Date, policy: AnalysisPolicy) {
-  const timestamp = now.toISOString()
   return and(
-    eq(documents.source, 'scan'),
-    releasedForAnalysis(policy, now),
-    // A letter in the trash is never sent (#81), also not after the
-    // retention ends; restored, it waits as before.
     isNull(documents.deletedAt),
-    eq(documents.ocrStatus, 'complete'),
-    or(
-      eq(documents.analysisStatus, 'pending'),
-      and(
-        eq(documents.analysisStatus, 'error'),
-        or(
-          isNull(documents.analysisErrorCode),
-          notInArray(documents.analysisErrorCode, terminalErrors),
+    releasedForAnalysis(policy, now),
+    waitingForAnalysis(documents, now),
+  )
+}
+
+/**
+ * Without a deadline the settings preview includes later retries and scans
+ * still awaiting OCR. A retry also waits for OCR when a scan is reprocessed.
+ */
+export function waitingForAnalysis(
+  letter: typeof documents | typeof activeDocuments,
+  at?: Date,
+) {
+  return and(
+    eq(letter.source, 'scan'),
+    at
+      ? eq(letter.ocrStatus, 'complete')
+      : and(
+          inArray(letter.ocrStatus, ['pending', 'running', 'complete']),
+          canProcessPages(letter),
         ),
-        isNotNull(documents.analysisNextAttemptAt),
-        lte(documents.analysisNextAttemptAt, timestamp),
+    or(
+      eq(letter.analysisStatus, 'pending'),
+      and(
+        eq(letter.analysisStatus, 'error'),
+        or(
+          isNull(letter.analysisErrorCode),
+          notInArray(letter.analysisErrorCode, terminalErrors),
+        ),
+        isNotNull(letter.analysisNextAttemptAt),
+        at ? lte(letter.analysisNextAttemptAt, at.toISOString()) : undefined,
       ),
     ),
   )

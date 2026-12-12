@@ -571,18 +571,161 @@ it('loses its confirmed values when the check fails and recovers with a fresh GE
   expect(writes()).toEqual([automaticOff])
 })
 
-// While unclear, saving the waiting time is always possible: it sends the
-// shown value, so a click can confirm it.
-// As before #297: a click on "An" makes the waiting time editable at once,
-// not only once the answer is in.
-it('unlocks the waiting time with the click on "An"', async () => {
+it('confirms the saved timing and refuses a list changed in another tab', async () => {
+  const { mount, user, writes, server } = setup({
+    ...initial,
+    analysisHold: null,
+    analysis: { automatic: false, delayMinutes: 15 },
+    automaticRelease: {
+      dueNow: 1,
+      dueLater: 1,
+      stamp: 'a'.repeat(64),
+    },
+  })
+  mount()
+  await waitForSettings()
+  expect(
+    policy().getByText('2 Briefe warten auf die automatische Analyse.'),
+  ).toBeVisible()
+  await user.click(automatic('An'))
+  const dialog = within(
+    screen.getByRole('dialog', { name: 'Automatische Analyse einschalten?' }),
+  )
+  expect(dialog.getByText('1 Brief ist sofort fällig.')).toBeVisible()
+  expect(dialog.getByText('1 Brief ist später fällig.')).toBeVisible()
+  expect(
+    dialog.getByText(
+      'Zu „später“ zählen auch Briefe, deren Texterkennung noch nicht abgeschlossen ist.',
+    ),
+  ).toBeVisible()
+  expect(dialog.getByText(/15 Minuten zählen ab dem Eingang/u)).toBeVisible()
+  await user.click(dialog.getByRole('button', { name: 'Abbrechen' }))
+  expect(automatic('Aus')).toBeChecked()
+  expect(writes()).toEqual([])
+
+  await user.click(automatic('An'))
+  server.setState({
+    automaticRelease: { dueNow: 1, dueLater: 0, stamp: 'b'.repeat(64) },
+  })
+  await user.click(screen.getByRole('button', { name: 'Einschalten' }))
+  expect(
+    await screen.findByText(
+      /Die wartenden Briefe oder die Einstellungen haben sich geändert/u,
+    ),
+  ).toBeVisible()
+  expect(automatic('Aus')).toBeChecked()
+  expect(
+    policy().getByText('1 Brief wartet auf die automatische Analyse.'),
+  ).toBeVisible()
+  await user.click(automatic('An'))
+  await user.click(screen.getByRole('button', { name: 'Einschalten' }))
+  expect(
+    await screen.findByText('Gespeichert: Automatische Analyse ist an.'),
+  ).toBeVisible()
+  expect(writes()).toEqual([
+    {
+      method: 'PATCH',
+      path: '/api/settings/ai/analysis',
+      body: {
+        automatic: true,
+        ifWaiting:
+          'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      },
+    },
+    {
+      method: 'PATCH',
+      path: '/api/settings/ai/analysis',
+      body: {
+        automatic: true,
+        ifWaiting:
+          'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+      },
+    },
+  ])
+})
+
+it('prepares a delay without enabling automatic analysis and refuses a stale change', async () => {
+  const { mount, user, writes, server } = setup({
+    ...initial,
+    analysisHold: null,
+    waitingDocuments: 0,
+    analysis: { automatic: false, delayMinutes: 0 },
+  })
+  mount()
+  await waitForSettings()
+  expect(
+    policy().getByText('Kein Brief wartet auf die automatische Analyse.'),
+  ).toBeVisible()
+  const delay = policy().getByRole('spinbutton')
+  const saveDelay = policy().getByRole('button', { name: 'Speichern' })
+  await user.clear(delay)
+  await user.type(delay, '30')
+  await user.click(automatic('An'))
+  expect(
+    await screen.findByText(
+      'Speichere oder verwirf zuerst die geänderte Wartezeit.',
+    ),
+  ).toBeVisible()
+  expect(writes()).toEqual([])
+  await user.click(saveDelay)
+  expect(
+    await screen.findByText(
+      'Gespeichert: Wartezeit vor der Analyse: 30 Minuten.',
+    ),
+  ).toBeVisible()
+  expect(automatic('Aus')).toBeChecked()
+  expect(writes()).toEqual([
+    {
+      method: 'PATCH',
+      path: '/api/settings/ai/analysis',
+      body: { delayMinutes: 30, ifAutomatic: false },
+    },
+  ])
+  await user.clear(delay)
+  await user.type(delay, '10')
+  server.setState({ analysis: { automatic: true, delayMinutes: 30 } })
+  await user.click(saveDelay)
+  expect(
+    await screen.findByText(
+      /Die wartenden Briefe oder die Einstellungen haben sich geändert/u,
+    ),
+  ).toBeVisible()
+  expect(automatic('An')).toBeChecked()
+  expect(delay).toHaveValue(10)
+  expect(saveDelay).toBeDisabled()
+  await user.clear(delay)
+  await user.type(delay, '20')
+  expect(saveDelay).toBeEnabled()
+})
+
+it('withdraws an open confirmation when a refresh changes its letters', async () => {
+  const { mount, user, writes, server, read } = setup({
+    ...initial,
+    analysis: { automatic: false, delayMinutes: 0 },
+    automaticRelease: { dueNow: 1, dueLater: 0, stamp: 'a'.repeat(64) },
+  })
+  mount()
+  await waitForSettings()
+  await user.click(automatic('An'))
+  const confirm = screen.getByRole('button', { name: 'Einschalten' })
+  expect(confirm).toBeEnabled()
+  server.setState({
+    automaticRelease: { dueNow: 1, dueLater: 0, stamp: 'b'.repeat(64) },
+  })
+  await act(read)
+  await waitFor(() => expect(confirm).toBeDisabled())
+  await user.click(confirm)
+  expect(writes()).toEqual([])
+})
+
+it('keeps the waiting time editable before and during the click on "An"', async () => {
   const { mount, server, user } = setup({
     ...initial,
     analysis: { automatic: false, delayMinutes: 15 },
   })
   mount()
   await waitForSettings()
-  expect(fields().delay).toBeDisabled()
+  expect(fields().delay).toBeEnabled()
   const write = server.hold({ method: 'PATCH', path: analysisPath })
   await user.click(automatic('An'))
   await write.arrived

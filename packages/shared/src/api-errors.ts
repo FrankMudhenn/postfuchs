@@ -167,6 +167,7 @@ export const apiErrorCodes = [
   'purge-incomplete',
   // Settings and AI
   'ai-key-changed',
+  'analysis-release-changed',
   'analysis-hold-changed',
   'analysis-hold-not-released',
   // Backup
