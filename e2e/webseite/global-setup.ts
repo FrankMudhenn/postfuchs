@@ -1,9 +1,14 @@
 import { runIdHeader, testServers } from '../support/servers.mjs'
 
-// Like e2e/support/global-setup.ts, for the one server of the website pictures.
+// Check both households before taking pictures.
 export default async function globalSetup() {
-  const { runId, webseite } = testServers()
-  for (const url of [webseite.apiURL, webseite.baseURL]) {
+  const { runId, webseite, webseiteEn } = testServers()
+  for (const url of [
+    webseite.apiURL,
+    webseite.baseURL,
+    webseiteEn.apiURL,
+    webseiteEn.baseURL,
+  ]) {
     const response = await fetch(`${url}/api/status`)
     if (response.headers.get(runIdHeader) !== runId)
       throw new Error(

@@ -1,3 +1,6 @@
 # Migrations are recorded by the SHA-256 of their file: same bytes on every
 # checkout.
 apps/server/drizzle/*.sql text eol=lf
+
+# Line ending conversion would invalidate the byte offsets in PDF fixtures.
+e2e/fixtures/*.pdf binary

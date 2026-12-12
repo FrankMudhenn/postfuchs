@@ -2,18 +2,13 @@ import { mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { Locator, Page } from '@playwright/test'
 import sharp from 'sharp'
+import { testPassword } from '../seed/konten.mjs'
 import { webseiteAccount, webseiteTime } from '../seed/webseite.mjs'
 import { expect, test } from '../support/fixtures'
 import { signIn } from '../support/session'
 
-// Takes the pictures for the project website (site/bilder/fotos/) from the
-// app with the invented household of e2e/seed/webseite.mjs. Each picture is
-// written as WebP; run `npm run site:shots` and look at every picture before
-// committing it.
-const target = fileURLToPath(
-  new URL('../../site/bilder/fotos/', import.meta.url),
-)
-mkdirSync(target, { recursive: true })
+// Run `npm run site:shots` and inspect each picture before committing it.
+const english = () => test.info().project.use.locale === 'en-GB'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -27,6 +22,15 @@ async function save(
     top,
   }: { height?: number; element?: Locator; top?: Locator } = {},
 ) {
+  const lang = english() ? 'en' : 'de'
+  await expect(page.locator('html')).toHaveAttribute('lang', lang)
+  const target = fileURLToPath(
+    new URL(
+      english() ? '../../site/en/bilder/fotos/' : '../../site/bilder/fotos/',
+      import.meta.url,
+    ),
+  )
+  mkdirSync(target, { recursive: true })
   // Keep the mouse off any hover state and let every picture finish loading.
   await page.mouse.move(0, 0)
   await page.evaluate(() => document.fonts.ready)
@@ -98,38 +102,59 @@ test.beforeEach(async ({ page }) => {
       await route.fulfill({ response, json: settings })
     },
   )
-  await signIn(page, webseiteAccount)
+  if (!english()) return signIn(page, webseiteAccount)
+  await page.goto('/anmelden')
+  await page.getByLabel('Username').fill(webseiteAccount)
+  await page.getByLabel('Password', { exact: true }).fill(testPassword)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(
+    page.getByRole('navigation', { name: 'Main navigation' }),
+  ).toBeVisible()
 })
 
-test('Zu erledigen', async ({ page }, { project }) => {
-  test.skip(project.name !== 'rechner')
+async function showToDoList(page: Page) {
   await page.goto('/zu-erledigen')
   await expect(
-    page.getByRole('link', { name: /Funkwerk Mobil/u }).first(),
+    page
+      .getByRole('link', {
+        name: english() ? 'Fernwick Mobile' : 'Funkwerk Mobil',
+      })
+      .first(),
   ).toBeVisible()
+}
+
+test('Zu erledigen', async ({ page }) => {
+  await showToDoList(page)
   await save(page, 'zu-erledigen', { height: 900 })
 })
 
-test('Zahlung mit GiroCode', async ({ page }, { project }) => {
-  test.skip(project.name !== 'rechner')
+test('Zahlung mit GiroCode', async ({ page }) => {
   await page.goto('/zu-erledigen')
   await page
-    .getByRole('link', { name: /Stadtwerke Musterstadt/u })
+    .getByRole('link', {
+      name: english() ? 'Meadowbrook Energy' : 'Stadtwerke Musterstadt',
+    })
     .first()
     .click()
   await expect(
     page
       .getByRole('region', { name: 'GiroCode' })
-      .getByRole('img', { name: 'GiroCode für die Banking-App' }),
+      .getByRole('img', {
+        name: english()
+          ? 'GiroCode for your banking app'
+          : 'GiroCode für die Banking-App',
+      }),
   ).toBeVisible()
   await showLetterPage(page)
   await save(page, 'girocode', { height: 1380 })
 })
 
-test('Ablage mit Korb', async ({ page }, { project }) => {
-  test.skip(project.name !== 'rechner')
+test('Ablage mit Korb', async ({ page }) => {
   await page.goto('/ablage')
-  for (const sender of ['Stadt Musterstadt', 'Musterversicherung AG']) {
+  const senders = english()
+    ? ['Meadowbrook Council', 'Briarwood Insurance']
+    : ['Stadt Musterstadt', 'Musterversicherung AG']
+  for (const sender of senders) {
     await page
       .getByRole('listitem')
       .filter({ hasText: sender })
@@ -137,55 +162,85 @@ test('Ablage mit Korb', async ({ page }, { project }) => {
       .first()
       .check()
   }
-  await expect(page.getByText(/Im Korb: 2 Briefe/u)).toBeVisible()
+  await expect(
+    page.getByText(
+      english() ? 'In the basket: 2 letters' : 'Im Korb: 2 Briefe',
+    ),
+  ).toBeVisible()
   await save(page, 'ablage', { height: 1100 })
 })
 
-test('Brief mit Vorschau', async ({ page }, { project }) => {
-  test.skip(project.name !== 'rechner')
+test('Brief mit Vorschau', async ({ page }) => {
   await page.goto('/ablage')
   await page
     .getByRole('listitem')
-    .filter({ hasText: 'Jahresabrechnung Strom 2026' })
+    .filter({
+      hasText: english()
+        ? '2026 annual electricity bill'
+        : 'Jahresabrechnung Strom 2026',
+    })
     .getByRole('link')
     .first()
     .click()
   await expect(
-    page.getByRole('heading', { level: 1, name: /Stadtwerke Musterstadt/u }),
+    page.getByRole('heading', {
+      level: 1,
+      name: english() ? 'Meadowbrook Energy' : 'Stadtwerke Musterstadt',
+    }),
   ).toBeVisible()
   await showLetterPage(page)
   await save(page, 'brief', { height: 1100 })
 })
 
-test('Verträge', async ({ page }, { project }) => {
-  test.skip(project.name !== 'rechner')
+test('Verträge', async ({ page }) => {
   await page.goto('/vertraege')
-  await expect(page.getByText('Hausratversicherung').first()).toBeVisible()
+  await expect(
+    page
+      .getByText(english() ? 'Contents insurance' : 'Hausratversicherung')
+      .first(),
+  ).toBeVisible()
   await save(page, 'vertraege', { height: 800 })
 })
 
-test('Absender', async ({ page }, { project }) => {
-  test.skip(project.name !== 'rechner')
+test('Absender', async ({ page }) => {
   await page.goto('/absender')
   await page
-    .getByRole('link', { name: /Stadtwerke Musterstadt/u })
+    .getByRole('link', {
+      name: english() ? 'Meadowbrook Energy' : 'Stadtwerke Musterstadt',
+    })
     .first()
     .click()
-  await expect(page.getByText('Abschlag Strom Oktober').first()).toBeVisible()
+  await expect(
+    page
+      .getByText(
+        english() ? 'October electricity payment' : 'Abschlag Strom Oktober',
+      )
+      .first(),
+  ).toBeVisible()
   await save(page, 'absender', { height: 1000 })
 })
 
-test('Scanner', async ({ page }, { project }) => {
-  test.skip(project.name !== 'rechner')
+test('Scanner', async ({ page }) => {
   await page.goto('/einstellungen/scanner')
-  const form = page.getByRole('group').filter({
-    has: page.getByRole('button', { name: 'Scanner-Konto anlegen' }),
+  const create = page.getByRole('button', {
+    name: english() ? 'Create scanner account' : 'Scanner-Konto anlegen',
   })
-  await form.getByLabel('Benutzername').fill('scanner-flur')
-  await form.getByRole('button', { name: 'Passwort erzeugen' }).click()
-  await form.getByRole('button', { name: 'Scanner-Konto anlegen' }).click()
+  const form = page.getByRole('group').filter({
+    has: create,
+  })
+  await form
+    .getByLabel(english() ? 'Username' : 'Benutzername')
+    .fill(english() ? 'hall-scanner' : 'scanner-flur')
+  await form
+    .getByRole('button', {
+      name: english() ? 'Generate password' : 'Passwort erzeugen',
+    })
+    .click()
+  await create.click()
   const saved = page.getByText(
-    'Gespeichert: Scanner-Konto „scanner-flur“ angelegt.',
+    english()
+      ? 'Saved: Scanner account “hall-scanner” created.'
+      : 'Gespeichert: Scanner-Konto „scanner-flur“ angelegt.',
   )
   await expect(saved).toBeVisible()
   await expect(saved).toBeHidden({ timeout: 15_000 })
@@ -193,18 +248,18 @@ test('Scanner', async ({ page }, { project }) => {
   // address and port of this test server.
   await save(page, 'scanner', {
     element: page
-      .getByText('Scanner-Konten', { exact: true })
+      .getByText(english() ? 'Scanner accounts' : 'Scanner-Konten', {
+        exact: true,
+      })
       .locator('xpath=ancestor::*[@data-slot="card"][1]'),
   })
 })
 
-test('Handy: Zu erledigen', async ({ page }, { project }) => {
-  test.skip(project.name !== 'handy')
-  await page.goto('/zu-erledigen')
-  await expect(
-    page.getByRole('link', { name: /Funkwerk Mobil/u }).first(),
-  ).toBeVisible()
+test('Handy: Zu erledigen', { tag: '@phone' }, async ({ page }) => {
+  await showToDoList(page)
   await save(page, 'handy', {
-    top: page.getByText('Alle sichtbaren auswählen'),
+    top: page.getByText(
+      english() ? 'Select all visible payments' : 'Alle sichtbaren auswählen',
+    ),
   })
 })

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { seeds } from '../seed/index.mjs'
 import { notizen, notizenTime } from '../seed/notizen.mjs'
 import { regalStart } from '../seed/regal-start.mjs'
-import { webseite, webseiteTime } from '../seed/webseite.mjs'
+import { webseite, webseiteEn, webseiteTime } from '../seed/webseite.mjs'
 import { createRunDir } from './run-dirs.mjs'
 import { runIdHeader } from './servers.mjs'
 
@@ -24,6 +24,7 @@ const seedSets = {
   'regal-start': [regalStart],
   notizen: [notizen],
   webseite: [webseite],
+  'webseite-en': [webseiteEn],
 }
 const serverName = process.env.POSTFUCHS_E2E_SERVER ?? 'haupt'
 if (serverName !== 'haupt' && !(serverName in seedSets)) {
@@ -35,6 +36,7 @@ const attempts = Number(process.env.POSTFUCHS_E2E_RETRIES ?? 0) + 1
 const testTimes = new Map([
   ['notizen', notizenTime],
   ['webseite', webseiteTime],
+  ['webseite-en', webseiteTime],
 ])
 const testTime = testTimes.get(serverName)
 
