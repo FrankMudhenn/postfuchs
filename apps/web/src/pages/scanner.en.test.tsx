@@ -72,10 +72,11 @@ it('shows scanner setup and connection diagnostics in English', async () => {
     screen.getByText(/Enter the destination folder without a slash/),
   ).toHaveTextContent('“post” (or “privat” or “altbestand”).')
   expect(
-    screen.getByText(
-      'Instructions for specific scanner models are in docs/scanner-einrichten.md.',
-    ),
-  ).toBeVisible()
+    screen.getByRole('link', { name: /Scanner setup guide on GitHub/ }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/FrankMudhenn/postfuchs/blob/main/docs/scanner-einrichten.md',
+  )
   expect(screen.getByText(/: wrong password$/)).toBeVisible()
   expect(screen.getByText('Rename (RENAME) in “post”')).toBeVisible()
   expect(screen.getByText('failed during key exchange')).toBeVisible()

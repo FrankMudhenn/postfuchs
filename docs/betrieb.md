@@ -53,6 +53,8 @@ Konten und Passwörter, Briefe, Zahlungen, Verträge, Scanner-Konten und die üb
 
 ## Einrichten mit Docker
 
+Die Schritte hier zeigen den Bau aus dem Quelltext. Sobald eine Freigabe ein fertiges Abbild nennt, kannst du [die Version mit ihrer Prüfsumme übernehmen](versionen.md). Dort steht auch, welche Befehle sich bei Update, Wiederherstellung und Rückkehr zur vorherigen Fassung ändern.
+
 Alle Befehle laufen in einem Terminal auf dem Server.
 
 ### 1. PostFuchs holen

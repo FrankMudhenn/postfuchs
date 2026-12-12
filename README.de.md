@@ -36,6 +36,8 @@ PostFuchs ist in Entwicklung. Für den Alltag mit wichtigen Unterlagen ist es no
 
 ## Versionen
 
+[Änderungen](CHANGELOG.md) · [Fertiges Abbild mit Prüfsumme installieren](docs/versionen.md) (in Vorbereitung)
+
 `main` ist der Entwicklungsstand. Freigegeben wird PostFuchs als Version mit Nummer (zum Beispiel `v1.0.0`) und einer Liste der Änderungen. Du findest sie auf der Projektseite unter „Releases“. Für den Betrieb nimmst du immer die neueste Version. Heute baust du das Docker-Abbild selbst aus dem Repo; ein fertiges Abbild zum Herunterladen kommt mit der ersten Version. [Auf eine neue Fassung aktualisieren](docs/betrieb.md#auf-eine-neue-fassung-aktualisieren)
 
 ## Ausblick 2027

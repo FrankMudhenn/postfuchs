@@ -23,6 +23,8 @@ Die drei Pakete mit „fehlt“ (`buildcheck`, `cpu-features`, `ssh2`, gebraucht
 
 ## Programme im Container
 
+Für jeden geprüften Quellstand stellt der [Probelauf](versionen.md#eine-fassung-zur-freigabe-vorbereiten) ein Inventar des gebauten Abbilds bereit. `debian.tsv` nennt Binärpakete, Versionen und die zugehörigen Quellpakete. `copyright-files.txt` listet die Pfade der mitgelieferten Debian-Lizenzhinweise auf. `npm.tsv` und `npm.md` beschreiben das gesamte Lockfile einschließlich der Entwicklungsabhängigkeiten. Die nachstehende Übersicht dient zur Orientierung.
+
 Quelle: Paketangaben der Distribution, Stand 2026-11-28. Nicht jedes Programm ist in jedem Abbild enthalten; einige bringt ocrmypdf nur als Empfehlung mit.
 
 | Programm | Lizenz |

@@ -101,7 +101,7 @@
     "allFolders": "“{{post}}” (or “{{private}}” or “{{oldLetters}}”)",
     "fileType": "Choose a multi-page PDF without a password. PostFuchs cannot read PDFs that require a password.",
     "testScan": "Scan a letter. It appears in the archive after a few seconds. If it does not, check the account above and “{{lastConnection}}” to see what happened. “{{allowOlder}}” often helps.",
-    "modelInstructions": "Instructions for specific scanner models are in {{path}}."
+    "modelInstructions": "Scanner setup guide on GitHub (in German)"
   },
   "page": {
     "title": "Scanner",

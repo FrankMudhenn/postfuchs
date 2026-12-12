@@ -140,12 +140,21 @@ jobs:
       IMAGE: postfuchs:ci-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - id: package
+        run: echo "version=$(node scripts/version.mjs)" >> "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@v7
         with:
           context: .
           load: true
           push: false
           tags: ${{ env.IMAGE }}
+          build-args: POSTFUCHS_SOURCE_URL=https://github.com/FrankMudhenn/postfuchs/tree/${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.package.outputs.version }}
       - run: docker run --rm "$IMAGE" ocrmypdf --version
       - run: docker run --rm "$IMAGE" pdftoppm -v
       - run: docker run --rm "$IMAGE" smbclient --version
@@ -153,6 +162,16 @@ jobs:
       # Photos (#26) become a PDF with Pillow and img2pdf (ocrmypdf brings both).
       - run: docker run --rm "$IMAGE" python3 -I -c "import PIL, img2pdf"
       - shell: bash
-        run: docker run --rm "$IMAGE" tesseract --list-langs | grep -qx deu
+        run: |
+          languages=$(docker run --rm "$IMAGE" tesseract --list-langs)
+          grep -qx deu <<< "$languages"
+          grep -qx eng <<< "$languages"
+      - run: bash scripts/check-image.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: abbild-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/image-report/
+          if-no-files-found: error
+          retention-days: 14
       - if: always()
         run: docker image rm "$IMAGE" || true

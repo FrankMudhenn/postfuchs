@@ -44,7 +44,7 @@ function renderPage(status?: StatusResponse, sessionPending = false) {
 it('shows the license notice, source link from the session and version from status', async () => {
   renderPage({
     status: 'ok',
-    version: '9.8.7',
+    version: '1.0.0',
     sourceUrl: 'https://github.com/FrankMudhenn/postfuchs',
     database: { ok: true, migrationsApplied: 2, fts5: true },
     analysisConfigured: false,
@@ -53,7 +53,7 @@ it('shows the license notice, source link from the session and version from stat
   })
 
   expect(screen.getByRole('heading', { name: 'Über PostFuchs' })).toBeVisible()
-  expect(await screen.findByText('Version 9.8.7')).toBeVisible()
+  expect(await screen.findByText('Version 1.0.0')).toBeVisible()
   expect(screen.getByText('Copyright (C) 2026 FrankMudhenn.')).toBeVisible()
   expect(
     screen.getByText(

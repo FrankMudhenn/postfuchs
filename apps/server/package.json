@@ -1,6 +1,6 @@
 {
   "name": "@postfuchs/server",
-  "version": "0.1.0",
+  "version": "1.0.0-dev.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -27,7 +27,7 @@
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/session": "^11.2.1",
     "@fastify/static": "^11.0.0",
-    "@postfuchs/shared": "0.1.0",
+    "@postfuchs/shared": "1.0.0-dev.0",
     "argon2": "^0.45.2",
     "basic-ftp": "6.2.6",
     "better-sqlite3": "^13.2.0",
