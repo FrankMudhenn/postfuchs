@@ -91,6 +91,7 @@ PostFuchs ist kostenlos und entsteht mit bezahlten KI-Werkzeugen. Wenn du magst,
 
 ## Mehr dazu
 
+- [Handbuch auf Deutsch und Englisch](docs/wiki/Home.md) mit Bildern und Anleitungen für den Alltag
 - [PostFuchs selbst betreiben](docs/betrieb.md): Einrichten, Update, Sicherheit im Heimnetz
 - [Installation mit KI-Hilfe](docs/installation-mit-ki.md)
 - [Konzept](docs/konzept.md): Zielbild, Ablauf, Datenschutz

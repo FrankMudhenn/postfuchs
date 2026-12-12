@@ -8,7 +8,7 @@
 
 PostFuchs reads your scanned letters, tags them and files them away. It shows you what you need to pay, who to pay and by when. You can see the letter right alongside those details.
 
-The detailed documentation linked from this page is in German for now. An AI assistant can translate it for you; see [Installation with AI help](#installation-with-ai-help).
+The [user guide](docs/wiki/Home.md) is available in English and German. For help translating the German installation instructions, see [Installation with AI help](#installation-with-ai-help).
 
 ## What PostFuchs can do
 
@@ -64,7 +64,7 @@ The [guide to running PostFuchs yourself](docs/betrieb.md) gives you every comma
 
 ### Installation with AI help
 
-The detailed documentation in `docs/` is in German for now. An AI assistant can translate it for you while it helps you set up PostFuchs step by step. Give it [`llms.en.txt`](llms.en.txt) and the repository address. The [guide to installation with AI help](docs/installation-mit-ki.md) has a prompt to copy and rules for the assistant. Always enter keys and passwords yourself and keep them out of the chat.
+The detailed installation instructions are in German. An AI assistant can translate them for you while it helps you set up PostFuchs step by step. Give it [`llms.en.txt`](llms.en.txt) and the repository address. The [guide to installation with AI help](docs/installation-mit-ki.md) has a prompt to copy and rules for the assistant. Always enter keys and passwords yourself and keep them out of the chat.
 
 Development, containers and CI use Node.js 26. The version for development is in `.nvmrc`.
 
@@ -89,7 +89,11 @@ Copyright (C) 2026 FrankMudhenn. Read the full text in [`LICENSE`](LICENSE). See
 
 PostFuchs is free and built with paid AI tools. If you like, you can chip in through Liberapay. [Buy me a few tokens](https://liberapay.com/Frank).
 
-## Find out more (in German)
+## Find out more
+
+- [User guide in English and German](docs/wiki/Home.md) with screenshots and step-by-step instructions
+
+### Further reading in German
 
 - [Run PostFuchs yourself](docs/betrieb.md) for setup, updates and home network security
 - [Installation with AI help](docs/installation-mit-ki.md)
