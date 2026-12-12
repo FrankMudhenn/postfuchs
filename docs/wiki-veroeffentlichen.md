@@ -1,12 +1,12 @@
 # Das Handbuch ins GitHub-Wiki übernehmen
 
-Das Handbuch steht in [`docs/wiki/Home.md`](wiki/Home.md). Die deutsche und die englische Anleitung zum selben Thema gehören jeweils in eine Änderung. [`_Sidebar.md`](wiki/_Sidebar.md) enthält die Seitennavigation. Die Kapitel sind mit relativen Links wie `[Ablage](Ablage.md)` verbunden. So kannst du das ganze Handbuch direkt im Projekt lesen, auch bevor das Wiki eingerichtet ist.
+Das Handbuch steht in [`docs/wiki/Home.md`](wiki/Home.md). Zu jedem Thema gibt es eine deutsche und eine englische Seite. [`_Sidebar.md`](wiki/_Sidebar.md) enthält die Seitennavigation. Die Kapitel sind mit relativen Links wie `[Ablage](Ablage.md)` verbunden. So kannst du das ganze Handbuch direkt im Projekt lesen, auch bevor das Wiki eingerichtet ist.
 
 ## Vor der Veröffentlichung
 
 - Prüfe, ob die Bezeichnungen zu `apps/web/src/locales/de/` und `apps/web/src/locales/en/` und die Schritte zu den Tests unter `e2e/tests/` passen. Trage ein neues Kapitel in der Tabelle auf der Startseite in einer Zeile ein, links auf Deutsch und rechts auf Englisch. Verlinke beide Seiten in der Seitenleiste. Jedes Kapitel braucht Links zur Startseite und zur anderen Sprachfassung.
-- Verwende ausschließlich die Playwright-Aufnahmen der Projektseite mit dem erfundenen Haushalt. Die Aufnahmen entstehen in `e2e/webseite/` aus den Beispielen unter `e2e/seed/`. Die Wiki-Seiten verlinken die Bilder über `raw.githubusercontent.com`. Bei einem Bildwechsel prüfe beide Sprachen, die Zuordnung zum Text und den Alternativtext.
-- Erst veröffentlichen, wenn Handbuch und Bilder auf `main` liegen. Für jede Aufnahme verwendest du denselben WebP-Dateinamen in beiden Sprachen. Die deutsche Fassung liegt unter `site/bilder/fotos/`, die englische unter `site/en/bilder/fotos/`. Prüfe bei der ersten Veröffentlichung auch, ob die Bildlinks öffentlich erreichbar sind.
+- Das Handbuch verwendet die Playwright-Aufnahmen der Projektseite mit einem erfundenen Haushalt. Sie entstehen in `e2e/webseite/` aus den Beispielen unter `e2e/seed/`. Die deutschen Bilder liegen unter `site/bilder/fotos/`, die englischen unter `site/en/bilder/fotos/`. Sie sind über `raw.githubusercontent.com` eingebunden.
+- Weitere Bilder aus dem Projekt kannst du auch relativ zur jeweiligen Seite einbinden. Verwende erfundene Beispiele und prüfe vor dem Veröffentlichen Bildsprache, Zuordnung zum Text und Alternativtext. Sobald Handbuch und Bilder auf `main` liegen, prüfe die öffentliche Erreichbarkeit der Bilder und der externen Links.
 - Prüfe in einer aktuellen, sauberen Arbeitskopie von `main` im Projektordner mit `node scripts/check-wiki.mjs` die Navigation, die Sprachwechsel, die Verweise auf die Dokumentation und die lokalen Bilddateien. Für eine Prüfung vorab kannst du als Argument den Ordner `site` der vorgeschlagenen Website-Fassung angeben. Die Prüfung arbeitet ohne Netz. Ohne `--export` schreibt sie keine Dateien.
 
 ## Geprüften Stand übernehmen
@@ -20,7 +20,7 @@ Das [GitHub-Wiki](https://github.com/FrankMudhenn/postfuchs/wiki) hat ein eigene
    git -C ../postfuchs-wiki log -5 --oneline
    ```
 
-2. Erzeuge im Projektordner eine geprüfte Kopie für das Wiki. Wähle dafür einen neuen, noch nicht vorhandenen Ausgabeordner. Der Export ersetzt nur die Links zu anderen Kapiteln durch vollständige Wiki-Adressen ohne `.md`. Bildlinks und Verweise auf die Dokumentation bleiben unverändert. Kopiere die Ausgabe in die oberste Ebene des Wiki-Repositorys. Prüfe bei umbenannten Kapiteln auch die bisherigen Links.
+2. Erzeuge im Projektordner eine geprüfte Kopie für das Wiki. Wähle dafür einen neuen, noch nicht vorhandenen Ausgabeordner. Der Export ersetzt die Kapitelverweise durch vollständige Wiki-Adressen ohne `.md`. Aus relativen Bildpfaden macht er öffentliche Bildadressen im Projekt. Bereits vollständige Adressen bleiben unverändert. Kopiere die Ausgabe in die oberste Ebene des Wiki-Repositorys. Prüfe bei umbenannten Kapiteln auch die bisherigen Links.
 
    ```sh
    node scripts/check-wiki.mjs --export ../postfuchs-wiki-export
