@@ -16,6 +16,7 @@ import {
   type PaymentDefer,
   type PaymentDeferral,
   type PaymentField,
+  type PaymentListItem,
   type PaymentOpenLegacy,
   type PaymentRemove,
   type PaymentReopen,
@@ -40,6 +41,15 @@ import { formatLocale } from '@/lib/i18n'
 
 export const paymentsKey = ['payments'] as const
 export const transfersKey = ['transfers'] as const
+
+/** A sender inherited from a case cannot vouch for the letter's account. */
+export function ibanWithoutSender(payment: PaymentListItem) {
+  return (
+    payment.status === 'offen' &&
+    payment.iban !== null &&
+    payment.letterSenderId === null
+  )
+}
 
 /** Filter names as they appear in the page address. */
 export const paymentFilterKeys = ['ansicht', 'absender', 'von', 'bis'] as const

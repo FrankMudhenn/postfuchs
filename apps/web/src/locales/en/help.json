@@ -227,8 +227,9 @@
         "bankDetails": {
           "heading": "New bank details",
           "body": [
-            "A red card warns you when an open payment gives an IBAN that PostFuchs does not recognise for this sender. This can happen even on the first letter if PostFuchs could not read the IBAN with certainty or you entered it by hand. A change of bank details may be genuine, but it is also a common sign of invoice fraud. If the payment has no sender, assign one first and check the IBAN yourself.",
+            "A red card warns you when an open payment gives an IBAN that PostFuchs does not recognise for this sender. This can happen even on the first letter if PostFuchs could not read the IBAN with certainty or you entered it by hand. A change of bank details may be genuine, but it is also a common sign of invoice fraud.",
             "Check the bank details, ideally by calling a number you already know – not the one in the letter. Then select “Confirm bank details …”. Only then can you copy the IBAN and use the GiroCode.",
+            "If the letter has no sender, PostFuchs cannot compare the IBAN with known bank details. Check it yourself and select “I checked the IBAN for this payment”. You can then copy it and use the GiroCode for this payment while it is open. Check it again if the details change or you reopen the page. This also applies if you entered the IBAN by hand.",
             "Marking a payment as paid does not confirm the bank details. You can undo a confirmation on the sender’s page."
           ]
         },

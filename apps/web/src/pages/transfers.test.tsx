@@ -421,6 +421,22 @@ it('blocks an invalid amount and leaves the transfer out when the amount is clea
   ).toBeVisible()
 })
 
+it('warns about a missing letter sender in a selection and does not offer a shared transfer', async () => {
+  const { dialog } = await settleBills([
+    payment(11, 12000, 'Grundsteuer'),
+    { ...payment(12, 8550, 'Abfallgebühr'), letterSenderId: null },
+  ])
+  expect(
+    dialog.getByText(
+      'Für Gemeinde Fuchsberg fehlt am Brief der Absender. Prüfe die IBAN selbst. Das Abhaken bestätigt sie nicht.',
+    ),
+  ).toBeVisible()
+  expect(dialog.queryByLabelText('Überwiesener Betrag (freiwillig)')).toBeNull()
+  expect(
+    dialog.getByRole('button', { name: '2 Zahlungen als bezahlt markieren' }),
+  ).toBeEnabled()
+})
+
 it('shows the bank account warning and a possible transfer when settling', async () => {
   const { dialog } = await settleBills([
     {

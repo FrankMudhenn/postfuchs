@@ -235,6 +235,36 @@ it('shows the full sender name and fraud guidance in the English new bank detail
   ).toBeVisible()
 })
 
+it('explains why a payment without a sender needs a separate IBAN check', async () => {
+  await setLanguage('en')
+  const user = userEvent.setup()
+  renderPaymentWithIban({
+    sender: null,
+    letterSenderId: null,
+    uncertain: ['iban', 'amount'],
+  })
+  const warning = await screen.findByRole('alert', {
+    name: 'IBAN without a sender',
+  })
+  expect(warning).toHaveTextContent(
+    'This check applies only to this payment while you have it open.',
+  )
+  expect(screen.queryByRole('button', { name: 'Copy IBAN' })).toBeNull()
+  await user.click(
+    within(warning).getByRole('button', {
+      name: 'I checked the IBAN for this payment',
+    }),
+  )
+  expect(screen.getByRole('button', { name: 'Copy IBAN' })).toBeVisible()
+  const code = within(screen.getByRole('region', { name: 'GiroCode' }))
+  expect(code.queryByRole('img')).toBeNull()
+  expect(
+    code.getByText(
+      'Uncertain details: Amount. Compare the details with the letter before scanning the GiroCode.',
+    ),
+  ).toBeVisible()
+})
+
 it('hides the GiroCode and asks to check the details again after switching to English', async () => {
   const user = userEvent.setup()
   renderPaymentWithIban({ uncertain: ['amount'] })
