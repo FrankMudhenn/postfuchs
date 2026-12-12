@@ -82,6 +82,57 @@ for (const { path, heading, codeLink } of [
       await expectNoHorizontalOverflow(page)
     })
   }
+
+  test(`Bild vergrößern und an derselben Stelle weiterlesen (${path})`, async ({
+    page,
+  }, testInfo) => {
+    await serveWebsite(page)
+    const url = new URL(path, site).href
+    await page.goto(url)
+    const english = path.startsWith('en/')
+    const preview = page.getByRole('button', {
+      name: english ? /scanner account/u : /Scanner-Konten/u,
+    })
+    const dialog = page.getByRole('dialog', {
+      name: english ? /set up the scanner/u : /Den Scanner richtest/u,
+    })
+    await preview.scrollIntoViewIfNeeded()
+    const scrollY = await page.evaluate(() => window.scrollY)
+    await preview.click()
+    await expect(dialog).toBeVisible()
+    await expect(page).toHaveURL(url)
+    const photo = dialog.locator('img')
+    await expect(photo).toHaveJSProperty('naturalWidth', 1228)
+    await expect(photo).toBeInViewport({ ratio: 0.99 })
+    const size = await photo.boundingBox()
+    expect(size!.width).toBeGreaterThan((await preview.boundingBox())!.width)
+    expect(size!.x).toBeGreaterThan(0)
+    expect(size!.y).toBeGreaterThan(0)
+    await page.screenshot({ path: testInfo.outputPath('preview.png') })
+    const original = dialog.getByRole('checkbox', {
+      name: english ? 'Actual size' : 'Originalgröße',
+    })
+    await original.check()
+    await expect(photo).toHaveJSProperty('width', 1228)
+    await page.screenshot({ path: testInfo.outputPath('actual-size.png') })
+    await original.uncheck()
+    await dialog
+      .getByRole('button', { name: english ? 'Close' : 'Schließen' })
+      .click()
+    await expect(dialog).toBeHidden()
+    await expect(preview).toBeFocused()
+
+    await page.keyboard.press('Enter')
+    await expect(dialog).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(preview).toBeFocused()
+    await preview.click()
+    await page.mouse.click(2, 2)
+    await expect(dialog).toBeHidden()
+    await expect(page).toHaveURL(url)
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollY)
+  })
 }
 
 test('Webseite wechselt von Deutsch zu Englisch und zurück', async ({

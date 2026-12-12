@@ -83,7 +83,8 @@
         <div class="wrap">
           <h2 id="funktionen-titel">Was PostFuchs für dich tut</h2>
           <p class="prose">
-            Die Bilder zeigen PostFuchs mit erfundenen Beispielbriefen.
+            Die Bilder zeigen PostFuchs mit erfundenen Briefen. Klick auf ein
+            Bild, um es zu vergrößern.
           </p>
 
           <div class="features">
@@ -101,18 +102,43 @@
                 </p>
               </div>
               <figure class="shot">
-                <a
+                <button
                   class="zoom"
-                  href="bilder/fotos/scanner.webp"
-                  title="Bild in voller Größe öffnen"
-                  ><img
+                  popovertarget="photo-scanner"
+                  aria-haspopup="dialog"
+                  title="Bild vergrößern"
+                >
+                  <img
                     src="bilder/fotos/scanner.webp"
                     width="1228"
                     height="906"
                     loading="lazy"
                     alt="Die Karte „Scanner-Konten“ in PostFuchs mit einem angelegten Konto für den Netzwerk-Scanner"
-                /></a>
-                <figcaption>
+                  />
+                </button>
+                <div
+                  popover
+                  id="photo-scanner"
+                  role="dialog"
+                  aria-labelledby="photo-scanner-caption"
+                >
+                  <label><input type="checkbox" /> Originalgröße</label>
+                  <button
+                    autofocus
+                    popovertarget="photo-scanner"
+                    popovertargetaction="hide"
+                  >
+                    Schließen
+                  </button>
+                  <div class="photo">
+                    <img
+                      src="bilder/fotos/scanner.webp"
+                      loading="lazy"
+                      alt=""
+                    />
+                  </div>
+                </div>
+                <figcaption id="photo-scanner-caption">
                   Den Scanner richtest du in PostFuchs selbst ein
                 </figcaption>
               </figure>
@@ -132,18 +158,39 @@
                 </p>
               </div>
               <figure class="shot">
-                <a
+                <button
                   class="zoom"
-                  href="bilder/fotos/ablage.webp"
-                  title="Bild in voller Größe öffnen"
-                  ><img
+                  popovertarget="photo-ablage"
+                  aria-haspopup="dialog"
+                  title="Bild vergrößern"
+                >
+                  <img
                     src="bilder/fotos/ablage.webp"
                     width="1920"
                     height="1650"
                     loading="lazy"
                     alt="Die Ablage mit farbigen Ordnern links und der Liste der Briefe rechts; zwei Briefe sind für den Korb angehakt"
-                /></a>
-                <figcaption>
+                  />
+                </button>
+                <div
+                  popover
+                  id="photo-ablage"
+                  role="dialog"
+                  aria-labelledby="photo-ablage-caption"
+                >
+                  <label><input type="checkbox" /> Originalgröße</label>
+                  <button
+                    autofocus
+                    popovertarget="photo-ablage"
+                    popovertargetaction="hide"
+                  >
+                    Schließen
+                  </button>
+                  <div class="photo">
+                    <img src="bilder/fotos/ablage.webp" loading="lazy" alt="" />
+                  </div>
+                </div>
+                <figcaption id="photo-ablage-caption">
                   Die Ablage mit Ordnern, Suche und zwei Briefen im Korb
                 </figcaption>
               </figure>
@@ -163,18 +210,41 @@
                 </p>
               </div>
               <figure class="shot">
-                <a
+                <button
                   class="zoom"
-                  href="bilder/fotos/brief.webp"
-                  title="Bild in voller Größe öffnen"
-                  ><img
+                  popovertarget="photo-brief"
+                  aria-haspopup="dialog"
+                  title="Bild vergrößern"
+                >
+                  <img
                     src="bilder/fotos/brief.webp"
                     width="1920"
                     height="1650"
                     loading="lazy"
-                    alt="Eine Rechnung der Stadtwerke Musterstadt: links das Bild des Briefs, rechts Betrag, Frist und Zahlung"
-                /></a>
-                <figcaption>Ein Brief mit den gelesenen Angaben</figcaption>
+                    alt="Die Stromrechnung der Stadtwerke Musterstadt mit Fälligkeit und offener Zahlung über 86,40 Euro"
+                  />
+                </button>
+                <div
+                  popover
+                  id="photo-brief"
+                  role="dialog"
+                  aria-labelledby="photo-brief-caption"
+                >
+                  <label><input type="checkbox" /> Originalgröße</label>
+                  <button
+                    autofocus
+                    popovertarget="photo-brief"
+                    popovertargetaction="hide"
+                  >
+                    Schließen
+                  </button>
+                  <div class="photo">
+                    <img src="bilder/fotos/brief.webp" loading="lazy" alt="" />
+                  </div>
+                </div>
+                <figcaption id="photo-brief-caption">
+                  Ein Brief mit den gelesenen Angaben
+                </figcaption>
               </figure>
             </article>
 
@@ -192,18 +262,43 @@
                 </p>
               </div>
               <figure class="shot">
-                <a
+                <button
                   class="zoom"
-                  href="bilder/fotos/zu-erledigen.webp"
-                  title="Bild in voller Größe öffnen"
-                  ><img
+                  popovertarget="photo-zu-erledigen"
+                  aria-haspopup="dialog"
+                  title="Bild vergrößern"
+                >
+                  <img
                     src="bilder/fotos/zu-erledigen.webp"
                     width="1920"
                     height="1350"
                     loading="lazy"
                     alt="Die Seite „Zu erledigen“ mit Summen, Filtern und einer Mahnung oben in der Liste"
-                /></a>
-                <figcaption>
+                  />
+                </button>
+                <div
+                  popover
+                  id="photo-zu-erledigen"
+                  role="dialog"
+                  aria-labelledby="photo-zu-erledigen-caption"
+                >
+                  <label><input type="checkbox" /> Originalgröße</label>
+                  <button
+                    autofocus
+                    popovertarget="photo-zu-erledigen"
+                    popovertargetaction="hide"
+                  >
+                    Schließen
+                  </button>
+                  <div class="photo">
+                    <img
+                      src="bilder/fotos/zu-erledigen.webp"
+                      loading="lazy"
+                      alt=""
+                    />
+                  </div>
+                </div>
+                <figcaption id="photo-zu-erledigen-caption">
                   „Zu erledigen“ mit einer Mahnung ganz oben
                 </figcaption>
               </figure>
@@ -223,18 +318,43 @@
                 </p>
               </div>
               <figure class="shot">
-                <a
+                <button
                   class="zoom"
-                  href="bilder/fotos/girocode.webp"
-                  title="Bild in voller Größe öffnen"
-                  ><img
+                  popovertarget="photo-girocode"
+                  aria-haspopup="dialog"
+                  title="Bild vergrößern"
+                >
+                  <img
                     src="bilder/fotos/girocode.webp"
                     width="1920"
                     height="2070"
                     loading="lazy"
                     alt="Eine offene Zahlung über 86,40 Euro mit Empfänger, IBAN, Verwendungszweck und GiroCode, daneben der Brief"
-                /></a>
-                <figcaption>
+                  />
+                </button>
+                <div
+                  popover
+                  id="photo-girocode"
+                  role="dialog"
+                  aria-labelledby="photo-girocode-caption"
+                >
+                  <label><input type="checkbox" /> Originalgröße</label>
+                  <button
+                    autofocus
+                    popovertarget="photo-girocode"
+                    popovertargetaction="hide"
+                  >
+                    Schließen
+                  </button>
+                  <div class="photo">
+                    <img
+                      src="bilder/fotos/girocode.webp"
+                      loading="lazy"
+                      alt=""
+                    />
+                  </div>
+                </div>
+                <figcaption id="photo-girocode-caption">
                   Eine offene Zahlung mit GiroCode, daneben der Brief
                 </figcaption>
               </figure>
@@ -249,18 +369,45 @@
                 </p>
               </div>
               <figure class="shot">
-                <a
+                <button
                   class="zoom"
-                  href="bilder/fotos/vertraege.webp"
-                  title="Bild in voller Größe öffnen"
-                  ><img
+                  popovertarget="photo-vertraege"
+                  aria-haspopup="dialog"
+                  title="Bild vergrößern"
+                >
+                  <img
                     src="bilder/fotos/vertraege.webp"
                     width="1920"
                     height="1200"
                     loading="lazy"
                     alt="Die Übersicht der Verträge und Versicherungen mit Beiträgen pro Jahr"
-                /></a>
-                <figcaption>Die Übersicht der Verträge</figcaption>
+                  />
+                </button>
+                <div
+                  popover
+                  id="photo-vertraege"
+                  role="dialog"
+                  aria-labelledby="photo-vertraege-caption"
+                >
+                  <label><input type="checkbox" /> Originalgröße</label>
+                  <button
+                    autofocus
+                    popovertarget="photo-vertraege"
+                    popovertargetaction="hide"
+                  >
+                    Schließen
+                  </button>
+                  <div class="photo">
+                    <img
+                      src="bilder/fotos/vertraege.webp"
+                      loading="lazy"
+                      alt=""
+                    />
+                  </div>
+                </div>
+                <figcaption id="photo-vertraege-caption">
+                  Die Übersicht der Verträge
+                </figcaption>
               </figure>
             </article>
 
@@ -274,18 +421,43 @@
                 </p>
               </div>
               <figure class="shot">
-                <a
+                <button
                   class="zoom"
-                  href="bilder/fotos/absender.webp"
-                  title="Bild in voller Größe öffnen"
-                  ><img
+                  popovertarget="photo-absender"
+                  aria-haspopup="dialog"
+                  title="Bild vergrößern"
+                >
+                  <img
                     src="bilder/fotos/absender.webp"
                     width="1920"
                     height="1500"
                     loading="lazy"
                     alt="Der Absender Stadtwerke Musterstadt mit Bankverbindung, Kundennummer, offener Zahlung und Vorgängen"
-                /></a>
-                <figcaption>
+                  />
+                </button>
+                <div
+                  popover
+                  id="photo-absender"
+                  role="dialog"
+                  aria-labelledby="photo-absender-caption"
+                >
+                  <label><input type="checkbox" /> Originalgröße</label>
+                  <button
+                    autofocus
+                    popovertarget="photo-absender"
+                    popovertargetaction="hide"
+                  >
+                    Schließen
+                  </button>
+                  <div class="photo">
+                    <img
+                      src="bilder/fotos/absender.webp"
+                      loading="lazy"
+                      alt=""
+                    />
+                  </div>
+                </div>
+                <figcaption id="photo-absender-caption">
                   Ein Absender mit Bankverbindung und Vorgängen
                 </figcaption>
               </figure>
@@ -301,18 +473,41 @@
                 </p>
               </div>
               <figure class="shot phone">
-                <a
+                <button
                   class="zoom"
-                  href="bilder/fotos/handy.webp"
-                  title="Bild in voller Größe öffnen"
-                  ><img
+                  popovertarget="photo-handy"
+                  aria-haspopup="dialog"
+                  title="Bild vergrößern"
+                >
+                  <img
                     src="bilder/fotos/handy.webp"
                     width="1081"
                     height="2202"
                     loading="lazy"
-                    alt="„Zu erledigen“ auf einem Handy: Navigation oben, darunter die Liste der offenen Zahlungen"
-                /></a>
-                <figcaption>„Zu erledigen“ am Handy</figcaption>
+                    alt="Eine Mahnung, eine Stromrechnung und ein Zahnarzttermin unter „Zu erledigen“ auf dem Handy"
+                  />
+                </button>
+                <div
+                  popover
+                  id="photo-handy"
+                  role="dialog"
+                  aria-labelledby="photo-handy-caption"
+                >
+                  <label><input type="checkbox" /> Originalgröße</label>
+                  <button
+                    autofocus
+                    popovertarget="photo-handy"
+                    popovertargetaction="hide"
+                  >
+                    Schließen
+                  </button>
+                  <div class="photo">
+                    <img src="bilder/fotos/handy.webp" loading="lazy" alt="" />
+                  </div>
+                </div>
+                <figcaption id="photo-handy-caption">
+                  „Zu erledigen“ am Handy
+                </figcaption>
               </figure>
             </article>
           </div>

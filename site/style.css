@@ -227,6 +227,83 @@ section {
 }
 .shot .zoom {
   display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.shot button:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: -4px;
+}
+html:has(.shot :popover-open) {
+  overflow: hidden;
+}
+.shot [popover] {
+  display: none;
+  max-width: 95vw;
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid var(--frame);
+  border-radius: 0.9rem;
+  color: var(--fg);
+  background: var(--card-head);
+  box-shadow: 0 1rem 4rem #0004;
+  font-size: 0.95rem;
+}
+.shot :popover-open {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: center;
+}
+.shot [popover]::backdrop {
+  background: rgb(10 20 32 / 45%);
+}
+.shot [popover] label,
+.shot [popover] button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 3rem;
+  padding: 0.25rem 1rem;
+  cursor: pointer;
+}
+.shot input {
+  accent-color: var(--primary);
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+}
+.shot [popover] button {
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--primary);
+}
+.shot [popover] button::after {
+  content: '×' / '';
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.photo {
+  grid-column: 1 / -1;
+  align-self: stretch;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--border);
+  background: white;
+}
+.photo img {
+  margin: auto;
+  max-width: calc(95vw - 2px);
+  max-height: calc(92dvh - 3rem - 3px);
+}
+.shot :has(input:checked) > .photo img {
+  max-width: none;
+  max-height: none;
 }
 .shot figcaption {
   background: var(--card-head);

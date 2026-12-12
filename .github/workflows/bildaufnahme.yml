@@ -19,16 +19,14 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps firefox
+      - run: npx playwright install --with-deps firefox chromium
       - run: command -v pdftoppm >/dev/null || sudo apt-get install -y --no-install-recommends poppler-utils
-      - run: npm run site:shots
+      - run: npm run test:e2e -- e2e/tests/webseite.spec.ts
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: bildaufnahme
+          name: bildvorschau
           path: |
-            site/en/bilder/fotos/*.webp
-            site/bilder/fotos/*.webp
-            e2e/.output/webseite-results/**/test-failed-*.png
+            e2e/.output/test-results/**/*.png
           include-hidden-files: true
           retention-days: 1
