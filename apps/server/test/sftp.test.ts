@@ -5,13 +5,14 @@ import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { connect as connectTcp } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import ssh2, { type Client, type ConnectConfig, type FileEntry } from 'ssh2'
+import type { Client, ConnectConfig, FileEntry } from 'ssh2'
 import { expect, it, onTestFinished } from 'vitest'
 import { verifyPassword } from '../src/auth/passwords.js'
 import { message } from './fake-anthropic.js'
 import { tempEnvironment } from './fixtures.js'
 import { letters } from './letters/letters.js'
 import { createTextPdf } from './letters/pdf.js'
+import { newSftpTestKey } from './nas-fixture.js'
 import {
   expectNoSecret,
   openSftp,
@@ -877,10 +878,10 @@ it('ends a connection after the longest allowed time', async () => {
 
 it('shows at the account when a scanner tries to sign in with a key instead of the password', async () => {
   const fixture = await receiverFixture()
-  const key = ssh2.utils.generateKeyPairSync('ed25519').private
+  // A local key parsing error would never reach the receiver.
   await expect(
-    fixture.connect({ password: undefined, privateKey: key }),
-  ).rejects.toThrow()
+    fixture.connect({ password: undefined, privateKey: newSftpTestKey() }),
+  ).rejects.toMatchObject({ level: 'client-authentication' })
   await fixture.waitFor(async () =>
     expect((await fixture.settings()).accounts[0]?.lastAttempt).toMatchObject({
       result: 'aborted',

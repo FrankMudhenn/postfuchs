@@ -27,7 +27,7 @@ const { Server, utils } = ssh2
 const { OPEN_MODE, STATUS_CODE } = utils.sftp
 
 /** A new Ed25519 key that ssh2 can read back (it sometimes cannot). */
-export function newHostKey() {
+export function newSftpTestKey() {
   for (let attempt = 0; attempt < 10; attempt++) {
     const key = utils.generateKeyPairSync('ed25519').private
     const parsed = utils.parseKey(key)
@@ -108,7 +108,7 @@ function advertiseExtensions(
 export async function fakeNas(options: FakeNasOptions = {}) {
   const username = options.username ?? 'sicherung'
   const password = options.password ?? 'Erfundenes-NAS-Passwort-7'
-  const hostKey = options.hostKey ?? newHostKey()
+  const hostKey = options.hostKey ?? newSftpTestKey()
   const { posixRename = false, fsync = false } = options
   const root = options.root ?? mkdtempSync(join(tmpdir(), 'postfuchs-nas-'))
   if (!options.root)
