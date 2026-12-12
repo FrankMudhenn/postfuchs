@@ -13,7 +13,7 @@ import { expectNoHorizontalOverflow } from '../support/session'
 const folder = fileURLToPath(new URL('../../site/', import.meta.url))
 const site = new URL('http://postfuchs-webseite.invalid/postfuchs/')
 
-async function serveWebsite(page: Page) {
+async function serveWebsite(page: Page, directory = folder) {
   const requests: string[] = []
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url())
@@ -23,12 +23,92 @@ async function serveWebsite(page: Page) {
       ? `${url.pathname}index.html`
       : url.pathname
     const path = pathname.slice(site.pathname.length)
-    const file = fileURLToPath(new URL(`./${path}`, pathToFileURL(folder)))
-    if (!file.startsWith(folder.endsWith(sep) ? folder : folder + sep))
+    const file = fileURLToPath(new URL(`./${path}`, pathToFileURL(directory)))
+    if (!file.startsWith(directory.endsWith(sep) ? directory : directory + sep))
       return route.abort()
     return route.fulfill({ path: file })
   })
   return requests
+}
+
+for (const edition of ['bisher', 'vorschlag']) {
+  test(`Leseprobe auf Handy und großen Monitoren – ${edition}`, async ({
+    page,
+  }, info) => {
+    test.skip(
+      info.project.name !== 'chromium',
+      'Ein direkter Bildvergleich am gleichen Browser genügt.',
+    )
+    test.setTimeout(150_000)
+    const baseline = fileURLToPath(
+      new URL('../.tmp/leseprobe-bisher/', import.meta.url),
+    )
+    await serveWebsite(page, edition === 'bisher' ? baseline : folder)
+    for (const language of ['de', 'en']) {
+      for (const [width, height] of [
+        [320, 740],
+        [390, 844],
+        [812, 375],
+        [1280, 800],
+        [1920, 1080],
+        [2560, 1080],
+        [3440, 1440],
+      ]) {
+        await page.setViewportSize({ width, height })
+        await page.goto(new URL(language === 'de' ? '' : 'en/', site).href)
+        const banner = page.locator('.banner img')
+        await banner.evaluate((img: HTMLImageElement) => img.decode())
+        const box = await page.locator('header.wrap').boundingBox()
+        const size = await page
+          .locator('.feature .text p')
+          .first()
+          .evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+        console.log(
+          `LESEPROBE ${edition} ${language} ${width}x${height}: Schrift ${size}px, Inhalt ${Math.round(box!.width)}px`,
+        )
+        if (edition === 'vorschlag') {
+          expect(size).toBeGreaterThanOrEqual(width >= 1280 ? 24 : 18)
+          expect(box!.width / width).toBeGreaterThan(width > 2560 ? 0.65 : 0.85)
+          await expectNoHorizontalOverflow(page)
+        }
+        if ([390, 1920, 2560].includes(width)) {
+          await page.screenshot({
+            path: info.outputPath(`${edition}-${language}-${width}-start.png`),
+          })
+          await page
+            .locator('.feature')
+            .first()
+            .evaluate((el) => el.scrollIntoView({ block: 'start' }))
+          await page
+            .locator('.feature .zoom img')
+            .first()
+            .evaluate((img: HTMLImageElement) => img.decode())
+          await page.screenshot({
+            path: info.outputPath(
+              `${edition}-${language}-${width}-funktion.png`,
+            ),
+          })
+        }
+        if (edition === 'vorschlag' && (width === 320 || width === 2560)) {
+          for (const button of await page.locator('.shot .zoom').all()) {
+            const thumb = await button.locator('img').boundingBox()
+            await button.click()
+            const dialog = page.getByRole('dialog')
+            const image = dialog.locator('img')
+            await image.evaluate((img: HTMLImageElement) => img.decode())
+            const enlarged = await image.boundingBox()
+            expect(
+              enlarged!.width,
+              (await button.getAttribute('commandfor')) ?? '',
+            ).toBeGreaterThan(thumb!.width)
+            await expect(dialog.getByRole('button')).toBeInViewport()
+            await page.keyboard.press('Escape')
+            await expect(dialog).toBeHidden()
+          }
+        }
+      }
+    }
+  })
 }
 
 for (const { path, heading, codeLink } of [

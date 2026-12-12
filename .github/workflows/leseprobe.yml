@@ -1,0 +1,34 @@
+name: Bildschirmgrößen der Projektseite vergleichen
+on:
+  push:
+    branches: [webseite-lesbarkeit-vorschau]
+permissions:
+  contents: read
+jobs:
+  vorschau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 8
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox
+      - run: command -v pdftoppm >/dev/null || sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Bisherige Fassung für den Bildvergleich bereitstellen
+        run: |
+          mkdir -p e2e/.tmp/leseprobe-bisher
+          git archive 58c3b88442880d24c2aaf5b56ae055165d54af9b:site | tar -xf - -C e2e/.tmp/leseprobe-bisher
+      - run: npm run test:e2e -- e2e/tests/webseite.spec.ts --retries=0
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: leseprobe
+          path: e2e/.output/test-results/**/*.png
+          include-hidden-files: true
+          retention-days: 2
