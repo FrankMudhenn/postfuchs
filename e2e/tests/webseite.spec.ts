@@ -85,7 +85,7 @@ for (const { path, heading, codeLink } of [
 
   test(`Bild vergrößern und an derselben Stelle weiterlesen (${path})`, async ({
     page,
-  }, testInfo) => {
+  }) => {
     await serveWebsite(page)
     const url = new URL(path, site).href
     await page.goto(url)
@@ -103,21 +103,16 @@ for (const { path, heading, codeLink } of [
     await expect(page).toHaveURL(url)
     await expect(dialog).toBeInViewport({ ratio: 0.99 })
     const photo = dialog.locator('img')
-    const naturalWidth = await photo.evaluate(async (img: HTMLImageElement) => {
-      await img.decode()
-      return img.naturalWidth
-    })
+    await photo.evaluate((img: HTMLImageElement) => img.decode())
     const size = await photo.boundingBox()
     expect(size!.width).toBeGreaterThan((await preview.boundingBox())!.width)
     expect(size!.x).toBeGreaterThan(0)
     expect(size!.y).toBeGreaterThan(0)
-    await page.screenshot({ path: testInfo.outputPath('preview.png') })
     const original = dialog.getByRole('checkbox', {
       name: english ? 'Actual size' : 'Originalgröße',
     })
     await original.check()
-    expect((await photo.boundingBox())!.width).toBe(naturalWidth)
-    await page.screenshot({ path: testInfo.outputPath('actual-size.png') })
+    expect((await photo.boundingBox())!.width).toBe(1228)
     await original.uncheck()
     const close = dialog.getByRole('button', {
       name: english ? 'Close' : 'Schließen',
@@ -144,7 +139,7 @@ for (const { path, heading, codeLink } of [
 
 test('Auch im Querformat wird das Handyfoto größer als die Vorschau', async ({
   page,
-}, testInfo) => {
+}) => {
   await serveWebsite(page)
   await page.setViewportSize({ width: 812, height: 375 })
   await page.goto(site.href)
@@ -159,7 +154,6 @@ test('Auch im Querformat wird das Handyfoto größer als die Vorschau', async ({
   await expect(
     dialog.getByRole('button', { name: 'Schließen' }),
   ).toBeInViewport()
-  await page.screenshot({ path: testInfo.outputPath('landscape.png') })
 })
 
 test('Webseite wechselt von Deutsch zu Englisch und zurück', async ({

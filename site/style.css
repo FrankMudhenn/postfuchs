@@ -303,6 +303,10 @@ html:has(dialog[open]) {
   .photo img {
     max-height: max(42rem, var(--photo-height));
   }
+  .phone .photo img {
+    max-height: none;
+    max-width: min(34rem, var(--photo-width));
+  }
 }
 .shot dialog:has(input:checked) img {
   max-width: none;
