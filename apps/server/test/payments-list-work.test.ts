@@ -8,7 +8,7 @@ import { openDatabase } from '../src/database.js'
 import { listPayments } from '../src/payments/queries.js'
 import { tempEnvironment } from './fixtures.js'
 
-const work = vi.hoisted(() => ({ remainderOthers: 0 }))
+const work = vi.hoisted(() => ({ assessments: 0, remainderOthers: 0 }))
 
 vi.mock('../src/payments/remainder.js', async (importOriginal) => {
   const actual =
@@ -16,6 +16,7 @@ vi.mock('../src/payments/remainder.js', async (importOriginal) => {
   return {
     ...actual,
     assessReminder: ((payment, others) => {
+      work.assessments += 1
       work.remainderOthers += others.length
       return actual.assessReminder(payment, others)
     }) satisfies typeof actual.assessReminder,
@@ -76,6 +77,7 @@ it('compares each payment only with its case and its sender', () => {
     return statement
   })
   onTestFinished(() => spy.mockRestore())
+  work.assessments = 0
   work.remainderOthers = 0
 
   const list = listPayments(sqlite, {}, '2026-11-22')
@@ -86,6 +88,9 @@ it('compares each payment only with its case and its sender', () => {
   const first = list.items.find(({ id }) => id === 2)!
   expect(first.duplicates.map(({ paymentId }) => paymentId)).toEqual([1])
   expect(first.sameFileOpen).toHaveLength(9)
+  // Each open payment is assessed once, including all references, totals
+  // and dialog stamps that use it.
+  expect(work.assessments).toBe(1500)
   // Comparing all with all needs 1500 × 1500 = 2,250,000 steps per rule;
   // measured before #162: 47,250,000 payments handed to the remainder check
   // and 50,587,626 field reads, after it 0 and about 1.4 million.

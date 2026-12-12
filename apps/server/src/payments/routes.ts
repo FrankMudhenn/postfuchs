@@ -44,10 +44,11 @@ import {
 import {
   confirmRemainder,
   crossedHintResponses,
-  getPayment,
+  getPaymentWithHistory,
   listCrossedHintResponses,
   listPayments,
   openLegacyPayments,
+  paymentHistory,
   reopenPayments,
   settlePayments,
   withdrawRemainder,
@@ -83,11 +84,13 @@ export function registerPaymentRoutes(
   app.get('/api/payments', (request, reply) => {
     const query = paymentListQuerySchema.safeParse(request.query)
     if (!query.success) return sendError(reply, 400, 'invalid-input')
+    const history = paymentHistory(sqlite, query.data.ansicht)
     const list = listPayments(
       sqlite,
       query.data,
       localToday(now()),
       analysisReady(),
+      history,
     )
     return reply.send(
       paymentListResponseSchema.parse({
@@ -95,7 +98,7 @@ export function registerPaymentRoutes(
         crossedHints:
           query.data.ansicht === 'erledigt'
             ? []
-            : listCrossedHintResponses(database),
+            : listCrossedHintResponses(database, history),
       }),
     )
   })
@@ -150,8 +153,13 @@ export function registerPaymentRoutes(
   app.get('/api/payments/:id', (request, reply) => {
     const params = paymentIdParamsSchema.safeParse(request.params)
     if (!params.success) return sendError(reply, 404, 'payment-not-found')
-    const payment = getPayment(sqlite, params.data.id, localToday(now()))
-    if (!payment) return sendError(reply, 404, 'payment-not-found')
+    const detail = getPaymentWithHistory(
+      sqlite,
+      params.data.id,
+      localToday(now()),
+    )
+    if (!detail) return sendError(reply, 404, 'payment-not-found')
+    const { payment, history } = detail
     const hint =
       payment.status === 'bezahlt'
         ? database.db.transaction((tx) =>
@@ -160,7 +168,7 @@ export function registerPaymentRoutes(
         : null
     const crossedHint =
       hint && !hint.dismissed && hint.paid.some(({ id }) => id === payment.id)
-        ? (crossedHintResponses(sqlite, [hint])[0] ?? null)
+        ? (crossedHintResponses(sqlite, [hint], history)[0] ?? null)
         : null
     return reply.send(paymentDetailSchema.parse({ ...payment, crossedHint }))
   })

@@ -15,7 +15,8 @@ import {
   visiblePayment,
 } from '../documents/active.js'
 import {
-  currentRows,
+  currentPayments,
+  paymentRows,
   onePayee,
   refreshCases,
   reopenedStatuses,
@@ -27,7 +28,6 @@ import {
 } from './transfer-history.js'
 import { paidCentsSql, transferRef, transferRows } from './transfer-refs.js'
 import { endDeferralsOnSettle, restoreDeferralsOnReopen } from './deferrals.js'
-import { paymentStamps } from './stamp.js'
 
 type Database = ReturnType<typeof openDatabase>
 type Sqlite = Database['sqlite']
@@ -274,31 +274,26 @@ export function assignToTransfer(
     if (!transfer) return 'not-found'
     // Only visible payments: an open payment of a letter in the trash is not
     // found, so it cannot be assigned (#81).
-    const [current] = currentRows(database.sqlite, [paymentId])
+    const {
+      current: [current],
+      stamps,
+      transfers: available,
+    } = currentPayments(database.sqlite, [paymentId], localToday(now))
     if (!current) return 'not-found'
-    if (
-      current.row.status !== 'offen' ||
-      paymentStamps(database.sqlite, [paymentId], localToday(now), [
-        current,
-      ]).get(paymentId) !== seenStamp
-    )
+    if (current.row.status !== 'offen' || stamps.get(paymentId) !== seenStamp)
       return 'conflict'
     const covered = coveredPayments(database, transferId)
     // Undo names every covered payment in one request, at most this many.
     if (covered.length >= maxPaymentBatch) return 'full'
-    const members = currentRows(
+    const members = paymentRows(
       database.sqlite,
       covered.map(({ id }) => id),
-    ).map(({ row }) => row)
+    )
     // The letter's own sender, never one inherited from its case.
     const candidate = { ...current.row, senderId: current.row.documentSenderId }
     const payee = onePayee([...members, candidate])
     // One transfer, one payee: the sender it went to (see transferSenderSql).
-    const seen = transferRows(
-      database.sqlite,
-      'WHERE t.id = ?',
-      transferId,
-    ).get(transferId)!
+    const seen = available.get(transferId)!
     // What the user saw as not assigned must still be so: two tabs must not
     // both fill the same rest without the user seeing the difference.
     if (seen.unassignedCents !== unassignedCents) return 'conflict'
