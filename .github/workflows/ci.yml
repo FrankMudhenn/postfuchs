@@ -56,16 +56,25 @@ jobs:
           POSTFUCHS_REQUIRE_SMB_TESTS: '1'
       - run: npm run build
 
-  # The browser tests in the CI run only in Firefox, the slowest view (about
-  # 125 tests in 8 to 9 minutes in November 2026). Chromium and the phone view
-  # are checked locally with `npm run test:e2e`, which runs all three views;
-  # all three in one job took 15 to 20 minutes per pull request. On
-  # ubuntu-latest the Firefox tests took about 17 minutes in December 2026;
-  # the limit leaves room for growth.
-  e2e:
-    name: e2e
+  browser:
+    name: Playwright (${{ matrix.project }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium
+            browser: chromium
+          - project: firefox
+            browser: firefox
+          - project: mobile
+            browser: chromium
+    # GitHub merges matrix outputs by name. Each run sets only its own.
+    outputs:
+      chromium: ${{ steps.tests.outputs.chromium }}
+      firefox: ${{ steps.tests.outputs.firefox }}
+      mobile: ${{ steps.tests.outputs.mobile }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -78,25 +87,50 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-firefox
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ matrix.browser }}
       # Downloads the browser only if it is missing; the system packages it
       # needs are checked every time.
-      - run: npx playwright install --with-deps firefox
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       # The zoomed preview renders pages with pdftoppm, as in the container.
       - run: command -v pdftoppm >/dev/null || sudo apt-get install -y --no-install-recommends poppler-utils
       # "Verbindung prüfen" for a Windows share calls smbclient, as in the container.
       - run: command -v smbclient >/dev/null || sudo apt-get install -y --no-install-recommends smbclient
-      - run: npm run test:e2e -- --project=firefox
+      - id: tests
         env:
           CI: true
+          PROJECT: ${{ matrix.project }}
+        run: |
+          npm run test:e2e -- --project="$PROJECT"
+          echo "$PROJECT=success" >> "$GITHUB_OUTPUT"
       # Always upload, so flaky tests that passed on retry are visible too.
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: playwright-ergebnisse
+          name: playwright-ergebnisse-${{ matrix.project }}-${{ github.run_attempt }}
           path: e2e/.output/
           include-hidden-files: true
           retention-days: 14
+
+  # Keep the required check even when a run fails or is skipped. A missing
+  # project must fail the check even if the remaining matrix jobs succeeded.
+  e2e:
+    name: e2e
+    needs: browser
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check all three Playwright projects
+        env:
+          RESULT: ${{ needs.browser.result }}
+          CHROMIUM: ${{ needs.browser.outputs.chromium }}
+          FIREFOX: ${{ needs.browser.outputs.firefox }}
+          MOBILE: ${{ needs.browser.outputs.mobile }}
+        run: |
+          test "$RESULT" = success
+          test "$CHROMIUM" = success
+          test "$FIREFOX" = success
+          test "$MOBILE" = success
 
   docker:
     runs-on: ubuntu-latest

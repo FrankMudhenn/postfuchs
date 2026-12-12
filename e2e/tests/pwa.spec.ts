@@ -8,7 +8,7 @@ type ManifestIcon = {
 
 test.skip(
   ({ browserName }) => browserName !== 'firefox',
-  'Die Prüfung läuft einmal, in Firefox wie in der CI.',
+  'Das App-Manifest wird einmal in Firefox geprüft.',
 )
 
 test('Das App-Manifest und die App-Symbole sind verfügbar', async ({

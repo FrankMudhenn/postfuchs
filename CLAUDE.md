@@ -50,7 +50,7 @@ Sicherheitskritisch sind bei PostFuchs: Login und Sitzungen, der Umgang mit dem 
 
 ### Browser-Tests
 
-Aufbau, Ports, Sperre und der Grund für die Regeln unten: `docs/browser-tests.md`.
+Bei jedem Pull Request und jedem Push auf `main` prüft GitHub Actions Chromium, Firefox und die Handy-Ansicht. Der Pflichtcheck `e2e` verlangt alle drei erfolgreichen Läufe. Lokale Läufe sind ergänzend. Aufbau, Ports, Sperre und der Grund für die Regeln unten stehen in `docs/browser-tests.md`.
 
 - **Jeder Bereich der Oberfläche hat Playwright-Tests** für seine wichtigsten Wege. Ein behobener Fehler bekommt einen Test, der ihn künftig erkennt.
 - **Browser laufen nur über Playwright und nur ohne Fenster.** Keine direkt gestarteten Browser für Versuche oder Bildschirmfotos, kein `--headed`, kein `--ui`. In der Codex-Sandbox laufen Browser-Tests nur mit ausdrücklich im Auftrag gesetzter Netzfreigabe (`-c sandbox_workspace_write.network_access=true`) und in Arbeitsverzeichnissen ohne Zugangsdaten. Ohne Netzfreigabe bricht der Lauf mit einer Meldung ab.
@@ -64,7 +64,7 @@ So ergänzt ein Bereich eigene Tests:
 1. Testdatei `e2e/tests/<bereich>.spec.ts` anlegen, `test` und `expect` aus `../support/fixtures` importieren. Locator nach Rolle und sichtbarem Text (`getByRole`, `getByLabel`), nicht nach CSS-Klassen.
 2. Braucht der Test Daten: ein Modul `e2e/seed/<bereich>.mjs` mit erfundenen Daten anlegen und in `e2e/seed/index.mjs` anhängen. Erfundene PDFs kommen nach `e2e/fixtures/`. Nie echte Briefe.
 3. Ändert sich das Schema, werden die Seeds in derselben Änderung angepasst.
-4. `npm run test:e2e` laufen lassen; einzelne Datei oder Ansicht: `npm run test:e2e -- e2e/tests/<datei> --project=chromium`.
+4. Bei Bedarf lokal eine einzelne Datei in einer Ansicht prüfen, etwa mit `npm run test:e2e -- e2e/tests/<datei> --project=chromium`.
 
 ## Regeln für den Code
 
