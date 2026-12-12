@@ -1,0 +1,128 @@
+{
+  "categories": {
+    "insurance": "Versicherung",
+    "energy": "Strom und Gas",
+    "telecommunications": "Telefon und Internet",
+    "bank": "Bank",
+    "rent": "Miete",
+    "other": "Sonstiges"
+  },
+  "intervals": {
+    "monthly": "monatlich",
+    "quarterly": "vierteljährlich",
+    "halfYearly": "halbjährlich",
+    "yearly": "jährlich",
+    "oneOff": "einmalig"
+  },
+  "labels": {
+    "newContract": "Neuer Vertrag",
+    "details": "Stammdaten",
+    "choose": "Bitte wählen",
+    "saving": "Wird gespeichert …",
+    "ended": "Beendet",
+    "endDate": "Laufzeitende"
+  },
+  "form": {
+    "manual": "von Hand",
+    "uncertain": "unsicher",
+    "uncertainHint": "Die KI war sich beim Lesen nicht sicher. Bitte im Brief prüfen.",
+    "saved": "Gespeichert.",
+    "created": "Vertrag angelegt.",
+    "categorySaved": "Vertragsart gespeichert.",
+    "intervalSaved": "Zahlweise gespeichert.",
+    "kept": "Angezeigt bleibt „{{value}}“.",
+    "unknownInterval": "Unbekannt",
+    "invalidAmount": "Bitte gib den Beitrag als Betrag an, zum Beispiel 9,90.",
+    "category": "Art",
+    "provider": "Anbieter",
+    "title": "Bezeichnung",
+    "titleExample": "z. B. Hausrat",
+    "contractNumber": "Vertragsnummer",
+    "premium": "Beitrag in €",
+    "premiumExample": "z. B. 9,90",
+    "interval": "Zahlweise",
+    "dates": "Wichtige Termine",
+    "datesHint": "Nur, was in den Briefen steht oder du selbst einträgst.",
+    "noticePeriod": "Kündigungsfrist",
+    "noticePeriodExample": "z. B. 3 Monate zum Ablauf",
+    "nextPremiumChange": "Nächste Beitragsanpassung",
+    "notes": "Notizen",
+    "creating": "Wird angelegt …",
+    "saveChanges": "Änderungen speichern",
+    "create": "Vertrag anlegen"
+  },
+  "overview": {
+    "title": "Verträge und Versicherungen",
+    "loading": "Verträge werden geladen …",
+    "empty": "Noch keine Verträge. PostFuchs legt sie an, sobald er Briefe zu Verträgen oder Versicherungen liest. Du kannst sie auch selbst anlegen.",
+    "runningCount_one": "{{count}} laufender Vertrag",
+    "runningCount_other": "{{count}} laufende Verträge",
+    "yearlyTotal": ", zusammen etwa {{amount}} im Jahr",
+    "noResults": " – nichts gefunden.",
+    "yearlyGroup": "etwa {{amount}} im Jahr",
+    "createHint": "Was du hier einträgst, ändert die KI nie.",
+    "search": "Suche nach Anbieter, Art oder Vertragsnummer"
+  },
+  "card": {
+    "premiumChange": "Beitragsanpassung",
+    "number": "Nummer",
+    "premium": "Beitrag",
+    "unknown": "unbekannt",
+    "premiumWithInterval": "{{amount}} {{interval}}",
+    "letterCount_one": "{{count}} Brief",
+    "letterCount_other": "{{count}} Briefe",
+    "openPaymentCount_one": "{{count}} offene Zahlung",
+    "openPaymentCount_other": "{{count}} offene Zahlungen"
+  },
+  "detail": {
+    "back": "Zurück zu den Verträgen",
+    "notFound": "Der Vertrag wurde nicht gefunden.",
+    "loading": "Vertrag wird geladen …",
+    "endedOn": "Beendet am {{date}}",
+    "detailsLabel": "Angaben zum Vertrag",
+    "unsaved": "Nicht gespeichert"
+  },
+  "letters": {
+    "label": "Briefe zum Vertrag",
+    "title": "Briefe",
+    "detached": "Der Brief gehört nicht mehr zu diesem Vertrag.",
+    "empty": "Noch keine Briefe zu diesem Vertrag.",
+    "fallbackName": "Brief",
+    "datedName": "{{date}} – {{name}}",
+    "detaching": "Wird gelöst …",
+    "detachLabel": "Brief vom {{date}} vom Vertrag lösen",
+    "detach": "Lösen",
+    "assignHint": "Weitere Briefe ordnest du in der <archiveLink>Ablage</archiveLink> zu. Klicke beim Brief auf „Zuordnen“ und wähle den Vertrag aus."
+  },
+  "payments": {
+    "title": "Offene Zahlungen",
+    "empty": "Keine offenen Zahlungen.",
+    "due": "fällig {{date}}",
+    "reminder": "{{level}}. Mahnung",
+    "links": "an <recipient/> · <paymentLink>Zur Zahlung</paymentLink> · <letterLink>Brief ansehen</letterLink>"
+  },
+  "end": {
+    "label": "Laufzeit",
+    "title": "Läuft der Vertrag noch?",
+    "markedEnded": "Als beendet zum {{date}} markiert.",
+    "reopened": "Der Vertrag läuft wieder.",
+    "endedHint": "Beendet am {{date}}. Er steht in der Übersicht unter „Beendet“.",
+    "reopen": "Wieder als laufend markieren",
+    "date": "Beendet am",
+    "markEnded": "Als beendet markieren",
+    "hint": "PostFuchs kündigt nichts und verschickt nichts; das hier ist nur dein Vermerk."
+  },
+  "merge": {
+    "label": "Zusammenführen",
+    "title": "Doppelt angelegt?",
+    "hint": "Hat PostFuchs denselben Vertrag zweimal angelegt, führst du beide hier zusammen. Keine Briefe gehen dabei verloren.",
+    "open": "Mit anderem Vertrag zusammenführen …",
+    "merged": "„{{title}}“ wurde hier eingefügt.",
+    "dialogTitle": "Verträge zusammenführen",
+    "dialogHint": "Die Briefe des gewählten Vertrags kommen zu „{{title}}“. Angaben, die hier fehlen, werden von dort übernommen. Der gewählte Vertrag wird danach entfernt.",
+    "duplicate": "Doppelter Vertrag",
+    "letterCount_one": "{{count}} Brief kommt hierher.",
+    "letterCount_other": "{{count}} Briefe kommen hierher.",
+    "merging": "Wird zusammengeführt …"
+  }
+}

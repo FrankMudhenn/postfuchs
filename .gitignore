@@ -1,0 +1,28 @@
+# Persönliche Claude-Code-Einstellungen
+.claude/settings.local.json
+node_modules/
+dist/
+dev-dist/
+coverage/
+e2e/.run/
+e2e/.tmp/
+e2e/.output/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.env
+.env.*
+!.env.example
+!/apps/server/.env.development
+.dev-data/
+postfuchs-daten/
+*.sqlite*
+*.tsbuildinfo
+
+# Copied from the root by the website workflow
+site/llms.txt
+site/en/llms.txt
+
+# Kopien der Daten von Hand (siehe docs/betrieb.md)
+postfuchs-daten-kopie*/

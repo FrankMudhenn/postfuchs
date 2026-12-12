@@ -1,0 +1,228 @@
+{
+  "filters": {
+    "search": "Search senders",
+    "kind": "Type",
+    "allKinds": "All types"
+  },
+  "kinds": {
+    "company": "Company",
+    "authority": "Public authority",
+    "insurer": "Insurer",
+    "bank": "Bank",
+    "debtCollectionOrLawyer": "Debt collector or lawyer",
+    "individual": "Individual",
+    "other": "Other"
+  },
+  "list": {
+    "loading": "Loading senders …",
+    "suggestions_one": "PostFuchs found {{count, number}} possible duplicate.",
+    "suggestions_other": "PostFuchs found {{count, number}} possible duplicates.",
+    "reviewSuggestions": "You decide whether they are the same sender.",
+    "noMatches": "No matching senders found.",
+    "empty": "No senders yet. They appear once PostFuchs has read your letters.",
+    "label": "Sender overview",
+    "heading": "Overview",
+    "unknownKind": "Unknown type",
+    "possibleDuplicate": "Duplicate?",
+    "aliases": "also known as: {{names}}",
+    "letters_one": "{{count, number}} letter",
+    "letters_other": "{{count, number}} letters",
+    "openPayments_one": "{{count, number}} open payment",
+    "openPayments_other": "{{count, number}} open payments",
+    "latestLetter": "Latest letter: {{date}}",
+    "noDate": "–"
+  },
+  "detail": {
+    "profile": {
+      "fields": {
+        "address": "Address",
+        "phone": "Phone",
+        "email": "Email",
+        "website": "Website",
+        "notes": "Note",
+        "name": "Name"
+      },
+      "heading": "Sender details",
+      "empty": "No contact details or notes yet.",
+      "manual": "Set by hand",
+      "invalid": "Check what you entered.",
+      "saved": "Sender saved.",
+      "mergeConflict": "Merge with this sender"
+    },
+    "page": {
+      "back": "Back to senders",
+      "notFound": "We could not find this sender.",
+      "loading": "Loading sender …"
+    },
+    "actions": {
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "labels": {
+      "noValue": "–",
+      "letter": "Letter",
+      "payment": "Payment",
+      "amount": "Amount"
+    },
+    "spellings": {
+      "heading": "Name spellings",
+      "empty": "No other spellings yet.",
+      "main": "Main spelling",
+      "split": "Split off …",
+      "dialog": {
+        "title": "Split off spelling",
+        "description": "Letters under “{{spelling}}” will get their own sender. Letters whose sender you set by hand will stay here.",
+        "confirm": "Split off",
+        "saving": "Splitting off spelling …",
+        "saved": "Spelling split off."
+      }
+    },
+    "merge": {
+      "heading": "Merge",
+      "start": "Merge with another sender …",
+      "dialogTitle": "Merge senders",
+      "description": "{{source}} will merge into {{target}}. All letters, cases, contracts and bank details will move here. {{source}} will no longer appear as a separate entry. Continue?",
+      "choose": "Choose the sender you want to merge into {{target}}.",
+      "saving": "Merging senders …",
+      "saved": "Senders merged.",
+      "next": "Continue"
+    },
+    "kind": {
+      "saved": "Type saved.",
+      "unknown": "Unknown",
+      "kept": "The type is still “{{kind}}”."
+    },
+    "suggestions": {
+      "heading": "Suggestions",
+      "possibleDuplicate": "Possibly the same sender as <senderLink/>",
+      "reasons": {
+        "iban": "same IBAN",
+        "reference": "same customer or contract number",
+        "name": "similar name"
+      },
+      "merge": "Merge …",
+      "dismissing": "Dismissing suggestion …",
+      "dismissed": "Suggestion dismissed.",
+      "dismiss": "Different sender"
+    },
+    "bankAccounts": {
+      "heading": "Bank details",
+      "empty": "No known bank details.",
+      "oldest": "from the first letter asking for payment",
+      "confirmed": "confirmed by you",
+      "untrusted": "New – awaiting confirmation",
+      "firstSeen": "First seen: {{date}}",
+      "lastSeen": "Last seen: {{date}}",
+      "letters_one": "{{count, number}} letter",
+      "letters_other": "{{count, number}} letters",
+      "confirm": "Confirm bank details …",
+      "revoking": "Undoing confirmation …",
+      "revoked": "Confirmation undone.",
+      "revoke": "Undo confirmation",
+      "dialog": {
+        "title": "Confirm bank details",
+        "description": "Have you checked the new bank details, for example by calling a number you already know instead of the one in the letter? PostFuchs will stop warning you about this IBAN for this sender.",
+        "confirm": "Confirm",
+        "saving": "Confirming bank details …",
+        "saved": "Bank details confirmed."
+      }
+    },
+    "references": {
+      "added": "Reference added.",
+      "heading": "Customer, contract and case references",
+      "empty": "No known references.",
+      "kinds": {
+        "customer": "Customer number",
+        "contract": "Contract number",
+        "file": "Case reference"
+      },
+      "entry": "{{kind}}: {{value}}",
+      "origins": {
+        "user": "added by you",
+        "ai": "from letters"
+      },
+      "removing": "Removing reference …",
+      "removed": "Reference removed.",
+      "remove": "Remove",
+      "kind": "Reference type",
+      "value": "Reference",
+      "adding": "Adding reference …",
+      "add": "Add"
+    },
+    "related": {
+      "payments": {
+        "heading": "Open payments",
+        "empty": "No open payments.",
+        "due": " · due on {{date}}"
+      },
+      "cases": {
+        "heading": "Cases",
+        "empty": "No cases.",
+        "status": {
+          "offen": "open",
+          "erledigt": "done"
+        },
+        "statusLabel": " · {{status}}"
+      },
+      "contracts": {
+        "empty": "No contracts.",
+        "untitled": "Contract",
+        "ended": " · ended on {{date}}"
+      },
+      "letters": {
+        "heading": "Letters",
+        "empty": "No letters.",
+        "label": "{{date}} · {{type}}",
+        "summary": " · {{summary}}"
+      },
+      "onBehalf": {
+        "heading": "Letters sent on their behalf",
+        "empty": "No letters sent on their behalf.",
+        "fromSender": "Letter from {{name}}",
+        "unknownSender": "Letter from an unknown sender",
+        "datedLabel": "{{letter}} · {{date}}"
+      }
+    },
+    "history": {
+      "open": "open",
+      "paidBeforePostFuchs": "paid before PostFuchs",
+      "letterAndPaymentLinks": "<letterLink>Letter</letterLink> · <paymentLink>Payment</paymentLink>",
+      "transfer": {
+        "label": "Transfer",
+        "withoutLetter": "without a letter",
+        "summary": "{{coverage}} · {{difference}}",
+        "countedElsewhere": "This transfer counts towards another sender’s yearly total.",
+        "unknownDate": "The date is unknown, so this transfer counts towards the year you recorded it.",
+        "view": "View transfer"
+      },
+      "heading": "Payment history",
+      "empty": "No payments yet.",
+      "columns": {
+        "date": "Date",
+        "occasion": "Reason",
+        "letterAndPayment": "Letter and payment",
+        "case": "Case"
+      },
+      "yearly": {
+        "heading": "Paid by year",
+        "empty": "No paid amounts yet.",
+        "unassigned": "including {{difference}}",
+        "total": "{{year}}: {{amount}}",
+        "totalWithDifferences": "{{year}}: {{amount}} ({{differences}})"
+      }
+    },
+    "transfer": {
+      "heading": "Record a transfer without a letter",
+      "saved": "Transfer recorded.",
+      "description": "Enter what you have already transferred.",
+      "invalidAmount": "Enter an amount like 700.00 (dot before the cents).",
+      "currency": "Currency",
+      "paidAt": "Paid on (optional)",
+      "futureDate": "The date cannot be in the future.",
+      "note": "Payment reference (optional)",
+      "saving": "Recording transfer …",
+      "save": "Record"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "page-limit-released": "Trotz {{pages}} Seiten zur Verarbeitung freigegeben.",
+  "payment-deferred": "Zahlung zurückgestellt bis {{until}}. Grund: {{reason}}",
+  "payment-deferred-cleared": "Zahlung zurückgestellt bis {{until}} (Frist ist geklärt). Grund: {{reason}}",
+  "task-deferred": "Aufgabe zurückgestellt bis {{until}}. Grund: {{reason}}",
+  "task-deferred-cleared": "Aufgabe zurückgestellt bis {{until}} (Frist ist geklärt). Grund: {{reason}}",
+  "payment-created": "Zahlung von Hand angelegt: {{amount}} an {{recipient}}{{due}}{{iban}}.",
+  "payment-removed": "Zahlung entfernt: {{amount}} an {{recipient}}.",
+  "payment-changed": "Zahlung geändert: {{changes}}.",
+  "payment-checked": "Zahlung geprüft: {{fields}}.",
+  "checked-also": "{{sentence}} Als geprüft markiert: {{fields}}.",
+  "due": ", fällig am {{date}}",
+  "iban": ", IBAN {{iban}}",
+  "quoted": "„{{text}}“",
+  "empty": "leer",
+  "no-date": "ohne Datum",
+  "field": {
+    "amount": "Betrag",
+    "principal_amount": "Hauptforderung",
+    "currency": "Währung",
+    "recipient": "Empfänger",
+    "iban": "IBAN",
+    "reference": "Verwendungszweck",
+    "due_date": "Fälligkeit",
+    "invoice_number": "Rechnungsnummer"
+  },
+  "change": {
+    "amount": "Betrag {{from}} → {{to}}",
+    "principal_amount": "Hauptforderung {{from}} → {{to}}",
+    "currency": "Währung {{from}} → {{to}}",
+    "recipient": "Empfänger {{from}} → {{to}}",
+    "iban": "IBAN {{from}} → {{to}}",
+    "reference": "Verwendungszweck geändert",
+    "due_date": "fällig am {{from}} → {{to}}",
+    "invoice_number": "Rechnungsnummer {{from}} → {{to}}"
+  },
+  "transfer-paid": "Sammelzahlung: Überweisung {{id}} über {{amount}} am {{date}}.",
+  "transfer-paid-no-date": "Sammelzahlung: Überweisung {{id}} über {{amount}} ohne Datum.",
+  "transfer-note": "{{sentence}} Notiz: {{note}}",
+  "transfer-undone": {
+    "open": "Sammelzahlung rückgängig gemacht: Überweisung {{id}} entfernt, die Zahlung ist wieder offen.",
+    "replaced": "Sammelzahlung rückgängig gemacht: Überweisung {{id}} entfernt, die Zahlung ist ersetzt, weil ein neuerer Brief im Vorgang steht.",
+    "backlog": "Sammelzahlung rückgängig gemacht: Überweisung {{id}} entfernt, die Zahlung zählt weiterhin zum Altbestand."
+  },
+  "transfer-payment-removed": {
+    "open": "Zahlung aus Überweisung {{id}} genommen, sie ist wieder offen.",
+    "replaced": "Zahlung aus Überweisung {{id}} genommen, sie ist ersetzt, weil ein neuerer Brief im Vorgang steht.",
+    "backlog": "Zahlung aus Überweisung {{id}} genommen, sie zählt weiterhin zum Altbestand."
+  },
+  "task-name": "{{kind}} „{{title}}“",
+  "task-name-with-date": "{{kind}} „{{title}}“ ({{date}})",
+  "task-created": "{{name}} angelegt.",
+  "task-changed": "{{name}} geändert.",
+  "task-date-changed": "{{sentence}} Datum: {{from}} → {{to}}.",
+  "task-date-none": "keins",
+  "task-changed-from-backlog": "{{sentence}} Aus dem Altbestand geöffnet.",
+  "task-status": {
+    "done": "{{name}} erledigt.",
+    "not-needed": "{{name}} als „nicht nötig“ markiert.",
+    "reopened": "{{name}} wieder geöffnet.",
+    "from-backlog": "{{name}} aus dem Altbestand geöffnet."
+  },
+  "task-deleted": "{{name}} gelöscht.",
+  "follow-up-status": {
+    "done": "Wiedervorlage vom {{day}} erledigt.",
+    "not-needed": "Wiedervorlage vom {{day}} als „nicht nötig“ markiert.",
+    "reopened": "Wiedervorlage vom {{day}} wieder geöffnet."
+  },
+  "follow-up-deleted": "Wiedervorlage vom {{day}} entfernt.",
+  "follow-up-moved": "Wiedervorlage vom {{from}} auf den {{to}} verschoben."
+}

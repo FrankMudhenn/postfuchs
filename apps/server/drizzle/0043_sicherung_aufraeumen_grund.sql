@@ -1,0 +1,1 @@
+ALTER TABLE `backup_run` ADD `prune_held_reason` text;

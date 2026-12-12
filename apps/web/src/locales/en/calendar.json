@@ -1,0 +1,121 @@
+{
+  "page": {
+    "title": "Calendar",
+    "noticeTitle": "Good to know",
+    "notice": "Your calendar shows only a short title such as “Deadline: Challenge a utility bill”, plus the date, time and location. It shows no amounts, letter text or bank details. Changes in your calendar do not affect PostFuchs.",
+    "loading": "Loading …"
+  },
+  "actions": {
+    "cancel": "Cancel"
+  },
+  "overview": {
+    "title": "Overview",
+    "syncing": "Sending tasks …",
+    "syncNow": "Send now",
+    "removal": {
+      "title": "Remove all PostFuchs entries from the calendar",
+      "description": "PostFuchs removes the entries it created and stops sending tasks. It leaves all other entries in place.",
+      "removing": "Removing entries …",
+      "confirm": "Remove all",
+      "remaining_one": "{{formattedCount}} entry could not be removed. Try again.",
+      "remaining_other": "{{formattedCount}} entries could not be removed. Try again."
+    }
+  },
+  "status": {
+    "off": "Calendar transfers are off.",
+    "otherTasksTransferred": "All other tasks are in the calendar.",
+    "allTasksTransferred": "All tasks are in the calendar.",
+    "pending_one": "{{formattedCount}} change is waiting to be sent.",
+    "pending_other": "{{formattedCount}} changes are waiting to be sent.",
+    "stopped": "Calendar transfers have stopped.",
+    "removing": "PostFuchs is removing its entries …",
+    "lastTransfer": " Last sent: <time>{{date}}</time>",
+    "neverTransferred": " Last sent: never",
+    "rejectedEntries_one": "The calendar rejected {{formattedCount}} entry. PostFuchs will try again when the task changes.",
+    "rejectedEntries_other": "The calendar rejected {{formattedCount}} entries. PostFuchs will try again when the tasks change."
+  },
+  "setup": {
+    "title": "Set up your calendar",
+    "connectionRequired": "Save the address and username under “Connection” before setting task types and reminders."
+  },
+  "transfer": {
+    "title": "Calendar transfers",
+    "enable": "Send tasks to the calendar",
+    "connectionRequired": "First save a connection with a calendar and password.",
+    "savedOn": "Saved: Calendar transfers are on.",
+    "savedOff": "Saved: Calendar transfers are off.",
+    "keptOn": "Calendar transfers are still on.",
+    "keptOff": "Calendar transfers are still off."
+  },
+  "connection": {
+    "title": "Connection",
+    "addressLabel": "Calendar address",
+    "addressHint": "For Nextcloud, for example, use https://192.0.2.10/remote.php/dav. PostFuchs finds your calendars for you.",
+    "usernameLabel": "Username",
+    "passwordLabel": "Password or app password",
+    "passwordHint": "For Nextcloud and Apple, create an app password and enter it here.",
+    "passwordStored": "Saved. Leave blank to keep it.",
+    "passwordRequired": "Not saved: Enter the password. A saved password only works for the same address and username.",
+    "calendarLabel": "Calendar",
+    "chooseCalendar": "Choose a calendar",
+    "testing": "Checking connection …",
+    "test": "Check connection",
+    "tooManyTests": "You’ve checked the connection too often. Try again in a minute.",
+    "save": "Save connection",
+    "saving": "Saving connection …",
+    "saved": "Saved: Calendar connection.",
+    "saveFailed": "Not saved: {{error}}",
+    "oldEntries": {
+      "title": "The previous calendar still contains PostFuchs entries.",
+      "description": "You can remove them first with “Remove all PostFuchs entries from the calendar”.",
+      "keepAndSwitch": "Leave them there and switch"
+    }
+  },
+  "homeNetwork": {
+    "title": "Home network",
+    "allow": "Allow calendars on your home network",
+    "warning": "PostFuchs will also send your password and appointments to devices on your home network, possibly without encryption (HTTP). Only turn this on if your calendar runs at home.",
+    "savedAllowed": "Saved: Calendars on your home network are allowed.",
+    "savedDisallowed": "Saved: Calendars on your home network are blocked.",
+    "keptAllowed": "Calendars on your home network are still allowed.",
+    "keptDisallowed": "Calendars on your home network are still blocked."
+  },
+  "taskKinds": {
+    "title": "What goes in the calendar",
+    "label": "Task types",
+    "savedSelected": "Saved: “{{label}}” tasks will go in the calendar.",
+    "savedDeselected": "Saved: “{{label}}” tasks will stay out of the calendar.",
+    "keptSelected": "“{{label}}” tasks will still go in the calendar.",
+    "keptDeselected": "“{{label}}” tasks will still stay out of the calendar.",
+    "private": {
+      "include": "Also add tasks from private letters",
+      "warning": "If your calendar runs outside your home network, your calendar provider will receive the short titles of these tasks. The calendar shows only the task type, title and when it is due. It leaves out the sender, letter date and location.",
+      "savedOn": "Saved: Tasks from private letters will go in the calendar.",
+      "savedOff": "Saved: Tasks from private letters will stay out of the calendar.",
+      "keptOn": "Tasks from private letters will still go in the calendar.",
+      "keptOff": "Tasks from private letters will still stay out of the calendar."
+    }
+  },
+  "reminders": {
+    "title": "Reminders",
+    "appointments": "Appointments: days in advance",
+    "deadlinesAndSubmissions": "Deadlines and submissions: days in advance",
+    "noReminder": "{{days}} (no reminder)",
+    "saved": "Saved: {{label}}: {{days}}.",
+    "kept": "It stays at {{days}}."
+  },
+  "errors": {
+    "addressInvalid": "The address must start with https:// and must not contain a username or password.",
+    "addressNotAllowed": "PostFuchs is not allowed to connect to this address. For addresses on your home network, turn on “Allow calendars on your home network”. PostFuchs can never use addresses belonging to this server.",
+    "unreachable": "PostFuchs could not reach a calendar at this address. Check the address and make sure the calendar server is running.",
+    "certificate": "PostFuchs could not verify the calendar server’s certificate, so it did not connect.",
+    "authRejected": "The calendar rejected the username or password. PostFuchs will stop sending tasks until you successfully check the connection with the saved password or save new sign-in details.",
+    "redirectElsewhere": "The calendar server redirects to another computer. Enter the address it redirects to.",
+    "noCalendars": "PostFuchs signed in but found no calendar that can hold appointments.",
+    "calendarMissing": "The selected calendar no longer exists. Check the connection and choose another calendar.",
+    "badResponse": "The calendar server sent an unexpected reply.",
+    "entryRejected": "The calendar rejected an entry.",
+    "foreignEntry": "Another entry is in the place of a PostFuchs entry. PostFuchs will leave it in place.",
+    "passwordUnreadable": "PostFuchs can no longer read the saved password, for example after restoring a backup. Enter it again."
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "keyCheck": {
+    "ok": "Verbindung erfolgreich: Der Schlüssel gilt, und das Modell „{{model}}“ ist verfügbar. Ob genug Guthaben da ist, zeigt erst die erste Auswertung.",
+    "model_missing": "Der Schlüssel gilt, aber das Modell „{{model}}“ ist mit diesem Schlüssel nicht verfügbar. Bitte prüfe den Modellnamen.",
+    "no_key": "Für diesen Anbieter ist noch kein Schlüssel hinterlegt.",
+    "unreadable": "Der gespeicherte Schlüssel kann nicht mehr gelesen werden. Bitte trage ihn neu ein.",
+    "no_permission": "Der Schlüssel darf die Modellangaben nicht abrufen, deshalb lässt er sich hier nicht prüfen. Ob er für die Auswertung reicht, zeigt erst der erste Brief.",
+    "auth": "Der Anbieter hat den Schlüssel abgelehnt. Bitte prüfe, ob er vollständig kopiert wurde und noch gültig ist.",
+    "billing": "Beim Anbieter ist das Guthaben aufgebraucht oder eine Ausgabengrenze erreicht, oder es fehlt ein Zahlungsmittel.",
+    "rate_limit": "Der Anbieter nimmt gerade keine weiteren Anfragen an. Bitte versuche es in einigen Minuten erneut.",
+    "network": "Der Anbieter ist nicht erreichbar. Bitte prüfe die Internetverbindung des Servers.",
+    "server_error": "Der Anbieter meldet eine Störung. Bitte versuche es später erneut.",
+    "unknown": "Die Verbindung konnte nicht geprüft werden."
+  },
+  "overview": {
+    "sectionNotice": "Hier gibt es einen Hinweis.",
+    "sections": {
+      "ai": {
+        "title": "KI-Anbieter",
+        "description": "Welche KI deine Briefe liest und mit welchem Schlüssel."
+      },
+      "scanner": {
+        "title": "Scanner",
+        "description": "Wie gescannte Briefe bei PostFuchs ankommen."
+      },
+      "storage": {
+        "title": "Speicher und Sicherung",
+        "description": "Wo die Briefe liegen und wie sie gesichert werden."
+      },
+      "filingRules": {
+        "title": "Ablage-Regeln",
+        "description": "Welche Briefe PostFuchs selbst in welche Ordner legt"
+      },
+      "calendar": {
+        "title": "Kalender",
+        "description": "Aufgaben mit Datum in deinen Kalender übertragen."
+      },
+      "accounts": {
+        "title": "Konten",
+        "description": "Wer PostFuchs benutzt, Anzeigename und Passwort."
+      },
+      "status": {
+        "title": "Systemstatus",
+        "description": "Ob Eingang, Analyse und Datenbank laufen."
+      },
+      "about": {
+        "title": "Über PostFuchs",
+        "description": "Version, Lizenz und Quelltext."
+      }
+    },
+    "appearance": {
+      "title": "Darstellung",
+      "deviceOnly": "Gilt nur für dieses Gerät.",
+      "theme": "Farbschema",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "system": "Wie das Gerät",
+      "languageLoading": "Sprache wird geladen …",
+      "languageUnchanged": "Die Sprache bleibt unverändert."
+    }
+  },
+  "layout": {
+    "unsavedPart": "<partTitle><title/>: </partTitle><badge><mark>✎</mark> Nicht gespeichert</badge><hint>. Erst der Knopf am Ende dieses Bereichs speichert deine Eingaben.</hint>",
+    "changedSuffix": " geändert",
+    "save": "Speichern",
+    "discardChanges": "Änderungen verwerfen",
+    "backToSettings": "Zurück zu Einstellungen"
+  },
+  "about": {
+    "version": "Version {{version}}",
+    "versionLoading": "Version wird geladen …",
+    "versionUnavailable": "Version nicht verfügbar",
+    "licenceLink": "Lizenztext (AGPL-3.0)",
+    "sourceLink": "Quelltext",
+    "donationLink": "PostFuchs entsteht mit bezahlten KI-Werkzeugen. Wenn du magst, gib über Liberapay etwas dazu: <donateLink>Spendier mir ein paar Token</donateLink>",
+    "mascotAlt": "Der PostFuchs mit seiner Brieftasche",
+    "licence": "PostFuchs ist freie Software unter der GNU Affero General Public License, Version 3 oder später (AGPL). Du darfst es nutzen, weitergeben und verändern. Wer eine veränderte Fassung anderen anbietet, muss ihnen auch den Quelltext geben.",
+    "copyright": "Copyright (C) 2026 FrankMudhenn.",
+    "warranty": "PostFuchs wird ohne jede Gewährleistung bereitgestellt, soweit das Gesetz es zulässt.",
+    "donation": "PostFuchs ist kostenlos. Wenn er dir hilft, freut sich der Entwickler über eine freiwillige Spende."
+  },
+  "status": {
+    "overview": "Überblick",
+    "loading": "Serverstatus wird geladen …",
+    "unreachable": "Server nicht erreichbar",
+    "reachable": "Server erreichbar",
+    "limited": "Eingeschränkt",
+    "loadError": "Der Serverstatus konnte nicht geladen werden.",
+    "version": "Version",
+    "database": "Datenbank",
+    "ok": "OK",
+    "disrupted": "Gestört",
+    "fullTextSearch": "Volltextsuche",
+    "available": "Verfügbar",
+    "unavailable": "Nicht verfügbar",
+    "analysisConfigured": "Analyse eingerichtet",
+    "yes": "Ja",
+    "no": "Nein",
+    "inbox": "Eingang",
+    "working": "Arbeitet",
+    "lastLetterReceived": "Letzter Brief eingegangen",
+    "noLetterYet": "Noch keiner",
+    "proxy": "Vorschalt-Dienst",
+    "proxyDetailsIgnored": "Angaben ignoriert",
+    "proxyWarning": "In den letzten 24 Stunden kamen Anfragen mit Angaben eines Vorschalt-Dienstes von einer Adresse, die nicht als vertrauenswürdig eingetragen ist. PostFuchs hat diese Angaben nicht übernommen. Läuft PostFuchs hinter einem Vorschalt-Dienst, trag seine Adresse in POSTFUCHS_TRUSTED_PROXIES ein; sonst zählt die Anmeldebremse alle Geräte zusammen. Kamen die Anfragen von einem anderen Gerät, verschwindet der Hinweis nach einem Tag ohne weitere.",
+    "banners": {
+      "rescanned": {
+        "title": "Erneut eingescannte Briefe",
+        "description_one": "Ein eingescannter Brief liegt schon im Papierkorb. Er wurde nicht doppelt abgelegt.",
+        "description_other": "{{count}} eingescannte Briefe liegen schon im Papierkorb. Sie wurden nicht doppelt abgelegt.",
+        "openBin": "Zum Papierkorb"
+      },
+      "calendar": {
+        "title": "Kalenderübertragung",
+        "description": "Die Übertragung in deinen Kalender ist angehalten.",
+        "openCalendar": "Zum Kalender"
+      }
+    }
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "photos": {
+    "pageLimit": "Ein Brief darf höchstens {{limit, number(useGrouping: false)}} Fotos haben.",
+    "sizeLimit": "Die Fotos sind zusammen zu groß. Erlaubt sind höchstens 100 MB je Brief.",
+    "changedPhoto": "Seite {{page, number(useGrouping: false)}} hat sich seit der Auswahl verändert. Bitte wähle das Foto neu.",
+    "readFailed": "Das Foto konnte nicht gelesen werden.",
+    "title": "Fotos als Brief hochladen",
+    "description": "Jedes Foto wird eine Seite. Reihenfolge, Drehung und Auswahl kannst du vor dem Hochladen ändern. Höchstens 20 Fotos (JPEG, PNG oder WebP), je 25 MB.",
+    "takeOrChoose": "Fotos aufnehmen oder wählen",
+    "addPage": "Weitere Seite",
+    "choose": "Fotos auswählen",
+    "rejected": "Nicht übernommen: {{problems}}",
+    "page": "Seite {{page, number(useGrouping: false)}}",
+    "moveUp": "Seite {{page, number(useGrouping: false)}} nach oben",
+    "moveDown": "Seite {{page, number(useGrouping: false)}} nach unten",
+    "rotate": "Seite {{page, number(useGrouping: false)}} drehen",
+    "remove": "Seite {{page, number(useGrouping: false)}} entfernen",
+    "offline": "Keine Verbindung. Schließe den Dialog, um das Hochladen abzubrechen.",
+    "waiting": "Wartet auf Verbindung …",
+    "checking": "Fotos werden geprüft …",
+    "rotated": "gedreht um {{degrees, number(useGrouping: false)}}°",
+    "submit_one": "Als Brief mit 1 Seite hochladen",
+    "submit_other": "Als Brief mit {{count, number(useGrouping: false)}} Seiten hochladen",
+    "upload": "Fotos hochladen",
+    "uploaded_one": "Das Foto wurde als Brief hochgeladen und erscheint in Kürze in der Ablage.",
+    "uploaded_other": "Die {{count, number(useGrouping: false)}} Fotos wurden als ein Brief hochgeladen und erscheinen in Kürze in der Ablage.",
+    "problems": {
+      "notImage": "Die Datei ist kein unterstütztes Bild. PostFuchs nimmt Fotos als JPEG, PNG oder WebP an.",
+      "heif": "HEIC-Fotos kann PostFuchs noch nicht lesen. Stell die Kamera am Handy auf JPEG um („Kompatibel“ statt „Hohe Effizienz“) oder wähle ein anderes Foto.",
+      "tooLarge": "Das Foto ist zu groß. Erlaubt sind höchstens 25 MB je Foto.",
+      "tooManyPixels": "Das Foto hat zu viele Bildpunkte. Erlaubt sind höchstens 50 Megapixel.",
+      "unreadable": "Das Foto ist beschädigt und kann nicht gelesen werden."
+    }
+  },
+  "banner": {
+    "refreshFailed": "Der Zustand des Eingangs konnte zuletzt nicht aktualisiert werden; die Angaben hier sind vielleicht veraltet. PostFuchs versucht es gleich erneut.",
+    "loadFailed": "Der Zustand des Eingangs konnte nicht geladen werden. PostFuchs versucht es gleich erneut.",
+    "title": "Probleme im Eingang",
+    "fileInFolder": "„{{fileName}}“ im {{folder}}",
+    "since": "Seit {{date}}",
+    "moreProblems_one": "Dazu kommt ein weiterer Eintrag mit einem Problem.",
+    "moreProblems_other": "Dazu kommen {{count, number(useGrouping: false)}} weitere Einträge mit Problemen."
+  },
+  "folders": {
+    "scan": "Scan-Ordner",
+    "private": "Ordner „privat“",
+    "oldLetters": "Ordner „Altbestand“"
+  },
+  "problems": {
+    "scannerLink": "Zur Seite „Scanner“",
+    "storageLink": "Zu „Speicher und Sicherung“",
+    "failedLettersLink": "Briefe mit Fehler zeigen",
+    "handoverName": "„.postfuchs-uebergabe“",
+    "ocrFailed": {
+      "title": "Texterkennung fehlgeschlagen",
+      "cause_one": "Bei einem Brief ist die Texterkennung endgültig fehlgeschlagen. Die Briefe liegen trotzdem in der Ablage.",
+      "cause_other": "Bei {{count, number(useGrouping: false)}} Briefen ist die Texterkennung endgültig fehlgeschlagen. Die Briefe liegen trotzdem in der Ablage.",
+      "action": "Öffne sie in der Ablage mit dem Filter „Fehlgeschlagen“ (er zeigt auch Briefe, deren Auswertung fehlgeschlagen ist); dort steht der Grund. Mit „Erneut versuchen“ startet die Texterkennung neu."
+    },
+    "ocrRetrying": {
+      "title": "Texterkennung wird erneut versucht",
+      "cause_one": "Bei einem Brief ist die Texterkennung an einem vorübergehenden Problem gescheitert, zum Beispiel weil die Platte voll oder der Arbeitsspeicher knapp war. Meist liegt das nicht am Brief.",
+      "cause_other": "Bei {{count, number(useGrouping: false)}} Briefen ist die Texterkennung an einem vorübergehenden Problem gescheitert, zum Beispiel weil die Platte voll oder der Arbeitsspeicher knapp war. Meist liegt das nicht am Brief.",
+      "action": "Du musst nichts tun: PostFuchs versucht es nach einer Minute von selbst erneut, höchstens drei Versuche insgesamt. Bleibt der Hinweis länger, prüfe, ob die Platte voll ist. Klappt es auch beim letzten Versuch nicht, steht der Brief unter „Texterkennung fehlgeschlagen“."
+    },
+    "scannerFolderBlocked": {
+      "title": "Scanner: Ablage nicht möglich",
+      "cause": "PostFuchs konnte die Datei nicht in den Übergabeordner {{handoverName}} im {{name}} legen. Sie wurde nicht angenommen.",
+      "action": "Die übrigen Hinweise sagen meist, was mit dem Ordner nicht stimmt. Danach den Brief noch einmal scannen."
+    },
+    "scannerDiskFull": {
+      "title": "Scanner: kein Platz",
+      "cause": "Auf dem Server ist zu wenig Platz frei. Der Scanner-Empfang hat die Datei deshalb nicht angenommen.",
+      "action": "Schaffe Platz auf der Platte des Servers und scanne den Brief noch einmal."
+    },
+    "scannerUploadAborted": {
+      "title": "Scanner: Übertragung abgebrochen",
+      "cause": "Die Verbindung zum Scanner ist mitten in der Übertragung abgerissen. Der unvollständige Teil wurde verworfen.",
+      "action": "Scanne den Brief noch einmal."
+    },
+    "scannerFileUnsupported": {
+      "title": "Scanner: Datei nicht angenommen",
+      "cause": "Der Scanner hat eine Datei gesendet, die weder ein PDF noch ein Foto (JPEG, PNG, WebP) ist, oder eine leere Datei. Sie wurde nicht angenommen.",
+      "action": "Stell im Scanner als Dateityp „PDF“ ein (nicht TIFF, nicht „Sicheres PDF“) und scanne den Brief noch einmal."
+    },
+    "scannerFileTooLarge": {
+      "title": "Scanner: Datei zu groß",
+      "cause": "Der Scanner hat eine Datei gesendet, die größer ist als erlaubt (PDF bis 50 MB, Foto bis 25 MB). Sie wurde nicht angenommen.",
+      "action": "Scanne den Brief mit geringerer Auflösung oder Dateigröße (im Scanner zum Beispiel „Dateigröße: Klein“) noch einmal."
+    },
+    "scannerNegotiationFailed": {
+      "title": "Scanner: Verbindung nicht möglich",
+      "cause": "Ein Gerät wollte sich verbinden, aber PostFuchs und das Gerät konnten sich nicht auf ein gemeinsames Verschlüsselungsverfahren einigen.",
+      "action": "Auf der Seite „Scanner“ steht, welche Verfahren das Gerät angeboten hat. Ältere Scanner brauchen dort den Schalter „Ältere Scanner zulassen“."
+    },
+    "scannerLoginBlocked": {
+      "title": "Scanner: zu viele Fehlversuche",
+      "cause": "Nach zu vielen falschen Passwörtern nimmt der Scanner-Empfang von diesem Gerät für 15 Minuten keine Anmeldung mehr an, auch keine richtige.",
+      "action": "Prüfe das Kennwort im Scanner und versuche es nach 15 Minuten erneut."
+    },
+    "scannerAccountDisabled": {
+      "title": "Scanner: Konto gesperrt",
+      "cause": "Ein Scanner hat sich mit einem gesperrten Scanner-Konto angemeldet. Es wurde nichts angenommen.",
+      "action": "Entsperre das Konto auf der Seite „Scanner“, wenn der Scanner wieder senden soll."
+    },
+    "scannerLoginFailed": {
+      "title": "Scanner: Anmeldung fehlgeschlagen",
+      "cause_one": "Ein Gerät hat sich beim Scanner-Empfang mit einem falschen Benutzernamen oder Passwort angemeldet. Es wurde nichts angenommen.",
+      "cause_other": "{{count, number(useGrouping: false)}}-mal hat sich ein Gerät beim Scanner-Empfang mit einem falschen Benutzernamen oder Passwort angemeldet. Es wurde nichts angenommen.",
+      "action": "Prüfe Benutzername und Kennwort im SFTP-Profil des Scanners. Warst du das nicht, kann auch ein anderes Gerät im Heimnetz dahinterstecken."
+    },
+    "ocrWaiting": {
+      "title": "Texterkennung wartet",
+      "cause_one": "Ein neuer Brief wartet mit der Texterkennung, weil ein Scan-Ordner gerade nicht vollständig gelesen werden kann oder der Scanner gerade noch an „privat“ sendet. So geht kein Brief, der auch in „privat“ liegt, versehentlich an die Auswertung.",
+      "cause_other": "{{count, number(useGrouping: false)}} neue Briefe warten mit der Texterkennung, weil ein Scan-Ordner gerade nicht vollständig gelesen werden kann oder der Scanner gerade noch an „privat“ sendet. So geht kein Brief, der auch in „privat“ liegt, versehentlich an die Auswertung.",
+      "action": "Sobald PostFuchs beide Scan-Ordner wieder vollständig lesen kann, geht es von selbst weiter. Die übrigen Hinweise sagen, was dafür fehlt."
+    },
+    "archiveNoRoom": {
+      "title": "Brief wartet auf freien Platz",
+      "cause": "Für diesen Brief ist auf dem Server gerade nicht genug Platz frei. Er wartet, bis mehr Platz frei ist.",
+      "action": "Unter „Speicher und Sicherung“ siehst du, wie viel Platz frei ist."
+    },
+    "archiveFailed": {
+      "title": "Brief wartet vor dem Archiv",
+      "cause": "PostFuchs hat die Datei schon aus dem Ordner genommen, kann sie aber nicht ins Archiv legen. Sie wartet sicher im Übergabeordner, und PostFuchs versucht es jede Minute erneut.",
+      "action": "Meist ist die Platte voll, oder PostFuchs darf nicht in den Archiv-Ordner schreiben. Bleibt der Hinweis trotzdem, steht der Grund im Protokoll von PostFuchs."
+    },
+    "special": {
+      "title": "Keine gewöhnliche Datei",
+      "cause": "Dieser Eintrag ist keine gewöhnliche Datei und kein Brief.",
+      "action": "Lösche den Eintrag aus dem Ordner."
+    },
+    "folder": {
+      "title": "Unterordner",
+      "cause": "PostFuchs liest nur Dateien, die direkt im Ordner liegen, keine Unterordner.",
+      "action": "Lege die Briefe aus dem Unterordner direkt in den Ordner und lösche den Unterordner."
+    },
+    "hardLink": {
+      "title": "Datei doppelt eingetragen",
+      "cause": "Diese Datei ist zusätzlich an einer anderen Stelle der Platte eingetragen (ein sogenannter harter Link). Solche Dateien übernimmt PostFuchs zur Sicherheit nicht.",
+      "action": "Lege eine eigene Kopie der Datei in den Ordner und lösche diesen Eintrag."
+    },
+    "link": {
+      "title": "Verknüpfung statt Datei",
+      "cause": "Das ist eine Verknüpfung auf eine Datei an anderer Stelle. Verknüpfungen übernimmt PostFuchs zur Sicherheit nicht.",
+      "action": "Lege die Datei selbst in den Ordner und lösche die Verknüpfung."
+    },
+    "notMovable": {
+      "title": "Datei lässt sich nicht übernehmen",
+      "cause": "PostFuchs kann diese Datei nicht aus dem Ordner nehmen und ins Archiv bringen.",
+      "action": "Prüfe, ob PostFuchs im Ordner schreiben darf und ob die Platte voll ist. PostFuchs versucht es jede Minute erneut."
+    },
+    "unreadable": {
+      "title": "Datei nicht lesbar",
+      "cause": "PostFuchs darf diese Datei nicht lesen, zum Beispiel weil der Scanner sie mit falschen Rechten abgelegt hat.",
+      "action": "Gib dem Benutzerkonto von PostFuchs Leserechte für die Datei und für den Ordner auch das Recht, ihn zu öffnen (Ausführen-Recht). Danach übernimmt PostFuchs sie innerhalb von etwa einer Minute."
+    },
+    "handoverLost": {
+      "title": "{{name}}: Übergabeordner verschwunden",
+      "cause": "Der Übergabeordner {{handoverName}} im {{name}} wurde umbenannt oder entfernt. Briefe, die darin noch warteten, übernimmt PostFuchs nicht mehr von selbst. Neue Briefe kommen weiter an.",
+      "action": "Such im Ordner nach einem umbenannten, versteckten Ordner. Die Briefe liegen darin in Unterordnern als Dateien namens „datei“; lege sie wieder in den Ordner. Der Hinweis verschwindet beim nächsten Neustart von PostFuchs."
+    },
+    "handoverUnusable": {
+      "title": "{{name}}: Übergabe gestört",
+      "cause": "PostFuchs kann seinen Übergabeordner {{handoverName}} im {{name}} nicht sicher benutzen, zum Beispiel weil der Ordner auf einem Netzlaufwerk ohne echte Benutzerrechte liegt, weil PostFuchs dort nichts anlegen darf oder weil dort etwas Fremdes mit diesem Namen liegt. Neue Briefe bleiben deshalb liegen, und Hochladen in diesen Ordner geht gerade nicht.",
+      "action": "Lege den Ordner auf die lokale Platte, gib PostFuchs dort Schreibrechte oder entferne den fremden Eintrag {{handoverName}}. Danach geht es von selbst weiter."
+    },
+    "scanFolderUnreadable": {
+      "title": "{{name}} nicht lesbar",
+      "cause": "PostFuchs darf den {{name}} nicht lesen. Neue Briefe darin bleiben liegen.",
+      "action": "Gib dem Benutzerkonto von PostFuchs Lese- und Schreibrechte für den Ordner. Danach geht es von selbst weiter."
+    },
+    "scanFolderUnavailable": {
+      "title": "{{name}} nicht erreichbar",
+      "cause": "Der {{name}} fehlt oder wurde durch etwas anderes ersetzt. PostFuchs liest ihn deshalb nicht, und neue Briefe darin bleiben liegen.",
+      "action": "Prüfe, ob das Laufwerk eingehängt ist und der Ordner an seinem Platz liegt. Danach geht es von selbst weiter."
+    },
+    "ingestionStopped": {
+      "title": "Eingang angehalten",
+      "cause": "PostFuchs kann gerade keine Briefe übernehmen oder verarbeiten, zum Beispiel weil er nicht in sein Archiv schreiben kann oder die Datenbank gestört ist.",
+      "action": "Prüfe, ob die Platte voll ist und ob PostFuchs in den Archiv- und den Datenordner schreiben darf. Danach geht es von selbst weiter."
+    }
+  },
+  "upload": {
+    "intake": "Ablegen als",
+    "uploading": "Wird hochgeladen …",
+    "targets": {
+      "normal": {
+        "label": "Normal",
+        "description": "{{label}} <hint>(wird von der KI ausgewertet)</hint>"
+      },
+      "private": {
+        "label": "Privat",
+        "description": "{{label}} <hint>(geht nie an die KI)</hint>"
+      },
+      "oldLetters": {
+        "label": "Altbestand",
+        "description": "{{label}} <hint>(Zahlungen gelten als erledigt)</hint>"
+      }
+    },
+    "dragHint": "PDFs und Fotos kannst du auch hierher ziehen.",
+    "drop": "PDF oder Fotos hier ablegen zum Hochladen"
+  },
+  "pdf": {
+    "upload": "PDF hochladen",
+    "choose": "PDF-Datei auswählen",
+    "sizeLimit": "Die Datei ist zu groß. Erlaubt sind höchstens 50 MB.",
+    "onlyPdf": "Bitte nur PDF-Dateien hochladen.",
+    "uploadFailed": "Nicht hochgeladen: {{files}}",
+    "uploadOffline_one": "Nicht hochgeladen (keine Verbindung): {{files}}. Lade die Datei noch einmal hoch, wenn du wieder online bist.",
+    "uploadOffline_other": "Nicht hochgeladen (keine Verbindung): {{files}}. Lade die Dateien noch einmal hoch, wenn du wieder online bist.",
+    "uploaded_one": "Das PDF wurde hochgeladen und erscheint in Kürze in der Ablage.",
+    "uploaded_other": "{{count, number(useGrouping: false)}} PDFs wurden hochgeladen und erscheinen in Kürze in der Ablage."
+  }
+}

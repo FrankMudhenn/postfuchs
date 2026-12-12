@@ -1,0 +1,1 @@
+ALTER TABLE `contract` ADD `field_dates` text DEFAULT '{}' NOT NULL;

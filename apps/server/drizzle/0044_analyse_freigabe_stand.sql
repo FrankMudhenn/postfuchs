@@ -1,0 +1,1 @@
+ALTER TABLE `document` ADD `analysis_revision` integer DEFAULT 0 NOT NULL;

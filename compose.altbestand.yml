@@ -1,0 +1,18 @@
+# Zusatz zu docker-compose.yml: der Eingang „Altbestand“ (alte Briefe, deren
+# Zahlungen als erledigt gelten). Diese Datei nicht ändern und nicht allein
+# starten. Du schaltest sie in .env ein:
+#   COMPOSE_FILE=docker-compose.yml:compose.altbestand.yml
+# Den Ordner legst du vorher an und gibst ihm das Konto 1000 (wie den anderen
+# Ordnern). Er muss ein eigener Ordner sein, nicht in einem anderen liegen und
+# keinen anderen enthalten. Anleitung: docs/betrieb.md.
+services:
+  postfuchs:
+    environment:
+      POSTFUCHS_SCAN_LEGACY_DIR: /data/scan-altbestand
+    volumes:
+      - type: bind
+        # Anderer Ort: POSTFUCHS_LEGACY_HOST_FOLDER in .env.
+        source: ${POSTFUCHS_LEGACY_HOST_FOLDER:-./postfuchs-daten/scan-altbestand}
+        target: /data/scan-altbestand
+        bind:
+          create_host_path: false

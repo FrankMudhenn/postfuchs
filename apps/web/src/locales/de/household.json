@@ -1,0 +1,8 @@
+{
+  "section": "Sprache",
+  "title": "Sprache für Zusammenfassungen und Kalender",
+  "hint": "Gilt für jede Analyse ab jetzt. Vorhandene Zusammenfassungen bleiben, wie sie sind. Ist ein Kalender verbunden, schreibt PostFuchs seine Einträge dort einmal neu.",
+  "loading": "Sprache für Zusammenfassungen und Kalender wird geladen …",
+  "languageUnchanged": "Die Sprache für Zusammenfassungen und Kalender bleibt wie zuvor.",
+  "loadFailed": "Die Sprache für Zusammenfassungen und Kalender ließ sich nicht laden. Lade die Seite neu, um es noch einmal zu versuchen."
+}

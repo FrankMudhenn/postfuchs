@@ -1,0 +1,124 @@
+name: CI
+
+# Once per pull request, and once more for what lands on main. A push to a
+# branch with an open pull request would otherwise run every job twice.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run licenses
+      - run: npm run check:interna
+      - run: npm run typecheck
+      # Installed only when missing.
+      - run: |
+          if ! command -v ocrmypdf >/dev/null \
+            || ! command -v pdftoppm >/dev/null \
+            || ! tesseract --list-langs 2>/dev/null | grep -qx deu \
+            || ! tesseract --list-langs 2>/dev/null | grep -qx eng; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ocrmypdf tesseract-ocr-deu tesseract-ocr-eng poppler-utils
+          fi
+      # Samba for the tests of the backup to a Windows share: a local smbd
+      # without root is the counterpart, never a real NAS.
+      - run: |
+          if ! command -v smbclient >/dev/null \
+            || ! PATH="$PATH:/usr/sbin" command -v smbd >/dev/null \
+            || ! PATH="$PATH:/usr/sbin" command -v pdbedit >/dev/null; then
+            had_smbd=$(PATH="$PATH:/usr/sbin" command -v smbd || true)
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends samba smbclient
+            # A newly installed package starts a system smbd on port 445; the
+            # tests start their own on a free port. A Samba that was already
+            # there stays as it was.
+            if [ -z "$had_smbd" ]; then
+              sudo systemctl disable --now smbd nmbd samba-ad-dc 2>/dev/null || true
+            fi
+          fi
+      - run: PATH="$PATH:/usr/sbin" npm test
+        env:
+          POSTFUCHS_REQUIRE_OCR_TESTS: '1'
+          POSTFUCHS_REQUIRE_SMB_TESTS: '1'
+      - run: npm run build
+
+  # The browser tests in the CI run only in Firefox, the slowest view (about
+  # 125 tests in 8 to 9 minutes in November 2026). Chromium and the phone view
+  # are checked locally with `npm run test:e2e`, which runs all three views;
+  # all three in one job took 15 to 20 minutes per pull request. On
+  # ubuntu-latest the Firefox tests took about 17 minutes in December 2026;
+  # the limit leaves room for growth.
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-firefox
+      # Downloads the browser only if it is missing; the system packages it
+      # needs are checked every time.
+      - run: npx playwright install --with-deps firefox
+      # The zoomed preview renders pages with pdftoppm, as in the container.
+      - run: command -v pdftoppm >/dev/null || sudo apt-get install -y --no-install-recommends poppler-utils
+      # "Verbindung prüfen" for a Windows share calls smbclient, as in the container.
+      - run: command -v smbclient >/dev/null || sudo apt-get install -y --no-install-recommends smbclient
+      - run: npm run test:e2e -- --project=firefox
+        env:
+          CI: true
+      # Always upload, so flaky tests that passed on retry are visible too.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-ergebnisse
+          path: e2e/.output/
+          include-hidden-files: true
+          retention-days: 14
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # One tag per run, removed at the end.
+      IMAGE: postfuchs:ci-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          push: false
+          tags: ${{ env.IMAGE }}
+      - run: docker run --rm "$IMAGE" ocrmypdf --version
+      - run: docker run --rm "$IMAGE" pdftoppm -v
+      - run: docker run --rm "$IMAGE" smbclient --version
+      - run: docker run --rm "$IMAGE" sh -c 'command -v mkfifo'
+      # Photos (#26) become a PDF with Pillow and img2pdf (ocrmypdf brings both).
+      - run: docker run --rm "$IMAGE" python3 -I -c "import PIL, img2pdf"
+      - shell: bash
+        run: docker run --rm "$IMAGE" tesseract --list-langs | grep -qx deu
+      - if: always()
+        run: docker image rm "$IMAGE" || true

@@ -1,0 +1,228 @@
+{
+  "filters": {
+    "search": "Absender suchen",
+    "kind": "Art",
+    "allKinds": "Alle Arten"
+  },
+  "kinds": {
+    "company": "Firma",
+    "authority": "Behörde",
+    "insurer": "Versicherung",
+    "bank": "Bank",
+    "debtCollectionOrLawyer": "Inkasso oder Anwalt",
+    "individual": "Privatperson",
+    "other": "Sonstiges"
+  },
+  "list": {
+    "loading": "Absender werden geladen …",
+    "suggestions_one": "PostFuchs hat {{count, number}} mögliche Doppel gefunden.",
+    "suggestions_other": "PostFuchs hat {{count, number}} mögliche Doppel gefunden.",
+    "reviewSuggestions": "Du entscheidest, ob es derselbe Absender ist.",
+    "noMatches": "Keine passenden Absender gefunden.",
+    "empty": "Noch keine Absender. Sie entstehen, sobald Briefe ausgewertet sind.",
+    "label": "Absenderübersicht",
+    "heading": "Übersicht",
+    "unknownKind": "Art unbekannt",
+    "possibleDuplicate": "Doppel?",
+    "aliases": "auch: {{names}}",
+    "letters_one": "{{count, number}} Brief",
+    "letters_other": "{{count, number}} Briefe",
+    "openPayments_one": "{{count, number}} offene Zahlung",
+    "openPayments_other": "{{count, number}} offene Zahlungen",
+    "latestLetter": "Neuester Brief: {{date}}",
+    "noDate": "–"
+  },
+  "detail": {
+    "profile": {
+      "fields": {
+        "address": "Anschrift",
+        "phone": "Telefon",
+        "email": "E-Mail",
+        "website": "Webadresse",
+        "notes": "Notiz",
+        "name": "Name"
+      },
+      "heading": "Stammdaten",
+      "empty": "Keine Kontaktdaten oder Notizen eingetragen.",
+      "manual": "von Hand",
+      "invalid": "Bitte überprüfe deine Eingaben.",
+      "saved": "Absender gespeichert.",
+      "mergeConflict": "Mit diesem Absender zusammenführen"
+    },
+    "page": {
+      "back": "Zurück zu den Absendern",
+      "notFound": "Der Absender wurde nicht gefunden.",
+      "loading": "Absender wird geladen …"
+    },
+    "actions": {
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "cancel": "Abbrechen"
+    },
+    "labels": {
+      "noValue": "–",
+      "letter": "Brief",
+      "payment": "Zahlung",
+      "amount": "Betrag"
+    },
+    "spellings": {
+      "heading": "Schreibweisen",
+      "empty": "Keine Schreibweisen vorhanden.",
+      "main": "Haupt-Schreibweise",
+      "split": "Abtrennen …",
+      "dialog": {
+        "title": "Schreibweise abtrennen",
+        "description": "Die Briefe unter „{{spelling}}“ bekommen einen eigenen Absender. Briefe, deren Absender du von Hand gesetzt hast, bleiben hier.",
+        "confirm": "Abtrennen",
+        "saving": "Schreibweise wird abgetrennt …",
+        "saved": "Schreibweise abgetrennt."
+      }
+    },
+    "merge": {
+      "heading": "Zusammenführen",
+      "start": "Mit anderem Absender zusammenführen …",
+      "dialogTitle": "Absender zusammenführen",
+      "description": "{{source}} wird mit {{target}} zusammengeführt. Alle Briefe, Vorgänge, Verträge und Bankverbindungen kommen hierher; {{source}} verschwindet als eigener Eintrag. Weiter?",
+      "choose": "Wähle den Absender, den du mit {{target}} zusammenführen möchtest.",
+      "saving": "Absender werden zusammengeführt …",
+      "saved": "Absender zusammengeführt.",
+      "next": "Weiter"
+    },
+    "kind": {
+      "saved": "Art gespeichert.",
+      "unknown": "Unbekannt",
+      "kept": "Angezeigt bleibt „{{kind}}“."
+    },
+    "suggestions": {
+      "heading": "Vorschläge",
+      "possibleDuplicate": "Vielleicht derselbe wie <senderLink/>",
+      "reasons": {
+        "iban": "gleiche IBAN",
+        "reference": "gleiche Kunden- oder Vertragsnummer",
+        "name": "ähnlicher Name"
+      },
+      "merge": "Zusammenführen …",
+      "dismissing": "Vorschlag wird verworfen …",
+      "dismissed": "Vorschlag verworfen.",
+      "dismiss": "Nicht derselbe"
+    },
+    "bankAccounts": {
+      "heading": "Bankverbindungen",
+      "empty": "Keine Bankverbindungen bekannt.",
+      "oldest": "aus dem ersten Zahlungsbrief",
+      "confirmed": "von dir bestätigt",
+      "untrusted": "Neu – noch nicht bestätigt",
+      "firstSeen": "Zuerst gesehen: {{date}}",
+      "lastSeen": "Zuletzt gesehen: {{date}}",
+      "letters_one": "{{count, number}} Brief",
+      "letters_other": "{{count, number}} Briefe",
+      "confirm": "Bankverbindung bestätigen …",
+      "revoking": "Bestätigung wird zurückgenommen …",
+      "revoked": "Bestätigung zurückgenommen.",
+      "revoke": "Bestätigung zurücknehmen",
+      "dialog": {
+        "title": "Bankverbindung bestätigen",
+        "description": "Hast du die neue Bankverbindung geprüft, zum Beispiel über eine Telefonnummer, die du schon kennst (nicht die aus dem Brief)? Danach warnt PostFuchs bei diesem Absender nicht mehr vor dieser IBAN.",
+        "confirm": "Bestätigen",
+        "saving": "Bankverbindung wird bestätigt …",
+        "saved": "Bankverbindung bestätigt."
+      }
+    },
+    "references": {
+      "added": "Nummer ergänzt.",
+      "heading": "Kunden-, Vertrags- und Aktenzeichen",
+      "empty": "Keine Nummern bekannt.",
+      "kinds": {
+        "customer": "Kundennummer",
+        "contract": "Vertragsnummer",
+        "file": "Aktenzeichen"
+      },
+      "entry": "{{kind}}: {{value}}",
+      "origins": {
+        "user": "von dir",
+        "ai": "aus Briefen"
+      },
+      "removing": "Nummer wird entfernt …",
+      "removed": "Nummer entfernt.",
+      "remove": "Entfernen",
+      "kind": "Art der Nummer",
+      "value": "Nummer oder Zeichen",
+      "adding": "Nummer wird ergänzt …",
+      "add": "Ergänzen"
+    },
+    "related": {
+      "payments": {
+        "heading": "Offene Zahlungen",
+        "empty": "Keine offenen Zahlungen.",
+        "due": " · fällig am {{date}}"
+      },
+      "cases": {
+        "heading": "Vorgänge",
+        "empty": "Keine Vorgänge.",
+        "status": {
+          "offen": "offen",
+          "erledigt": "erledigt"
+        },
+        "statusLabel": " · {{status}}"
+      },
+      "contracts": {
+        "empty": "Keine Verträge.",
+        "untitled": "Vertrag",
+        "ended": " · beendet am {{date}}"
+      },
+      "letters": {
+        "heading": "Briefe",
+        "empty": "Keine Briefe.",
+        "label": "{{date}} · {{type}}",
+        "summary": " · {{summary}}"
+      },
+      "onBehalf": {
+        "heading": "Briefe in seinem Auftrag",
+        "empty": "Keine Briefe in seinem Auftrag.",
+        "fromSender": "Brief von {{name}}",
+        "unknownSender": "Brief von unbekanntem Absender",
+        "datedLabel": "{{letter}} · {{date}}"
+      }
+    },
+    "history": {
+      "open": "offen",
+      "paidBeforePostFuchs": "vor PostFuchs bezahlt",
+      "letterAndPaymentLinks": "<letterLink>Brief</letterLink> · <paymentLink>Zahlung</paymentLink>",
+      "transfer": {
+        "label": "Überweisung",
+        "withoutLetter": "ohne Brief",
+        "summary": "{{coverage}} · {{difference}}",
+        "countedElsewhere": "Zählt in der Jahressumme eines anderen Absenders.",
+        "unknownDate": "Datum unbekannt: zählt im Jahr, in dem du sie eingetragen hast.",
+        "view": "Überweisung ansehen"
+      },
+      "heading": "Zahlungshistorie",
+      "empty": "Keine Zahlungen vorhanden.",
+      "columns": {
+        "date": "Datum",
+        "occasion": "Anlass",
+        "letterAndPayment": "Brief und Zahlung",
+        "case": "Vorgang"
+      },
+      "yearly": {
+        "heading": "Bezahlt pro Jahr",
+        "empty": "Keine bezahlten Beträge.",
+        "unassigned": "davon {{difference}}",
+        "total": "{{year}}: {{amount}}",
+        "totalWithDifferences": "{{year}}: {{amount}} ({{differences}})"
+      }
+    },
+    "transfer": {
+      "heading": "Überweisung ohne Brief eintragen",
+      "saved": "Überweisung eingetragen.",
+      "description": "Trag ein, was du bereits überwiesen hast.",
+      "invalidAmount": "Bitte gib einen Betrag wie 700,00 ein.",
+      "currency": "Währung",
+      "paidAt": "Bezahlt am (freiwillig)",
+      "futureDate": "Das Datum darf nicht in der Zukunft liegen.",
+      "note": "Zweck (freiwillig)",
+      "saving": "Überweisung wird eingetragen …",
+      "save": "Eintragen"
+    }
+  }
+}

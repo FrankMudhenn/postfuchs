@@ -1,0 +1,1 @@
+ALTER TABLE `document` ADD `letter_date_from_arrival` integer;

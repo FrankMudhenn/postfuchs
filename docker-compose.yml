@@ -1,0 +1,76 @@
+services:
+  postfuchs:
+    build: .
+    # Den API-Schlüssel trägt man in PostFuchs unter „Einstellungen“ ein.
+    # Optional als Ausweichweg: ANTHROPIC_API_KEY in der lokalen Datei .env.
+    env_file: .env
+    environment:
+      POSTFUCHS_SCAN_DIR: /data/scan
+      POSTFUCHS_SCAN_PRIVATE_DIR: /data/scan-privat
+      POSTFUCHS_ARCHIVE_DIR: /data/archiv
+      POSTFUCHS_DATA_DIR: /data/db
+      # Optional: dritter Eingangsordner für den Altbestand (alte Briefe, deren
+      # Zahlungen als erledigt gelten). Leer heißt: kein solcher Ordner. Du
+      # schaltest ihn nicht hier ein, sondern in .env mit compose.altbestand.yml
+      # (siehe .env.example).
+      POSTFUCHS_SCAN_LEGACY_DIR: ''
+      # Optional: Ordner für die Sicherung, wenn eine Freigabe des NAS auf dem
+      # Server eingehängt ist (siehe docs/sicherung.md). Leer heißt: keiner;
+      # die anderen Wege zum NAS brauchen ihn nicht. Du schaltest ihn nicht hier
+      # ein, sondern in .env mit compose.sicherung.yml (siehe .env.example).
+      POSTFUCHS_BACKUP_DIR: ''
+      # Fest, damit Einstellungen aus .env die Portfreigabe unten nicht aushebeln.
+      POSTFUCHS_HOST: 0.0.0.0
+      POSTFUCHS_PORT: 3000
+      # Scanner-Empfang (SFTP), eingerichtet auf der Seite „Scanner“.
+      POSTFUCHS_SFTP_PORT: 2222
+      # Zeitzone, in der PostFuchs Tage zählt („überfällig“, Eingangstag).
+      # Ändern nur über POSTFUCHS_TIME_ZONE in .env, genau so geschrieben wie
+      # Europe/Berlin (Groß- und Kleinschreibung zählt für TZ; alte Namen wie
+      # US/Eastern kennt der Container für TZ womöglich nicht). TZ gilt für
+      # Logs und Hilfsprogramme; PostFuchs rechnet nur mit POSTFUCHS_TIME_ZONE.
+      POSTFUCHS_TIME_ZONE: ${POSTFUCHS_TIME_ZONE:-Europe/Berlin}
+      TZ: ${POSTFUCHS_TIME_ZONE:-Europe/Berlin}
+    volumes:
+      # Andere Orte für die Ordner trägst du bei "source" ein. Lege alle vier Ordner vorher an und gib UID 1000
+      # Lese- und Schreibrechte für alle vier Ordner. In beiden Scan-Ordnern legt PostFuchs
+      # den versteckten Übergabeordner .postfuchs-uebergabe an; dort darf nichts eingehängt werden.
+      # Der Scanner muss mit einem anderen Konto hochladen als UID 1000, sonst kann er den
+      # Übergabeordner lesen und verändern.
+      # Jeder Ordner muss ein eigener Ordner sein; keiner darf in einem anderen liegen
+      # (das kann PostFuchs im Container nicht selbst erkennen).
+      # Fehlt ein Ordner, startet der Container nicht, statt ihn leer anzulegen.
+      - type: bind
+        source: ./postfuchs-daten/scan
+        target: /data/scan
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./postfuchs-daten/scan-privat
+        target: /data/scan-privat
+        bind:
+          create_host_path: false
+      # Die Ordner für den Altbestand und für die Sicherung kommen aus
+      # compose.altbestand.yml und compose.sicherung.yml (siehe oben).
+      - type: bind
+        source: ./postfuchs-daten/archiv
+        target: /data/archiv
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./postfuchs-daten/db
+        target: /data/db
+        bind:
+          create_host_path: false
+    ports:
+      # Oberfläche. Port und Adresse auf dem Server stellst du in .env mit
+      # POSTFUCHS_WEB_PUBLISH ein (siehe .env.example), nicht hier. Ohne Eintrag
+      # gilt 3000 auf allen Adressen des Servers.
+      - '${POSTFUCHS_WEB_PUBLISH:-3000}:3000'
+      # Scanner-Empfang (SFTP). Port auf dem Server in .env mit
+      # POSTFUCHS_SFTP_PUBLISH (ohne Eintrag 2222). Änderst du ihn, trägst du am
+      # Scanner diesen Port ein. Gib den Port nur im Heimnetz frei, nie ins
+      # Internet. Ist der Port auf dem Server schon belegt, startet der
+      # Container nicht (wie bei 3000).
+      - '${POSTFUCHS_SFTP_PUBLISH:-2222}:2222'
+    restart: unless-stopped

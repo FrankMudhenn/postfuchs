@@ -1,0 +1,1545 @@
+{
+  "button": {
+    "label": "Help",
+    "ariaLabel": "Help: What can I do here?"
+  },
+  "dialog": {
+    "title": "What can I do here?",
+    "actionsHeading": "What you can do here",
+    "notesHeading": "Good to know",
+    "moreShow": "Detailed help",
+    "moreHide": "Hide detailed help",
+    "sections": "Sections",
+    "done": "Got it"
+  },
+  "dialogHelp": {
+    "show": "Help for this window",
+    "hide": "Hide help",
+    "moreShow": "More details",
+    "moreHide": "Show less"
+  },
+  "pages": {
+    "signIn": {
+      "title": "Sign in",
+      "intro": "Sign in here with your username and password.",
+      "actions": [
+        "Enter your username and password and select “Sign in”.",
+        "You then go on to the page you wanted.",
+        "Read the licence and view the source code."
+      ],
+      "notes": [
+        "After several wrong attempts, you need to wait a moment before you can try again."
+      ],
+      "more": {
+        "language": {
+          "heading": "Language",
+          "body": [
+            "Under “Language”, choose which language PostFuchs uses on this device. If you have set a language for your account in Settings, that language applies once you sign in."
+          ]
+        },
+        "attempts": {
+          "heading": "Too many attempts",
+          "body": [
+            "After too many attempts, PostFuchs stops accepting sign-ins for a while, for 15 minutes at most. This protects your password from being guessed."
+          ]
+        },
+        "forgotten": {
+          "heading": "Forgotten your password?",
+          "body": [
+            "PostFuchs cannot send you a password. Whoever looks after the server can set a new password with a command; the operating guide explains how. Your account is then signed out on all devices."
+          ]
+        },
+        "staySignedIn": {
+          "heading": "Staying signed in",
+          "body": [
+            "You stay signed in even if you close the browser – as long as you open PostFuchs at least once every 30 days. You can sign out at any time in the header at the top."
+          ]
+        }
+      }
+    },
+    "setup": {
+      "title": "Create the first account",
+      "intro": "Welcome! Create the first account for PostFuchs here.",
+      "actions": [
+        "Choose a username and password, and repeat the password to make sure.",
+        "Add a display name if you like.",
+        "Enter the setup code and select “Create account”."
+      ],
+      "notes": [
+        "You find the setup code in the server log. Each time the server starts without an account, it prints a new one; only the most recent code works. If you set the code yourself when starting the server, yours applies."
+      ],
+      "more": {
+        "why": {
+          "heading": "What the setup code is for",
+          "body": [
+            "As long as there is no account yet, anyone on the network could create the first one. The code makes sure only you can – because only you can see the server log."
+          ]
+        },
+        "where": {
+          "heading": "Where to find the code",
+          "body": [
+            "When the server starts, it writes the code to its log, on a line starting with PostFuchs-Einrichtungscode. If you restart the server while there is still no account, you get a new code and the old one stops working."
+          ]
+        },
+        "rules": {
+          "heading": "Username and password",
+          "body": [
+            "The username has 3 to 32 characters: letters (A–Z), digits, full stops, underscores and hyphens. The password needs at least 10 characters. The display name is optional; it is what PostFuchs calls you later."
+          ]
+        },
+        "next": {
+          "heading": "What next?",
+          "body": [
+            "With the first account, you are signed in straight away. You can add accounts for other people in your household later under Settings, in “Accounts”."
+          ]
+        }
+      }
+    },
+    "payments": {
+      "title": "To do",
+      "intro": "See at a glance what needs paying and doing – from all your letters together.",
+      "actions": [
+        "Under “Open”, see all open payments and tasks, and filter and sort them.",
+        "Select a recipient to open the payment with all the details for the transfer.",
+        "Tick payments and choose “Mark as paid …” or “No payment needed …”.",
+        "Put something off until later with “Defer …”.",
+        "Under “Done”, see what you have already ticked off."
+      ],
+      "notes": [
+        "PostFuchs never transfers money itself and never ticks anything off on its own. The only exception: letters you file as old letters count as already done."
+      ],
+      "more": {
+        "summary": {
+          "heading": "The figures at the top",
+          "body": [
+            "“Total open” is the sum of all open payments. Next to it you see how many payments are open, how many of them are “Overdue” (their deadline has passed) and how many tasks are waiting.",
+            "These figures always cover everything, even if you filter the list below. Deferred items do not count towards “Total open”; they have their own tile, “Deferred”."
+          ]
+        },
+        "missing": {
+          "heading": "If payments are missing",
+          "body": [
+            "PostFuchs only knows about a payment once its letter has been analysed. If letters are still waiting for that, a notice appears at the top – for example, that no API key has been set up yet, or that you start the analysis yourself with “Analyse”.",
+            "PostFuchs puts letters with a great many pages on hold. Their payments are then missing here. On the letter, choose “Process anyway”."
+          ]
+        },
+        "list": {
+          "heading": "The list",
+          "body": [
+            "Each line is a payment or a task. Select the recipient to open the payment with all its details. Payments that are “Overdue” and reminders are marked in red.",
+            "Some lines carry a notice, such as “New bank details”, “Possibly already paid” or that something with the same invoice number is still open. Read it before you pay."
+          ]
+        },
+        "filter": {
+          "heading": "Filtering and sorting",
+          "body": [
+            "With “Sender”, you see only the payments and tasks from one sender. With “Letter date from” and “Letter date to”, you narrow things down by the date of the letters. “Reset filters” shows everything again. The filters are part of the page address, so you can bookmark them.",
+            "Under “Sort order”, choose whether the earliest deadline or the newest letter comes first. With “Deadline, earliest first”, overdue payments and reminders always come first. This device remembers your choice."
+          ]
+        },
+        "select": {
+          "heading": "Several at once",
+          "body": [
+            "Tick payments to mark several as done or defer them at once. “Select all visible payments” takes every payment in the list – but not tasks or deferred items. You can select up to 500 at a time.",
+            "If you change the filter or the view, the selection is cleared."
+          ]
+        },
+        "paid": {
+          "heading": "Marking as paid",
+          "body": [
+            "Tick one or more payments and select “Mark as paid …”. A window opens where you can add a few details – all of them optional:"
+          ],
+          "list": [
+            "“Amount transferred”: if you paid everything in a single transfer, enter the amount. PostFuchs then keeps a record of this transfer. This only works if all payments go to the same recipient.",
+            "“Date paid”: the date of the transfer. Leave it empty if you no longer know.",
+            "“Note”: for example “by standing order”."
+          ],
+          "after": [
+            "The window has its own help for this.",
+            "Afterwards, a message with “Undo” appears at the top. It takes everything back, including any transfer recorded at the same time. Later, you can do this one by one with “Reopen” under “Done”."
+          ]
+        },
+        "notPayable": {
+          "heading": "No payment needed",
+          "body": [
+            "Some things you do not need to transfer, for example because the amount is collected by direct debit or a newer notice replaces the old one. Then choose “No payment needed …”. The payment moves to “Done”."
+          ]
+        },
+        "defer": {
+          "heading": "Deferring",
+          "body": [
+            "With “Defer …”, you put something off until later: for a week, a month or until a day you choose. It then appears in the “Deferred” card at the bottom and stays open.",
+            "It comes back by itself: on the chosen day, 3 days before its deadline (unless you ticked “Deadline agreed”), or as soon as a new letter about the same matter arrives. “End deferral” brings it back straight away.",
+            "You mark deferred payments as done one by one, on their own page."
+          ]
+        },
+        "tasks": {
+          "heading": "Tasks",
+          "body": [
+            "Tasks are things without a transfer, for example sending in documents, an appointment or a follow-up. You tick them off as “Done” or “Not needed”, defer them or edit them. If a calendar is connected, you can add them to it."
+          ]
+        },
+        "reminders": {
+          "heading": "Notices about reminders",
+          "body": [
+            "If a reminder was written before your payment could have arrived, PostFuchs does not open it as a new payment. Instead, “Notices” at the bottom says that the reminder and your payment crossed.",
+            "Check the reminder for any fees still outstanding. If there are some, “Open remaining amount” or “Open reminder” turns it into an open payment. If everything is paid, “Done” hides the notice."
+          ]
+        },
+        "done": {
+          "heading": "Done",
+          "body": [
+            "Under “Done” you find paid payments, those you marked as “no payment needed”, and payments from letters filed as old letters. The newest are at the top.",
+            "If you made a mistake, bring one back with “Reopen”; for old letters the button is called “Open”. This is not possible while its letter is in the bin."
+          ]
+        }
+      }
+    },
+    "payment": {
+      "title": "A payment",
+      "intro": "Here you have one payment and its letter – with everything you need for the transfer.",
+      "actions": [
+        "Use “Copy” to take the recipient, amount, payment reference and IBAN into your banking app.",
+        "Scan the GiroCode (a QR code) with your banking app instead of typing everything in.",
+        "Use “Correct” to fix details that were recognised wrongly.",
+        "After the transfer, choose “Mark as paid …” – or “No payment needed …” if the matter has been settled another way.",
+        "Put the payment off until later with “Defer …”."
+      ],
+      "notes": [
+        "PostFuchs never makes transfers. You pay in your banking app.",
+        "If a sender suddenly has new bank details, PostFuchs warns you. You can copy the IBAN and use the GiroCode only after you have checked and confirmed the new details."
+      ],
+      "more": {
+        "copy": {
+          "heading": "Paying by copying",
+          "body": [
+            "Under “Payment details” you find the recipient, IBAN, amount and payment reference, each with “Copy”. The amount is copied without the currency, the way banking apps expect it.",
+            "Anything the AI could not read reliably is highlighted in yellow and marked “uncertain”. Compare it with the letter next to it (on a phone, below it)."
+          ]
+        },
+        "giroCode": {
+          "heading": "GiroCode",
+          "body": [
+            "The GiroCode is a QR code with all the details. Your banking app reads it; you check the transfer and send it yourself.",
+            "A GiroCode is only available for open payments in euros, with a valid IBAN and a recipient. If something does not fit, the card tells you why. If some details are uncertain, PostFuchs shows it only after “Checked, show GiroCode” – this saves nothing; it is just your confirmation for the moment."
+          ]
+        },
+        "bankDetails": {
+          "heading": "New bank details",
+          "body": [
+            "If a letter gives an IBAN you have not confirmed for this sender and that does not come from its first letter, a red card warns you. A change of bank details may be genuine, but it is also a common sign of invoice fraud. This only works if the payment has a sender. If it has none, assign one first and check the IBAN yourself.",
+            "Check the bank details, ideally by calling a number you already know – not the one in the letter. Then select “Confirm bank details …”. Only then can you copy the IBAN and use the GiroCode.",
+            "Marking a payment as paid does not confirm the bank details. You can undo a confirmation on the sender’s page."
+          ]
+        },
+        "correct": {
+          "heading": "Correcting and removing",
+          "body": [
+            "With “Correct”, you change the amount, recipient, IBAN, payment reference, “Due date” and more. Compare uncertain details with the letter and mark them as “checked”. Anything you enter or confirm yourself is not changed by a new analysis.",
+            "Once the payment is marked as done, you can only change the invoice number. For everything else, choose “Reopen” first.",
+            "“Remove” deletes the payment completely if it is not really a payment. PostFuchs then stops looking for a payment in this letter, even with “Analyse again”. This cannot be undone, but you can add a payment yourself."
+          ]
+        },
+        "settle": {
+          "heading": "Marking as done",
+          "body": [
+            "In the “Mark as done” card, choose “Mark as paid …” after you have made the transfer, “No payment needed …”, or “Defer …” to put it off until later. If it is already deferred, the button is called “Change deferral …”.",
+            "To open a payment that is done again, choose “Reopen”. If it belongs to a transfer, this takes only this one payment out; the transfer stays."
+          ]
+        },
+        "possiblyPaid": {
+          "heading": "Possibly already paid",
+          "body": [
+            "If PostFuchs finds an earlier paid payment from the same sender with the same invoice number, or with the same amount and the same payment reference or case reference, it warns you with “Possibly already paid” and links to the earlier payment. Take a look before you pay twice.",
+            "If a recorded transfer matches this payment, it appears here with “Assign to this transfer”. The payment then counts as paid."
+          ]
+        },
+        "reminder": {
+          "heading": "A reminder after a payment",
+          "body": [
+            "If you have already paid something in this case and a reminder arrives, PostFuchs works out what is probably still open. Until you confirm the remaining amount with the button below it, the full amount of the reminder counts – in the total and in the GiroCode.",
+            "With “Withdraw confirmation”, the full amount counts again."
+          ]
+        },
+        "case": {
+          "heading": "Case and history",
+          "body": [
+            "A case keeps all the letters about one matter together, such as the invoice, a reminder and a final demand. Only the payment from the newest letter is open; older ones show as “Replaced”. Under “Case”, you see and change what the letter belongs to.",
+            "The “History” covers all letters in the case. It holds your notes and what happened to the payments."
+          ]
+        }
+      }
+    },
+    "transfer": {
+      "title": "A transfer",
+      "intro": "Here you see a transfer recorded in PostFuchs and which payments it settled.",
+      "actions": [
+        "See which payments and letters belong to this transfer.",
+        "Use “Assign payment” to add another open payment.",
+        "Use “Remove payment” to take a payment out again. It then no longer counts as paid.",
+        "Use “Undo (whole transfer)” to remove the whole record. The payments then no longer count as paid."
+      ],
+      "notes": [
+        "This is only a record in PostFuchs to keep track. Nothing changes in your bank account.",
+        "If one of its letters is in the bin or deleted, you cannot remove its payment or undo the transfer."
+      ],
+      "more": {
+        "what": {
+          "heading": "What a transfer is here",
+          "body": [
+            "A transfer in PostFuchs is just your record: you transferred an amount, and it covers one or more payments. It is created when you enter the “Amount transferred” while marking payments as paid, or on a sender’s page with “Record a transfer without a letter”.",
+            "At the top you see the amount transferred and the amount assigned. A difference is allowed, for example for a fee or an advance payment."
+          ]
+        },
+        "assign": {
+          "heading": "Assigning a payment",
+          "body": [
+            "“Assign payment” offers open payments that go to the same recipient: same sender, same bank details, same currency. Whatever you assign counts as paid in full, with the date of the transfer. If the amount does not match exactly, PostFuchs asks first."
+          ]
+        },
+        "remove": {
+          "heading": "Taking a payment out, or undoing everything",
+          "body": [
+            "“Remove payment” takes a payment out again without asking. It is then open again; the transfer stays.",
+            "“Undo (whole transfer)” reopens all payments and deletes the transfer. You then end up on the sender’s page. This cannot be undone."
+          ]
+        },
+        "limits": {
+          "heading": "What is not possible",
+          "body": [
+            "You cannot change the amount, date or note of a transfer. If something is wrong, undo the whole transfer and record it again.",
+            "If the letter of a payment is in the bin or deleted, you cannot take that payment out or undo the transfer. Restore the letter from the bin first."
+          ]
+        }
+      }
+    },
+    "filing": {
+      "title": "Archive",
+      "intro": "All your letters are here. You can add new ones, search and sort them into folders. Letters from the scanner arrive here by themselves.",
+      "actions": [
+        "Add letters with “Upload PDF” or “Upload photos” – or simply drag the files onto the page.",
+        "First choose under “File as” whether a letter is filed normally or as private.",
+        "Search the letter text and narrow down with “Filters” by sender, type, tag or status.",
+        "Open a folder on the shelf, create new folders and sort letters in with “Assign …”.",
+        "Tick letters to collect them in the basket so you can assign, analyse or move several to the bin at once.",
+        "Select a letter to read it."
+      ],
+      "notes": [
+        "Letters you file as “Private” are never sent to an AI provider.",
+        "A letter becomes private through “File as”, through the scan folder “privat” or later on the letter with “Make private”. A folder on the shelf does not change that."
+      ],
+      "more": {
+        "upload": {
+          "heading": "Adding letters",
+          "body": [
+            "Letters from the scanner arrive here by themselves. You add other letters with “Upload PDF”; you can choose several PDFs at once, and each becomes a letter of its own. A file can be up to 50 MB.",
+            "If even one file is too large or not a PDF, PostFuchs uploads none of the files you chose. Take out the wrong one and try again.",
+            "A new letter does not appear straight away, but after a few seconds. If you are offline, nothing is uploaded; upload the files again later.",
+            "With “Upload photos”, you turn phone photos into a letter. That window has its own help."
+          ]
+        },
+        "fileAs": {
+          "heading": "File as",
+          "body": ["“File as” applies to the next upload:"],
+          "list": [
+            "“Normal”: the AI analyses the letter.",
+            "“Private”: the letter is never sent to an AI provider. You enter details and tags yourself.",
+            "“Old letters” (only if set up): for old post. The AI analyses it like “Normal”, but its payments count as done. If an old letter should not go to the AI, choose “Private”."
+          ],
+          "after": ["When you open the page, the choice is back on “Normal”."]
+        },
+        "shelf": {
+          "heading": "The shelf",
+          "body": [
+            "The shelf is on the left (on a phone, you open it first). “Loose letters” are letters that are not in any folder. “All letters” shows everything except the bin.",
+            "At the top of the shelf you choose a letter year. ‹ and › jump between years that have letters; “All years” shows everything. The numbers on the folders then count only that year."
+          ]
+        },
+        "folders": {
+          "heading": "Folders",
+          "body": [
+            "With “New folder”, you create a folder with a name and a colour. PostFuchs asks whether it may file letters in this folder by itself. If you say yes, the folder name is sent to the AI with each analysis so that it can suggest the folder.",
+            "A letter can be in several folders. It gets into a folder in four ways: from you (“Assign …”, or on a large screen by dragging it onto the folder), through a filing rule, because another letter in its case is there, or as a suggestion from the AI. Private letters never get a suggestion from the AI.",
+            "If you take a letter out of a folder on its page, PostFuchs never puts it back there by itself.",
+            "With “Edit folder”, you change the name, colour and permission. “Dissolve folder” removes the folder from the shelf. Letters you filed there by hand keep its name as a tag. Straight afterwards, “Undo” brings it back."
+          ]
+        },
+        "search": {
+          "heading": "Searching",
+          "body": [
+            "“Search letter text” finds words in the recognised text, the summary, the file name and your own notes in the history. It matches the beginnings of words: “electric” also finds “electricity”. If you enter several words, all of them must appear. It also finds senders whose name contains what you typed.",
+            "The search always covers all letters; the folder and year do not apply, but the filters do. It does not search tags or folder names – use the filters for those."
+          ]
+        },
+        "filter": {
+          "heading": "Filtering",
+          "body": [
+            "Under “Filters”, you narrow things down by “Sender”, “Type”, “Tag”, “Status”, “Source” (scan or private), “Old letters” and “Tasks”. Active filters stay visible even when the area is closed, and you can remove them one by one. “Reset filters” removes them all; the folder, year and search stay.",
+            "The folder, filters and page are part of the page address, so you can bookmark a view."
+          ]
+        },
+        "status": {
+          "heading": "What the status means",
+          "body": [
+            "If a letter is not ready yet, its status appears on its line:"
+          ],
+          "list": [
+            "“Processing”: the text is being recognised or the analysis is running.",
+            "“Waiting for analysis”: the waiting time you set is still running.",
+            "“Not analysed yet”: automatic analysis is off; you start it yourself.",
+            "“Waiting for an AI key”: a key is still missing in the settings.",
+            "“On hold: too many pages”: the letter has more than 50 pages and is waiting for you to release it.",
+            "“Failed”: something went wrong. The letter’s page tells you what you can do."
+          ]
+        },
+        "basket": {
+          "heading": "The basket",
+          "body": [
+            "When you tick letters, they go into the basket – even from different pages and with different filters. On a large screen it is on the left under the shelf; on a phone, above the list. It holds up to 500 letters."
+          ],
+          "list": [
+            "“Assign …”: set folders and tags for up to 50 letters at once.",
+            "“Analyse”: have letters analysed that are still waiting for it. PostFuchs does not analyse letters again that are already done, and never private ones.",
+            "“Move to bin”: delete all letters in the basket. You can restore them for 30 days.",
+            "“Empty basket”: only empties the basket; nothing changes on the letters."
+          ],
+          "after": [
+            "The basket belongs to this browser tab and this sign-in. In a new tab it is empty."
+          ]
+        },
+        "pages": {
+          "heading": "Lots of letters",
+          "body": [
+            "From 21 letters on, the page selection appears. Under “Letters per page” you choose 20, 50 (the default) or 100; this device remembers it."
+          ]
+        }
+      }
+    },
+    "letter": {
+      "title": "A letter",
+      "intro": "Here you read a single letter. Next to it is what PostFuchs recognised and what needs doing.",
+      "actions": [
+        "View the letter as “Image” or “Text”, zoom in, or open it as a file with “Open PDF”.",
+        "Correct the sender, date, type and summary if something is wrong.",
+        "Add tags, put the letter in a folder, or assign it to a case or contract.",
+        "See, change or add payments and tasks for this letter.",
+        "Keep notes in the history, for example about a phone call, and set a follow-up.",
+        "Have a letter that has not been analysed yet analysed with “Analyse”, if the button is there, or delete the letter with “Delete” – it goes to the bin first."
+      ],
+      "notes": [
+        "The original always stays unchanged. Your corrections change only the details in PostFuchs and are kept when you choose “Analyse again”.",
+        "With “Make private”, this letter is never sent to an AI provider again from now on. Anything already sent cannot be taken back."
+      ],
+      "more": {
+        "document": {
+          "heading": "Looking at the letter",
+          "body": [
+            "In the “Document” card you switch between “Image” and “Text”. On a large screen the browser shows the PDF itself; on a phone you see the pages as images and zoom in with the buttons or two fingers.",
+            "“Text” is the text PostFuchs recognised, page by page, for copying. It can contain mistakes.",
+            "“Open PDF” shows the letter as a searchable PDF in a new tab. The original always stays unchanged."
+          ]
+        },
+        "details": {
+          "heading": "Correcting the details",
+          "body": [
+            "Under “Details”, the “Type” is saved as soon as you choose it. You save “Sender”, “Date” and “Summary” with “Save”. Whatever you change is marked “By hand”; a new analysis does not overwrite it.",
+            "To give the letter to a different sender PostFuchs already knows, use “Assign sender …” at the top right.",
+            "If you leave the page with unsaved changes, PostFuchs asks first."
+          ]
+        },
+        "status": {
+          "heading": "Status and analysis",
+          "body": [
+            "The “Status” card says how far the letter has got and may show a button:"
+          ],
+          "list": [
+            "“Analyse now”: the waiting time is still running and you do not want to wait.",
+            "“Analyse”: automatic analysis is off.",
+            "“Try again”: processing failed.",
+            "“Process anyway”: the letter has more than 50 pages and was put on hold.",
+            "“Analyse again”: the letter is done, but you want it analysed once more. PostFuchs asks first; it usually costs the provider a few cents. Your corrections stay."
+          ],
+          "after": [
+            "It also shows roughly what the analyses of this letter cost (in US dollars)."
+          ]
+        },
+        "private": {
+          "heading": "Private",
+          "body": [
+            "“Make private” makes a letter private afterwards. PostFuchs asks first, because this cannot be undone. Anything already sent to the AI cannot be called back. Existing details, tags, payments and tasks stay; the letter leaves folders that only the AI had suggested.",
+            "“File without analysis” only appears if the file is protected or too large for the analysis. The letter is then not analysed, but it is not private either; you can take this back with “Undo”."
+          ]
+        },
+        "oldLetters": {
+          "heading": "Old letters",
+          "body": [
+            "The “Old letters” tick box saves straight away. Payments from old letters count as done until you open them again yourself."
+          ]
+        },
+        "folders": {
+          "heading": "Folders and tags",
+          "body": [
+            "The “Folders” card shows which folders the letter is in and why: by you, by PostFuchs (through a rule or the case) or as a suggestion from PostFuchs. With “File in folders …” you put it into more folders.",
+            "“Remove” takes the letter out of a folder straight away. PostFuchs then never puts it back there by itself. “Allow again” undoes this.",
+            "Under “Tags”, you add one with “Add”. The x on a tag removes it straight away."
+          ]
+        },
+        "case": {
+          "heading": "Case and contracts",
+          "body": [
+            "A case keeps all the letters about one matter together. The case name takes you to the archive with all its letters. With “Assign case …” you change it; that window has its own help.",
+            "With “Assign contract …” you link the letter to a contract; “Unlink” separates it again straight away. After that, a new analysis no longer changes this."
+          ]
+        },
+        "payments": {
+          "heading": "Payments and tasks",
+          "body": [
+            "The “Payments” card shows this letter’s payment and the open payments in its case. “Pay now” opens the payment with all the details for the transfer.",
+            "A letter has one payment at most. If it is wrong, use “Correct”. If PostFuchs did not find one, add it yourself with “Add payment”.",
+            "Under “Tasks”, you tick tasks off just as in “To do”. With “Create task” you add your own, such as an appointment or a deadline."
+          ]
+        },
+        "history": {
+          "heading": "History",
+          "body": [
+            "In the “History”, you record what happened: with “Add entry”, a note, a phone call, an email or a letter you wrote. If the letter belongs to a case, the history covers the whole case.",
+            "With a “Follow-up”, PostFuchs reminds you under “To do” on a day you choose.",
+            "Notes stay in PostFuchs and are never sent to AI. You cannot change or delete entries that PostFuchs records itself."
+          ]
+        },
+        "delete": {
+          "heading": "Deleting",
+          "body": [
+            "“Delete” moves the letter to the bin. Its open payments and tasks disappear from “To do”. Only paid payments stay under “Done”; the others come back when you restore the letter. Straight afterwards, “Undo” in the archive does this; otherwise you can restore it from the bin for 30 days."
+          ]
+        }
+      }
+    },
+    "trash": {
+      "title": "Bin",
+      "intro": "Letters you have deleted end up here. You can bring them back or delete them permanently.",
+      "actions": [
+        "Use “Restore” to bring a letter, or several ticked ones, back to the archive.",
+        "Use “Delete permanently” to remove a letter from PostFuchs. PostFuchs asks first; older backups may still contain it.",
+        "See when a letter was deleted and when it will disappear for good."
+      ],
+      "notes": [
+        "After 30 days in the bin, PostFuchs deletes a letter permanently by itself – including the original.",
+        "Paid payments stay in PostFuchs even after the letter is deleted permanently."
+      ],
+      "more": {
+        "moved": {
+          "heading": "What happens in the bin",
+          "body": [
+            "A letter in the bin disappears from the archive, the search, its case and “To do” – together with its open payments and tasks. Only paid payments stay under “Done”, so that you do not pay anything twice.",
+            "The most recently deleted letters are at the top. Each card shows when the letter was deleted and on which day it will be deleted permanently."
+          ]
+        },
+        "restore": {
+          "heading": "Restoring",
+          "body": [
+            "“Restore” brings the ticked letters back straight away, without asking. Tags, case, payments and your corrections are back as before.",
+            "“Select all visible letters” ticks everything; up to 500 letters at a time."
+          ]
+        },
+        "purge": {
+          "heading": "Deleting permanently",
+          "body": [
+            "“Delete permanently” asks first and cannot be undone. It deletes the original, the recognised text, all details, notes, follow-ups, tasks and unpaid payments of the letter. Only paid payments stay under “Done”, without the letter.",
+            "If you have set up a backup, the letter may stay there for a while. If the daily backup is on, the window tells you the latest date.",
+            "After 30 days in the bin, PostFuchs deletes a letter permanently by itself."
+          ]
+        },
+        "rescanned": {
+          "heading": "A letter scanned again",
+          "body": [
+            "If you scan a letter again that is in the bin, PostFuchs does not file it twice. A notice appears at the top, and its card shows when it was scanned again. Just restore it. Its 30 days start again."
+          ]
+        }
+      }
+    },
+    "contracts": {
+      "title": "Contracts and insurance",
+      "intro": "Here you find your contracts and insurance policies and see roughly what they cost together each year.",
+      "actions": [
+        "Search by provider, type or contract number.",
+        "Select a contract to see its details, letters and payments.",
+        "Use “New contract” to add a contract yourself."
+      ],
+      "notes": [
+        "PostFuchs recognises many contracts by itself when it analyses your letters. If one is missing, just add it."
+      ],
+      "more": {
+        "groups": {
+          "heading": "What you see here",
+          "body": [
+            "Contracts are grouped by type: insurance, electricity and gas, phone and internet, bank, rent and other. Ended contracts have their own group, “Ended”.",
+            "Each card shows the provider, number, premium, the next important date and how many letters and open payments belong to it."
+          ]
+        },
+        "yearly": {
+          "heading": "Costs per year",
+          "body": [
+            "PostFuchs works out the yearly total from the premium and payment frequency of active contracts. Contracts without a premium or payment frequency, and one-off premiums, are not included. If you search, it only counts the contracts found. So it is a rough overview, not a statement."
+          ]
+        },
+        "search": {
+          "heading": "Searching",
+          "body": [
+            "The search finds the provider, name, type and contract number. If you enter several words, all of them must match. Spaces, full stops and dashes in the contract number do not matter."
+          ]
+        },
+        "new": {
+          "heading": "New contract",
+          "body": [
+            "With “New contract”, you add a contract yourself, for example one without a letter. “Type” and “Provider” are required. It is saved with “Create contract”. The AI never changes what you enter yourself."
+          ]
+        }
+      }
+    },
+    "contract": {
+      "title": "A contract",
+      "intro": "Here are all the details of a contract, plus the letters and open payments that belong to it.",
+      "actions": [
+        "Change details such as the premium, payment frequency, important dates and notes, and keep them with “Save changes”.",
+        "Open letters for this contract, or separate them from the contract with “Unlink”.",
+        "Close a cancelled contract with “Mark as ended” – and later, if needed, “Mark as active again”.",
+        "Clean up a duplicate entry with “Merge with another contract …”."
+      ],
+      "notes": [
+        "PostFuchs does not cancel anything for you. “Mark as ended” changes only the entry here.",
+        "To assign more letters, use “Assign contract …” on the letter itself."
+      ],
+      "more": {
+        "details": {
+          "heading": "Contract details",
+          "body": [
+            "“Type” and “Payment frequency” are saved as soon as you choose them. All text fields and dates are saved together with “Save changes”. While something is unsaved, the card says so at the top.",
+            "Fields you changed count as “entered by hand”; a new analysis does not overwrite them. “uncertain” means the AI was not sure when reading it; check the letter."
+          ]
+        },
+        "letters": {
+          "heading": "Contract letters",
+          "body": [
+            "All letters for this contract are listed here. “Unlink” separates a letter from the contract straight away and without asking; a new analysis does not link it again. You can link it again in the archive with “Assign …”."
+          ]
+        },
+        "payments": {
+          "heading": "Open payments",
+          "body": [
+            "Here you see the open payments from the contract’s letters and from their cases – because a reminder often names no contract. You mark them as done on their own page."
+          ]
+        },
+        "ended": {
+          "heading": "Is the contract still active?",
+          "body": [
+            "If you have cancelled, enter the date under “Ended on” and select “Mark as ended”. The contract then appears under “Ended” in the overview and no longer counts towards the costs. “Mark as active again” takes this back.",
+            "“Ended on” is your own record. The “Contract end date” in the contract details is the date from the letters."
+          ]
+        },
+        "merge": {
+          "heading": "Duplicate contract?",
+          "body": [
+            "If PostFuchs created the same contract twice, merge them with “Merge with another contract …”. The contract whose page you are on stays; the one you choose disappears. The window has its own help for this."
+          ]
+        }
+      }
+    },
+    "senders": {
+      "title": "Senders",
+      "intro": "Here are all the companies, authorities and people who have sent you post.",
+      "actions": [
+        "Search by name and filter by type.",
+        "Select a sender to see their letters, payments and bank details.",
+        "Spot possible duplicates – you can merge them on the sender’s page."
+      ],
+      "notes": [
+        "PostFuchs adds new senders by itself when it analyses your letters."
+      ],
+      "more": {
+        "list": {
+          "heading": "What you see here",
+          "body": [
+            "Each tile is a sender, sorted alphabetically, with its type, the number of letters and open payments, and the date of its latest letter. “also known as:” shows other spellings its letters were read under."
+          ]
+        },
+        "search": {
+          "heading": "Searching and filtering",
+          "body": [
+            "The search finds names and all known spellings, regardless of upper or lower case. With “Type”, you see only companies, public authorities, insurers and so on."
+          ]
+        },
+        "duplicates": {
+          "heading": "Possible duplicates",
+          "body": [
+            "If PostFuchs recognises the same sender under two names – for example by the same IBAN, the same customer or contract number, or a very similar name – a notice appears at the top and the tile shows “Duplicate?”. PostFuchs never merges by itself: you decide on the sender’s page."
+          ]
+        }
+      }
+    },
+    "sender": {
+      "title": "A sender",
+      "intro": "Here you look after a sender: name, contact details, bank details and everything you have paid them.",
+      "actions": [
+        "Use “Edit” to change the name and contact details; you choose the type directly.",
+        "Check bank details and mark them as correct with “Confirm bank details …”.",
+        "Combine duplicate senders into one with “Merge …” – or dismiss a suggestion with “Different sender”.",
+        "Add customer numbers and other reference numbers.",
+        "Record a payment without a letter: “Record a transfer without a letter”.",
+        "Open this sender’s letters, cases, contracts and payments."
+      ],
+      "notes": [
+        "If new bank details turn up for this sender, PostFuchs warns you until you confirm them. It is best to check them using a phone number you already know – not the one in the letter."
+      ],
+      "more": {
+        "details": {
+          "heading": "Type and details",
+          "body": [
+            "The “Type” is saved as soon as you choose it. To change the name, address, phone, email, website and note, use “Edit” and then “Save”. A new analysis does not overwrite what you enter yourself.",
+            "If you change the name, the old one stays as another spelling. That way, later letters under the old name still find their way here."
+          ]
+        },
+        "suggestions": {
+          "heading": "Suggestions",
+          "body": [
+            "“Suggestions” tells you when another sender might be the same one, and why. “Merge …” combines the two; “Different sender” dismisses the suggestion for good."
+          ]
+        },
+        "spellings": {
+          "heading": "Name spellings",
+          "body": [
+            "These are all the names that letters from this sender were read under. If a spelling really belongs to someone else, separate it with “Split off …”. Its letters then get their own sender."
+          ]
+        },
+        "bank": {
+          "heading": "Bank details",
+          "body": [
+            "These are the IBANs from this sender’s letters. PostFuchs only trusts by itself the IBAN that was read reliably from this sender’s very first letter; if that letter had none, it trusts none. Every other one is “New – awaiting confirmation” until you confirm it with “Confirm bank details …”. Until then, every payment to that IBAN shows a warning.",
+            "Always check new bank details through a channel you already know – not the phone number in the letter. “Undo confirmation” reverses a confirmation without asking."
+          ]
+        },
+        "references": {
+          "heading": "Customer, contract and case references",
+          "body": [
+            "Numbers from the letters appear here by themselves. You add your own with “Add”; only those can be removed again. PostFuchs uses customer and contract numbers to spot possible duplicates."
+          ]
+        },
+        "history": {
+          "heading": "Payment history",
+          "body": [
+            "The “Payment history” shows open and paid payments to this sender and recorded transfers. “Paid by year” counts each payment in the year it was paid; a transfer counts once, with the amount transferred.",
+            "With “Record a transfer without a letter”, you note a payment that has no letter, for example an advance payment. The window has its own help for this."
+          ]
+        },
+        "merge": {
+          "heading": "Merging",
+          "body": [
+            "With “Merge with another sender …”, you combine two senders into one. The sender whose page you are on stays; the one you choose disappears. The window has its own help for this."
+          ]
+        }
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "intro": "This is where you set up PostFuchs. Each card leads to one area.",
+      "actions": [
+        "Set up the AI provider, scanner, storage and backup, filing rules, calendar and accounts.",
+        "Check in the system status that everything is running.",
+        "Choose the colour scheme: “Light”, “Dark” or “Same as device”."
+      ],
+      "notes": [
+        "If a card says “There is a notice here.”, it is worth taking a look inside.",
+        "The colour scheme applies only to the browser where you choose it."
+      ],
+      "more": {
+        "areas": {
+          "heading": "The areas",
+          "body": [
+            "Each card leads to one area. If a card says “There is a notice here.”, something there is not quite right yet or needs your attention."
+          ]
+        },
+        "appearance": {
+          "heading": "Appearance",
+          "body": [
+            "Under “Colour scheme”, choose “Light”, “Dark” or “Same as device”. This applies only to this device.",
+            "The “Language” applies to your account, so on every device where you sign in. “Same as browser” uses the language your browser is set to. Both are saved straight away.",
+            "The language in which PostFuchs writes summaries and calendar entries is set separately under “AI provider”."
+          ]
+        },
+        "saving": {
+          "heading": "How saving works",
+          "body": [
+            "Throughout the settings: switches and choices are saved as soon as you select them. Text fields are saved only with the button of their area. If you have typed something and not saved it yet, the area says so; “Discard changes” takes your entry back."
+          ]
+        }
+      }
+    },
+    "ai": {
+      "title": "AI provider",
+      "intro": "Here you choose which AI provider reads your letters, and see roughly what it costs.",
+      "actions": [
+        "Choose the provider and the model.",
+        "Enter the API key of your provider account and test it with “Check connection”.",
+        "Switch automatic analysis on or off. When it is off, you send each letter yourself.",
+        "Set a waiting time before new letters go for analysis.",
+        "Choose the language for summaries and calendar.",
+        "See the estimated costs per month."
+      ],
+      "notes": [
+        "Letters from “privat” are never sent to an AI provider.",
+        "The costs are an estimate in US dollars. Your provider’s bill is what counts."
+      ],
+      "more": {
+        "what": {
+          "heading": "What is sent to the provider",
+          "body": [
+            "For an analysis, PostFuchs sends the letter as a PDF – with page images and recognised text – to the provider you choose here, never to the other one instead. It also sends the names of the folders PostFuchs may file letters in by itself. Notes and other letters are never sent.",
+            "Private letters are never sent to a provider. Once the provider has received a letter, it cannot be called back."
+          ]
+        },
+        "provider": {
+          "heading": "Provider and model",
+          "body": [
+            "Under “Provider and model”, you choose Anthropic or OpenAI; this saves straight away. A change applies to all letters not yet analysed. Letters already analysed are not analysed again.",
+            "You choose a model for each provider. The “Recommended” group says what each model is good for and roughly how much it costs. With an API key, the list shows all models PostFuchs has checked. “Enter another model …” is for experts: an unchecked model can make the analysis fail."
+          ]
+        },
+        "key": {
+          "heading": "The API key",
+          "body": [
+            "You create the API key in your account with the provider; the page links to it. Paste it in and select “Save API key”. After that, PostFuchs only shows its last four characters. It is stored encrypted on your server.",
+            "“Check connection” checks the saved key and the saved model – so save first, then check. Whether there is enough credit only shows with the first analysis.",
+            "“Replace API key” swaps it; “Delete API key” removes it after asking. Without a key, new letters wait for their analysis.",
+            "If you open PostFuchs without https, the page warns you: someone on the network could then read the key."
+          ]
+        },
+        "when": {
+          "heading": "When letters are sent to AI",
+          "body": [
+            "If “Automatic analysis” is on (the default), a new letter goes to the AI by itself after the “Waiting time”. The waiting time counts from when the letter arrives, from 0 minutes up to a week. The default is 0 minutes: a letter is then sent straight after text recognition. If you want time to hold letters back with “Make private”, set a waiting time.",
+            "If it is off, no letter is sent by itself. The text is still recognised and the letter is filed and searchable, but without a summary, payment or tasks. You then start the analysis on the letter, or for several letters through the basket in the archive. If you turn it back on, all letters not analysed so far go to the AI, usually straight away, because their waiting time has long passed. Mark anything that should not go to the AI with “Make private” first.",
+            "PostFuchs always holds letters with more than 50 pages until you release them on the letter. You cannot change this here."
+          ]
+        },
+        "language": {
+          "heading": "Language for summaries and calendar",
+          "body": [
+            "Here you choose the language in which PostFuchs writes the subject, summary, tags and task titles. The letters themselves stay in their own language. German is set by default.",
+            "The choice applies to the whole household, so to every account, and is saved straight away. It is separate from the “Language” of the interface under “Settings”: the interface can be in English and the summaries in German, or the other way round.",
+            "It applies to every analysis from now on. Existing summaries and task titles stay as they are. If a calendar is connected, PostFuchs rewrites its entries there once. The fixed words change, such as the type of task and the note about the letter; titles from earlier analyses stay in their language. The same goes for calendar files you download for single tasks."
+          ]
+        },
+        "costs": {
+          "heading": "Costs",
+          "body": [
+            "Each analysis costs something with the provider, usually a few cents. You pay through your account with the provider, not through PostFuchs.",
+            "“Estimated analysis costs” shows the last few months per provider in US dollars. The estimate is based on a fixed price list; the provider’s bill is what counts. For models without a known price, it says “unknown” or “at least”."
+          ]
+        },
+        "problems": {
+          "heading": "If the analysis gets stuck",
+          "body": [
+            "If the provider rejects the key, there is no credit left or the model is not available, a red notice at the top gives the reason. After you change something here, PostFuchs tries again by itself if automatic analysis is on.",
+            "If “Analysis paused” appears at the top, PostFuchs has stopped sending letters, for example because the credit has run out. “Try again” sends one letter again; if that works, the others follow."
+          ]
+        }
+      }
+    },
+    "scanner": {
+      "title": "Scanner",
+      "intro": "Here you set up your scanner to send letters straight to PostFuchs.",
+      "actions": [
+        "Read off which address, port and folders to enter in the scanner.",
+        "Create a scanner account with a username and password – “Generate password” helps.",
+        "Change passwords, and lock or delete scanner accounts.",
+        "Under “Last connection”, see whether the scanner has been in touch and what went wrong.",
+        "Download the server’s keys if your scanner needs them for checking."
+      ],
+      "notes": [
+        "Anything you scan into the “privat” folder is never sent to an AI provider.",
+        "Without a scanner account, PostFuchs does not accept letters this way."
+      ],
+      "more": {
+        "how": {
+          "heading": "How letters arrive from the scanner",
+          "body": [
+            "Your scanner sends each scan as a PDF straight to PostFuchs using SFTP. This is always encrypted. The scanner can only put new files there; it cannot read or delete anything.",
+            "There are three “Destination folders”: “post” for regular letters, “privat” for letters that are never sent to AI and – if set up – “altbestand” for old documents. Letters in “altbestand” are analysed as usual; only their payments count as done. If an old letter should not go to the AI, scan it to “privat”."
+          ]
+        },
+        "setup": {
+          "heading": "Setting it up step by step",
+          "body": [],
+          "list": [
+            "Create an account under “Scanner accounts”. “Generate password” suggests a secure password; write it down, because PostFuchs will not show it again.",
+            "Under “Public server key”, download the file and import it in the scanner’s web interface. If the scanner does not know Ed25519, use the RSA file.",
+            "On the scanner, add an SFTP destination: the “Host address” and “Port number” from this page (not port 22, which the scanner suggests), the scanner account’s username and password, and the destination folder without a slash.",
+            "Choose a multi-page PDF without a password as the file type.",
+            "Scan a letter. It appears in the archive after a few seconds."
+          ],
+          "after": [
+            "The page shows the address you used to open PostFuchs. If PostFuchs runs behind a proxy or tunnel, you need the server’s address on your home network instead."
+          ]
+        },
+        "accounts": {
+          "heading": "Scanner accounts",
+          "body": [
+            "Without a scanner account, PostFuchs accepts nothing from the scanner. Scanner accounts are not sign-in accounts; nobody can use them to sign in to PostFuchs. PostFuchs stores usernames in lower case.",
+            "“Change password” sets a new password. “Lock” takes effect straight away, without asking; “Unlock” reverses it. “Delete” asks first. All three end any connection the account has open.",
+            "For each account, you see the last connection attempt, what was refused during it and the last file received. After many wrong passwords, PostFuchs slows the account down for up to 15 minutes."
+          ]
+        },
+        "trouble": {
+          "heading": "If it does not work",
+          "body": [
+            "“Last connection” shows how far the last scanner got and where it failed. It covers the time since PostFuchs last started.",
+            "If an older scanner only offers old encryption methods, “Allow older scanners” helps. Only turn it on if the scanner cannot connect without it.",
+            "A scan can be up to 50 MB. If storage is almost full, PostFuchs refuses new scans and the scanner reports an error."
+          ]
+        }
+      }
+    },
+    "storage": {
+      "title": "Storage and backup",
+      "intro": "Here you see how much space is left and set up backups of your letters – for example to a network drive (NAS).",
+      "actions": [
+        "Choose where backups go and keep it with “Save backup destination”.",
+        "Use “Check connection” to test whether the destination can be reached.",
+        "Use “Back up now” to start a backup straight away.",
+        "Switch on “Daily backup” and choose the time.",
+        "Set how long old backups are kept."
+      ],
+      "notes": [
+        "The backup contains your letters, including the private ones.",
+        "If free space has dropped below the reserve, PostFuchs stops accepting new letters until there is room again. It warns you before that happens."
+      ],
+      "more": {
+        "space": {
+          "heading": "Storage space",
+          "body": [
+            "“Storage space” shows how much is free on the disks, how big the archive and database are, how much is added each month and roughly how long the space will last at this rate.",
+            "Below 5 GB of free space, every page shows a notice. Below 1 GB, PostFuchs stops accepting new letters so that none is only half filed. Scans then wait and continue by themselves once there is space again."
+          ]
+        },
+        "backup": {
+          "heading": "What the backup does",
+          "body": [
+            "The backup copies all letters in the archive and a checked copy of the database to a device on your home network, usually a NAS. It only transfers what is new. It is off when you start.",
+            "The backup includes private letters too. On the NAS they are not encrypted: anyone who can read the backup folder can read the letters. With SMB, SFTP, WebDAV and FTP, PostFuchs only sends to devices on your home network; with a folder on the server, the mounted storage decides where the letters go."
+          ]
+        },
+        "destination": {
+          "heading": "Where the backup goes",
+          "body": ["Under “Destination”, you choose how to reach the NAS:"],
+          "list": [
+            "“Windows network share on the NAS (SMB)”: works with almost any NAS.",
+            "Directly using SFTP: always encrypted, if your NAS offers SFTP.",
+            "Folder on the server: only if a network share was mounted when the server was set up.",
+            "WebDAV or FTP: over the network to the NAS, ideally encrypted."
+          ],
+          "after": [
+            "Enter the address, username and password and save everything with “Save backup destination”. It is best to create a separate user on the NAS just for PostFuchs. The password is stored encrypted on the server and never shown again.",
+            "The first time you use SFTP, you confirm the NAS key; with WebDAV and FTP and a self-signed certificate, you confirm the certificate. If a different device answers later, PostFuchs sends nothing.",
+            "If the NAS cannot encrypt, you have to allow that explicitly. The letters then travel across your home network in readable form."
+          ]
+        },
+        "schedule": {
+          "heading": "Schedule and checking",
+          "body": [
+            "Turn on “Daily backup” and choose the “Time”; both save straight away. If the NAS is asleep, PostFuchs tries again later.",
+            "“Check connection” tests the saved destination by writing a small file and deleting it again. “Back up now” starts a backup straight away, even if the daily backup is off.",
+            "The “Overview” at the top shows the last successful backup and the next attempt. If backups keep failing, every page warns you."
+          ]
+        },
+        "retention": {
+          "heading": "How long backups are kept",
+          "body": [
+            "Each backup is a snapshot. Under “Retention and warnings”, you set how many days all snapshots are kept, and for how many weeks, months and years the last snapshot of each is kept. The defaults are 7 days, 4 weeks, 12 months and 3 years.",
+            "A letter you delete permanently stays in the backup until the last snapshot that contains it is removed.",
+            "“Warn after days without a backup” sets when PostFuchs warns you. You save with the button of that section."
+          ]
+        },
+        "restore": {
+          "heading": "Restoring",
+          "body": [
+            "You do not restore a backup here, but on the server while PostFuchs is stopped. The instructions are in the PostFuchs documentation.",
+            "Accounts and their passwords come back with it. The backup is then turned off: turn “Daily backup” back on, enter the NAS password again and, if needed, allow sending without encryption again. You also enter the AI key and the calendar password again; the scanners need the new server key, and everyone signs in again."
+          ]
+        }
+      }
+    },
+    "filingRules": {
+      "title": "Filing rules",
+      "intro": "With rules, PostFuchs puts matching letters into a folder on the shelf by itself.",
+      "actions": [
+        "Use “New rule” to decide which letters – by sender, contract or letter type – go into which folder.",
+        "Use “Preview changes” to check first how many letters the rule would file or move.",
+        "Change rules, switch them on or off, or delete them."
+      ],
+      "notes": [
+        "A rule can also move letters that are already in a folder. The preview shows you this first.",
+        "Straight after a change, you can take it back with “Undo”."
+      ],
+      "more": {
+        "what": {
+          "heading": "What a rule does",
+          "body": [
+            "A rule says: letters from a particular “Sender”, for a “Contract” or of a “Letter type” go into a particular folder. Each rule has exactly one condition and one folder. For several senders, create several rules.",
+            "Rules do not need AI. They apply to new letters and to letters already filed."
+          ]
+        },
+        "offer": {
+          "heading": "Rules when filing",
+          "body": [
+            "When you put a single letter into a folder by hand, PostFuchs often asks whether letters from this sender should always go there. “Yes, always” first shows you which letters would move; “Create rule” saves it. If you say “No”, PostFuchs stops asking about this sender – you can still create a rule here."
+          ]
+        },
+        "preview": {
+          "heading": "Preview",
+          "body": [
+            "Before a rule is saved, changed, turned on or off, or deleted, PostFuchs shows you how many letters will go into a folder or leave it. That is why the “Rule on” switch does not save straight away, but asks first.",
+            "Each rule shows how many letters it has filed and when it last did so."
+          ]
+        },
+        "priority": {
+          "heading": "What comes first",
+          "body": [
+            "No rule changes what you have put into a folder or taken out by hand. Letters in a case stay together: if one goes into a folder through a rule, the others follow.",
+            "If you delete a rule, only the letters that were in the folder because of that rule alone leave it."
+          ]
+        },
+        "undo": {
+          "heading": "Undo",
+          "body": [
+            "After each change, “Undo” appears. It applies to the last change, as long as you stay on the page.",
+            "If you dissolve a folder, its rules pause. If you bring the folder back with “Undo”, they apply again."
+          ]
+        }
+      }
+    },
+    "calendar": {
+      "title": "Calendar",
+      "intro": "Here you connect PostFuchs to your calendar so that appointments and deadlines show up there.",
+      "actions": [
+        "Enter the address, username and password of your calendar and test them with “Check connection”.",
+        "Choose the calendar and keep it with “Save connection”.",
+        "Switch on “Send tasks to the calendar” and choose which kinds of tasks appear there.",
+        "Set how many days in advance the calendar reminds you.",
+        "Use “Remove all PostFuchs entries from the calendar” to take everything out again."
+      ],
+      "notes": [
+        "Tasks from private letters go into the calendar only if you expressly allow it.",
+        "Changes you make in the calendar do not affect PostFuchs."
+      ],
+      "more": {
+        "what": {
+          "heading": "What goes in the calendar",
+          "body": [
+            "PostFuchs adds open tasks with a date to your calendar, such as appointments and deadlines. Payments do not go in the calendar. When you complete a task, its entry disappears; when you change it, the entry changes.",
+            "The calendar only shows a short title made of the type and the task, the date, time and location, and for a follow-up the sender. No amounts, letter text or bank details."
+          ]
+        },
+        "connect": {
+          "heading": "Connecting",
+          "body": [
+            "PostFuchs talks to calendars using CalDAV, for example Nextcloud or Apple iCloud. Enter the “Calendar address”, your username and, under “Password or app password”, ideally a separate app password.",
+            "“Check connection” tests the details and fetches the list of your calendars. Choose one and save with “Save connection”. The password is stored encrypted on the server and never shown again.",
+            "Google Calendar cannot be connected this way. There, you add a task on its own with “Add to calendar” in “To do”."
+          ]
+        },
+        "homeNetwork": {
+          "heading": "A calendar at home",
+          "body": [
+            "If your calendar runs on your own home network, turn on “Allow calendars on your home network”. Your password and appointments are then also sent to devices at home, even without encryption."
+          ]
+        },
+        "transfer": {
+          "heading": "Transfers and choices",
+          "body": [
+            "Once the connection with a calendar and password is saved, turn on “Send tasks to the calendar”. This saves straight away, as does each tick box below it.",
+            "Under “Task types”, you choose which types go in the calendar: “Appointment”, “Deadline”, “Submit”, “Decide”, “Other” and “Follow-up”.",
+            "Tasks from private letters only go in the calendar if you tick “Also add tasks from private letters”. They then show only the type, title and date, without the sender or location.",
+            "Under “Reminders”, you set how many days in advance the calendar reminds you of appointments, and of deadlines and submissions. For the other types, it reminds you one day before."
+          ]
+        },
+        "changes": {
+          "heading": "Changes in the calendar",
+          "body": [
+            "Changes you make in the calendar do not affect PostFuchs. If you delete an entry for an open task there, PostFuchs adds it again within a day. It only goes for good when you complete the task in PostFuchs or untick its type.",
+            "“Send now” sends waiting changes straight away.",
+            "If you choose another “Language for summaries and calendar” under “AI provider”, PostFuchs rewrites the entries once. Only the fixed words change, such as the type of task; titles from earlier analyses stay in their language."
+          ]
+        },
+        "stop": {
+          "heading": "Stopping",
+          "body": [
+            "If you turn transfers off, the entries stay in the calendar. “Remove all PostFuchs entries from the calendar”, on the other hand, deletes all entries PostFuchs created and turns transfers off. Other entries stay.",
+            "If the calendar rejects the password, PostFuchs pauses transfers so that your account there is not locked. They resume once “Check connection” succeeds or you save new sign-in details."
+          ]
+        }
+      }
+    },
+    "accounts": {
+      "title": "Accounts",
+      "intro": "Here you manage who can sign in to PostFuchs.",
+      "actions": [
+        "Change your display name.",
+        "Change your password.",
+        "Use “Create account” to add an account for another person.",
+        "“Remove” an account. The last remaining account cannot be removed."
+      ],
+      "notes": [
+        "Before an account is added or removed, PostFuchs asks for your own password to be safe.",
+        "All accounts see the same letters, payments and tasks. Anyone who wants to manage their post separately needs their own PostFuchs installation."
+      ],
+      "more": {
+        "household": {
+          "heading": "One household for all accounts",
+          "body": [
+            "All accounts belong to one shared household: they see the same letters, payments and tasks. Anyone who wants to manage their post separately needs their own PostFuchs installation."
+          ]
+        },
+        "displayName": {
+          "heading": "Display name",
+          "body": [
+            "The display name is the name PostFuchs shows for you, for example in “paid by …”. You still sign in with your username. Use “Save display name” to save it."
+          ]
+        },
+        "password": {
+          "heading": "Changing your password",
+          "body": [
+            "Enter your current and your new password and select “Change password”. The new password needs at least 10 characters. You are then signed out on all your other devices and sign in there with the new password."
+          ]
+        },
+        "add": {
+          "heading": "Creating an account",
+          "body": [
+            "With “Create account”, another person gets their own sign-in details. To be safe, you enter your own password as well. The new person then signs in with their username and password."
+          ]
+        },
+        "remove": {
+          "heading": "Removing an account",
+          "body": [
+            "“Remove” asks for your password and signs the person out immediately. Letters, payments and tasks stay, because they belong to the whole household. You can also remove your own account; you are then signed out immediately. Only the last account always stays."
+          ]
+        }
+      }
+    },
+    "status": {
+      "title": "System status",
+      "intro": "Here you see whether PostFuchs is running smoothly.",
+      "actions": [
+        "Check whether the server can be reached and search is working.",
+        "See whether an AI provider is set up.",
+        "See when a letter last arrived.",
+        "Read off the version number."
+      ],
+      "notes": [
+        "This page only shows information. You cannot change anything here."
+      ],
+      "more": {
+        "lines": {
+          "heading": "What the lines mean",
+          "body": [
+            "At the top it says “Server reachable” when everything is fine, and “Limited service” when part of it is not working. “Server unreachable” means your device cannot reach PostFuchs at the moment."
+          ],
+          "list": [
+            "“Database”: whether PostFuchs can read and write its data.",
+            "“Full-text search”: whether searching the letter text works.",
+            "“Analysis set up”: whether an AI provider with an API key has been entered.",
+            "“Inbox”: whether PostFuchs is accepting and processing new letters (“Working”), and below it, when the last one arrived."
+          ]
+        },
+        "problems": {
+          "heading": "If something is not working",
+          "body": [
+            "If anything says “Not working” or “Unavailable”, let the person who looks after the server know. The details are in the server log. If a notice about the “Proxy” appears, the notice itself says what to do."
+          ]
+        }
+      }
+    },
+    "about": {
+      "title": "About PostFuchs",
+      "intro": "Here you see which version of PostFuchs is running and where to find the source code.",
+      "actions": [
+        "Read off the version number.",
+        "Read the licence and view the source code.",
+        "Donate to PostFuchs via Liberapay if you like."
+      ],
+      "notes": [
+        "PostFuchs is free software: you may use it, read the source code and pass it on."
+      ],
+      "more": {
+        "licence": {
+          "heading": "Free software",
+          "body": [
+            "PostFuchs is licensed under the AGPL, version 3 or later. You may use it, share it and change it. Anyone who offers a changed version to others must also give them the source code. PostFuchs comes without any warranty."
+          ]
+        },
+        "donate": {
+          "heading": "Donating",
+          "body": [
+            "PostFuchs is free of charge. If you like, you can give something via Liberapay. It is voluntary and does not unlock anything."
+          ]
+        }
+      }
+    },
+    "notFound": {
+      "title": "Page not found",
+      "intro": "This address does not exist in PostFuchs – perhaps an old link or a typo.",
+      "actions": [
+        "Use the link below to go back to “To do”, your start page.",
+        "Choose another area in the header at the top."
+      ],
+      "more": {
+        "why": {
+          "heading": "How this happens",
+          "body": [
+            "Usually it is an old bookmark or a typo in the address. Letters, payments or contracts that no longer exist show their own message on their page instead."
+          ]
+        }
+      }
+    }
+  },
+  "shared": {
+    "installApp": {
+      "heading": "PostFuchs as an app on your phone",
+      "body": [
+        "You can put PostFuchs on your phone’s home screen like an app. This only works if you open PostFuchs at an address that starts with https:// – otherwise the browser does not offer it. The operating guide explains how to set up HTTPS.",
+        "Here is how (the menus may be named slightly differently depending on the browser and version):"
+      ],
+      "list": [
+        "Android with Chrome: the three dots at the top right, then “Install app” or “Add to Home screen”.",
+        "Android with Firefox: the three dots, then “Add to Home screen” or similar.",
+        "iPhone with Safari: the Share icon, then “Add to Home Screen”."
+      ],
+      "after": [
+        "PostFuchs then has its own icon and opens without an address bar. You stay signed in as in the browser, as long as you open PostFuchs at least once every 30 days. Depending on the phone, you may need to sign in again the first time you use the app."
+      ]
+    },
+    "typing": {
+      "heading": "Entering amounts and dates",
+      "body": [
+        "You type amounts the way the interface language writes them. In English, a dot comes before the cents, for example 1,234.56. A comma separates thousands only when cents follow: “1,234” on its own could mean two different amounts, so the field does not accept it. The “€” can go before or after the number.",
+        "In German, a comma comes before the cents, for example 1.234,56, and a dot only separates thousands. A “€” after the number is fine. PostFuchs never guesses what you might mean; anything ambiguous is shown as an error in the field.",
+        "For dates, use the order the field shows. In English it follows the region of your browser, for example DD/MM/YYYY in the UK and MM/DD/YYYY in the US. In German it is TT.MM.JJJJ. The form 2026-11-23 works in every language. If you leave out the year, PostFuchs takes the current one. With the calendar icon next to the field (“Open calendar”) you can also pick the day.",
+        "If the language changes while a field holds an amount you typed but have not saved yet, “The language has changed. Please check the amount.” appears below it. This is because “1.234” means 1,234 euros in German, while in English the field does not accept it. You can save again once you change the amount, empty the field, switch the language back or click “The amount is correct”."
+      ]
+    }
+  },
+  "dialogs": {
+    "assign": {
+      "short": "Here you decide where this letter belongs. Set the ticks and select “Apply”. Nothing is saved until then. “Cancel” discards everything.",
+      "more": {
+        "search": {
+          "heading": "Search",
+          "body": [
+            "The search box at the top searches all areas at once. Each area shows only a few results; you find the rest with the search. If a tag does not exist yet, PostFuchs offers to create it under “Tags”."
+          ]
+        },
+        "folders": {
+          "heading": "Folders",
+          "body": [
+            "Folders are the compartments on your shelf. A letter may be in several folders. You can put it into up to 20 folders at once. If you untick a folder here, PostFuchs no longer puts the letter there by itself."
+          ]
+        },
+        "tags": {
+          "heading": "Tags",
+          "body": [
+            "Tags are keywords for finding things again, for example “Tax 2026”. A letter can have many. In the archive, you can filter by them."
+          ]
+        },
+        "case": {
+          "heading": "Case",
+          "body": [
+            "A case keeps the letters about one matter together, for example all the correspondence about a damage claim. A letter belongs to one case at most. Choose “none” to take it out, or “+ Create a case” to start a new one."
+          ]
+        },
+        "contracts": {
+          "heading": "Contracts",
+          "body": [
+            "Your active contracts are listed here. A letter can belong to several, for example a letter that concerns two insurance policies. To link an ended contract, use “Assign contract …” on the letter’s page."
+          ]
+        },
+        "sender": {
+          "heading": "Sender",
+          "body": [
+            "If PostFuchs recognised the sender wrongly, search for the right one in the search box and select it. Senders only appear once you search."
+          ]
+        },
+        "several": {
+          "heading": "Several letters at once",
+          "body": [
+            "From the basket, you can assign up to 50 letters at once; then only folders and tags are available. A box with a dash means only some of the letters have it already. Tick it and they all get it. Untick it and you remove it from all of them."
+          ]
+        },
+        "afterwards": {
+          "heading": "Afterwards",
+          "body": [
+            "When you put a single letter into a folder, PostFuchs sometimes asks whether letters from this sender should always go there in future. It shows you first how many letters that would affect. You can also say no.",
+            "If something could not be saved, the window stays open and shows what is missing. Anything already saved stays saved."
+          ]
+        }
+      }
+    },
+    "caseAssign": {
+      "short": "Here you assign the letter to a case – an existing one or a new one. Nothing is saved until you select “Assign”. PostFuchs does not mark any payment as paid.",
+      "more": {
+        "what": {
+          "heading": "What a case is",
+          "body": [
+            "A case keeps all the letters about one matter together, such as an invoice, a reminder and a final demand. Only the payment from the newest letter is open; older ones count as replaced. The history covers the whole case."
+          ]
+        },
+        "find": {
+          "heading": "Finding the right one",
+          "body": [
+            "The sender’s cases come first, followed by “Other senders”. Each group shows only a few; the search box finds the name, sender, letter type and date of the latest letter.",
+            "A letter from a debt collector or lawyer usually belongs to the case of the original creditor. Search for it under their name."
+          ]
+        },
+        "new": {
+          "heading": "A new case, or none",
+          "body": [
+            "With “Create a case”, you enter a name; the letter and its payments go into the new case.",
+            "“Leave the letter without a case” takes the letter out of its case. Its payments then stay in their current case."
+          ]
+        },
+        "effects": {
+          "heading": "What else changes",
+          "body": [
+            "Your notes move with the letter into the new case. Because letters in a case stay together, its folders may change too. A new analysis no longer changes the case you choose here."
+          ]
+        }
+      }
+    },
+    "settle": {
+      "short": "Here you record that you have paid – or that nothing needs paying. PostFuchs does not transfer any money. All fields are optional.",
+      "more": {
+        "amount": {
+          "heading": "Amount transferred",
+          "body": [
+            "If you paid everything in a single transfer, enter the amount. PostFuchs then keeps a record of this transfer and lists it for the sender. The field only appears if all payments go to the same recipient.",
+            "If the amount is less than the total, tick which payments it paid in full. Unticked ones stay open; PostFuchs never splits an amount. A small difference, such as a fee, is allowed and stays visible on the transfer.",
+            "Type the amount the way the interface language writes it: 123.45 in English, 123,45 in German."
+          ]
+        },
+        "date": {
+          "heading": "Date paid and note",
+          "body": [
+            "“Date paid” is the date of your transfer. It cannot be in the future. If you no longer know it, leave it empty – it will then say “payment date unknown”.",
+            "The note is for you, for example “by standing order”."
+          ]
+        },
+        "warnings": {
+          "heading": "Warnings",
+          "body": [
+            "“Possibly already paid” means PostFuchs has found an earlier payment or a transfer that might match. The links take you there. You can still mark the payment.",
+            "If it says “New bank details”, check them first. Marking the payment does not confirm them."
+          ]
+        },
+        "notPayable": {
+          "heading": "No payment needed",
+          "body": [
+            "Choose this if you do not need to transfer anything, for example because the amount is collected by direct debit or a newer notice replaces the old one. A note helps you remember why later."
+          ]
+        },
+        "afterwards": {
+          "heading": "Afterwards",
+          "body": [
+            "The payments appear under “Done”. If you made a mistake, bring them back with “Undo” straight afterwards or later with “Reopen”."
+          ]
+        }
+      }
+    },
+    "defer": {
+      "short": "Here you put something off until later. It disappears from the list until the chosen day and stays open. PostFuchs brings it back by itself when it becomes urgent.",
+      "more": {
+        "when": {
+          "heading": "Until when?",
+          "body": [
+            "“One week” and “One month” count from today. With “Choose a date”, you pick a day from tomorrow onwards, up to about three years ahead."
+          ]
+        },
+        "deadline": {
+          "heading": "If the deadline is earlier",
+          "body": [
+            "If the deadline is before your chosen day, PostFuchs shows it again 3 days before the deadline. If the deadline is very close, it stays in the list. The window tells you this beforehand."
+          ]
+        },
+        "cleared": {
+          "heading": "Deadline agreed",
+          "body": [
+            "If you have arranged to pay later or agreed an extension, tick “Deadline agreed”. It then stays away until your day, even past the deadline. A reason is required in that case."
+          ]
+        },
+        "reason": {
+          "heading": "Reason",
+          "body": [
+            "The reason is added as a note in the letter’s history, so you know later why. Without the “Deadline agreed” tick, it is optional."
+          ]
+        },
+        "back": {
+          "heading": "When it comes back",
+          "body": [
+            "It comes back on the chosen day, 3 days before the deadline (without the tick), or as soon as a new letter about the same matter arrives. Straight afterwards, you can take everything back with “Undo”."
+          ]
+        }
+      }
+    },
+    "filingRule": {
+      "short": "With a rule, PostFuchs files letters in a folder by itself. Before a change is saved, the preview shows you which letters it will move.",
+      "more": {
+        "condition": {
+          "heading": "Which letters?",
+          "body": [
+            "Choose exactly one condition: a “Sender”, a “Contract” or a “Letter type”. Below it, you choose the folder. For several senders, create several rules."
+          ]
+        },
+        "preview": {
+          "heading": "Preview",
+          "body": [
+            "“Preview changes” counts how many letters will go into the folder, leave it or be filed differently. This includes letters that have been in the archive for a long time. Only then do you save."
+          ]
+        },
+        "switch": {
+          "heading": "Turning off and deleting",
+          "body": [
+            "When you turn a rule off or on or delete it, the window also shows first what will change. Only letters that were in the folder because of this rule alone leave it. Whatever you filed by hand stays."
+          ]
+        },
+        "undo": {
+          "heading": "Afterwards",
+          "body": [
+            "After saving, “Undo” appears on the page. It takes back the last change."
+          ]
+        }
+      }
+    },
+    "photos": {
+      "short": "Here you turn photos into a letter – handy when there is no scanner nearby. Each photo becomes a page, and together they make one letter. Nothing is uploaded until you select the button at the bottom.",
+      "more": {
+        "take": {
+          "heading": "Taking photos",
+          "body": [
+            "On a phone, “Take or choose photos” opens the camera or your photos. “Add another page” adds the next page. On a computer, you can also drag photos into the window.",
+            "Photograph each page straight from above, in good light and in full. PostFuchs accepts JPEG, PNG and WebP. It cannot read HEIC photos (common on iPhones) yet; switch the camera to “Most Compatible”."
+          ]
+        },
+        "limits": {
+          "heading": "Limits",
+          "body": [
+            "A letter can have up to 20 photos, each up to 25 MB and 50 megapixels, and up to 100 MB in total. Photos that do not fit are listed in the window with the reason; the others stay."
+          ]
+        },
+        "order": {
+          "heading": "Arranging the pages",
+          "body": [
+            "The arrows change the order, the rotate button turns a page, and the bin icon removes it. Your photo itself stays unchanged; PostFuchs only remembers the rotation."
+          ]
+        },
+        "fileAs": {
+          "heading": "File as",
+          "body": [
+            "As when uploading PDFs, you choose “Normal”, “Private” (never sent to AI) or, if set up, “Old letters” (sent to AI, payments count as done)."
+          ]
+        },
+        "afterwards": {
+          "heading": "Afterwards",
+          "body": [
+            "The letter appears in the archive after a few seconds. If the photos are small or blurred, PostFuchs marks it “Uncertain quality”; then compare amounts, deadlines and the IBAN with the paper.",
+            "If you close the window before uploading, nothing is saved."
+          ]
+        }
+      }
+    },
+    "transferWithoutLetter": {
+      "short": "Here you record a transfer that has no letter, for example an advance payment. It does not mark any payment as paid yet.",
+      "more": {
+        "fields": {
+          "heading": "The fields",
+          "body": [
+            "“Amount” is required. “Currency” offers euros and the currencies used by this sender. “Paid on” cannot be in the future. What you enter under “Payment reference” later appears as the note on the transfer.",
+            "Type the amount the way the interface language writes it: 123.45 in English, 123,45 in German."
+          ]
+        },
+        "match": {
+          "heading": "What happens next",
+          "body": [
+            "The transfer appears in the payment history and counts in “Paid by year”. If an open payment from this sender matches – the same amount, or its invoice number in the payment reference – it shows “Possibly already paid”. Only when you assign it there does it count as paid."
+          ]
+        },
+        "fix": {
+          "heading": "Made a typo?",
+          "body": [
+            "A transfer cannot be edited. Open it, undo it with “Undo (whole transfer)” and record it again."
+          ]
+        }
+      }
+    },
+    "senderMerge": {
+      "short": "Here you combine two senders into one. The sender whose page you are on stays; the other one no longer appears as a separate entry. This cannot be undone.",
+      "more": {
+        "moves": {
+          "heading": "What moves",
+          "body": [
+            "All letters, cases, contracts, transfers, confirmed bank details and references move to the sender that stays. The other sender’s name and spellings become additional spellings. Missing details are copied over, and both sets of notes are kept."
+          ]
+        },
+        "bank": {
+          "heading": "Bank details afterwards",
+          "body": [
+            "After merging, PostFuchs no longer trusts any IBAN automatically. Every one you have not confirmed shows a warning again until you check and confirm it."
+          ]
+        },
+        "undo": {
+          "heading": "Merged by mistake?",
+          "body": [
+            "There is no undo. “Split off …” under the name spellings helps partly: the letters under that spelling get their own sender again."
+          ]
+        }
+      }
+    },
+    "contractMerge": {
+      "short": "Here you merge two entries for the same contract. The contract whose page you are on stays; the one you choose is removed. No letters are lost.",
+      "more": {
+        "choose": {
+          "heading": "Choosing the duplicate",
+          "body": [
+            "Under “Duplicate contract”, contracts from the same provider come first. Once you choose one, you see how many letters will move here."
+          ]
+        },
+        "result": {
+          "heading": "What is copied over",
+          "body": [
+            "All letters from the chosen contract then belong to this one. Details missing here are copied from there; anything you entered here yourself stays. The notes of both are joined, and filing rules for the removed contract then apply to this one."
+          ]
+        },
+        "undo": {
+          "heading": "Can I undo it?",
+          "body": [
+            "Merging cannot be undone. Check first that it really is the same contract."
+          ]
+        }
+      }
+    },
+    "transferUndo": {
+      "short": "Here you undo the whole transfer. All its payments are open again afterwards, and the transfer disappears. Nothing changes in your bank account.",
+      "more": {
+        "effect": {
+          "heading": "What exactly happens",
+          "body": [
+            "The date and note of the payments are lost. Payments that were deferred before are deferred again. If the case now has a newer letter, the old payment stays replaced.",
+            "This step cannot be undone. If you only want to take one payment out, use “Remove payment” instead."
+          ]
+        },
+        "blocked": {
+          "heading": "If it does not work",
+          "body": [
+            "If a letter of this transfer is in the bin or deleted, the transfer cannot be undone. Restore the letter from the bin first."
+          ]
+        }
+      }
+    }
+  }
+}

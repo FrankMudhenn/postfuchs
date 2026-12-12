@@ -1,0 +1,330 @@
+{
+  "space": {
+    "level": {
+      "ok": "enough space",
+      "warning": "running low",
+      "full": "full"
+    },
+    "title": "Storage space",
+    "driveUnavailable": "The drive could not be checked.",
+    "archiveLetters": "Letters in the archive",
+    "database": "Database",
+    "averageGrowth": "Growth per month (average)",
+    "noFullMonth": "less than one full month of data",
+    "timeLeft": "Estimated time left at this rate",
+    "overTenYears": "more than 10 years",
+    "freeOf": "{{free}} free out of {{total}}",
+    "measureFailed": "PostFuchs could not measure the whole archive last time because it could not read a folder (see the log for the reason, Code STORAGE_MEASURE_FAILED).",
+    "lastMeasurement": "Last complete measurement on {{date}}.",
+    "monthsLeft_one": "{{count}} month",
+    "monthsLeft_other": "{{count}} months",
+    "monthlyLetters": "New letters per month (including text recognition and thumbnails)",
+    "month": "Month",
+    "size": "Size",
+    "thresholds": "Below {{warning}} of free space, every page shows a notice. Below {{reserve}}, PostFuchs stops accepting new letters so they are not partially filed.",
+    "measuring": "measuring …",
+    "free": "{{free}} free",
+    "unknown": "unknown"
+  },
+  "overview": {
+    "running": "Backup in progress …",
+    "checking": "Checking connection …",
+    "lastSuccess": "Last successful backup",
+    "noSuccess": "none yet",
+    "nextAttempt": "Next attempt",
+    "inProgress": "in progress",
+    "notScheduled": "none scheduled (setup incomplete)",
+    "disabled": "Backup is switched off",
+    "letterSpace": "Space for letters",
+    "daily": "Daily backup",
+    "title": "Overview",
+    "run": "Back up now",
+    "check": "Check connection",
+    "smbUnencrypted": "Unencrypted transfer is allowed. PostFuchs still encrypts the connection if the NAS supports it. Otherwise, the letters pass through your home network in a readable form.",
+    "transferUnencrypted": "The backup uses no encryption. Letters, your username and your password pass through your home network in a readable form.",
+    "damageRemaining_one": "While checking the copies on the NAS, PostFuchs found {{count}} damaged copy it has been unable to replace (last found on {{date}}). This can happen if the file is missing from the server or the NAS cannot replace it safely.",
+    "damageRemaining_other": "While checking the copies on the NAS, PostFuchs found {{count}} damaged copies it has been unable to replace (last found on {{date}}). This can happen if the file is missing from the server or the NAS cannot replace it safely.",
+    "damageRepaired_one": "PostFuchs rewrote {{count}} damaged copy from the archive.",
+    "damageRepaired_other": "PostFuchs rewrote {{count}} damaged copies from the archive.",
+    "scrubbing": "Check the drives in your NAS and turn on data scrubbing.",
+    "lastSnapshot": "In the latest backup",
+    "snapshotFiles_one": "{{count}} file (archive and database), {{uploadedFiles}} newly transferred ({{uploadedBytes}}){{skipped}}",
+    "snapshotFiles_other": "{{count}} files (archive and database), {{uploadedFiles}} newly transferred ({{uploadedBytes}}){{skipped}}",
+    "filesSkipped_one": "; {{count}} file skipped (see the PostFuchs log for the reason, Code BACKUP_FILES_SKIPPED)",
+    "filesSkipped_other": "; {{count}} files skipped (see the PostFuchs log for the reason, Code BACKUP_FILES_SKIPPED)",
+    "progress": "{{percent}}%",
+    "lastAttemptFailed": "Last attempt on {{date}} failed",
+    "checkSucceeded": "Connection works: PostFuchs can write to the backup folder."
+  },
+  "destination": {
+    "webdav": {
+      "label": "WebDAV",
+      "hint": "Connect to the NAS over HTTPS (for example Synology, QNAP or Nextcloud). PostFuchs checks the NAS certificate.",
+      "portHint": "You can find the port in your NAS WebDAV settings."
+    },
+    "ftp": {
+      "label": "FTP",
+      "hint": "Connect to the NAS using encrypted FTP (FTPS). PostFuchs checks the NAS certificate."
+    },
+    "folderRequired": "Enter the folder on the NAS.",
+    "passwordRequired": "Enter the password for the NAS.",
+    "title": "Destination and sign-in details",
+    "target": "Destination",
+    "smb": {
+      "label": "Windows network share on the NAS (SMB)",
+      "hint": "Works with almost any NAS. Create a separate user on the NAS for PostFuchs.",
+      "share": "Network share name",
+      "shareHint": "For example, Sicherung.",
+      "subfolder": "Subfolder (optional)",
+      "subfolderHint": "Leave this blank to back up directly to the network share. The folder already exists on the NAS. PostFuchs creates a folder called “postfuchs-sicherung” inside it."
+    },
+    "sftp": {
+      "label": "Direct to the NAS using SFTP (encrypted)",
+      "hint": "Always encrypted. Your NAS must support SFTP.",
+      "passwordNewEndpoint": "Enter the password again when you change the address or port. The saved password only applies to the previous NAS.",
+      "folderHint": "For example, /shares/Sicherung. The folder already exists on the NAS. PostFuchs creates a folder called “postfuchs-sicherung” inside it."
+    },
+    "folder": {
+      "label": "Folder on the server (mounted NAS network share)",
+      "available": "The folder set in POSTFUCHS_BACKUP_DIR. Whether the transfer to the NAS is encrypted depends on how the network share is mounted.",
+      "unavailable": "Setup required. When setting up the server, mount a NAS network share and specify it as POSTFUCHS_BACKUP_DIR."
+    },
+    "access": "NAS sign-in details",
+    "host": "NAS address",
+    "hostHint": "For example, 192.168.x.y or the name of the NAS on your home network.",
+    "port": "Port",
+    "remoteFolder": "Folder on the NAS",
+    "remoteFolderOptional": "You can leave this blank.",
+    "passwordNewHost": "Enter the password again when you change the address. The saved password only applies to the previous NAS.",
+    "passwordHint": "The password is stored encrypted and never shown again. Leave this blank to keep the saved password.",
+    "passwordKept": "saved and kept",
+    "save": "Save backup destination",
+    "username": "Username",
+    "password": "Password",
+    "saved": "Saved: The next backup will use this destination."
+  },
+  "settings": {
+    "saveFailed": "Not saved: {{message}}",
+    "discard": "Discard changes",
+    "save": "Save",
+    "title": "Set up backup"
+  },
+  "encryption": {
+    "clearPasswordWarning": "Without encryption, all letters, including private ones, pass through your home network in a readable form. <strong>Your NAS username and password are also sent in a readable form.</strong> Any device listening on your home network can read them and use them to sign in to your NAS. This is less secure than an unencrypted Windows network share, which keeps the password unreadable in transit. Create a separate account on the NAS that can only see the backup folder and use its password nowhere else. Only use this option if your NAS offers no encrypted connection.",
+    "smbWarning": "Your NAS cannot encrypt the connection. Without encryption, any device on your home network can read everything PostFuchs sends to the NAS, including private letters.",
+    "smbPasswordWarning": "Your password is unreadable in transit, but someone who records the traffic could work it out. Use a long password that you use nowhere else.",
+    "preferSmb3": "If you can, turn on SMB 3 with encryption on the NAS.",
+    "clearConsent": "I have read this and allow PostFuchs to send data to this NAS without encryption.",
+    "smbConsent": "Transfer without encryption",
+    "title": "Encryption",
+    "encrypted": "Encrypted ({{protocol}})",
+    "unencrypted": "Unencrypted ({{protocol}})",
+    "consentAfterSave": "After saving, you need to explicitly allow transfer without encryption."
+  },
+  "schedule": {
+    "on": "on",
+    "off": "off",
+    "hour": "{{hour}}:00",
+    "savedEnabled": "Saved: Daily backup is {{state}}.",
+    "keptEnabled": "Daily backup is still {{state}}.",
+    "savedHour": "Saved: Backup at {{time}}.",
+    "keptHour": "The time is still {{time}}.",
+    "title": "Schedule",
+    "dailyHint": "Every day, PostFuchs backs up all letters from the archive and a verified copy of the database to your NAS. It only transfers what is new.",
+    "time": "Time",
+    "timeHint": "Uses the server’s clock. If the NAS is asleep, PostFuchs tries again every 15 minutes."
+  },
+  "retention": {
+    "fields": {
+      "keepDays": "Days to keep",
+      "keepWeeks": "Weeks to keep",
+      "keepMonths": "Months to keep",
+      "keepYears": "Years to keep",
+      "warnAfterDays": "Warn after days without a backup"
+    },
+    "invalidNumber": "Enter a whole number from {{range}} for “{{label}}”.",
+    "range": "{{min}} to {{max}}",
+    "weeks_one": "{{count}} week",
+    "weeks_other": "{{count}} weeks",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months",
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years",
+    "daysHint_one": "Each backup creates a snapshot. All snapshots from the last day are kept. {{additional}}A letter you delete permanently stays in the backup until the last snapshot containing it is removed.",
+    "daysHint_other": "Each backup creates a snapshot. All snapshots from the last {{count}} days are kept. {{additional}}A letter you delete permanently stays in the backup until the last snapshot containing it is removed.",
+    "additional": "PostFuchs also keeps the latest snapshot of each period, covering {{periods}}. ",
+    "hints": {
+      "keepWeeks": "PostFuchs keeps the latest snapshot from each of these weeks. Enter 0 to turn this off.",
+      "keepMonths": "PostFuchs keeps the latest snapshot from each of these months. Enter 0 to turn this off.",
+      "keepYears": "PostFuchs keeps the latest snapshot from each of these years. Enter 0 to turn this off."
+    },
+    "title": "Retention and warnings",
+    "rangeWithHint": "{{range}}. {{hint}}",
+    "saved": "Saved: Retention and warnings."
+  },
+  "notes": {
+    "title": "Good to know",
+    "privateLetters": "The NAS will also hold private letters. They stay on your home network and never go to an AI provider.",
+    "unencryptedFiles": "Letters are stored on the NAS without encryption. Anyone who can read the backup folder on the NAS can read the letters."
+  },
+  "hostKey": {
+    "title": "NAS key",
+    "confirmed": "Confirmed key",
+    "fetching": "Retrieving key …",
+    "confirming": "Confirming key …",
+    "explanation": "The NAS uses its key to identify itself each time it connects. You confirm it once. If a device later presents a different key, PostFuchs sends nothing, including the password.",
+    "none": "No key has been confirmed yet.",
+    "presented": "The NAS presents this key:",
+    "fetch": "Retrieve key from NAS",
+    "confirm": "Confirm this key",
+    "changed": "On {{date}}, the NAS presented this different key:",
+    "changedWarning": "Only confirm it if you know why it changed, for example if the NAS was reset.",
+    "compare": "If you can, compare it with the fingerprint your computer shows when you first sign in to the NAS using SSH."
+  },
+  "trust": {
+    "confirmedAt": "Confirmed on"
+  },
+  "certificate": {
+    "reasons": {
+      "selfSigned": "The certificate is self-signed.",
+      "expired": "The certificate has expired.",
+      "otherName": "The certificate was issued for a different name.",
+      "unknownIssuer": "The certificate was issued by an unknown authority."
+    },
+    "title": "NAS certificate",
+    "confirmed": "Confirmed certificate",
+    "previousFingerprint": "Previous fingerprint",
+    "newFingerprint": "New fingerprint",
+    "fetching": "Retrieving certificate …",
+    "untrusted": "The certificate is not generally trusted for this address.",
+    "validUntil": "Valid until",
+    "fingerprint": "Fingerprint",
+    "confirming": "Confirming certificate …",
+    "accept": "Use this certificate",
+    "confirm": "Confirm certificate",
+    "exactMatch": "PostFuchs only connects if the NAS presents this exact certificate.",
+    "explanation": "PostFuchs accepts a certificate if it is generally trusted for this address, for example one from Let’s Encrypt. You need to confirm self-signed certificates once.",
+    "changed": "On {{date}}, the NAS presented a different certificate.",
+    "changedWarning": "Only confirm it if you know why it changed.",
+    "fetch": "Retrieve certificate from NAS",
+    "acceptToResume": "The certificate is generally trusted for this address. Use it to resume backups.",
+    "acceptToUseNormalChecks": "The certificate is generally trusted for this address. If you use it, PostFuchs will use its standard checks in place of the confirmed fingerprint.",
+    "noConfirmation": "The certificate is generally trusted for this address. There is nothing to confirm.",
+    "compare": "Compare the fingerprint with the one in your NAS settings or the one your browser shows when you open the NAS."
+  },
+  "restore": {
+    "title": "Restore",
+    "instructions": "You can restore a backup on the server while PostFuchs is stopped. The data folder and archive must both be empty. See docs/sicherung.md for the full instructions.",
+    "secrets": "The backup excludes files containing secrets. After restoring, set up the following again:",
+    "aiKey": "the AI API key (Settings),",
+    "signIn": "sign-in: everyone signs in again,",
+    "accounts": "Accounts and their passwords are restored with the database.",
+    "backup": "backup: it will be switched off. Switch it back on here and enter the password again if PostFuchs connects directly to your NAS,",
+    "scanner": "the scanner: it needs the new server key for receiving scans (on the “Scanner” page)."
+  },
+  "page": {
+    "title": "Storage and backup",
+    "loading": "Loading …"
+  },
+  "banners": {
+    "pageLink": "Go to “Storage and backup”",
+    "lowSpace": "Storage space is running low",
+    "full": "Storage full: PostFuchs is not accepting new letters",
+    "scanFolderFull": "Storage full: A scan folder is not accepting new letters",
+    "freeSpace": "{{roles}}: {{free}} free",
+    "lowSpaceHelp": "Below {{reserve}}, PostFuchs stops accepting new letters. Free up space before it reaches that point.",
+    "fullHelp": "Below {{reserve}}, PostFuchs refuses new scans and uploads so letters are not partially filed. Scanned letters wait in the scan folder. Free up space on the server and PostFuchs will resume automatically.",
+    "scanFolderFullHelp": "Below {{reserve}}, PostFuchs refuses new letters for the folders listed above. Other ways of adding letters still work. Free up space on the server."
+  },
+  "format": {
+    "units": {
+      "byte_one": "byte",
+      "byte_other": "bytes",
+      "kilobyte": "KB",
+      "megabyte": "MB",
+      "gigabyte": "GB",
+      "terabyte": "TB"
+    },
+    "invalidDate": "Invalid Date"
+  },
+  "roles": {
+    "archive": "Archive",
+    "database": "Database",
+    "scanFolder": "Scan folder",
+    "privateScanFolder": "“privat” scan folder",
+    "oldLettersScanFolder": "“altbestand” scan folder"
+  },
+  "errors": {
+    "notConfigured": "Backup setup is incomplete.",
+    "notHomeNetwork": "The NAS address is outside your home network. PostFuchs only backs up to a device on your own network, for example 192.168.x.y.",
+    "passwordUnreadable": "The saved NAS password can no longer be read, for example after restoring a backup. Enter it again.",
+    "unreachable": "The NAS could not be reached. It may be asleep or switched off. PostFuchs will try again later.",
+    "timeout": "The NAS did not respond in time. PostFuchs will try again later.",
+    "loginFailed": "The NAS rejected the username or password. Check the sign-in details.",
+    "hostKeyUnconfirmed": "The NAS key has not been confirmed yet. Retrieve it below and confirm it.",
+    "hostKeyChanged": "The NAS presented a different key from the one you confirmed. The backup has been paused.",
+    "negotiationFailed": "PostFuchs and the NAS could not agree on a secure way to connect. The NAS may only support older methods.",
+    "shareMissing": "There is no network share with this name on the NAS.",
+    "encryptionUnavailable": "The NAS does not support an encrypted connection (SMB 3). You can allow unencrypted transfer or turn on SMB 3 with encryption on the NAS.",
+    "certificateUnconfirmed": "The NAS certificate is not generally trusted, for example because it is self-signed, and has not been confirmed yet. Retrieve it below and confirm it.",
+    "certificateChanged": "The NAS presented a different certificate from the one you confirmed. The backup has been paused.",
+    "redirected": "The NAS redirects to another address. PostFuchs does not follow redirects. Enter the address where WebDAV responds directly.",
+    "unencryptedNotAllowed": "You have not allowed unencrypted transfer to this NAS yet. PostFuchs sent nothing.",
+    "targetMissing": "The backup folder is missing or is not a regular folder. Check that the NAS network share is mounted and the folder exists on the NAS.",
+    "targetNotWritable": "PostFuchs cannot write to the backup folder. Check the user’s permissions on the NAS.",
+    "targetFull": "The NAS has run out of space.",
+    "sourceUnreadable": "A file from the archive could not be read. See the PostFuchs log for the reason.",
+    "databaseCopyFailed": "A verified copy of the database could not be created. Check whether there is enough free space in the data folder.",
+    "interrupted": "The backup was interrupted, for example because PostFuchs restarted. The previous snapshot is unchanged.",
+    "failed": "The backup failed. See the PostFuchs log for the reason.",
+    "ftpEncryptionUnavailable": "The NAS does not support encrypted FTP (FTPS).",
+    "smbFolderMissing": "This folder does not exist on the NAS.",
+    "remoteFolderMissing": "Check that the backup folder exists on the NAS.",
+    "smbFolderNotWritable": "This user does not have permission to write there."
+  },
+  "notices": {
+    "lastSuccess": " The last successful backup was on {{date}}.",
+    "hostKeyChanged": {
+      "title": "Backup paused: The NAS presented a different key",
+      "message": "The NAS presented a different key from the one you confirmed. This can happen after a NAS reset, but it can also mean another device is pretending to be your NAS. For this reason, PostFuchs sent nothing, including the password.{{last}}"
+    },
+    "passwordUnreadable": {
+      "title": "Backup: Enter the password again",
+      "message": "The saved NAS password can no longer be read.{{last}}"
+    },
+    "encryptionUnavailable": {
+      "title": "Backup paused: Encryption unavailable",
+      "message": "The backup is paused because the NAS no longer encrypts the connection. Check “Storage and backup”.{{last}}"
+    },
+    "certificateChanged": {
+      "title": "Backup paused: The NAS presented a different certificate",
+      "message": "Compare the fingerprint of the new certificate under “Storage and backup” with the fingerprint on the NAS.{{last}}"
+    },
+    "certificateUnconfirmed": {
+      "title": "Backup paused: Confirm the NAS certificate",
+      "message": "PostFuchs could not verify the NAS certificate. Retrieve it under “Storage and backup” and confirm it.{{last}}"
+    },
+    "tooOld": {
+      "title": "The last backup is too old",
+      "message_one": "No backup has succeeded for more than {{count}} day.{{last}}",
+      "message_other": "No backup has succeeded for more than {{count}} days.{{last}}"
+    },
+    "never": {
+      "title": "No backup yet",
+      "message_one": "Backup has been on for more than {{count}} day and has never succeeded.",
+      "message_other": "Backup has been on for more than {{count}} days and has never succeeded."
+    },
+    "pruneHeld": {
+      "title": "Backup: Old snapshots are being kept",
+      "message": "The NAS has a backup snapshot whose name contains a future or invalid date. The server’s clock was probably wrong at some point. To avoid deleting the wrong snapshots, PostFuchs leaves the old ones in place and continues backing up. Check the server’s date and time. Then look in the “postfuchs-sicherung/staende” folder. Snapshot folders are named after the date and time in UTC, for example “2026-12-06T02-00-00Z”. The folder may be a genuine backup. Letters you have permanently deleted since that snapshot may only exist there. Delete the folder if you no longer need anything in it. The next backup will tidy up again.{{last}}"
+    },
+    "pruneHeldListing": {
+      "title": "Backup: Old snapshots were kept this time",
+      "message": "The backup destination did not show the snapshots reliably during this backup. Either an older snapshot that was there at the start was missing at clean-up, or the snapshots folder was missing at the start. To avoid deleting the wrong snapshots, PostFuchs left them all in place. The backup succeeded. If you just deleted a snapshot yourself, everything is fine. Otherwise, check that the backup destination is reachable and that all its snapshots are visible. The next backup will tidy up again.{{last}}"
+    },
+    "pruneHeldOwn": {
+      "title": "Backup: The new snapshot could not be seen at the destination",
+      "message": "The snapshot PostFuchs just wrote was not visible at the backup destination during clean-up. To avoid deleting the wrong snapshots, PostFuchs left them all in place. Check that the backup destination is reachable and start the backup again.{{last}}"
+    }
+  }
+}

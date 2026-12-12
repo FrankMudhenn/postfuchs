@@ -1,0 +1,146 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@theme {
+  --color-background: #f3eee6;
+  --color-foreground: #172a40;
+  --color-card: #ffffff;
+  --color-card-foreground: #172a40;
+  --color-frame: #5e4e3d;
+  --color-card-head: #f5eee4;
+  --color-muted-foreground: #526273;
+  --color-border: #eadfce;
+  --color-input: #8a7660;
+  --color-unsaved: #c08a12;
+  --color-ring: #a43d08;
+  --color-destructive: #a12722;
+  --color-primary: #a43d08;
+  --color-primary-foreground: #fffdfa;
+  --color-secondary: #f6eadb;
+  --color-secondary-foreground: #654529;
+  --color-backdrop: #00000066;
+  --container-page: 100rem;
+}
+
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+
+    @variant dark {
+      color-scheme: dark;
+      /* Dracula (https://draculatheme.com, MIT) */
+      --color-background: #282a36;
+      --color-foreground: #f8f8f2;
+      --color-card: #343746;
+      --color-card-foreground: #f8f8f2;
+      --color-frame: #8999c7;
+      --color-card-head: #44475a;
+      --color-muted-foreground: #b3bde0;
+      --color-border: #6272a4;
+      --color-input: #8999c7;
+      --color-unsaved: #f1fa8c;
+      --color-ring: #bd93f9;
+      --color-destructive: #ff8585;
+      --color-primary: #bd93f9;
+      --color-primary-foreground: #282a36;
+      --color-secondary: #44475a;
+      --color-secondary-foreground: #f8f8f2;
+      --color-backdrop: #12131bcc;
+
+      /* These palette shades change in dark mode. Add any new shades here
+         or use dedicated color variables. */
+      --color-emerald-50: #282a36;
+      --color-amber-50: #282a36;
+      --color-red-50: #282a36;
+      --color-amber-950: #282a36;
+      --color-emerald-100: #44475a;
+      --color-emerald-200: #50fa7b;
+      --color-emerald-800: #50fa7b;
+      --color-emerald-900: #50fa7b;
+      --color-amber-300: #ffb86c;
+      --color-amber-500: #ffb86c;
+      --color-amber-700: #ffb86c;
+      --color-amber-800: #ffb86c;
+      --color-red-300: #ff8585;
+      --color-red-800: #ff8585;
+      --color-yellow-800: #f1fa8c;
+      --color-yellow-900: #f1fa8c;
+    }
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}
+
+@layer components {
+  .folder-color,
+  .letter-state-done {
+    background-color: var(--folder-bg);
+    color: var(--folder-ink);
+  }
+
+  .folder-spine {
+    border-left-color: var(--folder-edge);
+  }
+
+  .folder-color[data-color='blau'] {
+    --folder-bg: light-dark(#d7e9fc, #244971);
+    --folder-ink: light-dark(#163c65, #eff7ff);
+    --folder-edge: light-dark(#4973a3, #a4cbfb);
+  }
+
+  .folder-color[data-color='gruen'],
+  .letter-state-done {
+    --folder-bg: light-dark(#dbeed4, #2c4e2b);
+    --folder-ink: light-dark(#294b24, #effae9);
+    --folder-edge: light-dark(#59864e, #a8d49d);
+  }
+
+  .folder-color[data-color='rot'] {
+    --folder-bg: light-dark(#f9dddb, #712f36);
+    --folder-ink: light-dark(#6f292e, #fff0ef);
+    --folder-edge: light-dark(#ad525a, #ffb5b5);
+  }
+
+  .folder-color[data-color='gelb'] {
+    --folder-bg: light-dark(#faf0b8, #554514);
+    --folder-ink: light-dark(#544307, #fff6ce);
+    --folder-edge: light-dark(#9b7b14, #e7c969);
+  }
+
+  .folder-color[data-color='orange'] {
+    --folder-bg: light-dark(#ffe3c6, #6c391b);
+    --folder-ink: light-dark(#6b3718, #fff1e0);
+    --folder-edge: light-dark(#b86527, #ffbf88);
+  }
+
+  .folder-color[data-color='lila'] {
+    --folder-bg: light-dark(#eedff7, #513361);
+    --folder-ink: light-dark(#4f2b62, #faefff);
+    --folder-edge: light-dark(#87569e, #e2b6fa);
+  }
+
+  .folder-color[data-color='tuerkis'] {
+    --folder-bg: light-dark(#ceedeb, #225354);
+    --folder-ink: light-dark(#1b4b4e, #e8fcfa);
+    --folder-edge: light-dark(#388480, #8cd5cf);
+  }
+
+  .folder-color[data-color='grau'] {
+    --folder-bg: light-dark(#e5e8ed, #404950);
+    --folder-ink: light-dark(#343f49, #f1f4f8);
+    --folder-edge: light-dark(#667582, #b6c4cf);
+  }
+}

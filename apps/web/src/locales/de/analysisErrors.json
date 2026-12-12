@@ -1,0 +1,94 @@
+{
+  "earlier": " Eine frühere Fassung hatte PostFuchs schon an die KI geschickt; das lässt sich nicht zurückholen.",
+  "message": {
+    "auth": {
+      "text": "Der KI-Anbieter hat den Schlüssel abgelehnt oder ihm fehlen Rechte. Bitte prüfe ihn unter „Einstellungen“."
+    },
+    "billing": {
+      "text": "Beim KI-Anbieter ist das Guthaben aufgebraucht oder eine Ausgabengrenze erreicht (oder es fehlt ein Zahlungsmittel). Die übrigen Briefe warten so lange. Nach dem Aufladen startest du die Analyse mit „Erneut versuchen“.",
+      "text_automatic": "Beim KI-Anbieter ist das Guthaben aufgebraucht oder eine Ausgabengrenze erreicht (oder es fehlt ein Zahlungsmittel). Die übrigen Briefe warten so lange. PostFuchs versucht es mit diesem Brief später von selbst erneut, spätestens nach einem Tag; nach dem Aufladen geht es mit „Erneut versuchen“ sofort weiter."
+    },
+    "model_unavailable": {
+      "text": "Das eingestellte Modell ist beim KI-Anbieter nicht verfügbar. Bitte prüfe es unter „Einstellungen“."
+    },
+    "rate_limit": {
+      "text": "Der KI-Anbieter nimmt gerade keine weiteren Anfragen an. Starte die Analyse später mit „Erneut versuchen“.",
+      "text_automatic": "Der KI-Anbieter nimmt gerade keine weiteren Anfragen an. PostFuchs versucht es später erneut."
+    },
+    "network": {
+      "text": "Der KI-Anbieter war nicht erreichbar. Starte die Analyse später mit „Erneut versuchen“.",
+      "text_automatic": "Der KI-Anbieter war nicht erreichbar. PostFuchs versucht es später erneut."
+    },
+    "timeout": {
+      "text": "Der KI-Anbieter war nicht erreichbar. Starte die Analyse später mit „Erneut versuchen“.",
+      "text_automatic": "Der KI-Anbieter war nicht erreichbar. PostFuchs versucht es später erneut."
+    },
+    "unreachable": {
+      "text": "PostFuchs konnte keine Verbindung zum KI-Anbieter aufbauen. Der Brief ist nicht angekommen. Hast du die Analyse per Klick gestartet, versucht PostFuchs es später von selbst erneut; sonst startest du sie mit „Erneut versuchen“.",
+      "text_automatic": "PostFuchs konnte keine Verbindung zum KI-Anbieter aufbauen. Der Brief ist nicht angekommen. PostFuchs versucht es später von selbst erneut."
+    },
+    "overloaded": {
+      "text": "Der KI-Anbieter ist gerade überlastet und hat den Brief nicht angenommen. Hast du die Analyse per Klick gestartet, versucht PostFuchs es später von selbst erneut; sonst startest du sie mit „Erneut versuchen“.",
+      "text_automatic": "Der KI-Anbieter ist gerade überlastet und hat den Brief nicht angenommen. PostFuchs versucht es später von selbst erneut."
+    },
+    "server_error": {
+      "text": "Der KI-Anbieter meldete eine Störung. Starte die Analyse später mit „Erneut versuchen“.",
+      "text_automatic": "Der KI-Anbieter meldete eine Störung. PostFuchs versucht es später erneut."
+    },
+    "refusal": {
+      "text": "Der KI-Anbieter hat die Auswertung dieses Briefs abgelehnt. Mit „Erneut versuchen“ sendest du den Brief noch einmal. Dabei können erneut Kosten entstehen."
+    },
+    "bad_request": {
+      "text": "Der KI-Anbieter hat die Anfrage abgelehnt, etwa wegen des eingestellten Modells oder der Datei."
+    },
+    "request_format": {
+      "text": "Der KI-Anbieter hat die Anfrage abgelehnt, weil ihr Aufbau nicht zu seinen Regeln passt (Fehlerart: Anfrageformat). Das liegt nicht an diesem Brief, sondern an PostFuchs oder am eingestellten Modell. PostFuchs schickt den Brief deshalb nicht von selbst noch einmal und wartet auch mit den übrigen Briefen, auch über einen Neustart hinweg; nach einem Wechsel von Anbieter oder Modell oder einem Update von PostFuchs startest du die Analyse mit „Erneut versuchen“.",
+      "text_automatic": "Der KI-Anbieter hat die Anfrage abgelehnt, weil ihr Aufbau nicht zu seinen Regeln passt (Fehlerart: Anfrageformat). Das liegt nicht an diesem Brief, sondern an PostFuchs oder am eingestellten Modell. PostFuchs schickt den Brief deshalb nicht von selbst noch einmal und wartet auch mit den übrigen Briefen, auch über einen Neustart hinweg; nach einem Wechsel von Anbieter oder Modell versucht er es wieder, nach einem Update von PostFuchs hilft „Erneut versuchen“."
+    },
+    "apply_failed": {
+      "text": "Die Antwort des KI-Anbieters konnte nicht gespeichert werden. Mit „Erneut versuchen“ sendest du den Brief noch einmal. Dabei können erneut Kosten entstehen."
+    },
+    "preflight_failed": {
+      "text": "PostFuchs konnte die Analyse nicht vorbereiten. Der Brief blieb bei diesem Versuch auf diesem Gerät."
+    },
+    "response_failed": {
+      "text": "Der KI-Anbieter hat die Analyse begonnen, aber kein Ergebnis geliefert. Mit „Erneut versuchen“ sendest du den Brief noch einmal. Dabei können erneut Kosten entstehen."
+    },
+    "receipt_unknown": {
+      "text": "Es ist unklar, ob der KI-Anbieter den Brief erhalten hat. Dabei können bereits Kosten entstanden sein. Mit „Erneut versuchen“ sendest du den Brief noch einmal."
+    },
+    "request_interrupted": {
+      "text": "Die Analyse wurde nach Beginn der Übertragung unterbrochen. Der KI-Anbieter kann dafür bereits Kosten berechnet haben, auch wenn PostFuchs keinen Verbrauch gespeichert hat. Mit „Erneut versuchen“ sendest du den Brief noch einmal."
+    },
+    "invalid_output": {
+      "text": "Die Antwort des KI-Anbieters war unbrauchbar. Mit „Erneut versuchen“ sendest du den Brief noch einmal. Dabei können erneut Kosten entstehen."
+    },
+    "max_tokens": {
+      "text": "Die Antwort des KI-Anbieters war unvollständig. Mit „Erneut versuchen“ sendest du den Brief noch einmal. Dabei können erneut Kosten entstehen."
+    },
+    "file_too_large": {
+      "text": "Die PDF-Datei ist für die Auswertung zu groß (höchstens {{maxMb}} MB). PostFuchs schickt sie deshalb nicht an die KI.{{earlier}} Text und Seiten kannst du trotzdem ansehen und durchsuchen. Trag die Angaben von Hand ein und leg den Brief mit „Ohne Analyse ablegen“ ab."
+    },
+    "file_protected": {
+      "text": "Dieses PDF ist digital unterschrieben oder gegen Änderungen geschützt. PostFuchs schickt es deshalb nicht an die KI.{{earlier}} Text und Seiten kannst du trotzdem ansehen und durchsuchen. Trag die Angaben von Hand ein und leg den Brief mit „Ohne Analyse ablegen“ ab."
+    },
+    "file_integrity": {
+      "text": "PostFuchs konnte die durchsuchbare PDF-Datei nicht dem Brief zuordnen. Lass den Betreiber die Texterkennung erneut ausführen und versuche dann die Auswertung erneut."
+    },
+    "file_invalid": {
+      "text": "Die PDF-Datei konnte für die Auswertung nicht gelesen werden."
+    },
+    "file_missing": {
+      "text": "Die PDF-Datei konnte für die Auswertung nicht gelesen werden."
+    },
+    "file_path_rejected": {
+      "text": "Die PDF-Datei konnte für die Auswertung nicht gelesen werden."
+    },
+    "unknown": {
+      "text": "Die Auswertung ist fehlgeschlagen."
+    },
+    "aborted": {
+      "text": "Die Auswertung ist fehlgeschlagen."
+    }
+  }
+}

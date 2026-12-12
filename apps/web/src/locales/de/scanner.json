@@ -1,0 +1,160 @@
+{
+  "connection": {
+    "title": "Verbindungsdaten für den Scanner",
+    "receiverStopped": "Der Scanner-Empfang läuft gerade nicht. Meist ist der Port schon belegt oder der Empfang mit {{disableSetting}} abgeschaltet; der Grund steht im Protokoll von PostFuchs.",
+    "host": "Host-Adresse",
+    "port": "Port-Nummer",
+    "method": "Verfahren",
+    "passwordMethod": "{{protocol}} mit Kennwort",
+    "folders": "Zielordner",
+    "standardFolders": "„{{post}}“ für normale Briefe, „{{private}}“ für Briefe, die nie an die KI gehen",
+    "allFolders": "„{{post}}“ für normale Briefe, „{{private}}“ für Briefe, die nie an die KI gehen, „{{oldLetters}}“ für alte Unterlagen, deren Zahlungen als erledigt gelten",
+    "addressHint": "Die Seite zeigt den Port im Container und die Adresse, unter der du sie geöffnet hast; hinter einem Vorschalt-Dienst oder Tunnel gilt die Adresse des Servers im Heimnetz. Hast du in {{envFile}} mit {{publishSetting}} einen anderen Port eingetragen, gilt am Scanner dieser Port."
+  },
+  "hostKeys": {
+    "title": "Öffentlicher Serverschlüssel",
+    "instructions": "Der Scanner prüft damit, dass er wirklich mit PostFuchs spricht. Lade die Datei herunter und importiere sie am Scanner. Kennt der Scanner {{ed25519}} nicht, nimm die {{rsa}}-Datei.",
+    "fingerprint": "Fingerabdruck {{algorithm}}",
+    "download": "{{algorithm}}-Schlüssel herunterladen"
+  },
+  "password": {
+    "hint": "12 bis 32 Zeichen, ohne Leerzeichen und Umlaute. Trag es danach im Scanner unter „Kennwort“ ein; hier wird es später nicht mehr angezeigt.",
+    "generate": "Passwort erzeugen",
+    "label": "Passwort",
+    "saved": "Gespeichert: Neues Passwort für „{{username}}“.",
+    "changeFor": "Passwort für {{username}} ändern",
+    "newFor": "Neues Passwort für {{username}}",
+    "save": "Passwort speichern",
+    "change": "Passwort ändern"
+  },
+  "messages": {
+    "checkInput": "Bitte überprüfe deine Eingaben.",
+    "saveError": "Nicht gespeichert: {{error}}"
+  },
+  "addAccount": {
+    "saved": "Gespeichert: Scanner-Konto „{{username}}“ angelegt.",
+    "title": "Neues Scanner-Konto",
+    "username": "Benutzername",
+    "save": "Scanner-Konto anlegen",
+    "saving": "Scanner-Konto wird angelegt …"
+  },
+  "actions": {
+    "cancel": "Abbrechen",
+    "delete": "Löschen"
+  },
+  "account": {
+    "unlocked": "Gespeichert: Scanner-Konto „{{username}}“ entsperrt.",
+    "locked": "Gespeichert: Scanner-Konto „{{username}}“ gesperrt.",
+    "deleted": "Gespeichert: Scanner-Konto „{{username}}“ gelöscht.",
+    "lockedBadge": "gesperrt",
+    "lastAttempt": "Letzter Verbindungsversuch",
+    "attemptDetails": "{{time}}: {{result}}",
+    "noAttempt": "noch keiner",
+    "refused": "Dabei abgelehnt",
+    "lastFile": "Letzte empfangene Datei",
+    "fileDetails": "{{time}}: „{{fileName}}“ in „{{folder}}“",
+    "noFile": "noch keine",
+    "confirmDelete": "Scanner-Konto „{{username}}“ wirklich löschen? Der Scanner kann danach nicht mehr senden.",
+    "deleting": "Scanner-Konto wird gelöscht …",
+    "deleteConfirmed": "Ja, löschen",
+    "unlocking": "Scanner-Konto wird entsperrt …",
+    "locking": "Scanner-Konto wird gesperrt …",
+    "unlock": "Entsperren",
+    "lock": "Sperren"
+  },
+  "accounts": {
+    "title": "Scanner-Konten",
+    "empty": "Noch kein Scanner-Konto. Solange keins angelegt ist, nimmt PostFuchs vom Scanner nichts an."
+  },
+  "handshake": {
+    "time": "Zeitpunkt",
+    "device": "Gerät meldet sich als",
+    "unknown": "unbekannt",
+    "result": "Ergebnis",
+    "failed": "gescheitert beim {{stage}}",
+    "connectedLegacy": "verbunden mit einem älteren Verfahren",
+    "connected": "verbunden",
+    "agreed": "Vereinbart",
+    "offeredKeyExchange": "Angebotener Schlüsselaustausch",
+    "offeredServerKeys": "Angebotene Server-Schlüssel",
+    "title": "Letzte Verbindung",
+    "noneSinceRestart": "Seit dem letzten Start noch keine."
+  },
+  "methods": {
+    "savedAllowed": "Gespeichert: Ältere Scanner sind zugelassen.",
+    "savedDisallowed": "Gespeichert: Ältere Scanner sind nicht zugelassen.",
+    "keptAllowed": "Ältere Scanner sind weiterhin zugelassen.",
+    "keptDisallowed": "Ältere Scanner sind weiterhin nicht zugelassen.",
+    "title": "Verschlüsselung",
+    "olderScanners": "Verbindung mit älteren Scannern",
+    "allowOlder": "Ältere Scanner zulassen",
+    "hint": "Manche Scanner beherrschen nur ältere Verschlüsselungsverfahren. Damit könnte jemand in deinem eigenen Heimnetz mit sehr großem Aufwand eine Übertragung vielleicht mitlesen; schalte es deshalb nur ein, wenn dein Scanner sich sonst nicht verbinden kann.",
+    "unavailable": "Dieses System erlaubt das ältere Verfahren „{{algorithm}}“ nicht (zum Beispiel wegen einer strengen Voreinstellung des Betriebssystems). Ältere Scanner können sich hier deshalb trotz des Schalters nicht verbinden.",
+    "tryOlder": "Das Gerät bietet nur ältere Verfahren an. Schalte „{{allowOlder}}“ ein und versuche es noch einmal."
+  },
+  "guide": {
+    "title": "Anleitung",
+    "createAccount": "Lege oben ein Scanner-Konto an und notiere das Passwort.",
+    "importKey": "Lade den öffentlichen Serverschlüssel herunter und importiere ihn in der Weboberfläche des Scanners (kennt er {{ed25519}} nicht, die {{rsa}}-Datei).",
+    "destination": "Trag am Scanner ein Ziel „{{protocol}}“ ein: Host-Adresse und Port-Nummer von dieser Seite (hast du in {{envFile}} mit {{publishSetting}} einen anderen Port eingetragen, diesen; nicht die am Scanner vorgegebene {{defaultPort}}), Benutzername und Kennwort des Scanner-Kontos, als Anmeldeverfahren das Kennwort und als Serverschlüssel den eben importierten. Zielordner ohne Schrägstrich: {{folders}}.",
+    "standardFolders": "„{{post}}“ (oder „{{private}}“)",
+    "allFolders": "„{{post}}“ (oder „{{private}}“ oder „{{oldLetters}}“)",
+    "fileType": "Wähle als Dateityp ein mehrseitiges PDF ohne Kennwort. Ein PDF mit Kennwort kann PostFuchs nicht lesen.",
+    "testScan": "Scanne einen Brief. Er erscheint nach wenigen Sekunden in der Ablage. Klappt es nicht, steht oben beim Konto und unter „{{lastConnection}}“, woran es lag; oft hilft „{{allowOlder}}“.",
+    "modelInstructions": "Anleitungen für einzelne Scanner-Modelle stehen in {{path}}."
+  },
+  "page": {
+    "title": "Scanner",
+    "intro": "Hier richtest du ein, dass dein Netzwerk-Scanner Briefe direkt an PostFuchs schickt (per {{protocol}}). Auf dem Server selbst musst du dafür nichts einrichten.",
+    "loading": "Wird geladen …"
+  },
+  "attemptResults": {
+    "signedIn": "angemeldet",
+    "wrongPassword": "falsches Passwort",
+    "locked": "Konto gesperrt",
+    "rateLimited": "zu viele Fehlversuche, vorübergehend gebremst (bis zu 15 Minuten)",
+    "timedOut": "Zeit abgelaufen",
+    "cancelled": "Übertragung abgebrochen"
+  },
+  "operations": {
+    "read": "Lesen",
+    "open": "Öffnen",
+    "delete": "Löschen",
+    "rename": "Umbenennen",
+    "createFolder": "Ordner anlegen",
+    "deleteFolder": "Ordner löschen",
+    "createLink": "Verknüpfung anlegen",
+    "readLink": "Verknüpfung lesen",
+    "resolvePath": "Pfad auflösen",
+    "readDetails": "Angaben abfragen",
+    "changeDetails": "Angaben ändern",
+    "openFolder": "Ordner öffnen",
+    "write": "Schreiben",
+    "writeOutOfOrder": "Schreiben außer der Reihe",
+    "extraCommand": "Zusatzbefehl",
+    "runCommand": "Befehl ausführen",
+    "commandLine": "Kommandozeile",
+    "terminal": "Terminal",
+    "otherSubsystem": "anderes Teilsystem",
+    "secondSession": "zweite Sitzung",
+    "forwarding": "Weiterleitung",
+    "displayForwarding": "Bildschirm-Weiterleitung",
+    "keyForwarding": "Schlüssel-Weiterleitung",
+    "signInWithKey": "Anmeldung mit Schlüssel",
+    "signInWithPrompts": "Anmeldung per Abfrage",
+    "signInAsHost": "Anmeldung als Rechner"
+  },
+  "handshakeStages": {
+    "keyExchange": "Schlüsselaustausch",
+    "serverKey": "Server-Schlüssel",
+    "encryption": "Verschlüsselung",
+    "checksum": "Prüfsumme",
+    "compression": "Komprimierung",
+    "negotiation": "Aushandeln"
+  },
+  "refusal": {
+    "withoutFolder": "{{name}} ({{operation}})",
+    "rootFolder": "{{name}} ({{operation}}) im Hauptordner",
+    "inFolder": "{{name}} ({{operation}}) in „{{folder}}“"
+  }
+}

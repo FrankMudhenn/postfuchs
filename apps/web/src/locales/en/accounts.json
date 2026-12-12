@@ -1,0 +1,37 @@
+{
+  "title": "Accounts",
+  "list": {
+    "title": "Active accounts",
+    "loading": "Loading accounts …",
+    "you": "you",
+    "username": "Username: {{username}}",
+    "remove": {
+      "action": "Remove",
+      "label": "Remove: {{displayName}} (username {{username}})",
+      "question": "Remove account “{{username}}”?",
+      "confirm": "Yes, remove",
+      "cancel": "Cancel",
+      "busy": "Removing …",
+      "success": "Account “{{username}}” was removed."
+    }
+  },
+  "add": {
+    "title": "Create account",
+    "busy": "Creating account …",
+    "success": "Account “{{username}}” was created."
+  },
+  "displayName": {
+    "title": "My display name",
+    "description": "This is the name PostFuchs shows, for example in “paid by …”. You cannot sign in with it; to sign in, use your username “{{username}}”.",
+    "label": "Display name",
+    "save": "Save display name",
+    "success": "Your display name was saved."
+  },
+  "password": {
+    "title": "Change your password",
+    "current": "Current password",
+    "new": "New password",
+    "save": "Change password",
+    "success": "Your password was changed."
+  }
+}

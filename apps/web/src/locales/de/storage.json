@@ -1,0 +1,330 @@
+{
+  "space": {
+    "level": {
+      "ok": "genug Platz",
+      "warning": "wird knapp",
+      "full": "voll"
+    },
+    "title": "Speicherplatz",
+    "driveUnavailable": "Das Laufwerk ließ sich nicht prüfen.",
+    "archiveLetters": "Briefe im Archiv",
+    "database": "Datenbank",
+    "averageGrowth": "Wachstum je Monat (Durchschnitt)",
+    "noFullMonth": "noch kein ganzer Monat",
+    "timeLeft": "Reicht bei diesem Wachstum noch etwa",
+    "overTenYears": "mehr als 10 Jahre",
+    "freeOf": "{{free}} von {{total}} frei",
+    "measureFailed": "Das Archiv ließ sich zuletzt nicht vollständig messen, weil PostFuchs einen Ordner nicht lesen konnte (Grund im Protokoll, Code STORAGE_MEASURE_FAILED).",
+    "lastMeasurement": "Letzte vollständige Messung am {{date}}.",
+    "monthsLeft_one": "{{count}} Monat",
+    "monthsLeft_other": "{{count}} Monate",
+    "monthlyLetters": "Neue Briefe je Monat (mit Texterkennung und Vorschaubildern)",
+    "month": "Monat",
+    "size": "Größe",
+    "thresholds": "Unter {{warning}} freiem Platz zeigt jede Seite einen Hinweis. Unter {{reserve}} nimmt PostFuchs keine neuen Briefe mehr an, damit keiner halb abgelegt wird.",
+    "measuring": "wird gemessen …",
+    "free": "{{free}} frei",
+    "unknown": "unbekannt"
+  },
+  "overview": {
+    "running": "Sicherung läuft …",
+    "checking": "Verbindung wird geprüft …",
+    "lastSuccess": "Letzte erfolgreiche Sicherung",
+    "noSuccess": "noch keine",
+    "nextAttempt": "Nächster Versuch",
+    "inProgress": "läuft gerade",
+    "notScheduled": "keiner geplant (Einrichtung unvollständig)",
+    "disabled": "Sicherung ist ausgeschaltet",
+    "letterSpace": "Platz für Briefe",
+    "daily": "Tägliche Sicherung",
+    "title": "Überblick",
+    "run": "Jetzt sichern",
+    "check": "Verbindung prüfen",
+    "smbUnencrypted": "Unverschlüsselte Übertragung ist erlaubt. PostFuchs verschlüsselt trotzdem, wenn das NAS es kann; sonst gehen die Briefe lesbar durchs Heimnetz.",
+    "transferUnencrypted": "Die Sicherung geht ohne Verschlüsselung: Briefe, Benutzername und Passwort gehen lesbar durchs Heimnetz.",
+    "damageRemaining_one": "Beim Prüfen der Kopien auf dem NAS hat PostFuchs {{count}} beschädigte Kopie gefunden (zuletzt am {{date}}), die sich bisher nicht ersetzen ließ – etwa weil die Datei auf dem Server fehlt oder das NAS kein sicheres Ersetzen erlaubt.",
+    "damageRemaining_other": "Beim Prüfen der Kopien auf dem NAS hat PostFuchs {{count}} beschädigte Kopien gefunden (zuletzt am {{date}}), die sich bisher nicht ersetzen ließen – etwa weil die Datei auf dem Server fehlt oder das NAS kein sicheres Ersetzen erlaubt.",
+    "damageRepaired_one": "PostFuchs hat {{count}} beschädigte Kopie aus dem Archiv neu geschrieben.",
+    "damageRepaired_other": "PostFuchs hat {{count}} beschädigte Kopien aus dem Archiv neu geschrieben.",
+    "scrubbing": "Prüfe die Festplatten deines NAS und schalte dort die Datenbereinigung (Scrubbing) ein.",
+    "lastSnapshot": "Im letzten Stand",
+    "snapshotFiles_one": "{{count}} Datei (Archiv und Datenbank), davon {{uploadedFiles}} neu übertragen ({{uploadedBytes}}){{skipped}}",
+    "snapshotFiles_other": "{{count}} Dateien (Archiv und Datenbank), davon {{uploadedFiles}} neu übertragen ({{uploadedBytes}}){{skipped}}",
+    "filesSkipped_one": "; {{count}} Datei ausgelassen (Grund im Protokoll von PostFuchs, Code BACKUP_FILES_SKIPPED)",
+    "filesSkipped_other": "; {{count}} Dateien ausgelassen (Grund im Protokoll von PostFuchs, Code BACKUP_FILES_SKIPPED)",
+    "progress": "{{percent}} %",
+    "lastAttemptFailed": "Letzter Versuch am {{date}} fehlgeschlagen",
+    "checkSucceeded": "Verbindung klappt: PostFuchs kann in den Sicherungsordner schreiben."
+  },
+  "destination": {
+    "webdav": {
+      "label": "WebDAV",
+      "hint": "Über https zum NAS (z. B. Synology, QNAP, Nextcloud). Das Zertifikat des NAS wird geprüft.",
+      "portHint": "Den Port findest du in den WebDAV-Einstellungen deines NAS."
+    },
+    "ftp": {
+      "label": "FTP",
+      "hint": "FTP mit Verschlüsselung (FTPS) zum NAS. Das Zertifikat des NAS wird geprüft."
+    },
+    "folderRequired": "Bitte gib den Ordner auf dem NAS an.",
+    "passwordRequired": "Bitte gib das Passwort für das NAS ein.",
+    "title": "Wohin und Zugangsdaten",
+    "target": "Wohin",
+    "smb": {
+      "label": "Windows-Freigabe des NAS (SMB)",
+      "hint": "Geht mit fast jedem NAS. Lege auf dem NAS am besten einen eigenen Benutzer nur für PostFuchs an.",
+      "share": "Name der Freigabe",
+      "shareHint": "Zum Beispiel Sicherung.",
+      "subfolder": "Unterordner (freiwillig)",
+      "subfolderHint": "Leer lassen, um direkt in die Freigabe zu sichern. Den Ordner gibt es auf dem NAS schon; PostFuchs legt darin „postfuchs-sicherung“ an."
+    },
+    "sftp": {
+      "label": "Direkt zum NAS per SFTP (verschlüsselt)",
+      "hint": "Immer verschlüsselt. Geht nur, wenn dein NAS SFTP anbietet.",
+      "passwordNewEndpoint": "Für eine neue Adresse oder einen neuen Port brauchst du das Passwort neu; das gespeicherte gilt nur für das bisherige NAS.",
+      "folderHint": "Zum Beispiel /shares/Sicherung. Den Ordner gibt es auf dem NAS schon; PostFuchs legt darin „postfuchs-sicherung“ an."
+    },
+    "folder": {
+      "label": "Ordner auf dem Server (eingehängte Freigabe des NAS)",
+      "available": "Der Ordner aus POSTFUCHS_BACKUP_DIR. Ob die Übertragung zum NAS verschlüsselt ist, hängt davon ab, wie die Freigabe eingehängt ist.",
+      "unavailable": "Nicht eingerichtet: Dafür muss beim Einrichten des Servers eine Freigabe des NAS eingehängt und als POSTFUCHS_BACKUP_DIR angegeben werden."
+    },
+    "access": "Zugang zum NAS",
+    "host": "Adresse des NAS",
+    "hostHint": "Zum Beispiel 192.168.x.y oder der Name des NAS im Heimnetz.",
+    "port": "Port",
+    "remoteFolder": "Ordner auf dem NAS",
+    "remoteFolderOptional": "Kann leer bleiben.",
+    "passwordNewHost": "Für eine neue Adresse brauchst du das Passwort neu; das gespeicherte gilt nur für das bisherige NAS.",
+    "passwordHint": "Wird verschlüsselt gespeichert und nie wieder angezeigt. Leer lassen, um das gespeicherte zu behalten.",
+    "passwordKept": "gespeichert, bleibt so",
+    "save": "Sicherungsweg speichern",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "saved": "Gespeichert: Die nächste Sicherung nimmt diesen Weg."
+  },
+  "settings": {
+    "saveFailed": "Nicht gespeichert: {{message}}",
+    "discard": "Änderungen verwerfen",
+    "save": "Speichern",
+    "title": "Sicherung einrichten"
+  },
+  "encryption": {
+    "clearPasswordWarning": "Ohne Verschlüsselung gehen alle Briefe, auch die aus „privat“, lesbar durch dein Heimnetz. <strong>Auch dein Benutzername und dein Passwort für das NAS gehen lesbar mit.</strong> Jedes Gerät im Heimnetz, das mithört, kann sie mitlesen und sich damit selbst an deinem NAS anmelden. Das ist unsicherer als die Windows-Freigabe ohne Verschlüsselung, bei der das Passwort nicht lesbar übertragen wird. Lege auf dem NAS einen eigenen Benutzer an, der nur den Sicherungsordner sehen darf, und verwende sein Passwort nirgends sonst. Nimm diesen Weg nur, wenn dein NAS keinen verschlüsselten anbietet.",
+    "smbWarning": "Dein NAS kann die Verbindung nicht verschlüsseln. Ohne Verschlüsselung kann jedes Gerät in deinem Heimnetz mitlesen, was PostFuchs zum NAS schickt: alle Briefe, auch die aus „privat“.",
+    "smbPasswordWarning": "Dein Passwort geht nicht lesbar durchs Netz, ließe sich aber aus einem Mitschnitt mit Aufwand erraten. Nimm deshalb ein langes Passwort, das du nirgends sonst benutzt.",
+    "preferSmb3": "Besser: Schalte auf dem NAS SMB 3 mit Verschlüsselung ein.",
+    "clearConsent": "Ich habe das gelesen und erlaube PostFuchs, ohne Verschlüsselung an dieses NAS zu senden.",
+    "smbConsent": "Unverschlüsselt übertragen",
+    "title": "Verschlüsselung",
+    "encrypted": "Verschlüsselt ({{protocol}})",
+    "unencrypted": "Ohne Verschlüsselung ({{protocol}})",
+    "consentAfterSave": "Nach dem Speichern musst du die Übertragung ohne Verschlüsselung noch ausdrücklich erlauben."
+  },
+  "schedule": {
+    "on": "an",
+    "off": "aus",
+    "hour": "{{hour}}:00 Uhr",
+    "savedEnabled": "Gespeichert: Tägliche Sicherung ist {{state}}.",
+    "keptEnabled": "Die tägliche Sicherung ist weiterhin {{state}}.",
+    "savedHour": "Gespeichert: Sicherung um {{time}}.",
+    "keptHour": "Es bleibt bei {{time}}.",
+    "title": "Zeitplan",
+    "dailyHint": "PostFuchs sichert jeden Tag alle Briefe aus dem Archiv und eine geprüfte Kopie der Datenbank auf dein NAS. Es überträgt dabei nur, was neu ist.",
+    "time": "Uhrzeit",
+    "timeHint": "Zeit des Servers. Schläft das NAS, versucht PostFuchs es alle 15 Minuten erneut."
+  },
+  "retention": {
+    "fields": {
+      "keepDays": "Tage aufheben",
+      "keepWeeks": "Wochen aufheben",
+      "keepMonths": "Monate aufheben",
+      "keepYears": "Jahre aufheben",
+      "warnAfterDays": "Warnen nach Tagen ohne Sicherung"
+    },
+    "invalidNumber": "Gib für „{{label}}“ eine ganze Zahl von {{range}} ein.",
+    "range": "{{min}} bis {{max}}",
+    "weeks_one": "{{count}} Woche",
+    "weeks_other": "{{count}} Wochen",
+    "months_one": "{{count}} Monat",
+    "months_other": "{{count}} Monaten",
+    "years_one": "{{count}} Jahr",
+    "years_other": "{{count}} Jahren",
+    "daysHint_one": "Jeder Lauf ist ein „Stand“. Vom letzten Tag bleiben alle Stände. {{additional}}Ein Brief, den du endgültig löschst, bleibt in der Sicherung, bis der letzte Stand wegfällt, der ihn noch enthält.",
+    "daysHint_other": "Jeder Lauf ist ein „Stand“. Von den letzten {{count}} Tagen bleiben alle Stände. {{additional}}Ein Brief, den du endgültig löschst, bleibt in der Sicherung, bis der letzte Stand wegfällt, der ihn noch enthält.",
+    "additional": "Zusätzlich behält PostFuchs den letzten Stand von {{periods}}. ",
+    "hints": {
+      "keepWeeks": "Von so vielen Wochen behält PostFuchs jeweils den letzten Stand. 0 schaltet diese Stufe aus.",
+      "keepMonths": "Von so vielen Monaten behält PostFuchs jeweils den letzten Stand. 0 schaltet diese Stufe aus.",
+      "keepYears": "Von so vielen Jahren behält PostFuchs jeweils den letzten Stand. 0 schaltet diese Stufe aus."
+    },
+    "title": "Aufheben und warnen",
+    "rangeWithHint": "{{range}}. {{hint}}",
+    "saved": "Gespeichert: Aufheben und warnen."
+  },
+  "notes": {
+    "title": "Gut zu wissen",
+    "privateLetters": "Auf dem NAS liegen danach auch die Briefe aus „privat“. Sie bleiben in deinem Heimnetz und gehen nie an einen KI-Anbieter.",
+    "unencryptedFiles": "Die Briefe liegen auf dem NAS unverschlüsselt: Wer den Sicherungsordner auf dem NAS lesen kann, kann die Briefe lesen."
+  },
+  "hostKey": {
+    "title": "Schlüssel des NAS",
+    "confirmed": "Bestätigter Schlüssel",
+    "fetching": "Schlüssel wird abgerufen …",
+    "confirming": "Schlüssel wird bestätigt …",
+    "explanation": "Mit seinem Schlüssel weist sich das NAS bei jeder Verbindung aus. Du bestätigst ihn einmal; meldet sich später ein Gerät mit einem anderen Schlüssel, schickt PostFuchs nichts, auch nicht das Passwort.",
+    "none": "Noch kein Schlüssel bestätigt.",
+    "presented": "Das NAS zeigt diesen Schlüssel:",
+    "fetch": "Schlüssel vom NAS abrufen",
+    "confirm": "Diesen Schlüssel bestätigen",
+    "changed": "Am {{date}} hat sich das NAS mit diesem anderen Schlüssel gemeldet:",
+    "changedWarning": "Bestätige ihn nur, wenn du weißt, warum er sich geändert hat (zum Beispiel weil das NAS zurückgesetzt wurde).",
+    "compare": "Wenn du kannst, vergleiche ihn mit dem Fingerabdruck, den dein Rechner beim ersten Anmelden per SSH am NAS anzeigt."
+  },
+  "trust": {
+    "confirmedAt": "Bestätigt am"
+  },
+  "certificate": {
+    "reasons": {
+      "selfSigned": "Das Zertifikat ist selbst ausgestellt.",
+      "expired": "Das Zertifikat ist abgelaufen.",
+      "otherName": "Das Zertifikat ist für einen anderen Namen ausgestellt.",
+      "unknownIssuer": "Das Zertifikat ist von einer unbekannten Stelle ausgestellt."
+    },
+    "title": "Zertifikat des NAS",
+    "confirmed": "Bestätigtes Zertifikat",
+    "previousFingerprint": "Bisheriger Fingerabdruck",
+    "newFingerprint": "Neuer Fingerabdruck",
+    "fetching": "Zertifikat wird abgerufen …",
+    "untrusted": "Das Zertifikat ist für diese Adresse nicht allgemein gültig.",
+    "validUntil": "Gültig bis",
+    "fingerprint": "Fingerabdruck",
+    "confirming": "Zertifikat wird bestätigt …",
+    "accept": "Dieses Zertifikat übernehmen",
+    "confirm": "Zertifikat bestätigen",
+    "exactMatch": "PostFuchs verbindet sich nur, wenn das NAS genau dieses Zertifikat zeigt.",
+    "explanation": "PostFuchs nimmt das Zertifikat, wenn es für diese Adresse allgemein gültig ist (etwa von Let's Encrypt). Selbst ausgestellte Zertifikate musst du einmal bestätigen.",
+    "changed": "Am {{date}} hat das NAS ein anderes Zertifikat gezeigt.",
+    "changedWarning": "Bestätige es nur, wenn du weißt, warum es sich geändert hat.",
+    "fetch": "Zertifikat vom NAS abrufen",
+    "acceptToResume": "Das Zertifikat ist für diese Adresse allgemein gültig. Übernimm es, damit die Sicherung wieder läuft.",
+    "acceptToUseNormalChecks": "Das Zertifikat ist für diese Adresse allgemein gültig. Wenn du es übernimmst, gilt statt des bestätigten Fingerabdrucks die allgemeine Prüfung.",
+    "noConfirmation": "Das Zertifikat ist für diese Adresse allgemein gültig. Du musst nichts bestätigen.",
+    "compare": "Vergleiche den Fingerabdruck mit dem, den dein NAS in seinen Einstellungen oder dein Browser beim Öffnen des NAS anzeigt."
+  },
+  "restore": {
+    "title": "Wiederherstellen",
+    "instructions": "Wiederherstellen geht auf dem Server, während PostFuchs angehalten ist, und nur in einen leeren Datenordner und ein leeres Archiv. Die genaue Anleitung steht in docs/sicherung.md.",
+    "secrets": "Nicht gesichert sind die Geheimnis-Dateien. Nach dem Wiederherstellen richtest du deshalb neu ein:",
+    "aiKey": "den KI-Schlüssel (Einstellungen),",
+    "signIn": "die Anmeldung: Alle melden sich neu an,",
+    "accounts": "Konten und Passwörter der Konten kommen mit der Datenbank zurück.",
+    "backup": "die Sicherung: Sie ist danach ausgeschaltet; schalte sie hier wieder ein und trag das Passwort neu ein, wenn PostFuchs sich direkt mit deinem NAS verbindet,",
+    "scanner": "den Scanner: Er braucht den neuen Server-Schlüssel des Scanner-Empfangs (Seite „Scanner“)."
+  },
+  "page": {
+    "title": "Speicher und Sicherung",
+    "loading": "Wird geladen …"
+  },
+  "banners": {
+    "pageLink": "Zu „Speicher und Sicherung“",
+    "lowSpace": "Der Speicherplatz wird knapp",
+    "full": "Speicher voll: PostFuchs nimmt keine neuen Briefe an",
+    "scanFolderFull": "Speicher voll: Ein Scan-Ordner nimmt keine neuen Briefe an",
+    "freeSpace": "{{roles}}: noch {{free}} frei",
+    "lowSpaceHelp": "Unter {{reserve}} nimmt PostFuchs keine neuen Briefe mehr an. Schaffe rechtzeitig Platz.",
+    "fullHelp": "Unter {{reserve}} lehnt PostFuchs neue Scans und Uploads ab, damit kein Brief halb abgelegt wird. Gescannte Briefe warten im Scan-Ordner. Schaffe Platz auf dem Server; danach geht es von selbst weiter.",
+    "scanFolderFullHelp": "Unter {{reserve}} lehnt PostFuchs neue Briefe für die oben genannten Ordner ab. Die anderen Wege funktionieren weiter. Schaffe Platz auf dem Server."
+  },
+  "format": {
+    "units": {
+      "byte_one": "Byte",
+      "byte_other": "Byte",
+      "kilobyte": "KB",
+      "megabyte": "MB",
+      "gigabyte": "GB",
+      "terabyte": "TB"
+    },
+    "invalidDate": "Invalid Date"
+  },
+  "roles": {
+    "archive": "Archiv",
+    "database": "Datenbank",
+    "scanFolder": "Scan-Ordner",
+    "privateScanFolder": "Scan-Ordner „privat“",
+    "oldLettersScanFolder": "Scan-Ordner „Altbestand“"
+  },
+  "errors": {
+    "notConfigured": "Die Sicherung ist noch nicht vollständig eingerichtet.",
+    "notHomeNetwork": "Die Adresse des NAS liegt nicht im Heimnetz. PostFuchs sichert nur auf ein Gerät im eigenen Netz (etwa 192.168.x.y).",
+    "passwordUnreadable": "Das gespeicherte Passwort für das NAS kann nicht mehr gelesen werden (etwa nach einer Wiederherstellung). Bitte trag es neu ein.",
+    "unreachable": "Das NAS war nicht erreichbar. Vielleicht schläft es oder ist ausgeschaltet; PostFuchs versucht es später erneut.",
+    "timeout": "Das NAS hat nicht rechtzeitig geantwortet. PostFuchs versucht es später erneut.",
+    "loginFailed": "Das NAS hat Benutzername oder Passwort abgelehnt. Bitte prüf die Angaben.",
+    "hostKeyUnconfirmed": "Der Schlüssel des NAS ist noch nicht bestätigt. Ruf ihn unten ab und bestätige ihn.",
+    "hostKeyChanged": "Das NAS hat sich mit einem anderen Schlüssel gemeldet als dem bestätigten. Die Sicherung ist deshalb angehalten.",
+    "negotiationFailed": "PostFuchs und das NAS haben kein gemeinsames sicheres Verfahren gefunden. Das NAS bietet vermutlich nur veraltete Verfahren an.",
+    "shareMissing": "Auf dem NAS gibt es keine Freigabe mit diesem Namen.",
+    "encryptionUnavailable": "Das NAS kann keine verschlüsselte Verbindung (SMB 3). Du kannst unverschlüsselte Übertragung erlauben oder SMB 3 mit Verschlüsselung auf dem NAS einschalten.",
+    "certificateUnconfirmed": "Das Zertifikat des NAS ist nicht allgemein gültig (etwa selbst ausgestellt) und noch nicht bestätigt. Ruf es unten ab und bestätige es.",
+    "certificateChanged": "Das NAS hat ein anderes Zertifikat gezeigt als das bestätigte. Die Sicherung ist deshalb angehalten.",
+    "redirected": "Das NAS leitet auf eine andere Adresse um. PostFuchs folgt keiner Weiterleitung. Trag die Adresse ein, unter der WebDAV direkt antwortet.",
+    "unencryptedNotAllowed": "Du hast die Übertragung ohne Verschlüsselung an dieses NAS noch nicht erlaubt. PostFuchs hat nichts gesendet.",
+    "targetMissing": "Der Sicherungsordner fehlt oder ist kein gewöhnlicher Ordner. Ist die Freigabe des NAS eingehängt, und gibt es den Ordner auf dem NAS?",
+    "targetNotWritable": "PostFuchs darf in den Sicherungsordner nicht schreiben. Bitte prüf die Rechte des Benutzers auf dem NAS.",
+    "targetFull": "Auf dem NAS ist kein Platz mehr frei.",
+    "sourceUnreadable": "Eine Datei aus dem Archiv ließ sich nicht lesen. Der Grund steht im Protokoll von PostFuchs.",
+    "databaseCopyFailed": "Von der Datenbank ließ sich keine geprüfte Kopie anlegen. Ist im Datenordner genug Platz frei?",
+    "interrupted": "Die Sicherung wurde unterbrochen (etwa weil PostFuchs neu gestartet ist). Der vorige Stand ist unverändert.",
+    "failed": "Die Sicherung ist fehlgeschlagen. Der Grund steht im Protokoll von PostFuchs.",
+    "ftpEncryptionUnavailable": "Das NAS bietet kein FTP mit Verschlüsselung (FTPS) an.",
+    "smbFolderMissing": "Den Ordner gibt es auf dem NAS nicht.",
+    "remoteFolderMissing": "Prüf, ob es den Sicherungsordner auf dem NAS gibt.",
+    "smbFolderNotWritable": "Dieser Benutzer darf dort nicht schreiben."
+  },
+  "notices": {
+    "lastSuccess": " Die letzte erfolgreiche Sicherung war am {{date}}.",
+    "hostKeyChanged": {
+      "title": "Sicherung angehalten: NAS meldet einen anderen Schlüssel",
+      "message": "Das NAS hat sich mit einem anderen Schlüssel gemeldet als dem, den du bestätigt hast. Das passiert nach einem Zurücksetzen des NAS, kann aber auch heißen, dass sich ein anderes Gerät als dein NAS ausgibt. PostFuchs hat deshalb nichts gesendet, auch nicht das Passwort.{{last}}"
+    },
+    "passwordUnreadable": {
+      "title": "Sicherung: Passwort neu eintragen",
+      "message": "Das gespeicherte Passwort für das NAS kann nicht mehr gelesen werden.{{last}}"
+    },
+    "encryptionUnavailable": {
+      "title": "Sicherung angehalten: Verschlüsselung fehlt",
+      "message": "Die Sicherung ist angehalten: Das NAS verschlüsselt die Verbindung nicht mehr. Sieh unter „Speicher und Sicherung“ nach.{{last}}"
+    },
+    "certificateChanged": {
+      "title": "Sicherung angehalten: Das NAS zeigt ein anderes Zertifikat",
+      "message": "Vergleiche den Fingerabdruck des neuen Zertifikats unter „Speicher und Sicherung“ mit dem Fingerabdruck am NAS.{{last}}"
+    },
+    "certificateUnconfirmed": {
+      "title": "Sicherung angehalten: Bestätige das Zertifikat des NAS",
+      "message": "PostFuchs konnte das Zertifikat des NAS nicht prüfen. Ruf es unter „Speicher und Sicherung“ ab und bestätige es.{{last}}"
+    },
+    "tooOld": {
+      "title": "Die letzte Sicherung ist zu alt",
+      "message_one": "Seit mehr als {{count}} Tag hat keine Sicherung mehr geklappt.{{last}}",
+      "message_other": "Seit mehr als {{count}} Tagen hat keine Sicherung mehr geklappt.{{last}}"
+    },
+    "never": {
+      "title": "Noch keine Sicherung",
+      "message_one": "Die Sicherung ist seit mehr als {{count}} Tag eingeschaltet, hat aber noch nie geklappt.",
+      "message_other": "Die Sicherung ist seit mehr als {{count}} Tagen eingeschaltet, hat aber noch nie geklappt."
+    },
+    "pruneHeld": {
+      "title": "Sicherung: Alte Stände werden nicht aufgeräumt",
+      "message": "Auf dem NAS liegt ein Sicherungsstand, dessen Name ein Datum in der Zukunft oder gar kein echtes Datum trägt. Wahrscheinlich ging die Uhr des Servers einmal falsch. Damit nichts Falsches gelöscht wird, räumt PostFuchs alte Stände nicht auf; die Sicherung selbst läuft weiter. Prüfe Datum und Uhrzeit des Servers. Schau dann im Ordner „postfuchs-sicherung/staende“ nach: Die Ordner heißen nach Datum und Uhrzeit in Weltzeit (UTC), etwa „2026-12-06T02-00-00Z“. Ein solcher Ordner kann eine echte Sicherung sein: Briefe, die du seit diesem Stand endgültig gelöscht hast, stehen vielleicht nur noch dort. Brauchst du davon nichts mehr, lösch den Ordner. Die nächste Sicherung räumt dann wieder auf.{{last}}"
+    },
+    "pruneHeldListing": {
+      "title": "Sicherung: Alte Stände wurden diesmal nicht aufgeräumt",
+      "message": "Das Sicherungsziel hat die Sicherungsstände während dieser Sicherung nicht verlässlich angezeigt: Ein älterer Stand, der zu Beginn da war, fehlte beim Aufräumen, oder der Ordner der Stände war zu Beginn nicht zu sehen. Damit nichts Falsches gelöscht wird, hat PostFuchs nichts gelöscht. Die Sicherung selbst hat geklappt. Hast du gerade selbst einen Stand gelöscht, ist alles in Ordnung. Sonst prüfe, ob das Sicherungsziel gut erreichbar ist und alle Stände darauf sichtbar sind. Die nächste Sicherung räumt dann wieder auf.{{last}}"
+    },
+    "pruneHeldOwn": {
+      "title": "Sicherung: Neuer Stand auf dem Sicherungsziel nicht zu sehen",
+      "message": "Der Sicherungsstand, den PostFuchs gerade geschrieben hat, war beim Aufräumen auf dem Sicherungsziel nicht zu sehen. Damit nichts Falsches gelöscht wird, hat PostFuchs nichts gelöscht. Prüfe, ob das Sicherungsziel gut erreichbar ist, und starte die Sicherung noch einmal.{{last}}"
+    }
+  }
+}

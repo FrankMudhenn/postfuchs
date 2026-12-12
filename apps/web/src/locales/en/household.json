@@ -1,0 +1,8 @@
+{
+  "section": "Language",
+  "title": "Language for summaries and calendar",
+  "hint": "Applies to every analysis from now on. Existing summaries stay as they are. If a calendar is connected, PostFuchs rewrites its entries there once.",
+  "loading": "Loading the language for summaries and calendar …",
+  "languageUnchanged": "The language for summaries and calendar stays as it was.",
+  "loadFailed": "The language for summaries and calendar could not be loaded. Reload the page to try again."
+}

@@ -1,0 +1,212 @@
+{
+  "settings": {
+    "title": "AI provider",
+    "reading": "Reading settings …",
+    "reload": "Reload",
+    "loading": "Loading settings …",
+    "reloadAndRetry": "Reload the page and try again.",
+    "checkInput": "Check what you entered.",
+    "unclearTitle": "Current settings unknown",
+    "unclear": "PostFuchs could not read the settings. It is unclear whether letters are sent automatically or where they go.",
+    "evaluation": {
+      "title": "AI analysis",
+      "missingKey": "{{message}} Letters are waiting for you to enter an API key below{{waiting}}.",
+      "waiting": " (waiting: {{count}})",
+      "saving": "Your change is being saved. You can see where letters go once PostFuchs responds.",
+      "checking": "PostFuchs is checking whether your change was saved …",
+      "destination": "Letters are sent as PDFs to <strong>{{name}}</strong> for analysis.",
+      "scope": "Letters in the “privat” folder are never sent to a provider. If you switch providers, the change applies to letters still awaiting analysis, including those whose analysis failed. Letters already analysed are not analysed again."
+    },
+    "lastSaved": "Last saved: {{change}} (provider, models, automatic analysis or waiting time)",
+    "lastSaveUnclear": ", last confirmed"
+  },
+  "policy": {
+    "title": "When letters are sent to AI",
+    "automaticTitle": "Automatic analysis",
+    "automaticLabel": "Analyse letters automatically",
+    "automaticHint": "Turning off automatic analysis applies to letters that have yet to be sent. Any analysis already in progress will finish. Letters you have already approved for analysis stay approved.",
+    "on": "On",
+    "off": "Off",
+    "savedOn": "Saved. Automatic analysis is on.",
+    "savedOff": "Saved. Automatic analysis is off.",
+    "keptOn": "Automatic analysis is still on.",
+    "keptOff": "Automatic analysis is still off.",
+    "unclear": "It is unclear whether letters are sent to AI automatically.",
+    "automaticOn": "A letter that arrives normally is sent to AI after the waiting time. Once the provider receives it, you cannot take it back. While the letter is waiting, you can open it and mark it as private.",
+    "automaticOff": "Letters are never sent to AI automatically. Text recognition still runs, so the letter is filed and searchable, with no summary, payment or tasks. Start analysis from a letter or select several waiting letters in the archive. If analysis fails, open the letter and choose “Try again”.",
+    "delayTitle": "Waiting time",
+    "delayLabel": "Waiting time before analysis (minutes)",
+    "delayHint": "Once you save a new waiting time, it also applies to letters still waiting for automatic analysis. Letters you have already approved for analysis stay approved.",
+    "noDelay": "Set the time to 0 minutes to skip the wait.",
+    "delayLastConfirmed": "This is the last confirmed value.",
+    "delayValidation": "Enter a whole number between 0 and {{max}}.",
+    "delaySaved_one": "Saved. Waiting time before analysis: {{count}} minute.",
+    "delaySaved_other": "Saved. Waiting time before analysis: {{count}} minutes."
+  },
+  "providers": {
+    "names": {
+      "anthropic": "Anthropic (Claude)",
+      "openai": "OpenAI (ChatGPT)"
+    },
+    "title": "Provider and model",
+    "label": "Which provider analyses your letters?",
+    "saved": "Saved. Letters go to {{name}}.",
+    "kept": "Letters still go to {{name}}."
+  },
+  "model": {
+    "label": "Model for {{name}}",
+    "customTitle": "Another model for {{name}}",
+    "nameLabel": "Model name for {{name}}",
+    "customHint": "Note: PostFuchs has not checked models outside the list. If the model is incompatible, analysis will fail. You can see why on the letter’s page.",
+    "enterName": "Enter a model name for {{name}}.",
+    "save": "Save model",
+    "saved": "Saved. The model for {{name}} is {{model}}.",
+    "kept": "The model for {{name}} is still {{model}}.",
+    "recommendedLabel": "{{id}}: {{note}}",
+    "defaultMark": " (default)",
+    "notOfferedMark": " (not in the current list from {{name}})",
+    "unclearChoice": "– Current model unknown –",
+    "otherChoice": "Enter another model …",
+    "recommendedGroup": "Recommended",
+    "otherGroup": "More models from {{name}}",
+    "savedGroup": "Saved",
+    "hint": "See all models in the <modelLink>model list from {{name}}</modelLink> and their costs in the <pricingLink>price list from {{name}}</pricingLink>. Enter the model ID, using lower case and hyphens as in “{{id}}”. The display name “{{display}}” will not work. For analysis to work, the model must read PDFs, return structured answers and let you adjust how much effort it spends thinking (“effort”).",
+    "exampleDisplay": {
+      "anthropic": "Claude Opus 5.5",
+      "openai": "GPT-6.2 Sol"
+    },
+    "notes": {
+      "claudeOpus": "thorough even with difficult letters, mid-priced",
+      "claudeSonnet": "fast and good for most letters, lower-priced",
+      "fast": "very fast for simple letters, very low cost",
+      "gptSol": "good for most letters, low cost",
+      "gptAstra": "OpenAI’s most capable model, high cost"
+    },
+    "list": {
+      "loading": "Loading models from {{name}} …",
+      "failed": "The model list from {{name}} is unavailable right now. You can see the recommended models.",
+      "noKey": "Without an API key, you can see the recommended models. Once you enter a key, the list shows all models from {{name}} that PostFuchs has checked and your API key can use.",
+      "unreadable": "The saved API key cannot be read. You can see the recommended models.",
+      "rejected": "{{name}} did not provide the model list for your API key. The key was rejected or lacks permission to read the list. You can see the recommended models. To check whether the key works, choose “Check connection”.",
+      "offered": "The list shows the models from {{name}} that PostFuchs has checked and your API key can use.",
+      "empty": "{{name}} did not list any suitable models. You can see the recommended models."
+    }
+  },
+  "key": {
+    "unreadableForProvider": "The saved API key for {{name}} can no longer be read.",
+    "missingForProvider": "No API key is set for {{name}} yet.",
+    "title": "API key for {{name}}",
+    "storeTitle": "Set an API key",
+    "storedLabel": "Saved API key",
+    "label": "API key",
+    "newLabel": "New API key",
+    "enterKey": "Enter an API key.",
+    "save": "Save API key",
+    "replace": "Replace API key",
+    "saving": "Saving API key …",
+    "deleting": "Deleting API key …",
+    "saved": "Saved. The API key for {{name}} is set.",
+    "deleted": "Saved. The API key for {{name}} has been deleted.",
+    "lastChanged": "Last changed: {{change}}",
+    "lastChangeUnclear": " (last confirmed)",
+    "unencrypted": "Your connection is unencrypted. Anyone who can read the connection can see your API key. Open PostFuchs over HTTPS before entering a key.",
+    "hint": "Create the API key in <keyLink>the API key settings for {{name}}</keyLink>. After saving it, PostFuchs only shows its last four characters.",
+    "leaveBlank": " Leave the field blank to keep the saved API key.",
+    "status": {
+      "stored": "API key set (ends in …{{hint}})",
+      "environment": "API key from the server environment (ANTHROPIC_API_KEY)",
+      "unreadable": "The saved API key can no longer be read. Enter it again.",
+      "missing": "No API key set",
+      "unclear": "It is unclear whether an API key is set."
+    },
+    "placeholder": {
+      "stored": "An API key is saved (ends in …{{hint}}). Enter a new key to replace it.",
+      "unreadable": "The saved API key cannot be read. Enter it again.",
+      "environment": "The API key comes from the server environment. Enter a key here to replace it.",
+      "missing": "Paste your API key here"
+    },
+    "unchanged": {
+      "unclear": "You did not enter a new API key. PostFuchs made no changes.",
+      "environment": "You did not enter a new API key. PostFuchs still uses the key from the server environment.",
+      "stored": "You did not enter a new API key. The saved key stays the same."
+    },
+    "check": {
+      "hint": "Checks the saved API key and model.",
+      "running": "Checking connection …",
+      "action": "Check connection"
+    },
+    "delete": {
+      "action": "Delete API key",
+      "any": "Delete the key? This deletes whichever API key is currently saved for {{name}}.",
+      "environment": "Delete the key? PostFuchs will use the API key from the server environment again (ANTHROPIC_API_KEY).",
+      "environmentAutomatic": "Delete the key? PostFuchs will use the API key from the server environment again (ANTHROPIC_API_KEY), and letters will still go to {{name}}.",
+      "environmentManual": "Delete the key? PostFuchs will use the API key from the server environment again (ANTHROPIC_API_KEY). Letters go to {{name}} only when you start analysis.",
+      "withoutFallback": "Delete the key? Without an API key, {{name}} cannot analyse letters.",
+      "confirm": "Yes, delete",
+      "cancel": "Cancel"
+    }
+  },
+  "keyProblem": {
+    "reason": {
+      "auth": "The provider rejected the API key, or the key lacks permission.",
+      "billing": "The provider account has no credit or payment method.",
+      "modelUnavailable": "The selected model is unavailable from the provider."
+    },
+    "retryAutomatically": "PostFuchs will try again as soon as you make a change here.",
+    "retryManually": "Then open the letter and choose “Try again” to start analysis.",
+    "summary_one": "One letter could not be analysed. {{reason}} {{next}}",
+    "summary_other": "{{count}} letters could not be analysed. {{reason}} {{next}}"
+  },
+  "hold": {
+    "title": "Analysis paused",
+    "statusTitle": "Analysis status",
+    "unclear": "It is unclear whether analysis is paused.",
+    "unconfirmed": "You can see whether analysis is paused once PostFuchs responds.",
+    "retrying": "Restarting analysis …",
+    "retryOutcome": "the letter was sent again",
+    "goToSettings": "Go to Settings",
+    "resentAutomatically": "One letter is being sent again. If it goes through, the others will follow automatically.",
+    "resentManually": "One letter is being sent again. You can start further analyses yourself.",
+    "waiting_one": " One letter is waiting.",
+    "waiting_other": " {{count}} letters are waiting.",
+    "billingRetry": " Otherwise, PostFuchs will try again automatically within a day.",
+    "billing": "You have run out of credit or reached a spending limit with {{name}}.{{waiting}} Add credit with the provider or enter another API key, then choose “Try again”.{{retry}}",
+    "requestInterrupted": "PostFuchs restarted while sending a letter to {{name}}. PostFuchs is waiting because it is unclear whether the letter arrived.{{waiting}} Choose “Try again” to send it again. You may be charged again for this letter.",
+    "receiptUnknown": "The connection to {{name}} dropped during analysis. It is unclear whether the letter arrived. PostFuchs is waiting so the other letters do not run into the same problem.{{waiting}} Choose “Try again” when the connection is back. You may be charged again for this letter.",
+    "changeModelAutomatically": "Choose another model in Settings and analysis will resume automatically. After updating PostFuchs, choose “Try again”.",
+    "changeModelManually": "Choose another model in Settings. Then open the letter and choose “Try again” to start analysis. This also helps after updating PostFuchs.",
+    "requestFormat": "{{name}} rejects the requests from PostFuchs because they do not follow its rules. The problem is with the selected model or with PostFuchs. Your letters did not cause it.{{waiting}} {{next}}",
+    "lock": {
+      "changing": "You can try again once the provider or model change is saved.",
+      "unclear": "You can try again once the current settings are confirmed.",
+      "unconfirmed": "You can try again once PostFuchs responds.",
+      "retrying": "The letter is being sent again. Once that finishes, you can choose “Try again” again."
+    }
+  },
+  "costs": {
+    "title": "Estimated analysis costs",
+    "loading": "Loading costs …",
+    "hint": "We estimate costs from the tokens used and our price list (as of {{date}}). Amounts are in US dollars, as billed by the provider, with no currency conversion. See your provider’s bill for the actual charges.",
+    "empty": "No analyses yet.",
+    "month": "Month",
+    "below": "under {{amount}}",
+    "withoutPrice_one": "1 analysis with no known cost",
+    "withoutPrice_other": "{{count}} analyses with no known cost",
+    "unknown": "unknown ({{withoutPrice}})",
+    "minimum": "at least {{amount}}, {{withoutPrice}}"
+  },
+  "write": {
+    "checking": "Checking current settings …",
+    "lastConfirmed": "last confirmed:",
+    "confirmedAt": "{{value}} ({{date}})",
+    "changeBy": "{{when}} by {{by}}",
+    "savedOutcome": "your change was saved",
+    "outcomeKnown": "It is unclear whether {{outcome}}. You are now seeing the current state from PostFuchs.",
+    "outcomeUnclear": "It is unclear whether {{outcome}}. PostFuchs is reading the current state again.",
+    "outcomeFailed": "It is unclear whether {{outcome}}. PostFuchs could not read the current state.",
+    "failed": "Not saved: {{error}}",
+    "failureWithKept": "{{text}} {{kept}}",
+    "overtaken": "Saved. Another change has since been made. You are seeing the latest settings.",
+    "unconfirmed": "Saved. It is unclear whether anything else has changed since. PostFuchs is reading the current settings again."
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "language": {
+    "label": "Sprache",
+    "sameAsBrowser": "Wie im Browser"
+  },
+  "actions": {
+    "close": "Schließen",
+    "retry": "Erneut versuchen",
+    "working": "Läuft …",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "save": "Speichern",
+    "undo": "Rückgängig",
+    "undoing": "Wird rückgängig gemacht …",
+    "deleting": "Wird gelöscht …",
+    "reload": "Erneut laden",
+    "back": "Zurück",
+    "next": "Weiter",
+    "yes": "Ja",
+    "no": "Nein",
+    "all": "Alle",
+    "loading": "Wird geladen …",
+    "previewLoading": "Vorschau wird geladen …",
+    "name": "Name"
+  },
+  "navigation": {
+    "label": "Hauptnavigation",
+    "toDo": "Zu erledigen",
+    "archive": "Ablage",
+    "contracts": "Verträge",
+    "senders": "Absender",
+    "settings": "Einstellungen",
+    "settingsNotices_one": "1 Hinweis",
+    "settingsNotices_other": "{{count, number}} Hinweise",
+    "settingsUpdate": "Neue Version verfügbar",
+    "settingsLabel": "{{settings}}, {{notice}}",
+    "bin": "Papierkorb"
+  },
+  "header": {
+    "signOut": "Abmelden",
+    "signingOut": "Wird abgemeldet …",
+    "unencryptedConnection": "Deine Verbindung ist unverschlüsselt. Andere im Netz können dein Passwort und deine Briefe mitlesen. Öffne PostFuchs über HTTPS."
+  },
+  "app": {
+    "loadFailed": "PostFuchs konnte nicht geladen werden.",
+    "loadingSession": "Sitzung wird geladen …",
+    "sessionFailed": "Die Sitzung konnte nicht geladen werden.",
+    "notFound": "Diese Seite wurde nicht gefunden.",
+    "backToToDo": "Zurück zu „Zu erledigen“"
+  },
+  "api": {
+    "requestFailed": "Die Anfrage konnte nicht verarbeitet werden.",
+    "signInRequired": "Bitte melde dich an.",
+    "updated": "PostFuchs wurde aktualisiert. Bitte lade die Seite neu.",
+    "signOutOffline": "Keine Verbindung. Die Abmeldung wurde nicht gesendet.",
+    "credentialsOffline": "Keine Verbindung. Versuch es noch einmal, wenn du wieder online bist.",
+    "writeOffline": "Keine Verbindung. Es wurde nichts gespeichert. Versuch es noch einmal, wenn du wieder online bist."
+  },
+  "saveNotice": {
+    "close": "Meldung schließen",
+    "scopedText": "{{name}}: {{text}}",
+    "saved": "Gespeichert.",
+    "saving": "Wird gespeichert …",
+    "checking": "Speicherstand wird geprüft …",
+    "unknown": "Speicherstand unbekannt. Lade die Seite neu.",
+    "reloaded": "Unklar, ob das gespeichert wurde. Angezeigt ist jetzt der Stand von PostFuchs.",
+    "failed": "Nicht gespeichert",
+    "rejected": "Nicht gespeichert: {{error}} {{kept}}"
+  },
+  "externalLink": {
+    "opensInNewTab": "(öffnet in einem neuen Tab)"
+  },
+  "documentPreview": {
+    "page": "Seite {{page}}",
+    "zoom": "Zoom Seite {{page}}, {{percent}} %"
+  },
+  "searchCombobox": {
+    "placeholder": "Suchen …"
+  },
+  "letterState": {
+    "done": "Erledigt",
+    "doneOn": "Erledigt am {{date}}",
+    "replacedPaymentOpen": "Ersetzt · Zahlung offen",
+    "replacedDone": "Ersetzt · erledigt",
+    "paymentOpen": "Zahlung offen",
+    "taskOpen": "Aufgabe offen",
+    "paymentDeferred": "Zahlung offen · zurückgestellt bis {{date}}",
+    "taskDeferred": "Aufgabe offen · zurückgestellt bis {{date}}",
+    "linkLabel": "{{state}}: {{title}}"
+  },
+  "leaveGuard": {
+    "title": "Ungespeicherte Eingaben",
+    "description": "Hier stehen Änderungen, die noch nicht gespeichert sind. Gespeichert bleibt der bisherige Stand.",
+    "stay": "Hierbleiben",
+    "discard": "Verwerfen und weiter"
+  },
+  "updateNotice": {
+    "updated": "PostFuchs wurde aktualisiert",
+    "outdated": "Diese Ansicht passt nicht mehr zur neuen Version. Bitte lade neu.",
+    "available": "Lade neu, sobald du fertig bist. Was du gerade eingibst, geht beim Neuladen verloren.",
+    "reloading": "Seite wird neu geladen …",
+    "reload": "Neu laden",
+    "workerFailed": "Der Service Worker konnte nicht starten."
+  }
+}

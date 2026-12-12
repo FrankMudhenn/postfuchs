@@ -1,0 +1,105 @@
+{
+  "language": {
+    "label": "Language",
+    "sameAsBrowser": "Same as browser"
+  },
+  "actions": {
+    "close": "Close",
+    "retry": "Try again",
+    "working": "Working …",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "save": "Save",
+    "undo": "Undo",
+    "undoing": "Undoing …",
+    "deleting": "Deleting …",
+    "reload": "Reload",
+    "back": "Back",
+    "next": "Next",
+    "yes": "Yes",
+    "no": "No",
+    "all": "All",
+    "loading": "Loading …",
+    "previewLoading": "Loading preview …",
+    "name": "Name"
+  },
+  "navigation": {
+    "label": "Main navigation",
+    "toDo": "To do",
+    "archive": "Archive",
+    "contracts": "Contracts",
+    "senders": "Senders",
+    "settings": "Settings",
+    "settingsNotices_one": "1 notice",
+    "settingsNotices_other": "{{count, number}} notices",
+    "settingsUpdate": "New version available",
+    "settingsLabel": "{{settings}}, {{notice}}",
+    "bin": "Bin"
+  },
+  "header": {
+    "signOut": "Sign out",
+    "signingOut": "Signing out …",
+    "unencryptedConnection": "Your connection is not secure. Others on the network can read your password and letters. Open PostFuchs over HTTPS."
+  },
+  "app": {
+    "loadFailed": "PostFuchs could not load.",
+    "loadingSession": "Loading your session …",
+    "sessionFailed": "We could not load your session.",
+    "notFound": "We could not find this page.",
+    "backToToDo": "Back to To do"
+  },
+  "api": {
+    "requestFailed": "We could not complete your request.",
+    "signInRequired": "Please sign in.",
+    "updated": "PostFuchs has been updated. Please reload the page.",
+    "signOutOffline": "You are offline. We could not sign you out.",
+    "credentialsOffline": "You are offline. Try again when you are back online.",
+    "writeOffline": "You are offline. Your changes were not saved. Try again when you are back online."
+  },
+  "saveNotice": {
+    "close": "Close message",
+    "scopedText": "{{name}}: {{text}}",
+    "saved": "Saved.",
+    "saving": "Saving …",
+    "checking": "Checking what was saved …",
+    "unknown": "We could not check what was saved. Reload the page.",
+    "reloaded": "We could not tell whether your change was saved. You are now seeing what PostFuchs has saved.",
+    "failed": "Not saved",
+    "rejected": "Not saved: {{error}} {{kept}}"
+  },
+  "externalLink": {
+    "opensInNewTab": "(opens in a new tab)"
+  },
+  "documentPreview": {
+    "page": "Page {{page}}",
+    "zoom": "Page {{page}} zoom, {{percent}}%"
+  },
+  "searchCombobox": {
+    "placeholder": "Search …"
+  },
+  "letterState": {
+    "done": "Done",
+    "doneOn": "Done on {{date}}",
+    "replacedPaymentOpen": "Replaced · payment due",
+    "replacedDone": "Replaced · done",
+    "paymentOpen": "Payment due",
+    "taskOpen": "Task still to do",
+    "paymentDeferred": "Payment due · put off until {{date}}",
+    "taskDeferred": "Task still to do · put off until {{date}}",
+    "linkLabel": "{{state}}: {{title}}"
+  },
+  "leaveGuard": {
+    "title": "Unsaved changes",
+    "description": "You have unsaved changes. Your previously saved changes will be kept.",
+    "stay": "Stay here",
+    "discard": "Discard and continue"
+  },
+  "updateNotice": {
+    "updated": "PostFuchs has been updated",
+    "outdated": "This page is out of date. Reload it to continue.",
+    "available": "Reload when you are ready. Any unsaved changes will be lost.",
+    "reloading": "Reloading the page …",
+    "reload": "Reload",
+    "workerFailed": "The service worker could not start."
+  }
+}

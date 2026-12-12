@@ -1,0 +1,5 @@
+{
+  "name": "English",
+  "locale": "en-GB",
+  "regions": ["en-GB", "en-US", "en-AU", "en-IE", "en-NZ"]
+}

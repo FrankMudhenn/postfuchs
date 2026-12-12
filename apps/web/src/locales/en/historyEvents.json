@@ -1,0 +1,71 @@
+{
+  "page-limit-released": "Cleared for processing despite having {{pages}} pages.",
+  "payment-deferred": "Payment deferred until {{until}}. Reason: {{reason}}",
+  "payment-deferred-cleared": "Payment deferred until {{until}} (deadline settled). Reason: {{reason}}",
+  "task-deferred": "Task deferred until {{until}}. Reason: {{reason}}",
+  "task-deferred-cleared": "Task deferred until {{until}} (deadline settled). Reason: {{reason}}",
+  "payment-created": "Payment added by hand: {{amount}} to {{recipient}}{{due}}{{iban}}.",
+  "payment-removed": "Payment removed: {{amount}} to {{recipient}}.",
+  "payment-changed": "Payment changed: {{changes}}.",
+  "payment-checked": "Payment checked: {{fields}}.",
+  "checked-also": "{{sentence}} Also checked: {{fields}}.",
+  "due": ", due {{date}}",
+  "iban": ", IBAN {{iban}}",
+  "quoted": "“{{text}}”",
+  "empty": "blank",
+  "no-date": "no date",
+  "field": {
+    "amount": "amount",
+    "principal_amount": "original amount",
+    "currency": "currency",
+    "recipient": "recipient",
+    "iban": "IBAN",
+    "reference": "payment reference",
+    "due_date": "due date",
+    "invoice_number": "invoice number"
+  },
+  "change": {
+    "amount": "amount {{from}} → {{to}}",
+    "principal_amount": "original amount {{from}} → {{to}}",
+    "currency": "currency {{from}} → {{to}}",
+    "recipient": "recipient {{from}} → {{to}}",
+    "iban": "IBAN {{from}} → {{to}}",
+    "reference": "payment reference changed",
+    "due_date": "due date {{from}} → {{to}}",
+    "invoice_number": "invoice number {{from}} → {{to}}"
+  },
+  "transfer-paid": "Combined payment: transfer {{id}} for {{amount}} on {{date}}.",
+  "transfer-paid-no-date": "Combined payment: transfer {{id}} for {{amount}} (no date).",
+  "transfer-note": "{{sentence}} Note: {{note}}",
+  "transfer-undone": {
+    "open": "Combined payment undone: transfer {{id}} removed. The payment is open again.",
+    "replaced": "Combined payment undone: transfer {{id}} removed. A newer letter replaces the payment.",
+    "backlog": "Combined payment undone: transfer {{id}} removed. The payment remains archived."
+  },
+  "transfer-payment-removed": {
+    "open": "Payment removed from transfer {{id}}. It is open again.",
+    "replaced": "Payment removed from transfer {{id}}. A newer letter replaces it.",
+    "backlog": "Payment removed from transfer {{id}}. It remains archived."
+  },
+  "task-name": "{{kind}} “{{title}}”",
+  "task-name-with-date": "{{kind}} “{{title}}” ({{date}})",
+  "task-created": "{{name}} added.",
+  "task-changed": "{{name}} changed.",
+  "task-date-changed": "{{sentence}} Date: {{from}} → {{to}}.",
+  "task-date-none": "none",
+  "task-changed-from-backlog": "{{sentence}} Opened from the archive.",
+  "task-status": {
+    "done": "{{name}} completed.",
+    "not-needed": "{{name}} marked as not needed.",
+    "reopened": "{{name}} reopened.",
+    "from-backlog": "{{name}} opened from the archive."
+  },
+  "task-deleted": "{{name}} deleted.",
+  "follow-up-status": {
+    "done": "Follow-up for {{day}} completed.",
+    "not-needed": "Follow-up for {{day}} marked as not needed.",
+    "reopened": "Follow-up for {{day}} reopened."
+  },
+  "follow-up-deleted": "Follow-up for {{day}} removed.",
+  "follow-up-moved": "Follow-up moved from {{from}} to {{to}}."
+}

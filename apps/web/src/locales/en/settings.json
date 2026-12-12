@@ -1,0 +1,120 @@
+{
+  "keyCheck": {
+    "ok": "Connection successful. The key is valid and the model “{{model}}” is available. The first analysis will show whether there is enough credit.",
+    "model_missing": "The key is valid, but the model “{{model}}” is unavailable with this key. Check the model name.",
+    "no_key": "There is no key saved for this provider yet.",
+    "unreadable": "The saved key could no longer be read. Enter it again.",
+    "no_permission": "The key does not have permission to read model details, so it cannot be checked here. The first letter will show whether it can be used for analysis.",
+    "auth": "The provider rejected the key. Check that you copied the whole key and that it is still valid.",
+    "billing": "The provider has run out of credit, reached a spending limit or has no payment method.",
+    "rate_limit": "The provider is currently accepting no more requests. Try again in a few minutes.",
+    "network": "The provider could not be reached. Check the server’s internet connection.",
+    "server_error": "The provider reported a problem. Try again later.",
+    "unknown": "The connection could not be checked."
+  },
+  "overview": {
+    "sectionNotice": "There is a notice here.",
+    "sections": {
+      "ai": {
+        "title": "AI provider",
+        "description": "Choose which AI reads your letters and which key it uses."
+      },
+      "scanner": {
+        "title": "Scanner",
+        "description": "Choose how scanned letters reach PostFuchs."
+      },
+      "storage": {
+        "title": "Storage and backup",
+        "description": "See where your letters are stored and how they are backed up."
+      },
+      "filingRules": {
+        "title": "Filing rules",
+        "description": "Choose which letters PostFuchs files into which folders."
+      },
+      "calendar": {
+        "title": "Calendar",
+        "description": "Send tasks with dates to your calendar."
+      },
+      "accounts": {
+        "title": "Accounts",
+        "description": "Manage who uses PostFuchs, your display name and your password."
+      },
+      "status": {
+        "title": "System status",
+        "description": "Check whether the inbox, analysis and database are working."
+      },
+      "about": {
+        "title": "About PostFuchs",
+        "description": "See the version, licence and source code."
+      }
+    },
+    "appearance": {
+      "title": "Appearance",
+      "deviceOnly": "Applies only to this device.",
+      "theme": "Colour scheme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Same as device",
+      "languageLoading": "Loading your language …",
+      "languageUnchanged": "Your language stays the same."
+    }
+  },
+  "layout": {
+    "unsavedPart": "<partTitle><title/>: </partTitle><badge><mark>✎</mark> Not saved</badge><hint>. Use the button at the end of this section to save your changes.</hint>",
+    "changedSuffix": " changed",
+    "save": "Save",
+    "discardChanges": "Discard changes",
+    "backToSettings": "Back to Settings"
+  },
+  "about": {
+    "version": "Version {{version}}",
+    "versionLoading": "Loading version …",
+    "versionUnavailable": "Version unavailable",
+    "licenceLink": "Licence text (AGPL-3.0)",
+    "sourceLink": "Source code",
+    "donationLink": "PostFuchs is built with paid AI tools. If you like, you can contribute through Liberapay: <donateLink>Help pay for AI tools</donateLink>",
+    "mascotAlt": "PostFuchs with his wallet",
+    "licence": "PostFuchs is free software under the GNU Affero General Public License, version 3 or later (AGPL). You can use, share and change it. If you offer a modified version to others, you must also give them the source code.",
+    "copyright": "Copyright (C) 2026 FrankMudhenn.",
+    "warranty": "PostFuchs comes without any warranty, to the extent allowed by law.",
+    "donation": "PostFuchs is free of charge. If you find it useful, the developer welcomes voluntary donations."
+  },
+  "status": {
+    "overview": "Overview",
+    "loading": "Loading server status …",
+    "unreachable": "Server unreachable",
+    "reachable": "Server reachable",
+    "limited": "Limited service",
+    "loadError": "We could not load the server status.",
+    "version": "Version",
+    "database": "Database",
+    "ok": "OK",
+    "disrupted": "Not working",
+    "fullTextSearch": "Full-text search",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "analysisConfigured": "Analysis set up",
+    "yes": "Yes",
+    "no": "No",
+    "inbox": "Inbox",
+    "working": "Working",
+    "lastLetterReceived": "Last letter received",
+    "noLetterYet": "None yet",
+    "proxy": "Proxy",
+    "proxyDetailsIgnored": "Details ignored",
+    "proxyWarning": "In the last 24 hours, an address that is not listed as trusted sent requests with proxy details. PostFuchs ignored those details. If PostFuchs runs behind a proxy, add its address to POSTFUCHS_TRUSTED_PROXIES. Otherwise, the sign-in limit applies to all devices together. If the requests came from another device, the notice will disappear after a day without any further requests like these.",
+    "banners": {
+      "rescanned": {
+        "title": "Rescanned letters",
+        "description_one": "One scanned letter is already in the bin. It was not filed twice.",
+        "description_other": "{{count}} scanned letters are already in the bin. They were not filed twice.",
+        "openBin": "Go to the bin"
+      },
+      "calendar": {
+        "title": "Calendar sync",
+        "description": "Sending items to your calendar is paused.",
+        "openCalendar": "Go to Calendar"
+      }
+    }
+  }
+}

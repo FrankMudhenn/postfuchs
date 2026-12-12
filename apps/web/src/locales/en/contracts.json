@@ -1,0 +1,128 @@
+{
+  "categories": {
+    "insurance": "Insurance",
+    "energy": "Electricity and gas",
+    "telecommunications": "Phone and internet",
+    "bank": "Bank",
+    "rent": "Rent",
+    "other": "Other"
+  },
+  "intervals": {
+    "monthly": "monthly",
+    "quarterly": "quarterly",
+    "halfYearly": "every six months",
+    "yearly": "yearly",
+    "oneOff": "one-off"
+  },
+  "labels": {
+    "newContract": "New contract",
+    "details": "Contract details",
+    "choose": "Choose an option",
+    "saving": "Saving …",
+    "ended": "Ended",
+    "endDate": "Contract end date"
+  },
+  "form": {
+    "manual": "entered by hand",
+    "uncertain": "uncertain",
+    "uncertainHint": "The AI was unsure when reading this. Check the letter.",
+    "saved": "Saved.",
+    "created": "Contract created.",
+    "categorySaved": "Contract type saved.",
+    "intervalSaved": "Payment frequency saved.",
+    "kept": "Still showing “{{value}}”.",
+    "unknownInterval": "Unknown",
+    "invalidAmount": "Enter the premium amount, for example 9.90 (dot before the cents).",
+    "category": "Type",
+    "provider": "Provider",
+    "title": "Name",
+    "titleExample": "e.g. contents insurance",
+    "contractNumber": "Contract number",
+    "premium": "Premium in €",
+    "premiumExample": "e.g. 9.90",
+    "interval": "Payment frequency",
+    "dates": "Important dates",
+    "datesHint": "Only dates from your letters or ones you enter yourself.",
+    "noticePeriod": "Notice period",
+    "noticePeriodExample": "e.g. 3 months before the end date",
+    "nextPremiumChange": "Next premium change",
+    "notes": "Notes",
+    "creating": "Creating …",
+    "saveChanges": "Save changes",
+    "create": "Create contract"
+  },
+  "overview": {
+    "title": "Contracts and insurance",
+    "loading": "Loading contracts …",
+    "empty": "There are no contracts yet. PostFuchs creates them when it reads letters about contracts or insurance. You can also create them yourself.",
+    "runningCount_one": "{{count}} active contract",
+    "runningCount_other": "{{count}} active contracts",
+    "yearlyTotal": ", about {{amount}} a year in total",
+    "noResults": " – no results.",
+    "yearlyGroup": "about {{amount}} a year",
+    "createHint": "The AI never changes what you enter here.",
+    "search": "Search by provider, type or contract number"
+  },
+  "card": {
+    "premiumChange": "Premium change",
+    "number": "Number",
+    "premium": "Premium",
+    "unknown": "unknown",
+    "premiumWithInterval": "{{amount}} {{interval}}",
+    "letterCount_one": "{{count}} letter",
+    "letterCount_other": "{{count}} letters",
+    "openPaymentCount_one": "{{count}} open payment",
+    "openPaymentCount_other": "{{count}} open payments"
+  },
+  "detail": {
+    "back": "Back to contracts",
+    "notFound": "Contract not found.",
+    "loading": "Loading contract …",
+    "endedOn": "Ended on {{date}}",
+    "detailsLabel": "Contract information",
+    "unsaved": "Unsaved"
+  },
+  "letters": {
+    "label": "Contract letters",
+    "title": "Letters",
+    "detached": "The letter is no longer linked to this contract.",
+    "empty": "There are no letters for this contract yet.",
+    "fallbackName": "Letter",
+    "datedName": "{{date}} – {{name}}",
+    "detaching": "Unlinking …",
+    "detachLabel": "Unlink the letter dated {{date}} from the contract",
+    "detach": "Unlink",
+    "assignHint": "You can link more letters from the <archiveLink>archive</archiveLink>. Select “Assign” on the letter and choose the contract."
+  },
+  "payments": {
+    "title": "Open payments",
+    "empty": "There are no open payments.",
+    "due": "due {{date}}",
+    "reminder": "Reminder {{level}}",
+    "links": "to <recipient/> · <paymentLink>View payment</paymentLink> · <letterLink>View letter</letterLink>"
+  },
+  "end": {
+    "label": "Contract term",
+    "title": "Is the contract still active?",
+    "markedEnded": "Marked as ended on {{date}}.",
+    "reopened": "The contract is active again.",
+    "endedHint": "Ended on {{date}}. You can find it under “Ended” in the overview.",
+    "reopen": "Mark as active again",
+    "date": "Ended on",
+    "markEnded": "Mark as ended",
+    "hint": "PostFuchs does not cancel anything and sends nothing. This is just a note for your records."
+  },
+  "merge": {
+    "label": "Merge",
+    "title": "Duplicate contract?",
+    "hint": "If PostFuchs created the same contract twice, you can merge them here. All letters are kept.",
+    "open": "Merge with another contract …",
+    "merged": "“{{title}}” was merged into this contract.",
+    "dialogTitle": "Merge contracts",
+    "dialogHint": "The letters from the selected contract will be moved to “{{title}}”. Any missing details will be copied from it. The selected contract will then be removed.",
+    "duplicate": "Duplicate contract",
+    "letterCount_one": "{{count}} letter will be moved here.",
+    "letterCount_other": "{{count}} letters will be moved here.",
+    "merging": "Merging …"
+  }
+}

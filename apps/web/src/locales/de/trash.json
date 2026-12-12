@@ -1,0 +1,66 @@
+{
+  "actions": {
+    "cancel": "Abbrechen",
+    "restore": "Wiederherstellen",
+    "restoring": "Wird wiederhergestellt …",
+    "purge": "Endgültig löschen"
+  },
+  "page": {
+    "heading": "Papierkorb",
+    "backToArchive": "Zurück zur Ablage",
+    "loading": "Papierkorb wird geladen …",
+    "empty": "Der Papierkorb ist leer. Gelöschte Briefe bleiben hier {{days, number}} Tage, dann löscht PostFuchs sie endgültig.",
+    "listLabel": "Briefe im Papierkorb",
+    "restored_one": "{{count, number}} Brief wiederhergestellt.",
+    "restored_other": "{{count, number}} Briefe wiederhergestellt.",
+    "purged_one": "{{count, number}} Brief endgültig gelöscht.",
+    "purged_other": "{{count, number}} Briefe endgültig gelöscht."
+  },
+  "purgeDialog": {
+    "title_one": "{{count, number}} Brief endgültig löschen?",
+    "title_other": "{{count, number}} Briefe endgültig löschen?",
+    "description_one": "Das lässt sich nicht rückgängig machen. Original, Texterkennung und alle Angaben zu diesem Brief werden gelöscht. Bezahlte Zahlungen bleiben ohne Brief unter „Erledigt“. Notizen und Wiedervorlagen dieses Briefs werden mitgelöscht.",
+    "description_other": "Das lässt sich nicht rückgängig machen. Original, Texterkennung und alle Angaben zu diesen Briefen werden gelöscht. Bezahlte Zahlungen bleiben ohne Brief unter „Erledigt“. Notizen und Wiedervorlagen dieser Briefe werden mitgelöscht.",
+    "backupRetention": "In der Sicherung auf dem NAS können endgültig gelöschte Briefe noch eine Weile stehen, längstens bis etwa {{until}}. Wie lange genau, hängt davon ab, wann der Brief zuletzt gesichert wurde: Ein Brief, der erst kurz vor dem Löschen dazukam, ist oft schon nach wenigen Tagen oder Wochen auch dort weg. Solange er dort steht, lässt er sich zurückholen.",
+    "rescannedWarning": "Darunter ist ein Brief, der erneut eingescannt wurde. Auch der neue Scan wird damit gelöscht.",
+    "purging": "Wird gelöscht …"
+  },
+  "card": {
+    "select": "{{title}} auswählen",
+    "private": "Privat",
+    "olderLetters": "Altbestand",
+    "deleted": "Gelöscht am {{date}}",
+    "deletedBy": "Gelöscht am {{date}} von {{name}}",
+    "purgeDate": "Wird am {{date}} endgültig gelöscht",
+    "rescanned": "Am {{date}} erneut eingescannt. Stell ihn wieder her, statt ihn neu abzulegen.",
+    "payments": "Zahlungen",
+    "openPayments_one": "{{count, number}} offene Zahlung",
+    "openPayments_other": "{{count, number}} offene Zahlungen",
+    "paidPayments_one": "{{count, number}} bezahlte Zahlung",
+    "paidPayments_other": "{{count, number}} bezahlte Zahlungen",
+    "purgeStuck": "Das endgültige Löschen hängt. PostFuchs versucht es jede Stunde erneut.",
+    "purging": "Wird gerade endgültig gelöscht."
+  },
+  "dialog": {
+    "title_one": "{{count, number}} Brief in den Papierkorb legen?",
+    "title_other": "{{count, number}} Briefe in den Papierkorb legen?",
+    "description_one": "Du kannst ihn {{days, number}} Tage lang im Papierkorb wiederherstellen.",
+    "description_other": "Du kannst sie {{days, number}} Tage lang im Papierkorb wiederherstellen.",
+    "checkingPayments": "Zahlungen werden geprüft …",
+    "openPayments_one": "Offene Zahlung: {{count, number}}. Sie verschwindet aus „Zu erledigen“.",
+    "openPayments_other": "Offene Zahlungen: {{count, number}}. Sie verschwinden aus „Zu erledigen“.",
+    "paidPayments_one": "Bezahlte Zahlung: {{count, number}}. Sie bleibt unter „Erledigt“ sichtbar, damit du nichts doppelt bezahlst.",
+    "paidPayments_other": "Bezahlte Zahlungen: {{count, number}}. Sie bleiben unter „Erledigt“ sichtbar, damit du nichts doppelt bezahlst.",
+    "moving": "Wird verschoben …",
+    "movingToBin": "Wird in den Papierkorb gelegt …",
+    "confirm": "In den Papierkorb"
+  },
+  "moveNotice": {
+    "moved_one": "{{count, number}} Brief liegt im Papierkorb.",
+    "moved_other": "{{count, number}} Briefe liegen im Papierkorb.",
+    "undo": "Rückgängig",
+    "openBin": "Zum Papierkorb"
+  },
+  "letterCount_one": "{{count, number}} Brief",
+  "letterCount_other": "{{count, number}} Briefe"
+}

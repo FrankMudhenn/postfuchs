@@ -1,0 +1,21 @@
+# Zusatz zu docker-compose.yml: der Weg „Ordner auf dem Server“ der Sicherung,
+# also eine auf dem Server eingehängte Freigabe des NAS. Für die anderen Wege
+# (Windows-Freigabe, SFTP, WebDAV, FTP) brauchst du diese Datei nicht. Nicht
+# ändern und nicht allein starten. Du schaltest sie in .env ein:
+#   COMPOSE_FILE=docker-compose.yml:compose.sicherung.yml
+# Anleitung: docs/sicherung.md.
+services:
+  postfuchs:
+    environment:
+      POSTFUCHS_BACKUP_DIR: /data/sicherung
+    volumes:
+      - type: bind
+        # Anderer Ort: POSTFUCHS_BACKUP_HOST_FOLDER in .env. Der Ordner liegt
+        # nicht auf derselben Platte wie das Archiv.
+        source: ${POSTFUCHS_BACKUP_HOST_FOLDER:-/mnt/nas-sicherung}
+        target: /data/sicherung
+        bind:
+          create_host_path: false
+          # „rslave“: Wird die Freigabe erst nach dem Start eingehängt (NAS
+          # schlief beim Hochfahren), sieht der Container sie trotzdem.
+          propagation: rslave

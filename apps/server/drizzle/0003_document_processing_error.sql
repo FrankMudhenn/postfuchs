@@ -1,0 +1,1 @@
+ALTER TABLE `document` ADD `processing_error` text;

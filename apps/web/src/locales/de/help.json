@@ -1,0 +1,1545 @@
+{
+  "button": {
+    "label": "Hilfe",
+    "ariaLabel": "Hilfe: Was kann ich hier machen?"
+  },
+  "dialog": {
+    "title": "Was kann ich hier machen?",
+    "actionsHeading": "Das kannst du hier tun",
+    "notesHeading": "Gut zu wissen",
+    "moreShow": "Ausführliche Hilfe",
+    "moreHide": "Ausführliche Hilfe zuklappen",
+    "sections": "Abschnitte",
+    "done": "Alles klar"
+  },
+  "dialogHelp": {
+    "show": "Hilfe zu diesem Fenster",
+    "hide": "Hilfe zuklappen",
+    "moreShow": "Mehr dazu",
+    "moreHide": "Weniger anzeigen"
+  },
+  "pages": {
+    "signIn": {
+      "title": "Anmelden",
+      "intro": "Hier meldest du dich mit deinem Benutzernamen und Passwort an.",
+      "actions": [
+        "Benutzernamen und Passwort eingeben und auf „Anmelden“ klicken.",
+        "Danach geht es dort weiter, wo du hinwolltest.",
+        "Den Lizenztext und den Quelltext ansehen."
+      ],
+      "notes": [
+        "Nach mehreren falschen Versuchen musst du kurz warten, bevor du es noch einmal probieren kannst."
+      ],
+      "more": {
+        "language": {
+          "heading": "Sprache",
+          "body": [
+            "Unter „Sprache“ wählst du, in welcher Sprache PostFuchs auf diesem Gerät erscheint. Hast du in deinem Konto unter „Einstellungen“ eine Sprache festgelegt, gilt nach dem Anmelden diese."
+          ]
+        },
+        "attempts": {
+          "heading": "Zu viele Versuche",
+          "body": [
+            "Nach zu vielen Versuchen nimmt PostFuchs eine Weile keine Anmeldung an, höchstens 15 Minuten lang. Das schützt dein Passwort davor, erraten zu werden."
+          ]
+        },
+        "forgotten": {
+          "heading": "Passwort vergessen",
+          "body": [
+            "PostFuchs kann dir kein Passwort zuschicken. Wer den Server betreut, setzt mit einem Befehl ein neues Passwort; wie das geht, steht in der Anleitung zum Betrieb. Dein Konto ist danach auf allen Geräten abgemeldet."
+          ]
+        },
+        "staySignedIn": {
+          "heading": "Angemeldet bleiben",
+          "body": [
+            "Du bleibst angemeldet, auch wenn du den Browser schließt – solange du PostFuchs mindestens alle 30 Tage einmal öffnest. Abmelden kannst du dich jederzeit oben in der Kopfzeile."
+          ]
+        }
+      }
+    },
+    "setup": {
+      "title": "Erstes Konto anlegen",
+      "intro": "Willkommen! Hier legst du das erste Konto für PostFuchs an.",
+      "actions": [
+        "Benutzernamen und Passwort wählen und das Passwort zur Sicherheit wiederholen.",
+        "Wenn du magst, einen Anzeigenamen eintragen.",
+        "Den Einrichtungscode eingeben und auf „Konto anlegen“ klicken."
+      ],
+      "notes": [
+        "Den Einrichtungscode findest du im Protokoll des Servers. Bei jedem Start ohne Konto gibt es einen neuen; es gilt nur der zuletzt ausgegebene. Hast du ihn beim Start selbst gesetzt, gilt deiner."
+      ],
+      "more": {
+        "why": {
+          "heading": "Wozu der Einrichtungscode da ist",
+          "body": [
+            "Solange es noch kein Konto gibt, könnte jeder im Netz das erste Konto anlegen. Der Code stellt sicher, dass nur du das kannst – denn nur du kommst an das Protokoll des Servers."
+          ]
+        },
+        "where": {
+          "heading": "Wo du den Code findest",
+          "body": [
+            "Der Server schreibt den Code beim Start in sein Protokoll, in eine Zeile, die mit PostFuchs-Einrichtungscode beginnt. Startest du den Server neu, ohne dass es ein Konto gibt, gibt es einen neuen Code; der alte gilt dann nicht mehr."
+          ]
+        },
+        "rules": {
+          "heading": "Benutzername und Passwort",
+          "body": [
+            "Der Benutzername hat 3 bis 32 Zeichen: Buchstaben (A–Z), Ziffern, Punkte, Unterstriche und Bindestriche. Das Passwort braucht mindestens 10 Zeichen. Der Anzeigename ist freiwillig; so nennt PostFuchs dich später."
+          ]
+        },
+        "next": {
+          "heading": "Und dann?",
+          "body": [
+            "Mit dem ersten Konto bist du gleich angemeldet. Konten für weitere Personen im Haushalt legst du danach unter „Einstellungen“ bei „Konten“ an."
+          ]
+        }
+      }
+    },
+    "payments": {
+      "title": "Zu erledigen",
+      "intro": "Hier siehst du auf einen Blick, was zu bezahlen und zu tun ist – aus allen Briefen zusammen.",
+      "actions": [
+        "Unter „Offen“ alle offenen Zahlungen und Aufgaben sehen, filtern und sortieren.",
+        "Einen Empfänger anklicken, um die Zahlung mit allen Angaben für die Überweisung zu öffnen.",
+        "Zahlungen anhaken und als „Bezahlt …“ oder „Nicht zu bezahlen …“ markieren.",
+        "Etwas mit „Zurückstellen …“ auf später legen.",
+        "Unter „Erledigt“ nachsehen, was schon abgehakt ist."
+      ],
+      "notes": [
+        "PostFuchs überweist nie selbst Geld und hakt nichts von selbst ab. Einzige Ausnahme: Briefe, die du als „Altbestand“ ablegst, gelten als schon erledigt."
+      ],
+      "more": {
+        "summary": {
+          "heading": "Die Zahlen ganz oben",
+          "body": [
+            "„Offen insgesamt“ ist die Summe aller offenen Zahlungen. Daneben steht, wie viele Zahlungen offen sind, wie viele davon „Überfällig“ sind (ihre Frist ist vorbei) und wie viele Aufgaben anstehen.",
+            "Die Zahlen gelten immer für alles, auch wenn du unten filterst. Zurückgestelltes zählt nicht zu „Offen insgesamt“, sondern steht in einer eigenen Kachel „Zurückgestellt“."
+          ]
+        },
+        "missing": {
+          "heading": "Wenn Zahlungen noch fehlen",
+          "body": [
+            "Eine Zahlung kennt PostFuchs erst, wenn sein Brief ausgewertet ist. Warten noch Briefe darauf, steht oben ein Hinweis – zum Beispiel, dass noch kein KI-Schlüssel eingerichtet ist oder dass du die Auswertung selbst mit „Analysieren“ startest.",
+            "Briefe mit sehr vielen Seiten hält PostFuchs an. Ihre Zahlungen fehlen dann hier. Am Brief wählst du „Trotzdem verarbeiten“."
+          ]
+        },
+        "list": {
+          "heading": "Die Liste",
+          "body": [
+            "Jede Zeile ist eine Zahlung oder eine Aufgabe. Ein Klick auf den Empfänger öffnet die Zahlung mit allen Angaben. Rot markiert sind Zahlungen, die „Überfällig“ sind, und Mahnungen.",
+            "Manche Zeilen tragen einen Hinweis, etwa „Neue Bankverbindung“, „Vielleicht schon bezahlt“ oder dass unter derselben Rechnungsnummer noch etwas offen ist. Lies ihn, bevor du bezahlst."
+          ]
+        },
+        "filter": {
+          "heading": "Filtern und sortieren",
+          "body": [
+            "Mit „Absender“ siehst du nur die Zahlungen und Aufgaben eines Absenders. Mit „Briefdatum von“ und „Briefdatum bis“ grenzt du nach dem Datum der Briefe ein. „Filter zurücksetzen“ zeigt wieder alles. Die Filter stehen in der Adresse der Seite, du kannst sie also als Lesezeichen speichern.",
+            "Bei „Sortierung“ wählst du, ob die früheste Frist oben steht oder der neueste Brief. Bei „Frist, früheste zuerst“ kommen Überfälliges und Mahnungen immer zuerst. Deine Wahl merkt sich dieses Gerät."
+          ]
+        },
+        "select": {
+          "heading": "Mehrere auf einmal",
+          "body": [
+            "Hak Zahlungen an, um mehrere auf einmal zu erledigen oder zurückzustellen. „Alle sichtbaren auswählen“ nimmt alle Zahlungen der Liste – Aufgaben und Zurückgestelltes nicht. Bis zu 500 gehen auf einmal.",
+            "Wechselst du den Filter oder die Ansicht, ist die Auswahl wieder leer."
+          ]
+        },
+        "paid": {
+          "heading": "Als bezahlt markieren",
+          "body": [
+            "Hak eine oder mehrere Zahlungen an und klick auf „Bezahlt …“. Es öffnet sich ein Fenster, in dem du noch etwas ergänzen kannst – alles davon ist freiwillig:"
+          ],
+          "list": [
+            "„Überwiesener Betrag“: Hast du alles mit einer einzigen Überweisung bezahlt, trag den Betrag ein. PostFuchs merkt sich dann diese Überweisung. Das geht nur, wenn alle Zahlungen an denselben Empfänger gehen.",
+            "„Bezahlt am“: das Datum der Überweisung. Leer lassen, wenn du es nicht mehr weißt.",
+            "„Notiz“: zum Beispiel „per Dauerauftrag“."
+          ],
+          "after": [
+            "Im Fenster selbst gibt es dazu eine eigene Hilfe.",
+            "Danach steht oben eine Meldung mit „Rückgängig“. Damit nimmst du alles zurück, auch eine dabei eingetragene Überweisung. Später geht das einzeln mit „Wieder öffnen“ unter „Erledigt“."
+          ]
+        },
+        "notPayable": {
+          "heading": "Nicht zu bezahlen",
+          "body": [
+            "Manches musst du nicht überweisen, zum Beispiel weil der Betrag per Lastschrift abgebucht wird oder ein neuerer Bescheid den alten ersetzt. Dann nimm „Nicht zu bezahlen …“. Die Zahlung wandert zu „Erledigt“."
+          ]
+        },
+        "defer": {
+          "heading": "Zurückstellen",
+          "body": [
+            "Mit „Zurückstellen …“ legst du etwas auf später: für eine Woche, einen Monat oder bis zu einem Tag, den du wählst. Es steht dann unten in der Karte „Zurückgestellt“ und bleibt offen.",
+            "Es kommt von selbst zurück: am gewählten Tag, 3 Tage vor seiner Frist (außer du hast „Frist ist geklärt“ angehakt) oder sobald ein neuer Brief zu derselben Sache kommt. Mit „Zurückstellen aufheben“ holst du es sofort zurück.",
+            "Zurückgestellte Zahlungen erledigst du einzeln auf ihrer Seite."
+          ]
+        },
+        "tasks": {
+          "heading": "Aufgaben",
+          "body": [
+            "Aufgaben sind Dinge ohne Überweisung, zum Beispiel Unterlagen einreichen, ein Termin oder eine Wiedervorlage. Du hakst sie als „Erledigt“ oder „Nicht nötig“ ab, stellst sie zurück oder bearbeitest sie. Ist ein Kalender verbunden, kannst du sie dorthin übernehmen."
+          ]
+        },
+        "reminders": {
+          "heading": "Hinweise zu Mahnungen",
+          "body": [
+            "Kommt eine Mahnung, die geschrieben wurde, bevor deine Zahlung angekommen sein kann, öffnet PostFuchs sie nicht als neue Zahlung. Stattdessen steht unten in „Hinweise“, dass sich Mahnung und Zahlung gekreuzt haben.",
+            "Prüf in der Mahnung, ob noch Gebühren offen sind. Ist das so, macht „Restbetrag öffnen“ oder „Mahnung öffnen“ daraus eine offene Zahlung. Ist alles bezahlt, blendet „Erledigt“ den Hinweis aus."
+          ]
+        },
+        "done": {
+          "heading": "Erledigt",
+          "body": [
+            "Unter „Erledigt“ stehen bezahlte Zahlungen, solche, die du als „nicht zu bezahlen“ markiert hast, und Zahlungen aus Briefen im „Altbestand“. Die neuesten stehen oben.",
+            "Hast du dich vertan, holst du eine mit „Wieder öffnen“ zurück; beim Altbestand heißt der Knopf „Öffnen“. Liegt ihr Brief im Papierkorb, geht das nicht."
+          ]
+        }
+      }
+    },
+    "payment": {
+      "title": "Eine Zahlung",
+      "intro": "Hier hast du eine Zahlung und den Brief dazu – mit allem, was du für die Überweisung brauchst.",
+      "actions": [
+        "Empfänger, Betrag, Verwendungszweck und IBAN mit „Kopieren“ in deine Banking-App übernehmen.",
+        "Den GiroCode (einen QR-Code) mit deiner Banking-App abfotografieren, statt alles abzutippen.",
+        "Mit „Korrigieren“ Angaben berichtigen, die falsch erkannt wurden.",
+        "Nach dem Überweisen „Als bezahlt markieren …“ – oder „Nicht zu bezahlen …“, wenn sich die Sache erledigt hat.",
+        "Die Zahlung mit „Zurückstellen …“ auf später legen."
+      ],
+      "notes": [
+        "PostFuchs überweist nie selbst. Bezahlen tust du in deiner Banking-App.",
+        "Hat ein Absender plötzlich eine neue Bankverbindung, warnt PostFuchs. Die IBAN kopieren und den GiroCode nutzen kannst du dann erst, wenn du die neue Verbindung geprüft und bestätigt hast."
+      ],
+      "more": {
+        "copy": {
+          "heading": "Überweisen mit Kopieren",
+          "body": [
+            "Unter „Zahlungsdetails“ stehen Empfänger, IBAN, Betrag und Verwendungszweck, jeweils mit „Kopieren“. Der Betrag wird ohne Währung kopiert, so wie Banking-Apps ihn erwarten.",
+            "Gelb markiert und mit „unsicher“ versehen ist, was die KI nicht sicher lesen konnte. Vergleich das mit dem Brief rechts daneben (am Handy darunter)."
+          ]
+        },
+        "giroCode": {
+          "heading": "GiroCode",
+          "body": [
+            "Der GiroCode ist ein QR-Code mit allen Angaben. Deine Banking-App liest ihn ein, du prüfst und schickst die Überweisung selbst ab.",
+            "Einen GiroCode gibt es nur für offene Zahlungen in Euro, mit gültiger IBAN und mit Empfänger. Passt etwas nicht hinein, sagt dir die Karte, warum. Sind Angaben unsicher erkannt, zeigt PostFuchs ihn erst nach „Geprüft, GiroCode zeigen“ – das speichert nichts, es ist nur deine Bestätigung für diesen Moment."
+          ]
+        },
+        "bankDetails": {
+          "heading": "Neue Bankverbindung",
+          "body": [
+            "Nennt ein Brief eine IBAN, die du für diesen Absender noch nicht bestätigt hast und die nicht aus seinem ersten Brief stammt, warnt eine rote Karte. Ein Kontowechsel kann echt sein, ist aber auch ein typisches Zeichen für gefälschte Rechnungen. Das klappt nur, wenn die Zahlung einen Absender hat. Fehlt er, ordne ihn zuerst zu und prüf die IBAN selbst.",
+            "Prüf die Bankverbindung, am besten über eine Telefonnummer, die du schon kennst – nicht die aus dem Brief. Dann klick auf „Bankverbindung bestätigen …“. Erst danach kannst du die IBAN kopieren und den GiroCode nutzen.",
+            "Als bezahlt markieren bestätigt die Bankverbindung nicht. Eine Bestätigung zurücknehmen kannst du auf der Seite des Absenders."
+          ]
+        },
+        "correct": {
+          "heading": "Korrigieren und Entfernen",
+          "body": [
+            "Mit „Korrigieren“ änderst du Betrag, Empfänger, IBAN, Verwendungszweck, „Fälligkeit“ und mehr. Unsicher erkannte Angaben vergleichst du mit dem Brief und hakst sie als „geprüft“ ab. Was du selbst einträgst oder bestätigst, ändert eine neue Analyse nicht mehr.",
+            "Ist die Zahlung schon erledigt, lässt sich nur noch die Rechnungsnummer ändern. Für alles andere erst „Wieder öffnen“.",
+            "„Entfernen“ löscht die Zahlung ganz, wenn sie gar keine ist. PostFuchs sucht in diesem Brief dann auch bei „Neu analysieren“ keine Zahlung mehr. Rückgängig machen lässt sich das nicht, du kannst aber selbst wieder eine anlegen."
+          ]
+        },
+        "settle": {
+          "heading": "Erledigen",
+          "body": [
+            "In der Karte „Erledigen“ markierst du die Zahlung nach dem Überweisen mit „Als bezahlt markieren …“, nimmst „Nicht zu bezahlen …“ oder stellst sie mit „Zurückstellen …“ auf später. Ist sie schon zurückgestellt, heißt der Knopf „Zurückstellen ändern …“.",
+            "Eine erledigte Zahlung öffnest du mit „Wieder öffnen“ erneut. Gehört sie zu einer Überweisung, nimmt das nur diese eine Zahlung heraus; die Überweisung bleibt."
+          ]
+        },
+        "possiblyPaid": {
+          "heading": "Vielleicht schon bezahlt",
+          "body": [
+            "Findet PostFuchs beim selben Absender eine frühere bezahlte Zahlung mit derselben Rechnungsnummer, oder mit demselben Betrag und demselben Verwendungszweck oder Aktenzeichen, warnt es mit „Vielleicht schon bezahlt“ und verlinkt die frühere Zahlung. Schau sie dir an, bevor du doppelt zahlst.",
+            "Passt eine eingetragene Überweisung zu dieser Zahlung, steht sie hier mit „Dieser Überweisung zuordnen“. Danach gilt die Zahlung als bezahlt."
+          ]
+        },
+        "reminder": {
+          "heading": "Mahnung nach einer Zahlung",
+          "body": [
+            "Hast du in diesem Vorgang schon etwas bezahlt und es kommt eine Mahnung, rechnet PostFuchs vor, was vermutlich noch offen ist. Bis du den Rest mit dem Knopf darunter bestätigst, zählt der volle Betrag der Mahnung – in der Summe und im GiroCode.",
+            "Mit „Bestätigung zurücknehmen“ zählt wieder der volle Betrag."
+          ]
+        },
+        "case": {
+          "heading": "Vorgang und Verlauf",
+          "body": [
+            "Ein Vorgang hält alle Briefe zu einer Sache zusammen, etwa Rechnung, Erinnerung und Mahnung. Offen ist immer nur die Zahlung aus dem neuesten Brief; ältere stehen als „Ersetzt“ da. Unter „Vorgang“ siehst und änderst du, wozu der Brief gehört.",
+            "Der „Verlauf“ gilt für alle Briefe des Vorgangs. Dort stehen deine Notizen und was mit den Zahlungen passiert ist."
+          ]
+        }
+      }
+    },
+    "transfer": {
+      "title": "Eine Überweisung",
+      "intro": "Hier siehst du eine Überweisung, die in PostFuchs eingetragen ist, und welche Zahlungen damit beglichen sind.",
+      "actions": [
+        "Nachsehen, welche Zahlungen und Briefe zu dieser Überweisung gehören.",
+        "Mit „Zahlung zuordnen“ eine weitere offene Zahlung dazunehmen.",
+        "Mit „Entnehmen“ eine Zahlung wieder herausnehmen. Sie gilt dann nicht mehr als bezahlt.",
+        "Mit „Rückgängig (ganze Überweisung)“ den ganzen Eintrag zurücknehmen. Die Zahlungen gelten dann nicht mehr als bezahlt."
+      ],
+      "notes": [
+        "Das ist nur ein Eintrag in PostFuchs zum Nachhalten. An deinem Bankkonto ändert sich dadurch nichts.",
+        "Liegt ein Brief dazu im Papierkorb oder ist er gelöscht, lässt sich seine Zahlung nicht herausnehmen und die Überweisung nicht zurücknehmen."
+      ],
+      "more": {
+        "what": {
+          "heading": "Was eine Überweisung hier ist",
+          "body": [
+            "Eine Überweisung in PostFuchs ist nur dein Vermerk: Du hast einen Betrag überwiesen, und er deckt eine oder mehrere Zahlungen ab. Sie entsteht, wenn du beim Markieren als bezahlt den „Überwiesener Betrag“ einträgst, oder auf der Seite eines Absenders mit „Überweisung ohne Brief eintragen“.",
+            "Oben stehen der überwiesene und der zugeordnete Betrag. Eine Differenz ist erlaubt, etwa für eine Gebühr oder eine Vorauszahlung."
+          ]
+        },
+        "assign": {
+          "heading": "Zahlung zuordnen",
+          "body": [
+            "„Zahlung zuordnen“ bietet offene Zahlungen an, die an denselben Empfänger gehen: gleicher Absender, gleiche Bankverbindung, gleiche Währung. Was du zuordnest, gilt als vollständig bezahlt, mit dem Datum der Überweisung. Passt der Betrag nicht genau, fragt PostFuchs vorher nach."
+          ]
+        },
+        "remove": {
+          "heading": "Entnehmen oder alles zurücknehmen",
+          "body": [
+            "„Entnehmen“ nimmt eine Zahlung ohne Rückfrage wieder heraus. Sie ist dann wieder offen, die Überweisung bleibt.",
+            "„Rückgängig (ganze Überweisung)“ öffnet alle Zahlungen wieder und löscht die Überweisung. Danach landest du beim Absender. Das lässt sich nicht rückgängig machen."
+          ]
+        },
+        "limits": {
+          "heading": "Was nicht geht",
+          "body": [
+            "Betrag, Datum und Notiz einer Überweisung lassen sich nicht ändern. Stimmt etwas nicht, nimm die ganze Überweisung zurück und trag sie neu ein.",
+            "Liegt ein Brief einer Zahlung im Papierkorb oder ist er gelöscht, kannst du diese Zahlung nicht entnehmen und die Überweisung nicht zurücknehmen. Hol den Brief vorher aus dem Papierkorb."
+          ]
+        }
+      }
+    },
+    "filing": {
+      "title": "Ablage",
+      "intro": "Hier liegen alle deine Briefe. Du kannst neue hinzufügen, suchen und sie in Ordner sortieren. Briefe vom Scanner landen von selbst hier.",
+      "actions": [
+        "Briefe mit „PDF hochladen“ oder „Fotos hochladen“ hinzufügen – oder die Dateien einfach auf die Seite ziehen.",
+        "Vorher bei „Ablegen als“ wählen, ob ein Brief normal oder privat abgelegt wird.",
+        "Im Brieftext suchen und mit „Filter“ nach Absender, Art, Schlagwort oder Status eingrenzen.",
+        "Im Regal einen Ordner öffnen, neue Ordner anlegen und Briefe mit „Zuordnen …“ einsortieren.",
+        "Briefe anhaken und im Korb sammeln, um mehrere auf einmal zuzuordnen, analysieren zu lassen oder in den Papierkorb zu legen.",
+        "Einen Brief anklicken, um ihn zu lesen."
+      ],
+      "notes": [
+        "Was du als „Privat“ ablegst, geht nie an einen KI-Anbieter.",
+        "Privat wird ein Brief über „Ablegen als“, über den Scan-Ordner „privat“ oder später am Brief mit „Doch privat“. Ein Ordner im Regal ändert daran nichts."
+      ],
+      "more": {
+        "upload": {
+          "heading": "Briefe hinzufügen",
+          "body": [
+            "Briefe vom Scanner kommen von selbst hierher. Andere Briefe fügst du mit „PDF hochladen“ hinzu; du kannst mehrere PDFs auf einmal wählen, jede wird ein eigener Brief. Eine Datei darf höchstens 50 MB groß sein.",
+            "Ist auch nur eine Datei zu groß oder keine PDF, lädt PostFuchs keine Datei dieser Auswahl hoch. Nimm die falsche heraus und versuch es noch einmal.",
+            "Ein neuer Brief erscheint nicht sofort, sondern nach ein paar Sekunden. Bist du offline, wird nichts hochgeladen; lade die Dateien später noch einmal hoch.",
+            "Mit „Fotos hochladen“ machst du aus Handyfotos einen Brief. Das Fenster dafür hat eine eigene Hilfe."
+          ]
+        },
+        "fileAs": {
+          "heading": "Ablegen als",
+          "body": ["„Ablegen als“ gilt für das nächste Hochladen:"],
+          "list": [
+            "„Normal“: Die KI wertet den Brief aus.",
+            "„Privat“: Der Brief geht nie an einen KI-Anbieter. Angaben und Schlagworte trägst du selbst ein.",
+            "„Altbestand“ (nur wenn eingerichtet): für alte Briefe. Die KI wertet sie aus wie „Normal“, ihre Zahlungen gelten aber als erledigt. Soll ein alter Brief nicht an die KI, nimm „Privat“."
+          ],
+          "after": [
+            "Beim Öffnen der Seite steht die Auswahl wieder auf „Normal“."
+          ]
+        },
+        "shelf": {
+          "heading": "Das Regal",
+          "body": [
+            "Links (am Handy zum Aufklappen) steht das Regal. „Lose Blätter“ sind Briefe, die in keinem Ordner liegen. „Alle Briefe“ zeigt alles außer dem Papierkorb.",
+            "Oben im Regal wählst du ein Briefjahr. Mit ‹ und › springst du zwischen den Jahren, in denen es Briefe gibt; „Alle Jahre“ zeigt alles. Die Zahlen an den Ordnern gelten dann für dieses Jahr."
+          ]
+        },
+        "folders": {
+          "heading": "Ordner",
+          "body": [
+            "Mit „Neuer Ordner“ legst du einen Ordner mit Name und Farbe an. Dabei fragt PostFuchs, ob es selbst Briefe in diesen Ordner legen darf. Sagst du Ja, geht der Ordnername bei jeder Analyse an die KI, damit sie ihn vorschlagen kann.",
+            "Ein Brief darf in mehreren Ordnern liegen. In einen Ordner kommt er auf vier Wegen: von dir („Zuordnen …“, am großen Bildschirm auch durch Ziehen auf den Ordner), durch eine Ablage-Regel, weil ein anderer Brief seines Vorgangs dort liegt, oder als Vorschlag der KI. Private Briefe bekommen nie einen Vorschlag der KI.",
+            "Nimmst du einen Brief auf seiner Seite aus einem Ordner heraus, legt PostFuchs ihn dort nie wieder von selbst hinein.",
+            "Über „Ordner bearbeiten“ änderst du Name, Farbe und die Erlaubnis. Mit „Ordner auflösen“ verschwindet der Ordner aus dem Regal. Was du von Hand dort abgelegt hast, behält seinen Namen als Schlagwort. Direkt danach holst du ihn mit „Rückgängig“ zurück."
+          ]
+        },
+        "search": {
+          "heading": "Suchen",
+          "body": [
+            "„Suche im Brieftext“ findet Wörter im erkannten Text, in der Kurzfassung, im Dateinamen und in deinen eigenen Notizen im Verlauf. Es zählen Wortanfänge: „Strom“ findet auch „Stromrechnung“. Bei mehreren Wörtern müssen alle vorkommen. Außerdem findet die Suche Absender, deren Name den Suchtext enthält.",
+            "Die Suche läuft immer über alle Briefe; Ordner und Jahr gelten dabei nicht, die Filter schon. Schlagworte und Ordnernamen durchsucht sie nicht – dafür gibt es den Filter."
+          ]
+        },
+        "filter": {
+          "heading": "Filtern",
+          "body": [
+            "Unter „Filter“ grenzt du nach „Absender“, „Typ“, „Schlagwort“, „Status“, „Quelle“ (Scan oder privat), „Altbestand“ und „Aufgaben“ ein. Aktive Filter stehen auch bei zugeklapptem Bereich da und lassen sich einzeln wegklicken. „Filter zurücksetzen“ nimmt alle zurück; Ordner, Jahr und Suche bleiben.",
+            "Ordner, Filter und Seite stehen in der Adresse der Seite. So kannst du eine Ansicht als Lesezeichen speichern."
+          ]
+        },
+        "status": {
+          "heading": "Was der Status bedeutet",
+          "body": [
+            "Ist ein Brief noch nicht fertig, steht sein Status an der Zeile:"
+          ],
+          "list": [
+            "„Wird verarbeitet“: Die Schrift wird erkannt oder die Analyse läuft.",
+            "„Wartet vor der Analyse“: Die eingestellte Wartezeit läuft noch.",
+            "„Noch nicht analysiert“: Die automatische Analyse ist aus; du startest sie selbst.",
+            "„Wartet auf KI-Schlüssel“: In den Einstellungen fehlt noch ein Schlüssel.",
+            "„Angehalten: viele Seiten“: Der Brief hat mehr als 50 Seiten und wartet auf deine Freigabe.",
+            "„Fehlgeschlagen“: Etwas ging schief. Auf der Seite des Briefs steht, was du tun kannst."
+          ]
+        },
+        "basket": {
+          "heading": "Der Korb",
+          "body": [
+            "Hakst du Briefe an, kommen sie in den Korb – auch von verschiedenen Seiten und mit verschiedenen Filtern. Am großen Bildschirm steht er links unter dem Regal, am Handy über der Liste. Es passen höchstens 500 Briefe hinein."
+          ],
+          "list": [
+            "„Zuordnen …“: Ordner und Schlagworte für bis zu 50 Briefe auf einmal setzen.",
+            "„Analysieren“: Briefe auswerten lassen, die noch auf die Analyse warten. Schon ausgewertete Briefe analysiert PostFuchs dabei nicht neu, private nie.",
+            "„In den Papierkorb“: alle Briefe im Korb löschen. Du kannst sie 30 Tage lang zurückholen.",
+            "„Korb leeren“: nur den Korb leeren; an den Briefen ändert sich nichts."
+          ],
+          "after": [
+            "Der Korb gilt für diesen Browser-Tab und diese Anmeldung. In einem neuen Tab ist er leer."
+          ]
+        },
+        "pages": {
+          "heading": "Viele Briefe",
+          "body": [
+            "Ab 21 Briefen erscheint die Seitenwahl. Unter „Briefe je Seite“ wählst du 20, 50 (voreingestellt) oder 100; das merkt sich dieses Gerät."
+          ]
+        }
+      }
+    },
+    "letter": {
+      "title": "Ein Brief",
+      "intro": "Hier liest du einen einzelnen Brief. Daneben steht, was PostFuchs darin erkannt hat und was zu tun ist.",
+      "actions": [
+        "Den Brief als „Bild“ oder als „Text“ ansehen, vergrößern oder mit „PDF öffnen“ als Datei öffnen.",
+        "Absender, Datum, Art und Kurzfassung berichtigen, wenn etwas nicht stimmt.",
+        "Schlagworte vergeben, den Brief in einen Ordner legen oder einem Vorgang oder Vertrag zuordnen.",
+        "Zahlungen und Aufgaben zu diesem Brief ansehen, ändern oder selbst hinzufügen.",
+        "Im Verlauf Notizen festhalten, zum Beispiel zu einem Telefonat, und eine Wiedervorlage setzen.",
+        "Einen noch nicht ausgewerteten Brief „Analysieren“ lassen, wenn der Knopf dafür da ist, oder den Brief „Löschen“ – er kommt dann erst in den Papierkorb."
+      ],
+      "notes": [
+        "Das Original bleibt immer unverändert. Deine Korrekturen ändern nur die Angaben in PostFuchs und bleiben auch bei „Neu analysieren“ erhalten.",
+        "Mit „Doch privat“ geht dieser Brief ab sofort nie mehr an einen KI-Anbieter. Was schon gesendet wurde, lässt sich nicht zurückholen."
+      ],
+      "more": {
+        "document": {
+          "heading": "Den Brief ansehen",
+          "body": [
+            "In der Karte „Dokument“ wechselst du zwischen „Bild“ und „Text“. Am großen Bildschirm zeigt der Browser die PDF selbst an; am Handy siehst du die Seiten als Bilder und vergrößerst sie mit den Knöpfen oder mit zwei Fingern.",
+            "„Text“ ist die Schrift, die PostFuchs erkannt hat, Seite für Seite zum Kopieren. Sie kann Fehler enthalten.",
+            "„PDF öffnen“ zeigt den Brief als durchsuchbare PDF in einem neuen Tab. Das Original bleibt immer unverändert."
+          ]
+        },
+        "details": {
+          "heading": "Angaben berichtigen",
+          "body": [
+            "Unter „Angaben“ speichert der „Typ“ sofort beim Auswählen. „Absender“, „Datum“ und „Kurzfassung“ speicherst du mit „Speichern“. Was du änderst, ist mit „von Hand“ markiert; eine neue Analyse überschreibt es nicht.",
+            "Willst du den Brief einem anderen bekannten Absender zuordnen, nimm „Absender zuordnen …“ oben rechts.",
+            "Verlässt du die Seite mit ungespeicherten Eingaben, fragt PostFuchs nach."
+          ]
+        },
+        "status": {
+          "heading": "Status und Analyse",
+          "body": [
+            "In der Karte „Status“ steht, wie weit der Brief ist, und gegebenenfalls ein Knopf:"
+          ],
+          "list": [
+            "„Jetzt analysieren“: Die Wartezeit läuft noch, du willst nicht warten.",
+            "„Analysieren“: Die automatische Analyse ist aus.",
+            "„Erneut versuchen“: Die Verarbeitung ist fehlgeschlagen.",
+            "„Trotzdem verarbeiten“: Der Brief hat mehr als 50 Seiten und wurde angehalten.",
+            "„Neu analysieren“: Der Brief ist fertig, aber du willst ihn noch einmal auswerten lassen. PostFuchs fragt vorher; das kostet beim Anbieter meist ein paar Cent. Deine Korrekturen bleiben."
+          ],
+          "after": [
+            "Dort steht auch, was die Analysen dieses Briefs ungefähr gekostet haben (in US-Dollar)."
+          ]
+        },
+        "private": {
+          "heading": "Privat",
+          "body": [
+            "Mit „Doch privat“ machst du einen Brief nachträglich privat. PostFuchs fragt vorher, denn das lässt sich nicht rückgängig machen. Was schon an die KI gegangen ist, lässt sich nicht zurückholen. Bisherige Angaben, Schlagworte, Zahlungen und Aufgaben bleiben; Ordner, die nur die KI vorgeschlagen hatte, verlässt der Brief.",
+            "„Ohne Analyse ablegen“ erscheint nur, wenn die Datei für die Analyse geschützt oder zu groß ist. Der Brief wird dann nicht ausgewertet, aber auch nicht privat; das kannst du mit „Rückgängig“ zurücknehmen."
+          ]
+        },
+        "oldLetters": {
+          "heading": "Altbestand",
+          "body": [
+            "Der Haken „Altbestand“ speichert sofort. Zahlungen aus dem Altbestand gelten als erledigt, solange du sie nicht selbst wieder öffnest."
+          ]
+        },
+        "folders": {
+          "heading": "Ordner und Schlagworte",
+          "body": [
+            "Die Karte „Ordner“ zeigt, in welchen Ordnern der Brief liegt und warum: von dir, von PostFuchs (über eine Regel oder den Vorgang) oder als Vorschlag von PostFuchs. Mit „In Ordner legen …“ legst du ihn in weitere Ordner.",
+            "„Herausnehmen“ nimmt den Brief sofort aus einem Ordner. PostFuchs legt ihn dann nie wieder von selbst dort hinein. Mit „Wieder zulassen“ nimmst du das zurück.",
+            "Unter „Schlagworte“ fügst du mit „Hinzufügen“ eines hinzu. Das x an einem Schlagwort entfernt es sofort."
+          ]
+        },
+        "case": {
+          "heading": "Vorgang und Verträge",
+          "body": [
+            "Ein Vorgang hält alle Briefe zu einer Sache zusammen. Der Name des Vorgangs führt zur Ablage mit allen seinen Briefen. Mit „Vorgang zuordnen …“ änderst du ihn; das Fenster hat eine eigene Hilfe.",
+            "Mit „Vertrag zuordnen …“ verknüpfst du den Brief mit einem Vertrag, mit „Lösen“ trennst du ihn sofort wieder. Danach ändert eine neue Analyse daran nichts mehr."
+          ]
+        },
+        "payments": {
+          "heading": "Zahlungen und Aufgaben",
+          "body": [
+            "Die Karte „Zahlungen“ zeigt die Zahlung dieses Briefs und die offenen Zahlungen seines Vorgangs. „Jetzt bezahlen“ öffnet die Zahlung mit allen Angaben für die Überweisung.",
+            "Ein Brief hat höchstens eine Zahlung. Stimmt sie nicht, nimm „Korrigieren“. Hat PostFuchs keine erkannt, legst du mit „Zahlung hinzufügen“ selbst eine an.",
+            "Unter „Aufgaben“ hakst du Aufgaben ab wie unter „Zu erledigen“. Mit „Aufgabe anlegen“ fügst du eine eigene hinzu, etwa einen Termin oder eine Frist."
+          ]
+        },
+        "history": {
+          "heading": "Verlauf",
+          "body": [
+            "Im „Verlauf“ hältst du fest, was passiert ist: mit „Eintrag hinzufügen“ eine Notiz, ein Telefonat, eine E-Mail oder einen Brief, den du geschrieben hast. Gehört der Brief zu einem Vorgang, gilt der Verlauf für den ganzen Vorgang.",
+            "Mit einer „Wiedervorlage“ erinnert dich PostFuchs an einem Tag deiner Wahl unter „Zu erledigen“ daran.",
+            "Notizen bleiben bei PostFuchs und gehen nie an die KI. Einträge, die PostFuchs selbst aufzeichnet, kannst du nicht ändern oder löschen."
+          ]
+        },
+        "delete": {
+          "heading": "Löschen",
+          "body": [
+            "„Löschen“ legt den Brief in den Papierkorb. Seine offenen Zahlungen und Aufgaben verschwinden aus „Zu erledigen“. Unter „Erledigt“ bleiben nur bezahlte Zahlungen; die übrigen erscheinen wieder, wenn du den Brief zurückholst. Direkt danach geht das in der Ablage mit „Rückgängig“, sonst 30 Tage lang im Papierkorb."
+          ]
+        }
+      }
+    },
+    "trash": {
+      "title": "Papierkorb",
+      "intro": "Hier landen Briefe, die du gelöscht hast. Du kannst sie zurückholen oder endgültig löschen.",
+      "actions": [
+        "Einen Brief oder mehrere angehakte mit „Wiederherstellen“ zurück in die Ablage holen.",
+        "Mit „Endgültig löschen“ einen Brief aus PostFuchs entfernen. PostFuchs fragt vorher nach; in älteren Sicherungen kann er noch stecken.",
+        "Sehen, wann ein Brief gelöscht wurde und wann er endgültig verschwindet."
+      ],
+      "notes": [
+        "Nach 30 Tagen im Papierkorb löscht PostFuchs einen Brief von selbst endgültig – samt Original.",
+        "Bezahlte Zahlungen bleiben auch nach dem endgültigen Löschen in PostFuchs erhalten."
+      ],
+      "more": {
+        "moved": {
+          "heading": "Was im Papierkorb passiert",
+          "body": [
+            "Ein Brief im Papierkorb verschwindet aus der Ablage, aus der Suche, aus seinem Vorgang und aus „Zu erledigen“ – mit seinen offenen Zahlungen und Aufgaben. Unter „Erledigt“ bleiben nur bezahlte Zahlungen, damit du nichts doppelt bezahlst.",
+            "Die neuesten gelöschten Briefe stehen oben. Auf jeder Karte steht, wann der Brief gelöscht wurde und an welchem Tag er endgültig verschwindet."
+          ]
+        },
+        "restore": {
+          "heading": "Wiederherstellen",
+          "body": [
+            "„Wiederherstellen“ holt die angehakten Briefe sofort zurück, ohne Rückfrage. Schlagworte, Vorgang, Zahlungen und deine Korrekturen sind wieder wie vorher.",
+            "Mit „Alle sichtbaren auswählen“ hakst du alles an; bis zu 500 Briefe gehen auf einmal."
+          ]
+        },
+        "purge": {
+          "heading": "Endgültig löschen",
+          "body": [
+            "„Endgültig löschen“ fragt vorher nach und lässt sich nicht rückgängig machen. Gelöscht werden das Original, der erkannte Text, alle Angaben, Notizen, Wiedervorlagen, Aufgaben und nicht bezahlte Zahlungen des Briefs. Nur bezahlte Zahlungen bleiben ohne Brief unter „Erledigt“.",
+            "Hast du eine Sicherung eingerichtet, kann der Brief dort noch eine Weile stehen. Ist die tägliche Sicherung an, nennt dir das Fenster, bis wann längstens.",
+            "Nach 30 Tagen im Papierkorb löscht PostFuchs einen Brief von selbst endgültig."
+          ]
+        },
+        "rescanned": {
+          "heading": "Brief noch einmal eingescannt",
+          "body": [
+            "Scannst du einen Brief erneut ein, der im Papierkorb liegt, legt PostFuchs ihn nicht doppelt ab. Oben erscheint ein Hinweis, und an seiner Karte steht, wann er erneut eingescannt wurde. Stell ihn dann einfach wieder her. Seine 30 Tage beginnen von vorn."
+          ]
+        }
+      }
+    },
+    "contracts": {
+      "title": "Verträge und Versicherungen",
+      "intro": "Hier findest du deine Verträge und Versicherungen und siehst, was sie im Jahr ungefähr zusammen kosten.",
+      "actions": [
+        "Nach Anbieter, Art oder Vertragsnummer suchen.",
+        "Einen Vertrag anklicken, um Einzelheiten, Briefe und Zahlungen dazu zu sehen.",
+        "Mit „Neuer Vertrag“ einen Vertrag selbst eintragen."
+      ],
+      "notes": [
+        "Viele Verträge erkennt PostFuchs beim Auswerten deiner Briefe von selbst. Fehlt einer, trag ihn einfach ein."
+      ],
+      "more": {
+        "groups": {
+          "heading": "Was du hier siehst",
+          "body": [
+            "Die Verträge stehen nach Art geordnet: Versicherung, Strom und Gas, Telefon und Internet, Bank, Miete und Sonstiges. Beendete Verträge stehen in einer eigenen Gruppe „Beendet“.",
+            "Jede Karte zeigt Anbieter, Nummer, Beitrag, den nächsten wichtigen Termin und wie viele Briefe und offene Zahlungen dazugehören."
+          ]
+        },
+        "yearly": {
+          "heading": "Kosten im Jahr",
+          "body": [
+            "Die Jahressumme rechnet PostFuchs aus Beitrag und Zahlweise der laufenden Verträge. Verträge ohne Beitrag oder Zahlweise und einmalige Beiträge zählen nicht mit. Suchst du etwas, zählt sie nur die gefundenen Verträge. Es ist also eine grobe Übersicht, keine Abrechnung."
+          ]
+        },
+        "search": {
+          "heading": "Suchen",
+          "body": [
+            "Die Suche findet Anbieter, Bezeichnung, Art und Vertragsnummer. Gibst du mehrere Wörter ein, müssen alle passen. Bei der Vertragsnummer spielen Leerzeichen, Punkte und Striche keine Rolle."
+          ]
+        },
+        "new": {
+          "heading": "Neuer Vertrag",
+          "body": [
+            "Mit „Neuer Vertrag“ trägst du einen Vertrag selbst ein, zum Beispiel einen, zu dem es keinen Brief gibt. „Art“ und „Anbieter“ sind Pflicht. Gespeichert wird mit „Vertrag anlegen“. Was du selbst einträgst, ändert die KI nie."
+          ]
+        }
+      }
+    },
+    "contract": {
+      "title": "Ein Vertrag",
+      "intro": "Hier stehen alle Angaben zu einem Vertrag, dazu die Briefe und offenen Zahlungen, die dazugehören.",
+      "actions": [
+        "Angaben wie Beitrag, Zahlweise, wichtige Termine und Notizen ändern und mit „Änderungen speichern“ sichern.",
+        "Briefe zu diesem Vertrag öffnen oder mit „Lösen“ vom Vertrag trennen.",
+        "Einen gekündigten Vertrag mit „Als beendet markieren“ abschließen – und später bei Bedarf „Wieder als laufend markieren“.",
+        "Einen doppelten Eintrag mit „Mit anderem Vertrag zusammenführen …“ bereinigen."
+      ],
+      "notes": [
+        "PostFuchs kündigt nichts für dich. „Als beendet markieren“ ändert nur den Eintrag hier.",
+        "Weitere Briefe ordnest du am Brief selbst zu, mit „Vertrag zuordnen …“."
+      ],
+      "more": {
+        "details": {
+          "heading": "Stammdaten",
+          "body": [
+            "„Art“ und „Zahlweise“ speichern sich sofort beim Auswählen. Alle Textfelder und Termine speicherst du gemeinsam mit „Änderungen speichern“. Solange etwas ungespeichert ist, steht das oben in der Karte.",
+            "Felder, die du geändert hast, gelten als „von Hand“ gesetzt; eine neue Analyse überschreibt sie nicht. „unsicher“ heißt: Die KI war sich beim Lesen nicht sicher, prüf es im Brief."
+          ]
+        },
+        "letters": {
+          "heading": "Briefe zum Vertrag",
+          "body": [
+            "Hier stehen alle Briefe zu diesem Vertrag. „Lösen“ trennt einen Brief sofort und ohne Rückfrage vom Vertrag; eine neue Analyse ordnet ihn nicht wieder zu. Wieder verbinden kannst du ihn in der Ablage über „Zuordnen …“."
+          ]
+        },
+        "payments": {
+          "heading": "Offene Zahlungen",
+          "body": [
+            "Hier stehen die offenen Zahlungen aus den Briefen des Vertrags und aus ihren Vorgängen – denn eine Mahnung nennt oft keinen Vertrag. Erledigen kannst du sie auf ihrer Seite."
+          ]
+        },
+        "ended": {
+          "heading": "Läuft der Vertrag noch?",
+          "body": [
+            "Hast du gekündigt, trag bei „Beendet am“ das Datum ein und klick auf „Als beendet markieren“. Der Vertrag steht dann in der Übersicht unter „Beendet“ und zählt nicht mehr zu den Kosten. Mit „Wieder als laufend markieren“ nimmst du das zurück.",
+            "„Beendet am“ ist dein Vermerk. Das „Laufzeitende“ in den Stammdaten ist das Datum aus den Briefen."
+          ]
+        },
+        "merge": {
+          "heading": "Doppelt angelegt?",
+          "body": [
+            "Hat PostFuchs denselben Vertrag zweimal angelegt, führst du beide mit „Mit anderem Vertrag zusammenführen …“ zusammen. Der Vertrag, auf dessen Seite du bist, bleibt; der gewählte verschwindet. Im Fenster selbst gibt es dazu eine eigene Hilfe."
+          ]
+        }
+      }
+    },
+    "senders": {
+      "title": "Absender",
+      "intro": "Hier stehen alle Firmen, Ämter und Personen, von denen du Post bekommen hast.",
+      "actions": [
+        "Nach Namen suchen und nach Art filtern.",
+        "Einen Absender anklicken, um seine Briefe, Zahlungen und Bankverbindungen zu sehen.",
+        "Mögliche Doppel erkennen – zusammenführen kannst du sie auf der Seite des Absenders."
+      ],
+      "notes": [
+        "Neue Absender legt PostFuchs beim Auswerten deiner Briefe von selbst an."
+      ],
+      "more": {
+        "list": {
+          "heading": "Was du hier siehst",
+          "body": [
+            "Jede Kachel ist ein Absender, alphabetisch sortiert, mit seiner Art, der Zahl seiner Briefe und offenen Zahlungen und dem Datum seines neuesten Briefs. „auch:“ zeigt andere Schreibweisen, unter denen seine Briefe gelesen wurden."
+          ]
+        },
+        "search": {
+          "heading": "Suchen und filtern",
+          "body": [
+            "Die Suche findet Namen und alle bekannten Schreibweisen, egal ob groß oder klein geschrieben. Mit „Art“ siehst du nur Firmen, Behörden, Versicherungen und so weiter."
+          ]
+        },
+        "duplicates": {
+          "heading": "Mögliche Doppel",
+          "body": [
+            "Erkennt PostFuchs denselben Absender unter zwei Namen – etwa an derselben IBAN, derselben Kunden- oder Vertragsnummer oder einem sehr ähnlichen Namen –, steht oben ein Hinweis und an der Kachel „Doppel?“. PostFuchs führt nie selbst zusammen: Du entscheidest das auf der Seite des Absenders."
+          ]
+        }
+      }
+    },
+    "sender": {
+      "title": "Ein Absender",
+      "intro": "Hier pflegst du einen Absender: Name, Kontaktdaten, Bankverbindungen und alles, was du ihm bezahlt hast.",
+      "actions": [
+        "Mit „Bearbeiten“ Name und Kontaktdaten ändern; die Art wählst du direkt aus.",
+        "Eine Bankverbindung prüfen und mit „Bankverbindung bestätigen …“ als richtig markieren.",
+        "Doppelte Absender mit „Zusammenführen …“ zu einem machen – oder einen Vorschlag mit „Nicht derselbe“ verwerfen.",
+        "Kundennummern und andere Nummern ergänzen.",
+        "Eine Zahlung ohne Brief festhalten: „Überweisung ohne Brief eintragen“.",
+        "Briefe, Vorgänge, Verträge und Zahlungen dieses Absenders öffnen."
+      ],
+      "notes": [
+        "Taucht bei diesem Absender eine neue Bankverbindung auf, warnt PostFuchs, bis du sie bestätigt hast. Prüf sie am besten über eine Telefonnummer, die du schon kennst – nicht die aus dem Brief."
+      ],
+      "more": {
+        "details": {
+          "heading": "Art und Stammdaten",
+          "body": [
+            "Die „Art“ speichert sich sofort beim Auswählen. Name, Anschrift, Telefon, E-Mail, Webadresse und Notiz änderst du mit „Bearbeiten“ und speicherst sie mit „Speichern“. Was du selbst einträgst, überschreibt eine neue Analyse nicht.",
+            "Änderst du den Namen, bleibt der alte als weitere Schreibweise erhalten. So finden spätere Briefe unter dem alten Namen trotzdem hierher."
+          ]
+        },
+        "suggestions": {
+          "heading": "Vorschläge",
+          "body": [
+            "Unter „Vorschläge“ steht, wenn ein anderer Absender vielleicht derselbe ist, und warum. Mit „Zusammenführen …“ machst du beide zu einem, mit „Nicht derselbe“ verwirfst du den Vorschlag für immer."
+          ]
+        },
+        "spellings": {
+          "heading": "Schreibweisen",
+          "body": [
+            "Hier stehen alle Namen, unter denen Briefe dieses Absenders gelesen wurden. Gehört eine Schreibweise in Wahrheit zu jemand anderem, trennst du sie mit „Abtrennen …“ ab. Ihre Briefe bekommen dann einen eigenen Absender."
+          ]
+        },
+        "bank": {
+          "heading": "Bankverbindungen",
+          "body": [
+            "Hier stehen die IBANs aus den Briefen dieses Absenders. Von selbst vertraut PostFuchs nur der IBAN, die sicher lesbar im allerersten Brief dieses Absenders steht; stand dort keine, vertraut es keiner. Jede andere ist „Neu – noch nicht bestätigt“, bis du sie mit „Bankverbindung bestätigen …“ bestätigst. Bis dahin warnt jede Zahlung an diese IBAN.",
+            "Prüf eine neue Bankverbindung immer über einen Weg, den du schon kennst – nicht über die Telefonnummer aus dem Brief. „Bestätigung zurücknehmen“ macht eine Bestätigung ohne Rückfrage rückgängig."
+          ]
+        },
+        "references": {
+          "heading": "Kunden-, Vertrags- und Aktenzeichen",
+          "body": [
+            "Nummern aus den Briefen stehen hier von selbst. Eigene ergänzt du mit „Ergänzen“; nur die kannst du auch wieder entfernen. PostFuchs nutzt Kunden- und Vertragsnummern, um mögliche Doppel zu erkennen."
+          ]
+        },
+        "history": {
+          "heading": "Zahlungshistorie",
+          "body": [
+            "Die „Zahlungshistorie“ zeigt offene und bezahlte Zahlungen an diesen Absender und eingetragene Überweisungen. „Bezahlt pro Jahr“ zählt jede Zahlung im Jahr, in dem sie bezahlt wurde; eine Überweisung zählt einmal mit ihrem überwiesenen Betrag.",
+            "Mit „Überweisung ohne Brief eintragen“ hältst du eine Zahlung fest, zu der es keinen Brief gibt, zum Beispiel eine Vorauszahlung. Im Fenster selbst gibt es dazu eine eigene Hilfe."
+          ]
+        },
+        "merge": {
+          "heading": "Zusammenführen",
+          "body": [
+            "Mit „Mit anderem Absender zusammenführen …“ machst du zwei Absender zu einem. Der Absender, auf dessen Seite du bist, bleibt; der gewählte verschwindet. Im Fenster selbst gibt es dazu eine eigene Hilfe."
+          ]
+        }
+      }
+    },
+    "settings": {
+      "title": "Einstellungen",
+      "intro": "Hier richtest du PostFuchs ein. Jede Karte führt zu einem Bereich.",
+      "actions": [
+        "KI-Anbieter, Scanner, Speicher und Sicherung, Ablage-Regeln, Kalender und Konten einrichten.",
+        "Im Systemstatus nachsehen, ob alles läuft.",
+        "Das Farbschema wählen: „Hell“, „Dunkel“ oder „Wie das Gerät“."
+      ],
+      "notes": [
+        "Steht auf einer Karte „Hier gibt es einen Hinweis.“, lohnt sich ein Blick hinein.",
+        "Das Farbschema gilt nur für den Browser, in dem du es wählst."
+      ],
+      "more": {
+        "areas": {
+          "heading": "Die Bereiche",
+          "body": [
+            "Jede Karte führt zu einem Bereich. Steht auf einer Karte „Hier gibt es einen Hinweis.“, stimmt dort etwas noch nicht oder braucht deine Aufmerksamkeit."
+          ]
+        },
+        "appearance": {
+          "heading": "Darstellung",
+          "body": [
+            "Beim „Farbschema“ wählst du „Hell“, „Dunkel“ oder „Wie das Gerät“. Das gilt nur für dieses Gerät.",
+            "Die „Sprache“ gilt für dein Konto, also auf jedem Gerät, auf dem du dich anmeldest. „Wie im Browser“ nimmt die Sprache, die dein Browser einstellt. Beides wird sofort gespeichert.",
+            "Die Sprache, in der PostFuchs Zusammenfassungen und Kalendereinträge schreibt, stellst du getrennt davon bei „KI-Anbieter“ ein."
+          ]
+        },
+        "saving": {
+          "heading": "Wie gespeichert wird",
+          "body": [
+            "In allen Einstellungen gilt: Schalter und Auswahlen speichern sich beim Anklicken sofort. Textfelder speichern erst mit dem Knopf ihres Bereichs. Hast du etwas eingetippt und noch nicht gespeichert, steht dort „Nicht gespeichert“; mit „Änderungen verwerfen“ nimmst du die Eingabe zurück."
+          ]
+        }
+      }
+    },
+    "ai": {
+      "title": "KI-Anbieter",
+      "intro": "Hier legst du fest, welcher KI-Anbieter deine Briefe liest, und siehst, was das ungefähr kostet.",
+      "actions": [
+        "Den Anbieter und das Modell auswählen.",
+        "Den Schlüssel deines Anbieter-Kontos eintragen und mit „Verbindung prüfen“ testen.",
+        "Die automatische Analyse ein- oder ausschalten. Ist sie aus, schickst du jeden Brief selbst los.",
+        "Eine Wartezeit einstellen, bevor neue Briefe zur Analyse gehen.",
+        "Die Sprache für Zusammenfassungen und Kalender wählen.",
+        "Die geschätzten Kosten je Monat ansehen."
+      ],
+      "notes": [
+        "Briefe aus „Privat“ gehen nie an einen KI-Anbieter.",
+        "Die Kosten sind eine Schätzung in US-Dollar. Maßgeblich ist die Abrechnung deines Anbieters."
+      ],
+      "more": {
+        "what": {
+          "heading": "Was an den Anbieter geht",
+          "body": [
+            "Zur Analyse schickt PostFuchs den Brief als PDF – mit Seitenbildern und erkanntem Text – an den Anbieter, den du hier wählst, nie ersatzweise an den anderen. Dazu kommen die Namen der Ordner, in die PostFuchs selbst ablegen darf. Notizen und andere Briefe gehen nie mit.",
+            "Private Briefe gehen nie an einen Anbieter. Was beim Anbieter angekommen ist, lässt sich nicht zurückholen."
+          ]
+        },
+        "provider": {
+          "heading": "Anbieter und Modell",
+          "body": [
+            "Unter „Anbieter und Modell“ wählst du Anthropic oder OpenAI; das speichert sofort. Ein Wechsel gilt für alle Briefe, die noch nicht ausgewertet sind. Schon ausgewertete Briefe werden nicht neu ausgewertet.",
+            "Für jeden Anbieter wählst du ein Modell. Die Gruppe „Empfohlen“ nennt zu jedem Modell, wofür es taugt und wie teuer es ungefähr ist. Mit Schlüssel zeigt die Liste alle Modelle, die PostFuchs geprüft hat. „Anderes Modell eintragen …“ ist für Fachleute: Ein ungeprüftes Modell kann die Auswertung scheitern lassen."
+          ]
+        },
+        "key": {
+          "heading": "Der Schlüssel",
+          "body": [
+            "Den Schlüssel legst du im Konto bei deinem Anbieter an; die Seite verlinkt dorthin. Füg ihn ein und klick auf „Schlüssel speichern“. Danach zeigt PostFuchs nur noch seine letzten vier Zeichen. Er liegt verschlüsselt auf deinem Server.",
+            "„Verbindung prüfen“ prüft den gespeicherten Schlüssel und das gespeicherte Modell – also erst speichern, dann prüfen. Ob genug Guthaben da ist, zeigt erst die erste Analyse.",
+            "„Schlüssel ersetzen“ tauscht ihn aus, „Schlüssel löschen“ entfernt ihn nach einer Rückfrage. Ohne Schlüssel warten neue Briefe mit der Analyse.",
+            "Öffnest du PostFuchs ohne https, warnt die Seite: Dann könnte jemand im Netz den Schlüssel mitlesen."
+          ]
+        },
+        "when": {
+          "heading": "Wann Briefe zur KI gehen",
+          "body": [
+            "Ist die „Automatische Analyse“ an (so ist es voreingestellt), geht ein neuer Brief nach der „Wartezeit“ von selbst zur KI. Die Wartezeit zählt ab dem Eingang, von 0 Minuten bis zu einer Woche. Voreingestellt sind 0 Minuten: Dann geht ein Brief gleich nach der Texterkennung los. Willst du Briefe vorher noch mit „Doch privat“ zurückhalten können, stell eine Wartezeit ein.",
+            "Ist sie aus, geht kein Brief von selbst. Die Schrift wird trotzdem erkannt, der Brief ist abgelegt und durchsuchbar, aber ohne Kurzfassung, Zahlung und Aufgaben. Du startest die Analyse dann am Brief oder für mehrere Briefe über den Korb in der Ablage. Schaltest du sie wieder ein, gehen alle bis dahin nicht analysierten Briefe an die KI, meist sofort, weil ihre Wartezeit längst um ist. Was nicht an die KI soll, markierst du vorher mit „Doch privat“.",
+            "Briefe mit mehr als 50 Seiten hält PostFuchs immer an, bis du sie am Brief freigibst. Das lässt sich hier nicht einstellen."
+          ]
+        },
+        "language": {
+          "heading": "Sprache für Zusammenfassungen und Kalender",
+          "body": [
+            "Hier wählst du, in welcher Sprache PostFuchs Betreff, Zusammenfassung, Schlagworte und die Titel von Aufgaben schreibt. Die Briefe selbst bleiben in ihrer Sprache. Ab Werk ist Deutsch eingestellt.",
+            "Die Wahl gilt für den ganzen Haushalt, also für alle Konten, und wird sofort gespeichert. Sie ist unabhängig von der „Sprache“ der Oberfläche unter „Einstellungen“: Die Oberfläche kann Englisch sein und die Zusammenfassungen Deutsch, oder umgekehrt.",
+            "Sie gilt für jede Analyse ab jetzt. Vorhandene Zusammenfassungen und Aufgabentitel bleiben, wie sie sind. Ist ein Kalender verbunden, schreibt PostFuchs seine Einträge dort einmal neu. Dabei wechseln die festen Wörter, etwa die Art der Aufgabe und der Hinweis auf den Brief; Titel aus früheren Analysen bleiben in ihrer Sprache. Dasselbe gilt für Kalenderdateien, die du für einzelne Aufgaben herunterlädst."
+          ]
+        },
+        "costs": {
+          "heading": "Kosten",
+          "body": [
+            "Jede Analyse kostet beim Anbieter etwas, meist ein paar Cent. Bezahlt wird über dein Konto beim Anbieter, nicht über PostFuchs.",
+            "„Geschätzte Kosten der Analyse“ zeigt die letzten Monate je Anbieter in US-Dollar. Die Schätzung beruht auf einer festen Preisliste; maßgeblich ist die Abrechnung des Anbieters. Für Modelle ohne bekannten Preis steht „unbekannt“ oder „mindestens“ da."
+          ]
+        },
+        "problems": {
+          "heading": "Wenn die Analyse hakt",
+          "body": [
+            "Lehnt der Anbieter den Schlüssel ab, fehlt Guthaben oder gibt es das Modell nicht, steht oben ein roter Hinweis mit dem Grund. Nach einer Änderung hier versucht PostFuchs es von selbst erneut, wenn die Automatik an ist.",
+            "Steht oben „Analyse angehalten“, hat PostFuchs aufgehört, Briefe zu schicken, zum Beispiel weil das Guthaben aufgebraucht ist. „Erneut versuchen“ schickt einen Brief noch einmal; klappt es, folgen die übrigen."
+          ]
+        }
+      }
+    },
+    "scanner": {
+      "title": "Scanner",
+      "intro": "Hier richtest du ein, dass dein Scanner Briefe direkt an PostFuchs schickt.",
+      "actions": [
+        "Ablesen, welche Adresse, welchen Port und welche Ordner du im Scanner eintragen musst.",
+        "Ein Scanner-Konto mit Benutzername und Passwort anlegen – „Passwort erzeugen“ hilft dabei.",
+        "Passwörter ändern, Scanner-Konten sperren oder löschen.",
+        "Unter „Letzte Verbindung“ nachsehen, ob sich der Scanner gemeldet hat und was schiefging.",
+        "Die Schlüssel des Servers herunterladen, falls dein Scanner sie zum Prüfen braucht."
+      ],
+      "notes": [
+        "Was du in den Ordner „privat“ scannst, geht nie an einen KI-Anbieter.",
+        "Ohne Scanner-Konto nimmt PostFuchs auf diesem Weg keine Briefe an."
+      ],
+      "more": {
+        "how": {
+          "heading": "Wie Briefe vom Scanner kommen",
+          "body": [
+            "Dein Scanner schickt jeden Scan als PDF per SFTP direkt an PostFuchs. Das ist immer verschlüsselt. Der Scanner kann dort nur neue Dateien ablegen, nichts lesen und nichts löschen.",
+            "Es gibt drei „Zielordner“: „post“ für normale Briefe, „privat“ für Briefe, die nie an die KI gehen, und – falls eingerichtet – „altbestand“ für alte Unterlagen. Briefe aus „altbestand“ werden ganz normal ausgewertet; nur ihre Zahlungen gelten als erledigt. Gehört ein alter Brief nicht zur KI, scanne ihn nach „privat“."
+          ]
+        },
+        "setup": {
+          "heading": "Einrichten Schritt für Schritt",
+          "body": [],
+          "list": [
+            "Lege unter „Scanner-Konten“ ein Konto an. „Passwort erzeugen“ schlägt ein sicheres Passwort vor; schreib es dir auf, später zeigt PostFuchs es nicht mehr.",
+            "Lade unter „Öffentlicher Serverschlüssel“ die Datei herunter und importiere sie in der Weboberfläche des Scanners. Kennt er Ed25519 nicht, nimm die RSA-Datei.",
+            "Trag am Scanner ein SFTP-Ziel ein: „Host-Adresse“ und „Port-Nummer“ von dieser Seite (nicht die 22, die der Scanner vorschlägt), Benutzername und Passwort des Scanner-Kontos und den Zielordner ohne Schrägstrich.",
+            "Wähle als Dateityp ein mehrseitiges PDF ohne Kennwort.",
+            "Scanne einen Brief. Nach wenigen Sekunden liegt er in der Ablage."
+          ],
+          "after": [
+            "Die Seite zeigt die Adresse, unter der du PostFuchs gerade geöffnet hast. Läuft PostFuchs hinter einem Vorschalt-Dienst oder Tunnel, brauchst du die Adresse des Servers im Heimnetz."
+          ]
+        },
+        "accounts": {
+          "heading": "Scanner-Konten",
+          "body": [
+            "Ohne Scanner-Konto nimmt PostFuchs vom Scanner nichts an. Scanner-Konten sind keine Anmeldekonten; mit ihnen kann sich niemand in PostFuchs anmelden. Benutzernamen speichert PostFuchs in Kleinbuchstaben.",
+            "„Passwort ändern“ setzt ein neues Passwort. „Sperren“ wirkt sofort und ohne Rückfrage; „Entsperren“ nimmt es zurück. „Löschen“ fragt vorher nach. Alle drei trennen eine laufende Verbindung des Kontos sofort.",
+            "Je Konto siehst du den letzten Verbindungsversuch, was dabei abgelehnt wurde, und die letzte empfangene Datei. Nach vielen falschen Passwörtern bremst PostFuchs das Konto bis zu 15 Minuten."
+          ]
+        },
+        "trouble": {
+          "heading": "Wenn es nicht klappt",
+          "body": [
+            "„Letzte Verbindung“ zeigt, wie weit der letzte Scanner gekommen ist und woran es scheiterte. Die Angabe gilt seit dem letzten Start von PostFuchs.",
+            "Bieten ältere Scanner nur alte Verschlüsselungsverfahren an, hilft „Ältere Scanner zulassen“. Schalte es nur ein, wenn es ohne nicht geht.",
+            "Ein Scan darf höchstens 50 MB groß sein. Ist der Speicher fast voll, lehnt PostFuchs neue Scans ab; der Scanner meldet dann einen Fehler."
+          ]
+        }
+      }
+    },
+    "storage": {
+      "title": "Speicher und Sicherung",
+      "intro": "Hier siehst du, wie viel Platz noch frei ist, und richtest die Sicherung deiner Briefe ein – zum Beispiel auf einen Netzwerkspeicher (NAS).",
+      "actions": [
+        "Unter „Wohin“ wählen, wohin gesichert wird, und mit „Sicherungsweg speichern“ übernehmen.",
+        "Mit „Verbindung prüfen“ testen, ob das Ziel erreichbar ist.",
+        "Mit „Jetzt sichern“ sofort eine Sicherung starten.",
+        "„Tägliche Sicherung“ einschalten und die Uhrzeit wählen.",
+        "Einstellen, wie lange alte Sicherungen aufgehoben werden."
+      ],
+      "notes": [
+        "Die Sicherung enthält deine Briefe, auch die privaten.",
+        "Ist der Speicherplatz unter die Reserve gefallen, nimmt PostFuchs keine neuen Briefe mehr an, bis wieder Platz ist. Vorher warnt es dich."
+      ],
+      "more": {
+        "space": {
+          "heading": "Speicherplatz",
+          "body": [
+            "„Speicherplatz“ zeigt, wie viel auf den Platten frei ist, wie groß Archiv und Datenbank sind, wie viel im Monat dazukommt und wie lange der Platz bei diesem Wachstum noch etwa reicht.",
+            "Unter 5 GB freiem Platz zeigt jede Seite einen Hinweis. Unter 1 GB nimmt PostFuchs keine neuen Briefe mehr an, damit keiner halb abgelegt wird. Scans warten dann und laufen von selbst weiter, sobald wieder Platz ist."
+          ]
+        },
+        "backup": {
+          "heading": "Was die Sicherung tut",
+          "body": [
+            "Die Sicherung kopiert alle Briefe aus dem Archiv und eine geprüfte Kopie der Datenbank auf ein Gerät in deinem Heimnetz, meist ein NAS. Sie überträgt nur, was neu ist. Ab Werk ist sie aus.",
+            "Die Sicherung enthält auch die privaten Briefe. Auf dem NAS liegen sie unverschlüsselt: Wer den Sicherungsordner lesen kann, kann die Briefe lesen. Bei SMB, SFTP, WebDAV und FTP schickt PostFuchs nur an Geräte in deinem Heimnetz; beim Ordner auf dem Server bestimmt der eingehängte Speicher, wohin die Briefe gehen."
+          ]
+        },
+        "destination": {
+          "heading": "Wohin gesichert wird",
+          "body": ["Unter „Wohin“ wählst du den Weg zum NAS:"],
+          "list": [
+            "„Windows-Freigabe des NAS (SMB)“: geht mit fast jedem NAS.",
+            "Direkt per SFTP: immer verschlüsselt, wenn dein NAS SFTP anbietet.",
+            "Ordner auf dem Server: nur, wenn beim Einrichten des Servers eine Freigabe eingehängt wurde.",
+            "WebDAV oder FTP: über das Netz zum NAS, am besten verschlüsselt."
+          ],
+          "after": [
+            "Trag Adresse, Benutzername und Passwort ein und speichere alles mit „Sicherungsweg speichern“. Lege auf dem NAS am besten einen eigenen Benutzer nur für PostFuchs an. Das Passwort liegt verschlüsselt auf dem Server und wird nie wieder angezeigt.",
+            "Beim ersten Mal per SFTP bestätigst du den Schlüssel des NAS; bei WebDAV und FTP mit selbst ausgestelltem Zertifikat das Zertifikat. Meldet sich später ein anderes Gerät, schickt PostFuchs nichts.",
+            "Kann das NAS nicht verschlüsseln, musst du das ausdrücklich erlauben. Dann gehen die Briefe lesbar durch dein Heimnetz."
+          ]
+        },
+        "schedule": {
+          "heading": "Zeitplan und Prüfen",
+          "body": [
+            "Schalte „Tägliche Sicherung“ ein und wähle die „Uhrzeit“; beides speichert sofort. Schläft das NAS, versucht PostFuchs es später noch einmal.",
+            "„Verbindung prüfen“ testet den gespeicherten Weg, indem es eine kleine Datei schreibt und wieder löscht. „Jetzt sichern“ startet sofort eine Sicherung, auch wenn die tägliche aus ist.",
+            "Der „Überblick“ oben zeigt die letzte erfolgreiche Sicherung und den nächsten Versuch. Klappt es länger nicht, warnt jede Seite."
+          ]
+        },
+        "retention": {
+          "heading": "Wie lange Sicherungen bleiben",
+          "body": [
+            "Jede Sicherung ist ein Stand. Unter „Aufheben und warnen“ legst du fest, wie viele Tage alle Stände bleiben und von wie vielen Wochen, Monaten und Jahren jeweils der letzte Stand bleibt. Voreingestellt sind 7 Tage, 4 Wochen, 12 Monate und 3 Jahre.",
+            "Ein Brief, den du endgültig löschst, bleibt in der Sicherung, bis der letzte Stand wegfällt, der ihn noch enthält.",
+            "„Warnen nach Tagen ohne Sicherung“ legt fest, ab wann PostFuchs dich warnt. Gespeichert wird mit dem Knopf des Bereichs."
+          ]
+        },
+        "restore": {
+          "heading": "Wiederherstellen",
+          "body": [
+            "Zurückgeholt wird eine Sicherung nicht hier, sondern auf dem Server, während PostFuchs angehalten ist. Die Anleitung steht in der Dokumentation von PostFuchs.",
+            "Konten und Passwörter kommen mit zurück. Die Sicherung ist danach ausgeschaltet: Schalte „Tägliche Sicherung“ wieder ein, trag das Passwort für das NAS neu ein und erlaube gegebenenfalls erneut das Senden ohne Verschlüsselung. Neu eintragen musst du außerdem den KI-Schlüssel und das Passwort des Kalenders; die Scanner brauchen den neuen Serverschlüssel, und alle melden sich neu an."
+          ]
+        }
+      }
+    },
+    "filingRules": {
+      "title": "Ablage-Regeln",
+      "intro": "Mit Regeln legt PostFuchs passende Briefe von selbst in einen Ordner im Regal.",
+      "actions": [
+        "Mit „Neue Regel“ festlegen, welche Briefe – nach Absender, Vertrag oder Briefart – in welchen Ordner kommen.",
+        "Mit „Vorschau ansehen“ vorher prüfen, wie viele Briefe die Regel einsortieren oder umsortieren würde.",
+        "Regeln ändern, ein- oder ausschalten oder löschen."
+      ],
+      "notes": [
+        "Eine Regel kann auch Briefe umsortieren, die schon in einem Ordner liegen. Die Vorschau zeigt dir das vorher.",
+        "Direkt nach einer Änderung kannst du sie mit „Rückgängig“ zurücknehmen."
+      ],
+      "more": {
+        "what": {
+          "heading": "Was eine Regel tut",
+          "body": [
+            "Eine Regel sagt: Briefe von einem bestimmten „Absender“, zu einem „Vertrag“ oder einer „Briefart“ kommen in einen bestimmten Ordner. Jede Regel hat genau eine Bedingung und einen Ordner. Für mehrere Absender legst du mehrere Regeln an.",
+            "Regeln brauchen keine KI. Sie gelten für neue und für schon abgelegte Briefe."
+          ]
+        },
+        "offer": {
+          "heading": "Regeln beim Ablegen",
+          "body": [
+            "Legst du einen einzelnen Brief von Hand in einen Ordner, fragt PostFuchs oft, ob Briefe dieses Absenders künftig immer dorthin sollen. „Ja, immer“ zeigt dir erst, welche Briefe sich bewegen; „Regel anlegen“ speichert. Sagst du „Nein“, fragt PostFuchs für diesen Absender nicht mehr – eine Regel kannst du trotzdem hier anlegen."
+          ]
+        },
+        "preview": {
+          "heading": "Vorschau",
+          "body": [
+            "Bevor eine Regel gespeichert, geändert, ein- oder abgeschaltet oder gelöscht wird, zeigt dir PostFuchs, wie viele Briefe dadurch in einen Ordner kommen oder ihn verlassen. Deshalb speichert der Schalter „Regel an“ nicht sofort, sondern fragt erst.",
+            "An jeder Regel steht, wie viele Briefe sie abgelegt hat und wann zuletzt."
+          ]
+        },
+        "priority": {
+          "heading": "Was Vorrang hat",
+          "body": [
+            "Was du von Hand in einen Ordner gelegt oder herausgenommen hast, ändert keine Regel. Briefe eines Vorgangs liegen zusammen: Kommt einer per Regel in einen Ordner, folgen die anderen.",
+            "Löschst du eine Regel, verlassen nur die Briefe den Ordner, die allein durch sie dort lagen."
+          ]
+        },
+        "undo": {
+          "heading": "Rückgängig",
+          "body": [
+            "Nach jeder Änderung erscheint „Rückgängig“. Das gilt für die letzte Änderung, solange du auf der Seite bleibst.",
+            "Löst du einen Ordner auf, ruhen seine Regeln. Holst du den Ordner mit „Rückgängig“ zurück, gelten sie wieder."
+          ]
+        }
+      }
+    },
+    "calendar": {
+      "title": "Kalender",
+      "intro": "Hier verbindest du PostFuchs mit deinem Kalender, damit Termine und Fristen dort auftauchen.",
+      "actions": [
+        "Adresse, Benutzername und Passwort deines Kalenders eintragen und mit „Verbindung prüfen“ testen.",
+        "Den Kalender auswählen und mit „Verbindung speichern“ übernehmen.",
+        "„Aufgaben in den Kalender übertragen“ einschalten und wählen, welche Arten von Aufgaben dort erscheinen.",
+        "Einstellen, wie viele Tage vorher der Kalender erinnert.",
+        "Mit „Alle PostFuchs-Einträge aus dem Kalender entfernen“ alles wieder herausnehmen."
+      ],
+      "notes": [
+        "Aufgaben zu privaten Briefen kommen nur in den Kalender, wenn du das ausdrücklich erlaubst.",
+        "Was du im Kalender änderst, wirkt nicht auf PostFuchs zurück."
+      ],
+      "more": {
+        "what": {
+          "heading": "Was in den Kalender kommt",
+          "body": [
+            "PostFuchs trägt offene Aufgaben mit Datum in deinen Kalender ein, zum Beispiel Termine und Fristen. Zahlungen kommen nicht in den Kalender. Erledigst du eine Aufgabe, verschwindet ihr Eintrag; änderst du sie, ändert sich der Eintrag.",
+            "Im Kalender stehen nur ein kurzer Titel aus Art und Aufgabe, Datum, Uhrzeit und Ort, bei einer Wiedervorlage der Absender. Keine Beträge, kein Brieftext und keine Kontodaten."
+          ]
+        },
+        "connect": {
+          "heading": "Verbinden",
+          "body": [
+            "PostFuchs spricht mit Kalendern über CalDAV, etwa Nextcloud oder Apple iCloud. Trag die „Adresse des Kalenders“, den Benutzernamen und unter „Passwort oder App-Passwort“ am besten ein eigenes App-Passwort ein.",
+            "„Verbindung prüfen“ testet die Angaben und holt die Liste deiner Kalender. Wähle einen aus und speichere mit „Verbindung speichern“. Das Passwort liegt verschlüsselt auf dem Server und wird nie wieder angezeigt.",
+            "Google Kalender lässt sich so nicht verbinden. Dort übernimmst du eine Aufgabe einzeln mit „In Kalender übernehmen“ unter „Zu erledigen“."
+          ]
+        },
+        "homeNetwork": {
+          "heading": "Kalender bei dir zu Hause",
+          "body": [
+            "Läuft dein Kalender im eigenen Heimnetz, schalte „Kalender im Heimnetz erlauben“ ein. Dann gehen Passwort und Termine auch an Geräte bei dir zu Hause, dort auch ohne Verschlüsselung."
+          ]
+        },
+        "transfer": {
+          "heading": "Übertragung und Auswahl",
+          "body": [
+            "Ist die Verbindung mit Kalender und Passwort gespeichert, schaltest du „Aufgaben in den Kalender übertragen“ ein. Das speichert sofort, ebenso jeder Haken darunter.",
+            "Unter „Aufgabenarten“ wählst du, welche Arten in den Kalender kommen: „Termin“, „Frist“, „Einreichen“, „Entscheiden“, „Sonstiges“ und „Wiedervorlage“.",
+            "Aufgaben privater Briefe kommen nur in den Kalender, wenn du „Aufgaben an Briefen aus ‚privat‘ auch eintragen“ anhakst. Dann stehen dort nur Art, Titel und Datum, ohne Absender und Ort.",
+            "Unter „Erinnerungen“ stellst du ein, wie viele Tage vorher der Kalender an Termine sowie an Fristen und Einreichen erinnert. Bei den übrigen Arten erinnert er einen Tag vorher."
+          ]
+        },
+        "changes": {
+          "heading": "Änderungen im Kalender",
+          "body": [
+            "Was du im Kalender änderst, wirkt nicht auf PostFuchs zurück. Löschst du dort einen Eintrag einer offenen Aufgabe, trägt PostFuchs ihn spätestens nach einem Tag wieder ein. Dauerhaft weg ist er, wenn du die Aufgabe in PostFuchs erledigst oder ihre Art abwählst.",
+            "„Jetzt übertragen“ schickt wartende Änderungen sofort.",
+            "Stellst du bei „KI-Anbieter“ eine andere „Sprache für Zusammenfassungen und Kalender“ ein, schreibt PostFuchs die Einträge einmal neu. Dabei wechseln nur die festen Wörter, etwa die Art der Aufgabe; Titel aus früheren Analysen bleiben in ihrer Sprache."
+          ]
+        },
+        "stop": {
+          "heading": "Aufhören",
+          "body": [
+            "Schaltest du die Übertragung aus, bleiben die Einträge im Kalender stehen. „Alle PostFuchs-Einträge aus dem Kalender entfernen“ löscht dagegen alle Einträge, die PostFuchs angelegt hat, und schaltet die Übertragung aus. Fremde Einträge bleiben.",
+            "Lehnt der Kalender das Passwort ab, hält PostFuchs die Übertragung an, damit dein Konto dort nicht gesperrt wird. Sie läuft weiter, sobald „Verbindung prüfen“ klappt oder du neue Zugangsdaten speicherst."
+          ]
+        }
+      }
+    },
+    "accounts": {
+      "title": "Konten",
+      "intro": "Hier verwaltest du, wer sich bei PostFuchs anmelden kann.",
+      "actions": [
+        "Deinen Anzeigenamen ändern.",
+        "Dein Passwort ändern.",
+        "Mit „Konto anlegen“ ein Konto für eine weitere Person anlegen.",
+        "Ein Konto „Entfernen“. Das letzte verbliebene Konto lässt sich nicht entfernen."
+      ],
+      "notes": [
+        "Bevor ein Konto dazukommt oder wegfällt, fragt PostFuchs zur Sicherheit nach deinem eigenen Passwort.",
+        "Alle Konten sehen dieselben Briefe, Zahlungen und Aufgaben. Wer seine Post getrennt verwalten will, braucht eine eigene PostFuchs-Installation."
+      ],
+      "more": {
+        "household": {
+          "heading": "Ein Haushalt für alle Konten",
+          "body": [
+            "Alle Konten gehören zu einem gemeinsamen Haushalt: Sie sehen dieselben Briefe, Zahlungen und Aufgaben. Wer seine Post getrennt verwalten will, braucht eine eigene PostFuchs-Installation."
+          ]
+        },
+        "displayName": {
+          "heading": "Anzeigename",
+          "body": [
+            "Der Anzeigename ist der Name, den PostFuchs dir zeigt, zum Beispiel bei „bezahlt von …“. Zum Anmelden brauchst du weiter deinen Benutzernamen. Der Anzeigename wird mit „Anzeigenamen speichern“ gespeichert."
+          ]
+        },
+        "password": {
+          "heading": "Passwort ändern",
+          "body": [
+            "Gib dein aktuelles und dein neues Passwort ein und klick auf „Passwort ändern“. Das neue Passwort braucht mindestens 10 Zeichen. Danach bist du auf allen anderen Geräten abgemeldet und meldest dich dort mit dem neuen Passwort an."
+          ]
+        },
+        "add": {
+          "heading": "Konto anlegen",
+          "body": [
+            "Mit „Konto anlegen“ bekommt eine weitere Person eigene Zugangsdaten. Zur Sicherheit gibst du dabei dein eigenes Passwort ein. Die neue Person meldet sich danach mit ihrem Benutzernamen und Passwort an."
+          ]
+        },
+        "remove": {
+          "heading": "Konto entfernen",
+          "body": [
+            "„Entfernen“ fragt nach deinem Passwort und meldet die Person sofort ab. Briefe, Zahlungen und Aufgaben bleiben, denn sie gehören dem ganzen Haushalt. Auch dein eigenes Konto kannst du entfernen; dann bist du sofort abgemeldet. Nur das letzte Konto bleibt immer."
+          ]
+        }
+      }
+    },
+    "status": {
+      "title": "Systemstatus",
+      "intro": "Hier siehst du, ob PostFuchs rund läuft.",
+      "actions": [
+        "Prüfen, ob der Server erreichbar ist und die Suche funktioniert.",
+        "Sehen, ob ein KI-Anbieter eingerichtet ist.",
+        "Nachsehen, wann zuletzt ein Brief angekommen ist.",
+        "Die Versionsnummer ablesen."
+      ],
+      "notes": ["Diese Seite zeigt nur an. Hier kannst du nichts verstellen."],
+      "more": {
+        "lines": {
+          "heading": "Was die Zeilen bedeuten",
+          "body": [
+            "Oben steht „Server erreichbar“, wenn alles in Ordnung ist, und „Eingeschränkt“, wenn etwas davon nicht läuft. „Server nicht erreichbar“ heißt: Dein Gerät erreicht PostFuchs gerade nicht."
+          ],
+          "list": [
+            "„Datenbank“: ob PostFuchs seine Daten lesen und schreiben kann.",
+            "„Volltextsuche“: ob die Suche in den Brieftexten funktioniert.",
+            "„Analyse eingerichtet“: ob ein KI-Anbieter mit Schlüssel eingetragen ist.",
+            "„Eingang“: ob PostFuchs neue Briefe annimmt und verarbeitet („Arbeitet“), und darunter, wann zuletzt einer angekommen ist."
+          ]
+        },
+        "problems": {
+          "heading": "Wenn etwas gestört ist",
+          "body": [
+            "Steht irgendwo „Gestört“ oder „Nicht verfügbar“, sag der Person Bescheid, die den Server betreut. Einzelheiten stehen im Protokoll des Servers. Erscheint ein Hinweis zum „Vorschalt-Dienst“, steht im Hinweis selbst, was zu tun ist."
+          ]
+        }
+      }
+    },
+    "about": {
+      "title": "Über PostFuchs",
+      "intro": "Hier steht, welche Version von PostFuchs läuft und wo es den Quelltext gibt.",
+      "actions": [
+        "Die Versionsnummer ablesen.",
+        "Den Lizenztext und den Quelltext ansehen.",
+        "Über Liberapay für PostFuchs spenden, wenn du magst."
+      ],
+      "notes": [
+        "PostFuchs ist freie Software: Du darfst es nutzen, den Quelltext ansehen und weitergeben."
+      ],
+      "more": {
+        "licence": {
+          "heading": "Freie Software",
+          "body": [
+            "PostFuchs steht unter der AGPL, Version 3 oder später. Du darfst es nutzen, weitergeben und verändern. Wer eine veränderte Fassung anderen anbietet, muss ihnen auch den Quelltext geben. PostFuchs kommt ohne jede Gewährleistung."
+          ]
+        },
+        "donate": {
+          "heading": "Spenden",
+          "body": [
+            "PostFuchs ist kostenlos. Wenn du magst, kannst du über Liberapay etwas geben. Das ist freiwillig und schaltet nichts frei."
+          ]
+        }
+      }
+    },
+    "notFound": {
+      "title": "Seite nicht gefunden",
+      "intro": "Diese Adresse gibt es in PostFuchs nicht – vielleicht ein alter Link oder ein Tippfehler.",
+      "actions": [
+        "Über den Link darunter zurück zu „Zu erledigen“ gehen, deiner Startseite.",
+        "Oben in der Kopfzeile einen anderen Bereich wählen."
+      ],
+      "more": {
+        "why": {
+          "heading": "Wie das passiert",
+          "body": [
+            "Meist ist es ein alter Lesezeichen-Link oder ein Tippfehler in der Adresse. Briefe, Zahlungen oder Verträge, die es nicht mehr gibt, zeigen dagegen ihre eigene Meldung auf ihrer Seite."
+          ]
+        }
+      }
+    }
+  },
+  "shared": {
+    "installApp": {
+      "heading": "PostFuchs als App aufs Handy",
+      "body": [
+        "Du kannst PostFuchs wie eine App auf den Startbildschirm deines Handys legen. Das geht nur, wenn du PostFuchs über eine Adresse öffnest, die mit https:// beginnt – sonst bietet der Browser es nicht an. Wie HTTPS eingerichtet wird, steht in der Anleitung zum Betrieb.",
+        "So geht es (die Menüs heißen je nach Browser und Version etwas anders):"
+      ],
+      "list": [
+        "Android mit Chrome: oben rechts die drei Punkte, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.",
+        "Android mit Firefox: die drei Punkte, dann „Zum Startbildschirm hinzufügen“ oder ähnlich.",
+        "iPhone mit Safari: das Teilen-Symbol, dann „Zum Home-Bildschirm“."
+      ],
+      "after": [
+        "Danach hat PostFuchs ein eigenes Symbol und öffnet ohne Adressleiste. Angemeldet bleibst du wie im Browser, solange du PostFuchs mindestens alle 30 Tage einmal öffnest. Je nach Handy musst du dich in der App beim ersten Mal neu anmelden."
+      ]
+    },
+    "typing": {
+      "heading": "Beträge und Datum eingeben",
+      "body": [
+        "Beträge schreibst du so, wie es zur Sprache der Oberfläche passt. Auf Deutsch steht ein Komma vor den Cent, zum Beispiel 1.234,56; der Punkt trennt nur die Tausender. Ein „€“ dahinter darf sein.",
+        "Auf Englisch steht ein Punkt vor den Cent, zum Beispiel 1,234.56. Ein Komma trennt die Tausender nur, wenn danach Cent folgen: „1,234“ allein könnte zweierlei heißen, deshalb nimmt das Feld es nicht an. Das „€“ darf vor oder hinter der Zahl stehen. PostFuchs rät nie, was gemeint sein könnte; was mehrdeutig ist, meldet das Feld als Fehler.",
+        "Beim Datum gilt die Reihenfolge, die das Feld anzeigt, auf Deutsch TT.MM.JJJJ. Kurz geht auch: 2311 oder 23.11. ist der 23. November. Fehlt das Jahr, nimmt PostFuchs das laufende. Auf Englisch richtet sich die Reihenfolge nach der Region deines Browsers, zum Beispiel DD/MM/YYYY in Großbritannien und MM/DD/YYYY in den USA. Die Schreibweise 2026-11-23 geht in jeder Sprache. Mit dem Kalender-Symbol neben dem Feld („Kalender öffnen“) wählst du den Tag auch aus.",
+        "Wechselt die Sprache, während in einem Feld ein Betrag steht, den du getippt, aber noch nicht gespeichert hast, erscheint darunter „Die Sprache hat sich geändert. Bitte prüf den Betrag.“ Denn „1.234“ heißt auf Deutsch 1.234 Euro, auf Englisch nimmt das Feld es nicht an. Speichern geht erst wieder, wenn du den Betrag änderst, das Feld leerst, die Sprache zurückstellst oder auf „Betrag stimmt“ klickst."
+      ]
+    }
+  },
+  "dialogs": {
+    "assign": {
+      "short": "Hier legst du fest, wohin dieser Brief gehört. Setz die Häkchen und klick auf „Übernehmen“. Erst dann wird gespeichert. „Abbrechen“ verwirft alles.",
+      "more": {
+        "search": {
+          "heading": "Suchen",
+          "body": [
+            "Das Suchfeld oben durchsucht alle Bereiche auf einmal. Je Bereich stehen nur ein paar Treffer da; den Rest findest du über die Suche. Gibt es ein Schlagwort noch nicht, bietet PostFuchs dir unter „Schlagworte“ an, es neu anzulegen."
+          ]
+        },
+        "folders": {
+          "heading": "Ordner",
+          "body": [
+            "Ordner sind die Fächer in deinem Regal. Ein Brief darf in mehreren Ordnern liegen. Auf einmal kannst du ihn in bis zu 20 Ordner legen. Nimmst du hier einen Haken weg, legt PostFuchs den Brief dort nicht mehr von selbst hinein."
+          ]
+        },
+        "tags": {
+          "heading": "Schlagworte",
+          "body": [
+            "Schlagworte sind Stichwörter zum Wiederfinden, zum Beispiel „Steuer 2026“. Ein Brief kann viele haben. In der Ablage filterst du danach."
+          ]
+        },
+        "case": {
+          "heading": "Vorgang",
+          "body": [
+            "Ein Vorgang hält Briefe zu einer Sache zusammen, etwa den ganzen Schriftwechsel zu einem Schaden. Ein Brief gehört zu höchstens einem Vorgang. Mit „keiner“ nimmst du ihn heraus, mit „+ Vorgang neu anlegen“ fängst du einen neuen an."
+          ]
+        },
+        "contracts": {
+          "heading": "Verträge",
+          "body": [
+            "Hier stehen deine laufenden Verträge. Ein Brief kann zu mehreren gehören, zum Beispiel ein Schreiben, das zwei Versicherungen betrifft. Einen beendeten Vertrag verknüpfst du auf der Seite des Briefs mit „Vertrag zuordnen …“."
+          ]
+        },
+        "sender": {
+          "heading": "Absender",
+          "body": [
+            "Hat PostFuchs den Absender falsch erkannt, such den richtigen über das Suchfeld und wähl ihn aus. Absender erscheinen erst, wenn du etwas suchst."
+          ]
+        },
+        "several": {
+          "heading": "Mehrere Briefe auf einmal",
+          "body": [
+            "Aus dem Korb ordnest du bis zu 50 Briefe auf einmal zu; dann gibt es nur Ordner und Schlagworte. Ein Kästchen mit Strich heißt: Nur ein Teil der Briefe hat das schon. Klickst du es an, bekommen es alle. Klickst du noch einmal, nimmst du es bei allen weg."
+          ]
+        },
+        "afterwards": {
+          "heading": "Danach",
+          "body": [
+            "Legst du einen einzelnen Brief in einen Ordner, fragt PostFuchs manchmal, ob Briefe dieses Absenders künftig immer dorthin sollen. Vorher zeigt es dir, wie viele Briefe das beträfe. Du kannst auch ablehnen.",
+            "Ließ sich etwas nicht speichern, bleibt das Fenster offen und zeigt, was fehlt. Was schon gespeichert ist, bleibt gespeichert."
+          ]
+        }
+      }
+    },
+    "caseAssign": {
+      "short": "Hier ordnest du den Brief einem Vorgang zu – einem bestehenden oder einem neuen. Gespeichert wird erst mit „Zuordnen“. PostFuchs markiert dabei keine Zahlung als bezahlt.",
+      "more": {
+        "what": {
+          "heading": "Was ein Vorgang ist",
+          "body": [
+            "Ein Vorgang hält alle Briefe zu einer Sache zusammen, etwa Rechnung, Erinnerung und Mahnung. Offen ist nur die Zahlung aus dem neuesten Brief; ältere gelten als ersetzt. Der Verlauf gilt für den ganzen Vorgang."
+          ]
+        },
+        "find": {
+          "heading": "Den richtigen finden",
+          "body": [
+            "Oben stehen die Vorgänge des Absenders, darunter die von „Andere Absender“. Je Gruppe siehst du nur ein paar; das Suchfeld findet Name, Absender, Briefart und Datum des letzten Briefs.",
+            "Bei Inkasso- und Anwaltsschreiben gehört der Brief meist zum Vorgang des ursprünglichen Gläubigers. Such ihn dann unter dessen Namen."
+          ]
+        },
+        "new": {
+          "heading": "Neuer Vorgang oder keiner",
+          "body": [
+            "Mit „Neuen Vorgang anlegen“ gibst du einen Namen ein; der Brief und seine Zahlungen kommen in den neuen Vorgang.",
+            "„Keinem Vorgang zuordnen“ nimmt den Brief aus seinem Vorgang. Seine Zahlungen bleiben dann in ihrem bisherigen Vorgang."
+          ]
+        },
+        "effects": {
+          "heading": "Was sich sonst ändert",
+          "body": [
+            "Deine Notizen wandern mit dem Brief in den neuen Vorgang. Weil Briefe eines Vorgangs zusammen liegen, können sich auch seine Ordner ändern. Eine neue Analyse ändert den Vorgang, den du hier wählst, nicht mehr."
+          ]
+        }
+      }
+    },
+    "settle": {
+      "short": "Hier hältst du fest, dass du bezahlt hast – oder dass nichts zu bezahlen ist. PostFuchs überweist dabei nichts. Alle Felder sind freiwillig.",
+      "more": {
+        "amount": {
+          "heading": "Überwiesener Betrag",
+          "body": [
+            "Hast du alles mit einer einzigen Überweisung bezahlt, trag den Betrag ein. PostFuchs merkt sich dann diese Überweisung und listet sie beim Absender. Das Feld gibt es nur, wenn alle Zahlungen an denselben Empfänger gehen.",
+            "Ist der Betrag kleiner als die Summe, kreuzt du an, welche Zahlungen damit vollständig bezahlt sind. Nicht angekreuzte bleiben offen; PostFuchs teilt nie einen Betrag auf. Eine kleine Differenz, etwa eine Gebühr, ist erlaubt und bleibt an der Überweisung sichtbar.",
+            "Den Betrag schreibst du wie in der Sprache der Oberfläche üblich: auf Deutsch 123,45, auf Englisch 123.45."
+          ]
+        },
+        "date": {
+          "heading": "Bezahlt am und Notiz",
+          "body": [
+            "„Bezahlt am“ ist das Datum deiner Überweisung. Es darf nicht in der Zukunft liegen. Weißt du es nicht mehr, lass es leer – dann steht später „Zahlungsdatum unbekannt“ dabei.",
+            "Die Notiz ist für dich, zum Beispiel „per Dauerauftrag“."
+          ]
+        },
+        "warnings": {
+          "heading": "Warnungen",
+          "body": [
+            "„Vielleicht schon bezahlt“ heißt: PostFuchs hat eine frühere Zahlung oder eine Überweisung gefunden, die dazu passen könnte. Die Links führen dorthin. Du kannst trotzdem markieren.",
+            "Steht dort „Neue Bankverbindung“, prüf sie vorher. Das Abhaken bestätigt sie nicht."
+          ]
+        },
+        "notPayable": {
+          "heading": "Nicht zu bezahlen",
+          "body": [
+            "Wähle das, wenn du nichts überweisen musst, zum Beispiel weil abgebucht wird oder ein neuerer Bescheid den alten ersetzt. Die Notiz hilft dir später, dich zu erinnern, warum."
+          ]
+        },
+        "afterwards": {
+          "heading": "Danach",
+          "body": [
+            "Die Zahlungen stehen unter „Erledigt“. Hast du dich vertan, holst du sie mit „Rückgängig“ direkt danach oder später mit „Wieder öffnen“ zurück."
+          ]
+        }
+      }
+    },
+    "defer": {
+      "short": "Hier legst du etwas auf später. Es verschwindet bis zum gewählten Tag aus der Liste und bleibt offen. PostFuchs holt es von selbst zurück, wenn es eilig wird.",
+      "more": {
+        "when": {
+          "heading": "Bis wann?",
+          "body": [
+            "„Eine Woche“ und „Einen Monat“ zählen ab heute. Mit „Eigenes Datum“ wählst du einen Tag ab morgen, höchstens etwa drei Jahre im Voraus."
+          ]
+        },
+        "deadline": {
+          "heading": "Wenn die Frist früher endet",
+          "body": [
+            "Endet die Frist vor deinem Tag, zeigt PostFuchs es 3 Tage vor Fristende wieder an. Ist die Frist sehr nah, bleibt es gleich in der Liste. Das Fenster sagt dir das vorher."
+          ]
+        },
+        "cleared": {
+          "heading": "Frist ist geklärt",
+          "body": [
+            "Hast du eine Stundung oder Verlängerung vereinbart, hak „Frist ist geklärt“ an. Dann bleibt es bis zu deinem Tag weg, auch über die Frist hinaus. Dafür ist ein Grund Pflicht."
+          ]
+        },
+        "reason": {
+          "heading": "Grund",
+          "body": [
+            "Der Grund steht danach als Notiz im Verlauf des Briefs, damit du später weißt, warum. Ohne Haken bei „Frist ist geklärt“ ist er freiwillig."
+          ]
+        },
+        "back": {
+          "heading": "Wann es zurückkommt",
+          "body": [
+            "Es kommt am gewählten Tag zurück, 3 Tage vor der Frist (ohne Haken) oder sobald ein neuer Brief zu derselben Sache eintrifft. Direkt danach kannst du alles mit „Rückgängig“ zurücknehmen."
+          ]
+        }
+      }
+    },
+    "filingRule": {
+      "short": "Mit einer Regel legt PostFuchs Briefe von selbst in einen Ordner. Bevor eine Änderung gespeichert wird, zeigt dir die Vorschau, welche Briefe sich dadurch bewegen.",
+      "more": {
+        "condition": {
+          "heading": "Welche Briefe?",
+          "body": [
+            "Wähle genau eine Bedingung: einen „Absender“, einen „Vertrag“ oder eine „Briefart“. Darunter wählst du den Ordner. Für mehrere Absender legst du mehrere Regeln an."
+          ]
+        },
+        "preview": {
+          "heading": "Vorschau",
+          "body": [
+            "„Vorschau ansehen“ zählt, wie viele Briefe in den Ordner kommen, ihn verlassen oder anders abgelegt werden. Das betrifft auch Briefe, die schon lange in der Ablage liegen. Erst danach speicherst du."
+          ]
+        },
+        "switch": {
+          "heading": "Abschalten und löschen",
+          "body": [
+            "Auch beim Abschalten, Einschalten und Löschen zeigt das Fenster vorher, was sich ändert. Dabei verlassen nur Briefe den Ordner, die allein durch diese Regel dort lagen. Was du von Hand abgelegt hast, bleibt."
+          ]
+        },
+        "undo": {
+          "heading": "Danach",
+          "body": [
+            "Nach dem Speichern erscheint auf der Seite „Rückgängig“. Damit nimmst du die letzte Änderung zurück."
+          ]
+        }
+      }
+    },
+    "photos": {
+      "short": "Hier machst du aus Fotos einen Brief – praktisch, wenn kein Scanner in der Nähe ist. Jedes Foto wird eine Seite, alle zusammen ein Brief. Erst der Knopf unten lädt hoch.",
+      "more": {
+        "take": {
+          "heading": "Fotos aufnehmen",
+          "body": [
+            "„Fotos aufnehmen oder wählen“ öffnet am Handy die Kamera oder deine Fotos. Mit „Weitere Seite“ fügst du die nächste Seite hinzu. Am Computer kannst du Fotos auch in das Fenster ziehen.",
+            "Fotografiere jede Seite gerade von oben, hell und ganz. PostFuchs nimmt JPEG, PNG und WebP. HEIC-Fotos (oft vom iPhone) kann es noch nicht lesen; stell die Kamera dann auf „Kompatibel“ um."
+          ]
+        },
+        "limits": {
+          "heading": "Grenzen",
+          "body": [
+            "Ein Brief darf höchstens 20 Fotos haben, jedes bis 25 MB und 50 Megapixel, alle zusammen bis 100 MB. Fotos, die nicht passen, stehen mit dem Grund im Fenster; die anderen bleiben."
+          ]
+        },
+        "order": {
+          "heading": "Seiten ordnen",
+          "body": [
+            "Mit den Pfeilen änderst du die Reihenfolge, mit dem Drehknopf drehst du eine Seite, mit dem Mülleimer entfernst du sie. Dein Foto selbst bleibt dabei unverändert; PostFuchs merkt sich nur die Drehung."
+          ]
+        },
+        "fileAs": {
+          "heading": "Ablegen als",
+          "body": [
+            "Wie beim Hochladen von PDFs wählst du „Normal“, „Privat“ (geht nie an die KI) oder, falls eingerichtet, „Altbestand“ (geht an die KI, Zahlungen gelten als erledigt)."
+          ]
+        },
+        "afterwards": {
+          "heading": "Danach",
+          "body": [
+            "Der Brief erscheint nach ein paar Sekunden in der Ablage. Sind die Fotos klein oder unscharf, markiert PostFuchs ihn mit „Qualität unsicher“; vergleiche dann Beträge, Fristen und IBAN mit dem Papier.",
+            "Schließt du das Fenster vor dem Hochladen, ist nichts gespeichert."
+          ]
+        }
+      }
+    },
+    "transferWithoutLetter": {
+      "short": "Hier trägst du eine Überweisung ein, zu der es keinen Brief gibt, zum Beispiel eine Vorauszahlung. Sie macht noch keine Zahlung zu „bezahlt“.",
+      "more": {
+        "fields": {
+          "heading": "Die Felder",
+          "body": [
+            "„Betrag“ ist Pflicht. Bei „Währung“ stehen Euro und die Währungen, die bei diesem Absender vorkommen. „Bezahlt am“ darf nicht in der Zukunft liegen. Was du bei „Zweck“ einträgst, steht später als Notiz an der Überweisung.",
+            "Den Betrag schreibst du wie in der Sprache der Oberfläche üblich: auf Deutsch 123,45, auf Englisch 123.45."
+          ]
+        },
+        "match": {
+          "heading": "Was danach passiert",
+          "body": [
+            "Die Überweisung steht in der Zahlungshistorie und zählt bei „Bezahlt pro Jahr“. Passt eine offene Zahlung dieses Absenders dazu – derselbe Betrag oder ihre Rechnungsnummer im „Zweck“ –, zeigt sie „Vielleicht schon bezahlt“. Erst wenn du sie dort zuordnest, gilt sie als bezahlt."
+          ]
+        },
+        "fix": {
+          "heading": "Vertippt?",
+          "body": [
+            "Eine Überweisung lässt sich nicht bearbeiten. Öffne sie und nimm sie mit „Rückgängig (ganze Überweisung)“ zurück, dann trag sie neu ein."
+          ]
+        }
+      }
+    },
+    "senderMerge": {
+      "short": "Hier machst du zwei Absender zu einem. Der Absender, auf dessen Seite du bist, bleibt; der andere verschwindet als eigener Eintrag. Das lässt sich nicht rückgängig machen.",
+      "more": {
+        "moves": {
+          "heading": "Was umzieht",
+          "body": [
+            "Alle Briefe, Vorgänge, Verträge, Überweisungen, bestätigten Bankverbindungen und Nummern kommen zum bleibenden Absender. Name und Schreibweisen des anderen werden zu weiteren Schreibweisen. Fehlende Angaben werden übernommen, Notizen beider bleiben."
+          ]
+        },
+        "bank": {
+          "heading": "Bankverbindungen danach",
+          "body": [
+            "Nach dem Zusammenführen vertraut PostFuchs keiner IBAN mehr automatisch. Jede, die du noch nicht bestätigt hast, warnt wieder, bis du sie prüfst und bestätigst."
+          ]
+        },
+        "undo": {
+          "heading": "Falsch zusammengeführt?",
+          "body": [
+            "Rückgängig geht nicht. Teilweise hilft „Abtrennen …“ bei den Schreibweisen: Die Briefe unter dieser Schreibweise bekommen wieder einen eigenen Absender."
+          ]
+        }
+      }
+    },
+    "contractMerge": {
+      "short": "Hier führst du zwei Einträge für denselben Vertrag zusammen. Der Vertrag, auf dessen Seite du bist, bleibt; der gewählte wird entfernt. Es geht kein Brief verloren.",
+      "more": {
+        "choose": {
+          "heading": "Den doppelten Vertrag wählen",
+          "body": [
+            "Unter „Doppelter Vertrag“ stehen Verträge desselben Anbieters zuerst. Nach der Wahl siehst du, wie viele Briefe hierher kommen."
+          ]
+        },
+        "result": {
+          "heading": "Was übernommen wird",
+          "body": [
+            "Alle Briefe des gewählten Vertrags gehören danach zu diesem. Angaben, die hier fehlen, kommen von dort; was du hier selbst eingetragen hast, bleibt. Die Notizen beider werden aneinandergehängt, und Ablage-Regeln des entfernten Vertrags gelten danach für diesen."
+          ]
+        },
+        "undo": {
+          "heading": "Rückgängig?",
+          "body": [
+            "Das Zusammenführen lässt sich nicht rückgängig machen. Prüf vorher, ob es wirklich derselbe Vertrag ist."
+          ]
+        }
+      }
+    },
+    "transferUndo": {
+      "short": "Hier nimmst du die ganze Überweisung zurück. Alle ihre Zahlungen sind danach wieder offen, und die Überweisung verschwindet. An deinem Bankkonto ändert sich nichts.",
+      "more": {
+        "effect": {
+          "heading": "Was genau passiert",
+          "body": [
+            "Datum und Notiz der Zahlungen gehen verloren. Waren Zahlungen vorher zurückgestellt, sind sie es wieder. Gibt es im Vorgang inzwischen einen neueren Brief, bleibt die alte Zahlung ersetzt.",
+            "Dieser Schritt lässt sich nicht rückgängig machen. Willst du nur eine Zahlung herausnehmen, nimm stattdessen „Entnehmen“."
+          ]
+        },
+        "blocked": {
+          "heading": "Wenn es nicht geht",
+          "body": [
+            "Liegt ein Brief dieser Überweisung im Papierkorb oder ist er gelöscht, lässt sie sich nicht zurücknehmen. Hol den Brief vorher aus dem Papierkorb."
+          ]
+        }
+      }
+    }
+  }
+}

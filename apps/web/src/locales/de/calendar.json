@@ -1,0 +1,121 @@
+{
+  "page": {
+    "title": "Kalender",
+    "noticeTitle": "Gut zu wissen",
+    "notice": "Im Kalender steht nur ein kurzer Titel wie ‚Frist: Widerspruch Stadtwerke‘, Datum, Uhrzeit und Ort. Keine Beträge, kein Brieftext, keine Kontodaten. Änderungen im Kalender wirken nicht auf PostFuchs zurück.",
+    "loading": "Wird geladen …"
+  },
+  "actions": {
+    "cancel": "Abbrechen"
+  },
+  "overview": {
+    "title": "Überblick",
+    "syncing": "Aufgaben werden übertragen …",
+    "syncNow": "Jetzt übertragen",
+    "removal": {
+      "title": "Alle PostFuchs-Einträge aus dem Kalender entfernen",
+      "description": "PostFuchs entfernt alle Einträge, die er selbst angelegt hat, und schaltet die Übertragung aus. Fremde Einträge bleiben unberührt.",
+      "removing": "Einträge werden entfernt …",
+      "confirm": "Alle entfernen",
+      "remaining_one": "{{formattedCount}} Einträge konnten nicht entfernt werden. Versuch es bitte noch einmal.",
+      "remaining_other": "{{formattedCount}} Einträge konnten nicht entfernt werden. Versuch es bitte noch einmal."
+    }
+  },
+  "status": {
+    "off": "Die Kalender-Anbindung ist ausgeschaltet.",
+    "otherTasksTransferred": "Alle übrigen Aufgaben stehen im Kalender.",
+    "allTasksTransferred": "Alle Aufgaben stehen im Kalender.",
+    "pending_one": "{{formattedCount}} Änderungen warten auf die Übertragung.",
+    "pending_other": "{{formattedCount}} Änderungen warten auf die Übertragung.",
+    "stopped": "Die Übertragung wurde angehalten.",
+    "removing": "PostFuchs entfernt gerade seine Einträge …",
+    "lastTransfer": " Zuletzt übertragen: <time>{{date}}</time>",
+    "neverTransferred": " Zuletzt übertragen: noch nie",
+    "rejectedEntries_one": "{{formattedCount}} Einträge hat der Kalender abgelehnt. PostFuchs versucht es wieder, wenn sich die Aufgabe ändert.",
+    "rejectedEntries_other": "{{formattedCount}} Einträge hat der Kalender abgelehnt. PostFuchs versucht es wieder, wenn sich die Aufgabe ändert."
+  },
+  "setup": {
+    "title": "Kalender einrichten",
+    "connectionRequired": "Speichere zuerst die Adresse und den Benutzernamen unter „Verbindung“, um Aufgabenarten und Erinnerungen einzustellen."
+  },
+  "transfer": {
+    "title": "Übertragung",
+    "enable": "Aufgaben in den Kalender übertragen",
+    "connectionRequired": "Speichere zuerst eine Verbindung mit Kalender und Passwort.",
+    "savedOn": "Gespeichert: Kalenderübertragung ist an.",
+    "savedOff": "Gespeichert: Kalenderübertragung ist aus.",
+    "keptOn": "Die Kalenderübertragung ist weiterhin an.",
+    "keptOff": "Die Kalenderübertragung ist weiterhin aus."
+  },
+  "connection": {
+    "title": "Verbindung",
+    "addressLabel": "Adresse des Kalenders",
+    "addressHint": "Zum Beispiel https://192.0.2.10/remote.php/dav für Nextcloud. PostFuchs findet deine Kalender selbst.",
+    "usernameLabel": "Benutzername",
+    "passwordLabel": "Passwort oder App-Passwort",
+    "passwordHint": "Bei Nextcloud und Apple ein App-Passwort anlegen und hier eintragen.",
+    "passwordStored": "Gespeichert. Leer lassen, um es zu behalten.",
+    "passwordRequired": "Nicht gespeichert: Bitte gib das Passwort ein. Ein gespeichertes Passwort gilt nur für dieselbe Adresse und denselben Benutzernamen.",
+    "calendarLabel": "Kalender",
+    "chooseCalendar": "Bitte wähle einen Kalender",
+    "testing": "Verbindung wird geprüft …",
+    "test": "Verbindung prüfen",
+    "tooManyTests": "Du hast die Verbindung zu oft getestet. Versuch es in einer Minute noch einmal.",
+    "save": "Verbindung speichern",
+    "saving": "Verbindung wird gespeichert …",
+    "saved": "Gespeichert: Kalenderverbindung.",
+    "saveFailed": "Nicht gespeichert: {{error}}",
+    "oldEntries": {
+      "title": "Im bisherigen Kalender stehen noch Einträge von PostFuchs.",
+      "description": "Du kannst sie vorher mit „Alle PostFuchs-Einträge entfernen“ entfernen.",
+      "keepAndSwitch": "Dort lassen und wechseln"
+    }
+  },
+  "homeNetwork": {
+    "title": "Heimnetz",
+    "allow": "Kalender im Heimnetz erlauben",
+    "warning": "PostFuchs schickt dann Passwort und Termine auch an Geräte in deinem Heimnetz, dort auch ohne Verschlüsselung (http). Schalte das nur ein, wenn dein Kalender bei dir zu Hause läuft.",
+    "savedAllowed": "Gespeichert: Kalender im Heimnetz sind erlaubt.",
+    "savedDisallowed": "Gespeichert: Kalender im Heimnetz sind nicht erlaubt.",
+    "keptAllowed": "Kalender im Heimnetz sind weiterhin erlaubt.",
+    "keptDisallowed": "Kalender im Heimnetz sind weiterhin nicht erlaubt."
+  },
+  "taskKinds": {
+    "title": "Was in den Kalender kommt",
+    "label": "Aufgabenarten",
+    "savedSelected": "Gespeichert: „{{label}}“ ist im Kalender ausgewählt.",
+    "savedDeselected": "Gespeichert: „{{label}}“ ist im Kalender abgewählt.",
+    "keptSelected": "„{{label}}“ bleibt ausgewählt.",
+    "keptDeselected": "„{{label}}“ bleibt abgewählt.",
+    "private": {
+      "include": "Aufgaben an Briefen aus ‚privat‘ auch eintragen",
+      "warning": "Kurze Titel dieser Aufgaben landen dann bei deinem Kalender-Anbieter, also außerhalb deines Heimnetzes, wenn der Kalender nicht bei dir zu Hause läuft. Dort stehen nur ihre Art, ihr Titel und wann sie fällig sind, ohne Absender, Briefdatum und Ort.",
+      "savedOn": "Gespeichert: Aufgaben aus „privat“ werden übertragen.",
+      "savedOff": "Gespeichert: Aufgaben aus „privat“ werden nicht übertragen.",
+      "keptOn": "Aufgaben aus „privat“ werden weiterhin übertragen.",
+      "keptOff": "Aufgaben aus „privat“ werden weiterhin nicht übertragen."
+    }
+  },
+  "reminders": {
+    "title": "Erinnerungen",
+    "appointments": "Termine: so viele Tage vorher",
+    "deadlinesAndSubmissions": "Fristen und Einreichen: so viele Tage vorher",
+    "noReminder": "{{days}} (keine Erinnerung)",
+    "saved": "Gespeichert: {{label}}: {{days}}.",
+    "kept": "Es bleibt bei {{days}}."
+  },
+  "errors": {
+    "addressInvalid": "Die Adresse muss mit https:// beginnen und darf weder Benutzername noch Passwort enthalten.",
+    "addressNotAllowed": "Diese Adresse darf PostFuchs nicht erreichen. Adressen im Heimnetz gehen nur mit dem Schalter ‚Kalender im Heimnetz erlauben‘, Adressen dieses Servers nie.",
+    "unreachable": "PostFuchs hat unter dieser Adresse keinen Kalender erreicht. Prüfe die Adresse und ob der Kalender-Server läuft.",
+    "certificate": "Das Zertifikat des Kalender-Servers ist nicht vertrauenswürdig. PostFuchs verbindet sich deshalb nicht.",
+    "authRejected": "Der Kalender lehnt Benutzername oder Passwort ab. PostFuchs überträgt nichts mehr, bis du die Verbindung mit dem gespeicherten Passwort erfolgreich testest oder neue Zugangsdaten speicherst.",
+    "redirectElsewhere": "Der Kalender-Server leitet auf einen anderen Rechner weiter. Trag bitte direkt die Adresse ein, auf die er weiterleitet.",
+    "noCalendars": "Anmeldung geklappt, aber PostFuchs hat keinen Kalender für Termine gefunden.",
+    "calendarMissing": "Den gewählten Kalender gibt es nicht mehr. Teste die Verbindung und wähle einen anderen.",
+    "badResponse": "Der Kalender-Server hat unerwartet geantwortet.",
+    "entryRejected": "Der Kalender hat einen Eintrag abgelehnt.",
+    "foreignEntry": "An der Stelle eines PostFuchs-Eintrags liegt ein fremder Eintrag. PostFuchs lässt ihn in Ruhe.",
+    "passwordUnreadable": "Das gespeicherte Passwort lässt sich nicht mehr lesen (zum Beispiel nach dem Wiederherstellen einer Sicherung). Bitte trag es neu ein."
+  }
+}

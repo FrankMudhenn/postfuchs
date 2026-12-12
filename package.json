@@ -1,0 +1,57 @@
+{
+  "name": "postfuchs",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "workspaces": [
+    "packages/shared",
+    "apps/server",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,web \"npm run dev -w @postfuchs/server\" \"npm run dev -w @postfuchs/web\"",
+    "build": "npm run build -w @postfuchs/web && npm run build -w @postfuchs/server",
+    "start": "NODE_ENV=production node --env-file-if-exists=.env apps/server/dist/index.js",
+    "password:reset": "NODE_ENV=production node --env-file-if-exists=.env apps/server/dist/reset-password.js",
+    "backup:restore": "NODE_ENV=production node --env-file-if-exists=.env apps/server/dist/restore.js",
+    "bestand:erzeugen": "npm run bestand:erzeugen -w @postfuchs/server --",
+    "bestand:browser": "tsx apps/server/scripts/large-archive/measure-browser.ts",
+    "bestand:messen": "npm run bestand:messen -w @postfuchs/server --",
+    "kopien:pruefen": "NODE_ENV=production node --env-file-if-exists=.env apps/server/dist/check-copies.js",
+    "test": "vitest run",
+    "test:e2e": "node e2e/support/run-e2e.mjs",
+    "site:shots": "node e2e/support/run-e2e.mjs --config=playwright.site.config.ts",
+    "lint": "eslint . && prettier --check --ignore-unknown .",
+    "licenses": "node scripts/check-licenses.mjs",
+    "format": "prettier --write --ignore-unknown .",
+    "typecheck": "npm run typecheck --workspaces && tsc -p e2e",
+    "check": "npm run lint && npm run licenses && npm run check:interna && npm run typecheck && npm test && npm run build",
+    "check:interna": "node scripts/check-interna.mjs",
+    "db:generate": "npm run db:generate -w @postfuchs/server"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^26.6.11",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": ">=0.25.0"
+    },
+    "workbox-build": {
+      "glob": "^14.0.6"
+    }
+  }
+}

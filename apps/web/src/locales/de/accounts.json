@@ -1,0 +1,37 @@
+{
+  "title": "Konten",
+  "list": {
+    "title": "Aktive Konten",
+    "loading": "Konten werden geladen …",
+    "you": "du",
+    "username": "Benutzername: {{username}}",
+    "remove": {
+      "action": "Entfernen",
+      "label": "Entfernen: {{displayName}} (Benutzername {{username}})",
+      "question": "Konto „{{username}}“ wirklich entfernen?",
+      "confirm": "Ja, entfernen",
+      "cancel": "Abbrechen",
+      "busy": "Wird entfernt …",
+      "success": "Konto „{{username}}“ wurde entfernt."
+    }
+  },
+  "add": {
+    "title": "Konto anlegen",
+    "busy": "Wird angelegt …",
+    "success": "Konto „{{username}}“ wurde angelegt."
+  },
+  "displayName": {
+    "title": "Mein Anzeigename",
+    "description": "So nennt PostFuchs dich, z. B. bei „bezahlt von …“. Anmelden kannst du dich damit nicht; dafür bleibt es bei deinem Benutzernamen „{{username}}“.",
+    "label": "Anzeigename",
+    "save": "Anzeigenamen speichern",
+    "success": "Dein Anzeigename wurde gespeichert."
+  },
+  "password": {
+    "title": "Eigenes Passwort ändern",
+    "current": "Aktuelles Passwort",
+    "new": "Neues Passwort",
+    "save": "Passwort ändern",
+    "success": "Dein Passwort wurde geändert."
+  }
+}

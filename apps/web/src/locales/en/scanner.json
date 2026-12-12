@@ -1,0 +1,160 @@
+{
+  "connection": {
+    "title": "Connection details for the scanner",
+    "receiverStopped": "The scanner receiver is currently stopped. Usually the port is already in use or the receiver has been switched off with {{disableSetting}}. The PostFuchs log gives the reason.",
+    "host": "Host address",
+    "port": "Port number",
+    "method": "Method",
+    "passwordMethod": "{{protocol}} with a password",
+    "folders": "Destination folders",
+    "standardFolders": "“{{post}}” for regular letters, “{{private}}” for letters that are never sent to AI",
+    "allFolders": "“{{post}}” for regular letters, “{{private}}” for letters that are never sent to AI, “{{oldLetters}}” for old documents whose payments are treated as settled",
+    "addressHint": "This page shows the port inside the container and the address you used to open it. If you use a proxy or tunnel, use the server’s address on your home network. If you set a different port in {{envFile}} with {{publishSetting}}, use that port on the scanner."
+  },
+  "hostKeys": {
+    "title": "Public server key",
+    "instructions": "The scanner uses this key to check that it is talking to PostFuchs. Download the file and import it on the scanner. If your scanner does not support {{ed25519}}, use the {{rsa}} file.",
+    "fingerprint": "{{algorithm}} fingerprint",
+    "download": "Download {{algorithm}} key"
+  },
+  "password": {
+    "hint": "Use 12 to 32 characters, with no spaces or umlauts. Then enter it in the scanner’s “Password” field. You will not be able to see it here again.",
+    "generate": "Generate password",
+    "label": "Password",
+    "saved": "Saved: New password for “{{username}}”.",
+    "changeFor": "Change password for {{username}}",
+    "newFor": "New password for {{username}}",
+    "save": "Save password",
+    "change": "Change password"
+  },
+  "messages": {
+    "checkInput": "Check what you entered.",
+    "saveError": "Not saved: {{error}}"
+  },
+  "addAccount": {
+    "saved": "Saved: Scanner account “{{username}}” created.",
+    "title": "New scanner account",
+    "username": "Username",
+    "save": "Create scanner account",
+    "saving": "Creating scanner account …"
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "account": {
+    "unlocked": "Saved: Scanner account “{{username}}” unlocked.",
+    "locked": "Saved: Scanner account “{{username}}” locked.",
+    "deleted": "Saved: Scanner account “{{username}}” deleted.",
+    "lockedBadge": "locked",
+    "lastAttempt": "Last connection attempt",
+    "attemptDetails": "{{time}}: {{result}}",
+    "noAttempt": "none yet",
+    "refused": "Refused during the attempt",
+    "lastFile": "Last file received",
+    "fileDetails": "{{time}}: “{{fileName}}” in “{{folder}}”",
+    "noFile": "none yet",
+    "confirmDelete": "Delete scanner account “{{username}}”? The scanner will no longer be able to send files.",
+    "deleting": "Deleting scanner account …",
+    "deleteConfirmed": "Yes, delete",
+    "unlocking": "Unlocking scanner account …",
+    "locking": "Locking scanner account …",
+    "unlock": "Unlock",
+    "lock": "Lock"
+  },
+  "accounts": {
+    "title": "Scanner accounts",
+    "empty": "There are no scanner accounts yet. PostFuchs can only receive files from the scanner once you create an account."
+  },
+  "handshake": {
+    "time": "Time",
+    "device": "Device identifies itself as",
+    "unknown": "unknown",
+    "result": "Result",
+    "failed": "failed during {{stage}}",
+    "connectedLegacy": "connected using an older method",
+    "connected": "connected",
+    "agreed": "Agreed",
+    "offeredKeyExchange": "Offered key exchange",
+    "offeredServerKeys": "Offered server keys",
+    "title": "Last connection",
+    "noneSinceRestart": "No connections since the last start."
+  },
+  "methods": {
+    "savedAllowed": "Saved: Older scanners are allowed.",
+    "savedDisallowed": "Saved: Older scanners are not allowed.",
+    "keptAllowed": "Older scanners are still allowed.",
+    "keptDisallowed": "Older scanners are still not allowed.",
+    "title": "Encryption",
+    "olderScanners": "Connecting older scanners",
+    "allowOlder": "Allow older scanners",
+    "hint": "Some scanners only support older encryption methods. With a lot of effort, someone on your home network might be able to read a transfer. Enable this only if your scanner cannot connect otherwise.",
+    "unavailable": "This system does not allow the older “{{algorithm}}” method, for example because of a strict operating system setting. Older scanners cannot connect here even with the setting enabled.",
+    "tryOlder": "The device only offers older methods. Turn on “{{allowOlder}}” and try again."
+  },
+  "guide": {
+    "title": "Setup guide",
+    "createAccount": "Create a scanner account above and write down the password.",
+    "importKey": "Download the public server key and import it in the scanner’s web interface. If the scanner does not support {{ed25519}}, use the {{rsa}} file.",
+    "destination": "Add an “{{protocol}}” destination on the scanner. Use the host address and port number from this page, or the port you set in {{envFile}} with {{publishSetting}}. Do not keep the scanner’s default port {{defaultPort}}. Enter the scanner account’s username and password, choose password authentication and select the server key you just imported. Enter the destination folder without a slash: {{folders}}.",
+    "standardFolders": "“{{post}}” (or “{{private}}”)",
+    "allFolders": "“{{post}}” (or “{{private}}” or “{{oldLetters}}”)",
+    "fileType": "Choose a multi-page PDF without a password. PostFuchs cannot read PDFs that require a password.",
+    "testScan": "Scan a letter. It appears in the archive after a few seconds. If it does not, check the account above and “{{lastConnection}}” to see what happened. “{{allowOlder}}” often helps.",
+    "modelInstructions": "Instructions for specific scanner models are in {{path}}."
+  },
+  "page": {
+    "title": "Scanner",
+    "intro": "Set up your network scanner to send letters straight to PostFuchs (using {{protocol}}). There is nothing to set up on the server itself.",
+    "loading": "Loading …"
+  },
+  "attemptResults": {
+    "signedIn": "signed in",
+    "wrongPassword": "wrong password",
+    "locked": "account locked",
+    "rateLimited": "too many failed attempts, temporarily slowed down (up to 15 minutes)",
+    "timedOut": "timed out",
+    "cancelled": "transfer cancelled"
+  },
+  "operations": {
+    "read": "Read",
+    "open": "Open",
+    "delete": "Delete",
+    "rename": "Rename",
+    "createFolder": "Create folder",
+    "deleteFolder": "Delete folder",
+    "createLink": "Create link",
+    "readLink": "Read link",
+    "resolvePath": "Resolve path",
+    "readDetails": "Read details",
+    "changeDetails": "Change details",
+    "openFolder": "Open folder",
+    "write": "Write",
+    "writeOutOfOrder": "Write out of order",
+    "extraCommand": "Extra command",
+    "runCommand": "Run command",
+    "commandLine": "Command line",
+    "terminal": "Terminal",
+    "otherSubsystem": "other subsystem",
+    "secondSession": "second session",
+    "forwarding": "forwarding",
+    "displayForwarding": "display forwarding",
+    "keyForwarding": "key forwarding",
+    "signInWithKey": "sign in with a key",
+    "signInWithPrompts": "sign in via prompts",
+    "signInAsHost": "sign in as a host"
+  },
+  "handshakeStages": {
+    "keyExchange": "key exchange",
+    "serverKey": "server key selection",
+    "encryption": "encryption setup",
+    "checksum": "checksum selection",
+    "compression": "compression setup",
+    "negotiation": "negotiation"
+  },
+  "refusal": {
+    "withoutFolder": "{{name}} ({{operation}})",
+    "rootFolder": "{{name}} ({{operation}}) in the root folder",
+    "inFolder": "{{name}} ({{operation}}) in “{{folder}}”"
+  }
+}

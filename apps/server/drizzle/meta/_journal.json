@@ -1,0 +1,349 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795292829011,
+      "tag": "0000_initial_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795292830176,
+      "tag": "0001_document_fts",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795294658504,
+      "tag": "0002_private_documents_never_analyzed",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795297984096,
+      "tag": "0003_document_processing_error",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795302836576,
+      "tag": "0004_login_and_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795319794643,
+      "tag": "0005_letter_analysis",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795320549784,
+      "tag": "0006_document_user_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1795323382961,
+      "tag": "0007_ai_provider_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795326481236,
+      "tag": "0008_contract_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795330521499,
+      "tag": "0009_document_quality_warning",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1795348183461,
+      "tag": "0010_never_reuse_ids",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1795350995594,
+      "tag": "0011_payment_settlement",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1795360542993,
+      "tag": "0012_scanner_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1795375262678,
+      "tag": "0013_legacy_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1795376718930,
+      "tag": "0014_payment_remainder",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1795391123201,
+      "tag": "0015_sender_directory",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1795412824973,
+      "tag": "0016_trash",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1795431472859,
+      "tag": "0017_backup",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1795434150435,
+      "tag": "0018_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1795437588689,
+      "tag": "0019_transfers",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1795448556394,
+      "tag": "0020_letter_date_from_arrival",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1795450706125,
+      "tag": "0021_tasks",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1795463165969,
+      "tag": "0022_payment_deferral",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1795468717583,
+      "tag": "0023_payments_by_hand",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1795872250012,
+      "tag": "0024_task_deferral",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1795890642201,
+      "tag": "0025_analysis_cost",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1795892633816,
+      "tag": "0026_crossed_reminder",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1795896279111,
+      "tag": "0027_folders",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1795906228899,
+      "tag": "0028_calendar_sync",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1795917989712,
+      "tag": "0029_creditor_name_used",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1795922256558,
+      "tag": "0030_analysis_control",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1795929146445,
+      "tag": "0031_backup_read_back",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1795942341223,
+      "tag": "0032_page_limit",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1795956370157,
+      "tag": "0033_auth-password-reset",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1796474747835,
+      "tag": "0034_analyse_nachweise",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "6",
+      "when": 1796480521934,
+      "tag": "0035_ueberweisung_wiederholen",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "6",
+      "when": 1796487750384,
+      "tag": "0036_backup_smb",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "6",
+      "when": 1796512494618,
+      "tag": "0037_backup_webdav_ftp",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1796528207437,
+      "tag": "0038_vertrag_felddaten",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "6",
+      "when": 1796532770858,
+      "tag": "0039_private_pending_skipped",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1796542965886,
+      "tag": "0040_analyse_unterbrechung",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1796557935620,
+      "tag": "0041_vorgang_kennung",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "6",
+      "when": 1796573628091,
+      "tag": "0042_sicherung_aufbewahrung",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "6",
+      "when": 1796608398928,
+      "tag": "0043_sicherung_aufraeumen_grund",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "6",
+      "when": 1796719514623,
+      "tag": "0044_analyse_freigabe_stand",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "6",
+      "when": 1796725387071,
+      "tag": "0045_ki_einstellungen_revision",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "6",
+      "when": 1796769964223,
+      "tag": "0046_konto_sprache",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "6",
+      "when": 1796790370668,
+      "tag": "0047_haushalt_sprache",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "6",
+      "when": 1796792265588,
+      "tag": "0048_verlauf_ereignis",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PostFuchs – your assistant for incoming letters</title>
+    <meta
+      name="description"
+      content="PostFuchs reads your scanned letters, tags them and files them away. It shows you what you need to pay. It runs in your home."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="../favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <link rel="alternate" hreflang="de" href="https://postfuchs.fnord.red/" />
+    <!-- prettier-ignore -->
+    <link rel="alternate" hreflang="en" href="https://postfuchs.fnord.red/en/" />
+    <!-- prettier-ignore -->
+    <link rel="alternate" hreflang="x-default" href="https://postfuchs.fnord.red/" />
+    <style>
+      :root {
+        --bg: #f3eee6;
+        --fg: #172a40;
+        --muted: #526273;
+        --card: #ffffff;
+        --card-head: #f5eee4;
+        --border: #eadfce;
+        --frame: #5e4e3d;
+        --primary: #a43d08;
+        --primary-fg: #fffdfa;
+        --secondary: #f6eadb;
+        --secondary-fg: #654529;
+        --gap-warn: #8a4b00;
+        --gap-bg: #fff4d6;
+        --banner-bg: #fffdfa;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #282a36;
+          --fg: #f8f8f2;
+          --muted: #b3bde0;
+          --card: #343746;
+          --card-head: #44475a;
+          --border: #6272a4;
+          --frame: #8999c7;
+          --primary: #bd93f9;
+          --primary-fg: #282a36;
+          --secondary: #44475a;
+          --secondary-fg: #f8f8f2;
+          --gap-warn: #f1fa8c;
+          --gap-bg: #44475a;
+          --banner-bg: #fffdfa;
+        }
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family:
+          ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+          'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+        font-size: 1.0625rem;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+      a {
+        color: var(--primary);
+        text-underline-offset: 0.15em;
+      }
+      a:focus-visible,
+      .button:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+      }
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+        background: var(--card);
+        padding: 0.5rem 1rem;
+        z-index: 1;
+      }
+      .wrap {
+        width: min(100% - 2rem, 68rem);
+        margin-inline: auto;
+      }
+      header.site-header {
+        padding-block: 1.5rem 1rem;
+      }
+      .header-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1.5rem;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: var(--fg);
+        text-decoration: none;
+      }
+      .brand img {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.6rem;
+      }
+      .header-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.5rem;
+      }
+      nav.toc ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.25rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      nav.toc a,
+      .header-links > a {
+        color: var(--fg);
+        font-weight: 500;
+      }
+      .hero {
+        display: grid;
+        gap: 2rem;
+        align-items: center;
+        padding-block: 1.5rem 3rem;
+      }
+      @media (min-width: 52rem) {
+        .hero {
+          grid-template-columns: 1.05fr 1fr;
+        }
+      }
+      .banner {
+        background: var(--banner-bg);
+        border: 1px solid var(--border);
+        border-radius: 1.25rem;
+        padding: 1rem;
+      }
+      h1 {
+        font-size: clamp(2.1rem, 5vw, 3rem);
+        line-height: 1.15;
+        margin: 0.5rem 0 1rem;
+        letter-spacing: -0.01em;
+      }
+      h2 {
+        font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+        line-height: 1.2;
+        margin: 0 0 1rem;
+      }
+      h3 {
+        font-size: 1.25rem;
+        line-height: 1.3;
+        margin: 0 0 0.5rem;
+      }
+      .lead {
+        font-size: 1.2rem;
+        margin: 0 0 1.5rem;
+      }
+      .status-badge {
+        display: inline-block;
+        background: var(--secondary);
+        color: var(--secondary-fg);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 0.15rem 0.8rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+      .button {
+        display: inline-block;
+        padding: 0.7rem 1.2rem;
+        border-radius: 0.6rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 2px solid var(--primary);
+      }
+      .button.primary {
+        background: var(--primary);
+        color: var(--primary-fg);
+      }
+      .button.secondary {
+        color: var(--primary);
+        background: transparent;
+      }
+      section {
+        padding-block: 3rem;
+        border-top: 1px solid var(--border);
+        scroll-margin-top: 1rem;
+      }
+      .prose {
+        max-width: 44rem;
+      }
+      .features {
+        display: grid;
+        gap: 2.5rem;
+        margin-top: 2rem;
+      }
+      .feature {
+        display: grid;
+        gap: 1rem 2rem;
+        align-items: center;
+      }
+      @media (min-width: 52rem) {
+        .feature {
+          grid-template-columns: 1fr 1.3fr;
+        }
+        .feature:nth-child(even) .text {
+          order: 2;
+        }
+      }
+      .feature p,
+      .feature ul {
+        margin: 0 0 0.6rem;
+      }
+      .shot {
+        margin: 0;
+        background: var(--card);
+        border: 1px solid var(--frame);
+        border-radius: 0.9rem;
+        overflow: hidden;
+      }
+      .shot .zoom {
+        display: block;
+      }
+      .shot figcaption {
+        background: var(--card-head);
+        color: var(--muted);
+        font-size: 0.9rem;
+        padding: 0.4rem 0.9rem;
+        border-top: 1px solid var(--border);
+      }
+      .shot.phone {
+        max-width: 20rem;
+        justify-self: center;
+      }
+      .cards {
+        display: grid;
+        gap: 1rem;
+        margin-top: 1.5rem;
+      }
+      @media (min-width: 46rem) {
+        .cards {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .outlook-cards {
+        grid-template-columns: minmax(0, 1fr);
+        overflow-wrap: anywhere;
+      }
+      @media (min-width: 60rem) {
+        .outlook-cards {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 0.9rem;
+        padding: 1.25rem 1.4rem;
+      }
+      .card ul {
+        margin: 0;
+        padding-left: 1.2rem;
+      }
+      .card li + li {
+        margin-top: 0.4rem;
+      }
+      .private-row {
+        display: flex;
+        gap: 1.25rem;
+        align-items: center;
+      }
+      .private-row img {
+        width: 6rem;
+        flex: none;
+      }
+      ol.steps {
+        padding-left: 1.4rem;
+      }
+      ol.steps li + li {
+        margin-top: 0.5rem;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.92em;
+        background: var(--secondary);
+        color: var(--secondary-fg);
+        padding: 0.05rem 0.35rem;
+        border-radius: 0.3rem;
+        overflow-wrap: anywhere;
+      }
+      footer {
+        border-top: 1px solid var(--border);
+        padding-block: 2.5rem 3rem;
+        color: var(--fg);
+      }
+      .footer-grid {
+        display: grid;
+        gap: 2rem;
+      }
+      @media (min-width: 52rem) {
+        .footer-grid:has(> :nth-child(2)) {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .gap-note {
+        border: 2px dashed var(--gap-warn);
+        background: var(--gap-bg);
+        border-radius: 0.6rem;
+        padding: 0.75rem 1rem;
+      }
+      .gap-note strong {
+        color: var(--gap-warn);
+      }
+      .footer-mascot {
+        width: 9rem;
+        margin-bottom: 1rem;
+      }
+      .small-print {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+
+    <header class="site-header wrap">
+      <div class="header-row">
+        <a class="brand" href="#">
+          <img src="../favicon.png" alt="" width="40" height="40" />
+          PostFuchs
+        </a>
+        <div class="header-links">
+          <nav class="toc" aria-label="On this page">
+            <ul>
+              <li><a href="#features">What it does</a></li>
+              <li><a href="#at-home">Runs at home</a></li>
+              <li><a href="#outlook">Looking ahead to 2027</a></li>
+              <li><a href="#install">Install</a></li>
+              <li>
+                <a href="https://github.com/FrankMudhenn/postfuchs">Code</a>
+              </li>
+            </ul>
+          </nav>
+          <a href="../" hreflang="de" lang="de">Deutsch</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <div class="hero wrap">
+        <div>
+          <span class="status-badge">Early version</span>
+          <h1>Finally, get on top of your letters</h1>
+          <p class="lead">
+            PostFuchs reads your scanned letters, tags them and files them away.
+            It shows you what you need to pay, who to pay and by when. It runs
+            on your own server at home. You can always see the letter right
+            alongside those details.
+          </p>
+          <div class="buttons">
+            <a class="button primary" href="#install">Set it up</a>
+            <a
+              class="button secondary"
+              href="https://github.com/FrankMudhenn/postfuchs"
+              >Code on GitHub</a
+            >
+          </div>
+        </div>
+        <div class="banner">
+          <img
+            src="../bilder/banner.webp"
+            width="1200"
+            height="800"
+            alt="A fox wearing glasses sorts letters into a filing box, next to the PostFuchs name and app icon"
+          />
+        </div>
+      </div>
+
+      <section id="features" aria-labelledby="features-heading">
+        <div class="wrap">
+          <h2 id="features-heading">What PostFuchs does for you</h2>
+          <p class="prose">
+            The screenshots show PostFuchs with fictional example letters and,
+            for now, the German interface.
+          </p>
+
+          <div class="features">
+            <article class="feature">
+              <div class="text">
+                <h3>Letters arrive automatically</h3>
+                <p>
+                  Your network scanner sends scans straight to PostFuchs. You
+                  can also upload PDFs or photos from your phone. Several photos
+                  can make up one letter.
+                </p>
+                <p>
+                  Text recognition runs on your server. AI then reads the
+                  sender, date, amounts and deadlines from the letter.
+                </p>
+              </div>
+              <figure class="shot">
+                <a
+                  class="zoom"
+                  href="../bilder/fotos/scanner.webp"
+                  title="Open the full-size image"
+                  ><img
+                    src="../bilder/fotos/scanner.webp"
+                    width="1228"
+                    height="906"
+                    loading="lazy"
+                    alt="PostFuchs shows a scanner account set up for the network scanner"
+                /></a>
+                <figcaption>
+                  You set up the scanner in PostFuchs itself
+                </figcaption>
+              </figure>
+            </article>
+
+            <article class="feature">
+              <div class="text">
+                <h3>An archive where you can find everything</h3>
+                <p>
+                  You can search all your letters and filter them by sender,
+                  type, tag and year. A bill and its reminders go in the same
+                  group, whichever order you scan them in.
+                </p>
+                <p>
+                  You can collect several letters in a basket and assign them
+                  together, send them for analysis or move them to the bin.
+                </p>
+              </div>
+              <figure class="shot">
+                <a
+                  class="zoom"
+                  href="../bilder/fotos/ablage.webp"
+                  title="Open the full-size image"
+                  ><img
+                    src="../bilder/fotos/ablage.webp"
+                    width="1920"
+                    height="1650"
+                    loading="lazy"
+                    alt="The archive has coloured folders on the left and a list of letters on the right, with two letters selected for the basket"
+                /></a>
+                <figcaption>
+                  The archive with folders, search and two letters in the basket
+                </figcaption>
+              </figure>
+            </article>
+
+            <article class="feature">
+              <div class="text">
+                <h3>The letter is always beside the details</h3>
+                <p>
+                  You can see the details PostFuchs read next to the letter
+                  itself. PostFuchs flags anything it is unsure about, and you
+                  can correct everything by hand.
+                </p>
+                <p>
+                  You can record notes and phone calls on the letter itself and
+                  set a reminder to come back to it.
+                </p>
+              </div>
+              <figure class="shot">
+                <a
+                  class="zoom"
+                  href="../bilder/fotos/brief.webp"
+                  title="Open the full-size image"
+                  ><img
+                    src="../bilder/fotos/brief.webp"
+                    width="1920"
+                    height="1650"
+                    loading="lazy"
+                    alt="A bill from Stadtwerke Musterstadt, with the letter on the left and its amount, deadline and payment on the right"
+                /></a>
+                <figcaption>
+                  A letter with the details PostFuchs read from it
+                </figcaption>
+              </figure>
+            </article>
+
+            <article class="feature">
+              <div class="text">
+                <h3>What you need to do at a glance</h3>
+                <p>
+                  You can see outstanding payments and tasks in one list.
+                  Payment reminders and approaching deadlines come first. You
+                  can put anything you want to deal with later aside.
+                </p>
+                <p>
+                  Appointments and deadlines from letters appear as tasks. You
+                  can see them in your calendar if you choose.
+                </p>
+              </div>
+              <figure class="shot">
+                <a
+                  class="zoom"
+                  href="../bilder/fotos/zu-erledigen.webp"
+                  title="Open the full-size image"
+                  ><img
+                    src="../bilder/fotos/zu-erledigen.webp"
+                    width="1920"
+                    height="1350"
+                    loading="lazy"
+                    alt="The list of things to do, with totals, filters and a payment reminder at the top"
+                /></a>
+                <figcaption>
+                  The list of things to do with a payment reminder at the top
+                </figcaption>
+              </figure>
+            </article>
+
+            <article class="feature">
+              <div class="text">
+                <h3>Pay with GiroCode</h3>
+                <p>
+                  For each payment, you can see the recipient, IBAN, amount and
+                  payment reference. Scan the GiroCode with your banking app to
+                  save typing the details. You make the bank transfer yourself.
+                </p>
+                <p>
+                  PostFuchs warns you about paying twice and suggests the
+                  remaining amount after a reminder.
+                </p>
+              </div>
+              <figure class="shot">
+                <a
+                  class="zoom"
+                  href="../bilder/fotos/girocode.webp"
+                  title="Open the full-size image"
+                  ><img
+                    src="../bilder/fotos/girocode.webp"
+                    width="1920"
+                    height="2070"
+                    loading="lazy"
+                    alt="An outstanding payment of €86.40 with the recipient, IBAN, payment reference and GiroCode, alongside the letter"
+                /></a>
+                <figcaption>
+                  An outstanding payment with a GiroCode, alongside the letter
+                </figcaption>
+              </figure>
+            </article>
+
+            <article class="feature">
+              <div class="text">
+                <h3>Contracts and insurance</h3>
+                <p>
+                  PostFuchs uses your letters to show what you have, who it is
+                  with, what it costs and which letters go with it.
+                </p>
+              </div>
+              <figure class="shot">
+                <a
+                  class="zoom"
+                  href="../bilder/fotos/vertraege.webp"
+                  title="Open the full-size image"
+                  ><img
+                    src="../bilder/fotos/vertraege.webp"
+                    width="1920"
+                    height="1200"
+                    loading="lazy"
+                    alt="An overview of contracts and insurance policies, with annual costs"
+                /></a>
+                <figcaption>The overview of contracts</figcaption>
+              </figure>
+            </article>
+
+            <article class="feature">
+              <div class="text">
+                <h3>Who writes to you</h3>
+                <p>
+                  For each sender, you can see all their letters and what you
+                  have already paid. If a sender you know suddenly gives
+                  different bank details, PostFuchs warns you.
+                </p>
+              </div>
+              <figure class="shot">
+                <a
+                  class="zoom"
+                  href="../bilder/fotos/absender.webp"
+                  title="Open the full-size image"
+                  ><img
+                    src="../bilder/fotos/absender.webp"
+                    width="1920"
+                    height="1500"
+                    loading="lazy"
+                    alt="The sender Stadtwerke Musterstadt with bank details, a customer number, an outstanding payment and groups of related letters"
+                /></a>
+                <figcaption>
+                  A sender with bank details and groups of related letters
+                </figcaption>
+              </figure>
+            </article>
+
+            <article class="feature">
+              <div class="text">
+                <h3>On your phone too</h3>
+                <p>
+                  You can open PostFuchs on your phone on your home network and
+                  add it to your home screen like an app. You do not need a
+                  separate app from the app store.
+                </p>
+              </div>
+              <figure class="shot phone">
+                <a
+                  class="zoom"
+                  href="../bilder/fotos/handy.webp"
+                  title="Open the full-size image"
+                  ><img
+                    src="../bilder/fotos/handy.webp"
+                    width="1081"
+                    height="2202"
+                    loading="lazy"
+                    alt="The list of things to do on a phone, with navigation at the top and outstanding payments below"
+                /></a>
+                <figcaption>The list of things to do on a phone</figcaption>
+              </figure>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="at-home" aria-labelledby="at-home-heading">
+        <div class="wrap">
+          <h2 id="at-home-heading">Runs in your home</h2>
+          <p class="prose">
+            PostFuchs runs on your own server on your home network. Your
+            letters, database and archive are stored there. To make sense of a
+            letter, PostFuchs sends it to an AI provider. Here is exactly what
+            gets sent and what stays home.
+          </p>
+          <div class="cards">
+            <div class="card">
+              <h3>What goes to the AI provider</h3>
+              <ul>
+                <li>
+                  For analysis, PostFuchs sends the letter as a PDF to the
+                  provider you choose, Anthropic (Claude) or OpenAI (ChatGPT),
+                  using your own key. The copy contains the whole letter. Your
+                  original stays unchanged in the archive.
+                </li>
+                <li>
+                  PostFuchs only ever sends it to that provider. If the provider
+                  is unavailable, PostFuchs does not send the letter anywhere
+                  else.
+                </li>
+                <li>
+                  You can turn off automatic analysis and start it yourself from
+                  the letter.
+                </li>
+                <li>
+                  You cannot take back anything the provider has already
+                  received.
+                </li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="private-row">
+                <img
+                  src="../bilder/privat.webp"
+                  width="256"
+                  height="256"
+                  alt="The fox holds an envelope with a padlock"
+                />
+                <h3>What never leaves</h3>
+              </div>
+              <ul>
+                <li>
+                  Letters you put in the <code>privat</code> inbox. They are
+                  filed and searchable and never sent to an AI provider.
+                </li>
+                <li>
+                  Letters you mark as private later, from that moment on. The
+                  provider may already have received them, and marking them as
+                  private cannot take them back.
+                </li>
+                <li>Your notes on a letter.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="prose small-print">
+            If you set it up, PostFuchs backs everything up to your NAS on your
+            home network (the files are stored there unencrypted) and adds dated
+            tasks to your calendar. Calendar entries contain only a short title,
+            with no letter attached. Keep PostFuchs off the internet. When away
+            from home, use a secure connection to your home network (VPN).
+          </p>
+        </div>
+      </section>
+
+      <section id="not" aria-labelledby="not-heading">
+        <div class="wrap">
+          <h2 id="not-heading">What PostFuchs leaves to you</h2>
+          <div class="cards">
+            <div class="card">
+              <h3>It never transfers money</h3>
+              <p>
+                PostFuchs has no access to your bank account. It shows you what
+                you need to pay. You make the bank transfer yourself.
+              </p>
+            </div>
+            <div class="card">
+              <h3>It leaves ticking things off to you</h3>
+              <p>
+                You decide whether to mark a payment as paid or a task as done.
+                Only payments from older documents you deliberately import
+                through the separate inbox for older documents are treated as
+                settled straight away.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="outlook" aria-labelledby="outlook-heading">
+        <div class="wrap">
+          <h2 id="outlook-heading">Looking ahead to 2027</h2>
+          <p class="prose">
+            This is on the plan for 2027. These are intentions, not promises.
+          </p>
+          <div class="cards outlook-cards">
+            <div class="card">
+              <p>
+                <strong>Ask your letters (planned).</strong> You ask a question
+                in your own words, such as when your insurance last went up.
+                PostFuchs first searches your letters at home and sends only the
+                matching passages to the AI. Every answer names the letter it
+                comes from. PostFuchs only reads and changes nothing.
+              </p>
+            </div>
+            <div class="card">
+              <p>
+                <strong>Email in and out (planned).</strong> PostFuchs is not
+                meant to get a mailbox of its own. Instead, you should be able
+                to pass bills and documents to PostFuchs from your phone with
+                Share, including from your mail app. A Thunderbird add-on is
+                meant to bring an email into PostFuchs with one click. And
+                PostFuchs is meant to hand a reply to a letter to your mail
+                program as a draft; you always send it yourself.
+              </p>
+            </div>
+            <div class="card">
+              <p>
+                <strong
+                  >Separate post in one instance (under consideration).</strong
+                >
+                Two people manage their post in the same PostFuchs without
+                seeing each other's. It is on the plan, but work on it has not
+                started yet. Until then, simply run two instances.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="install" aria-labelledby="install-heading">
+        <div class="wrap">
+          <h2 id="install-heading">Installation at a glance</h2>
+          <p class="prose">
+            You need a computer on your home network that is always on and runs
+            Docker. You also need an AI key from Anthropic or OpenAI.
+          </p>
+          <p class="prose">
+            One instance is one shared household: every account sees the same
+            post, payments and tasks. If two of you want to keep your post
+            separate, simply run two instances today – one each.
+          </p>
+          <ol class="steps prose">
+            <li>
+              Get the code from GitHub onto your server. There is no finished
+              version under Releases yet, so use the current development version
+              and build it yourself.
+            </li>
+            <li>
+              Copy <code>.env.example</code> to <code>.env</code> and create the
+              four data folders.
+            </li>
+            <li>
+              Start PostFuchs with <code>docker compose up -d --build</code>.
+            </li>
+            <li>
+              Create the first account straight away, set up HTTPS and enter the
+              AI key in PostFuchs.
+            </li>
+          </ol>
+          <p class="prose">
+            For a detailed explanation of every step, see
+            <a
+              href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/betrieb.md"
+              >Run PostFuchs yourself (in German)</a
+            >.
+          </p>
+          <p class="prose">
+            The detailed guides are in German for now. An AI assistant can
+            translate them while it guides you. Give it the
+            <a
+              href="https://github.com/FrankMudhenn/postfuchs/blob/main/llms.en.txt"
+              >English summary for assistants</a
+            >
+            and see
+            <a
+              href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/installation-mit-ki.md"
+              >Installation with AI help (in German)</a
+            >.
+          </p>
+          <p class="prose">
+            <span class="status-badge">Early version</span><br />
+            PostFuchs is in development. It has not yet been released for
+            everyday use with important documents.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap footer-grid">
+        <div>
+          <img
+            class="footer-mascot"
+            src="../bilder/maskottchen.webp"
+            width="440"
+            height="481"
+            alt="The PostFuchs mascot, a fox wearing glasses and a shoulder bag"
+          />
+          <h2>Open and free</h2>
+          <p>
+            PostFuchs is licensed under the GNU Affero General Public License,
+            version 3 or later (AGPL). You can use, share and change PostFuchs.
+            If you share a modified version or offer it to others as an online
+            service, you must also offer them the source code under the same
+            licence.
+          </p>
+          <p>
+            <a href="https://github.com/FrankMudhenn/postfuchs"
+              >Code, guides and licence text on GitHub</a
+            >
+          </p>
+          <!-- VORLAGE-TOKEN: Link zum Unterstützen, vorerst nicht auf der
+               Seite. Zum Einsetzen den Kommentar um diesen Absatz entfernen
+               und im Datenschutz-Hinweis Liberapay wieder nennen.
+          <h3>Buy me a few tokens</h3>
+          <p>
+            PostFuchs is free and built with paid AI tools. If you like, you can chip in through Liberapay.
+            <a href="https://liberapay.com/Frank">Buy me a few tokens</a>.
+          </p>
+          -->
+        </div>
+        <div>
+          <h2 id="privacy">Privacy</h2>
+          <p>
+            This is a static page hosted by GitHub Pages (GitHub Inc., USA).
+            When you visit, GitHub processes the connection data it needs, such
+            as your IP address, to serve the page and protect it from abuse. For
+            details, see the
+            <a
+              href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+              >GitHub General Privacy Statement</a
+            >.
+          </p>
+          <p>
+            This page sets no cookies, counts no visitors, loads no fonts,
+            scripts or other content from third-party servers and has nothing
+            embedded. The link only takes you to GitHub when you click it.
+          </p>
+        </div>
+        <!-- VORLAGE-IMPRESSUM: Sobald die Angaben vorliegen, diesen Block
+             einsetzen (Kommentar entfernen, Lücken füllen) und den Abschnitt
+             „Datenschutz“ darüber in ihn aufnehmen.
+        <div>
+          <h2 id="legal-notice">Legal notice (Impressum)</h2>
+          <div class="gap-note">
+            <p>
+              <strong>The legal notice details are still missing.</strong>
+              The person who runs this site will add them.
+            </p>
+          </div>
+        </div>
+        -->
+      </div>
+    </footer>
+  </body>
+</html>

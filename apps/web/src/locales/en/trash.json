@@ -1,0 +1,66 @@
+{
+  "actions": {
+    "cancel": "Cancel",
+    "restore": "Restore",
+    "restoring": "Restoring …",
+    "purge": "Delete permanently"
+  },
+  "page": {
+    "heading": "Bin",
+    "backToArchive": "Back to archive",
+    "loading": "Loading the bin …",
+    "empty": "The bin is empty. Deleted letters stay here for {{days, number}} days before PostFuchs deletes them permanently.",
+    "listLabel": "Letters in the bin",
+    "restored_one": "{{count, number}} letter restored.",
+    "restored_other": "{{count, number}} letters restored.",
+    "purged_one": "{{count, number}} letter deleted permanently.",
+    "purged_other": "{{count, number}} letters deleted permanently."
+  },
+  "purgeDialog": {
+    "title_one": "Delete {{count, number}} letter permanently?",
+    "title_other": "Delete {{count, number}} letters permanently?",
+    "description_one": "You cannot undo this. PostFuchs will delete the original, the scanned text and all details for this letter. Paid payments stay under “Done” without the letter. Any notes and reminders for this letter will also be deleted.",
+    "description_other": "You cannot undo this. PostFuchs will delete the originals, the scanned text and all details for these letters. Paid payments stay under “Done” without the letters. Any notes and reminders for these letters will also be deleted.",
+    "backupRetention": "Permanently deleted letters may stay in the backup on your network drive until around {{until}}. The exact date depends on when the letter was last backed up. A letter added just before deletion often disappears from the backup after a few days or weeks. You can recover it while it is still there.",
+    "rescannedWarning": "You scanned one of these letters again. The new scan will also be deleted.",
+    "purging": "Deleting …"
+  },
+  "card": {
+    "select": "Select {{title}}",
+    "private": "Private",
+    "olderLetters": "Older letters",
+    "deleted": "Deleted on {{date}}",
+    "deletedBy": "Deleted on {{date}} by {{name}}",
+    "purgeDate": "Will be deleted permanently on {{date}}",
+    "rescanned": "Scanned again on {{date}}. Restore it instead of filing it again.",
+    "payments": "Payments",
+    "openPayments_one": "{{count, number}} open payment",
+    "openPayments_other": "{{count, number}} open payments",
+    "paidPayments_one": "{{count, number}} paid payment",
+    "paidPayments_other": "{{count, number}} paid payments",
+    "purgeStuck": "Permanent deletion is stuck. PostFuchs tries again every hour.",
+    "purging": "Deleting permanently."
+  },
+  "dialog": {
+    "title_one": "Move {{count, number}} letter to the bin?",
+    "title_other": "Move {{count, number}} letters to the bin?",
+    "description_one": "You can restore it from the bin for {{days, number}} days.",
+    "description_other": "You can restore them from the bin for {{days, number}} days.",
+    "checkingPayments": "Checking payments …",
+    "openPayments_one": "Open payment: {{count, number}}. It will disappear from “To do”.",
+    "openPayments_other": "Open payments: {{count, number}}. They will disappear from “To do”.",
+    "paidPayments_one": "Paid payment: {{count, number}}. It stays under “Done” so you do not pay it twice.",
+    "paidPayments_other": "Paid payments: {{count, number}}. They stay under “Done” so you do not pay them twice.",
+    "moving": "Moving …",
+    "movingToBin": "Moving to the bin …",
+    "confirm": "Move to bin"
+  },
+  "moveNotice": {
+    "moved_one": "{{count, number}} letter is in the bin.",
+    "moved_other": "{{count, number}} letters are in the bin.",
+    "undo": "Undo",
+    "openBin": "Go to bin"
+  },
+  "letterCount_one": "{{count, number}} letter",
+  "letterCount_other": "{{count, number}} letters"
+}

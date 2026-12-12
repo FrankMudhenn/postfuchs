@@ -1,0 +1,212 @@
+{
+  "settings": {
+    "title": "KI-Anbieter",
+    "reading": "Einstellungen werden gelesen …",
+    "reload": "Neu laden",
+    "loading": "Einstellungen werden geladen …",
+    "reloadAndRetry": "Bitte lade die Seite neu und versuche es erneut.",
+    "checkInput": "Bitte überprüfe deine Eingaben.",
+    "unclearTitle": "Stand unklar",
+    "unclear": "PostFuchs konnte die Einstellungen gerade nicht lesen. Ob und wohin Briefe von selbst gehen, ist deshalb unklar.",
+    "evaluation": {
+      "title": "KI-Auswertung",
+      "missingKey": "{{message}} Briefe warten, bis du unten einen Schlüssel einträgst{{waiting}}.",
+      "waiting": " (wartend: {{count}})",
+      "saving": "Deine Änderung wird gespeichert. Wohin Briefe gehen, steht hier, sobald PostFuchs antwortet.",
+      "checking": "Unklar, ob deine Änderung gespeichert wurde. PostFuchs prüft den Stand …",
+      "destination": "Zur Auswertung gehen Briefe als PDF an <strong>{{name}}</strong>.",
+      "scope": "Briefe aus dem Ordner „privat“ gehen nie an einen Anbieter. Ein Wechsel gilt für alle Briefe, die noch nicht ausgewertet sind, auch für fehlgeschlagene; schon ausgewertete Briefe werden nicht neu ausgewertet."
+    },
+    "lastSaved": "Zuletzt gespeichert: {{change}} (Anbieter, Modelle, Automatik oder Wartezeit)",
+    "lastSaveUnclear": ", zuletzt bestätigt"
+  },
+  "policy": {
+    "title": "Wann Briefe an die KI gehen",
+    "automaticTitle": "Automatische Analyse",
+    "automaticLabel": "Briefe automatisch analysieren",
+    "automaticHint": "Schaltest du die Automatik aus, gilt das für Briefe, die noch nicht unterwegs sind. Ein Brief, der gerade analysiert wird, läuft zu Ende. Bereits per Klick freigegebene Briefe behalten ihre Freigabe.",
+    "on": "An",
+    "off": "Aus",
+    "savedOn": "Gespeichert: Automatische Analyse ist an.",
+    "savedOff": "Gespeichert: Automatische Analyse ist aus.",
+    "keptOn": "Die automatische Analyse ist weiterhin an.",
+    "keptOff": "Die automatische Analyse ist weiterhin aus.",
+    "unclear": "Ob Briefe von selbst an die KI gehen, ist gerade unklar.",
+    "automaticOn": "Ein normal eingegangener Brief geht nach Ablauf der Wartezeit an die KI. Was dort angekommen ist, lässt sich nicht zurückholen. In der Wartezeit kannst du ihn am Brief noch als privat markieren.",
+    "automaticOff": "Kein Brief geht von selbst an die KI. Die Texterkennung läuft trotzdem, der Brief ist abgelegt und durchsuchbar, nur ohne Zusammenfassung, Zahlung und Aufgaben. Du startest die Analyse am Brief oder für mehrere wartende Briefe in der Ablage. Nach einem Fehler startest du die Analyse am Brief mit „Erneut versuchen“.",
+    "delayTitle": "Wartezeit",
+    "delayLabel": "Wartezeit vor der Analyse (Minuten)",
+    "delayHint": "Eine geänderte Wartezeit gilt nach dem Speichern auch für Briefe, die noch auf die automatische Analyse warten. Bereits per Klick freigegebene Briefe behalten ihre Freigabe.",
+    "noDelay": "Bei 0 Minuten entfällt diese Wartezeit.",
+    "delayLastConfirmed": "Angezeigt ist der zuletzt bestätigte Wert.",
+    "delayValidation": "Bitte gib eine ganze Zahl zwischen 0 und {{max}} ein.",
+    "delaySaved_one": "Gespeichert: Wartezeit vor der Analyse: {{count}} Minuten.",
+    "delaySaved_other": "Gespeichert: Wartezeit vor der Analyse: {{count}} Minuten."
+  },
+  "providers": {
+    "names": {
+      "anthropic": "Anthropic (Claude)",
+      "openai": "OpenAI (ChatGPT)"
+    },
+    "title": "Anbieter und Modell",
+    "label": "Welcher Anbieter wertet die Briefe aus?",
+    "saved": "Gespeichert: Briefe gehen an {{name}}.",
+    "kept": "Briefe gehen weiterhin an {{name}}."
+  },
+  "model": {
+    "label": "Modell für {{name}}",
+    "customTitle": "Anderes Modell für {{name}}",
+    "nameLabel": "Name des Modells für {{name}}",
+    "customHint": "Achtung: Ein Modell, das nicht in der Liste steht, hat PostFuchs nicht geprüft. Passt es nicht, scheitert die Auswertung der Briefe; den Grund zeigt dann die Seite des Briefs.",
+    "enterName": "Bitte trage für {{name}} einen Modellnamen ein.",
+    "save": "Modell speichern",
+    "saved": "Gespeichert: Modell für {{name}} ist {{model}}.",
+    "kept": "Das Modell für {{name}} bleibt {{model}}.",
+    "recommendedLabel": "{{id}}: {{note}}",
+    "defaultMark": " (Voreinstellung)",
+    "notOfferedMark": " (nicht in der aktuellen Liste von {{name}})",
+    "unclearChoice": "– Stand unklar –",
+    "otherChoice": "Anderes Modell eintragen …",
+    "recommendedGroup": "Empfohlen",
+    "otherGroup": "Weitere Modelle von {{name}}",
+    "savedGroup": "Eingestellt",
+    "hint": "Alle Modelle stehen in der <modelLink>Modellübersicht von {{name}}</modelLink>, die Kosten in der <pricingLink>Preisliste von {{name}}</pricingLink>. Einzutragen ist die Modell-ID, klein geschrieben und mit Bindestrichen wie „{{id}}“, nicht der Anzeigename „{{display}}“. Das Modell muss PDF-Dateien lesen, strukturiert antworten und einen einstellbaren Denkaufwand („effort“) haben, sonst scheitert die Auswertung.",
+    "exampleDisplay": {
+      "anthropic": "Claude Opus 5.5",
+      "openai": "GPT-6.2 Sol"
+    },
+    "notes": {
+      "claudeOpus": "gründlich, auch bei schwierigen Briefen; mittlerer Preis",
+      "claudeSonnet": "schnell und gut für die meisten Briefe; günstiger",
+      "fast": "sehr schnell, für einfache Briefe; sehr günstig",
+      "gptSol": "gut für die meisten Briefe; günstig",
+      "gptAstra": "das stärkste Modell von OpenAI; teuer"
+    },
+    "list": {
+      "loading": "Die Modelle von {{name}} werden geladen …",
+      "failed": "Die Modellliste von {{name}} lässt sich gerade nicht abrufen. Du siehst die empfohlenen Modelle.",
+      "noKey": "Ohne Schlüssel siehst du die empfohlenen Modelle. Mit Schlüssel zeigt die Liste alle von PostFuchs geprüften Modelle von {{name}}, die dein Schlüssel nutzen darf.",
+      "unreadable": "Der gespeicherte Schlüssel kann nicht gelesen werden. Du siehst die empfohlenen Modelle.",
+      "rejected": "{{name}} gibt die Modellliste für deinen Schlüssel nicht heraus (abgelehnt oder ohne Leserecht). Du siehst die empfohlenen Modelle; ob der Schlüssel taugt, zeigt „Verbindung prüfen“.",
+      "offered": "Die Liste zeigt die von PostFuchs geprüften Modelle von {{name}}, die dein Schlüssel nutzen darf.",
+      "empty": "{{name}} hat kein passendes Modell genannt. Du siehst die empfohlenen Modelle."
+    }
+  },
+  "key": {
+    "unreadableForProvider": "Der gespeicherte Schlüssel für {{name}} kann nicht mehr gelesen werden.",
+    "missingForProvider": "Für {{name}} ist noch kein Schlüssel hinterlegt.",
+    "title": "Schlüssel für {{name}}",
+    "storeTitle": "Schlüssel hinterlegen",
+    "storedLabel": "Hinterlegter Schlüssel",
+    "label": "Schlüssel",
+    "newLabel": "Neuer Schlüssel",
+    "enterKey": "Bitte trage einen Schlüssel ein.",
+    "save": "Schlüssel speichern",
+    "replace": "Schlüssel ersetzen",
+    "saving": "Schlüssel wird gespeichert …",
+    "deleting": "Schlüssel wird gelöscht …",
+    "saved": "Gespeichert: Schlüssel für {{name}}.",
+    "deleted": "Gespeichert: Schlüssel für {{name}} gelöscht.",
+    "lastChanged": "Zuletzt geändert: {{change}}",
+    "lastChangeUnclear": " (zuletzt bestätigt)",
+    "unencrypted": "Die Verbindung ist unverschlüsselt. Wer sie mitliest, kann deinen Schlüssel sehen. Öffne PostFuchs über HTTPS, bevor du einen Schlüssel einträgst.",
+    "hint": "Den Schlüssel legst du in der <keyLink>Schlüsselverwaltung von {{name}}</keyLink> an. Nach dem Speichern zeigt PostFuchs ihn nie wieder an, nur die letzten vier Zeichen.",
+    "leaveBlank": " Bleibt das Feld leer, bleibt der gespeicherte Schlüssel, wie er ist.",
+    "status": {
+      "stored": "Schlüssel hinterlegt (endet auf …{{hint}})",
+      "environment": "Schlüssel aus der Server-Umgebung (ANTHROPIC_API_KEY)",
+      "unreadable": "Der gespeicherte Schlüssel kann nicht mehr gelesen werden. Bitte trage ihn neu ein.",
+      "missing": "Kein Schlüssel hinterlegt",
+      "unclear": "Ob ein Schlüssel hinterlegt ist, ist gerade unklar."
+    },
+    "placeholder": {
+      "stored": "Schlüssel ist gespeichert (endet auf …{{hint}}). Zum Ersetzen neuen Schlüssel eintragen.",
+      "unreadable": "Gespeicherter Schlüssel ist nicht lesbar. Bitte neu eintragen.",
+      "environment": "Schlüssel aus der Server-Umgebung. Zum Ersetzen hier eintragen.",
+      "missing": "Schlüssel hier einfügen"
+    },
+    "unchanged": {
+      "unclear": "Du hast keinen neuen Schlüssel eingetragen. PostFuchs hat nichts geändert.",
+      "environment": "Du hast keinen neuen Schlüssel eingetragen. PostFuchs nutzt weiter den Schlüssel aus der Server-Umgebung.",
+      "stored": "Du hast keinen neuen Schlüssel eingetragen. Der gespeicherte Schlüssel bleibt unverändert."
+    },
+    "check": {
+      "hint": "Geprüft werden der gespeicherte Schlüssel und das gespeicherte Modell.",
+      "running": "Verbindung wird geprüft …",
+      "action": "Verbindung prüfen"
+    },
+    "delete": {
+      "action": "Schlüssel löschen",
+      "any": "Wirklich löschen? Löscht den Schlüssel für {{name}}, egal welcher gerade gespeichert ist.",
+      "environment": "Wirklich löschen? Danach nutzt PostFuchs wieder den Schlüssel aus der Server-Umgebung (ANTHROPIC_API_KEY).",
+      "environmentAutomatic": "Wirklich löschen? Danach nutzt PostFuchs wieder den Schlüssel aus der Server-Umgebung (ANTHROPIC_API_KEY), und Briefe gehen weiter an {{name}}.",
+      "environmentManual": "Wirklich löschen? Danach nutzt PostFuchs wieder den Schlüssel aus der Server-Umgebung (ANTHROPIC_API_KEY). Briefe gehen erst an {{name}}, wenn du die Analyse per Klick startest.",
+      "withoutFallback": "Wirklich löschen? Ohne Schlüssel wertet {{name}} keine Briefe aus.",
+      "confirm": "Ja, löschen",
+      "cancel": "Abbrechen"
+    }
+  },
+  "keyProblem": {
+    "reason": {
+      "auth": "Der Anbieter hat den Schlüssel abgelehnt, oder ihm fehlen Rechte.",
+      "billing": "Beim Anbieter fehlt Guthaben oder ein Zahlungsmittel.",
+      "modelUnavailable": "Das eingestellte Modell ist beim Anbieter nicht verfügbar."
+    },
+    "retryAutomatically": "Nach einer Änderung hier versucht PostFuchs es sofort erneut.",
+    "retryManually": "Danach startest du die Analyse am Brief mit „Erneut versuchen“.",
+    "summary_one": "Ein Brief konnte nicht ausgewertet werden: {{reason}} {{next}}",
+    "summary_other": "{{count}} Briefe konnten nicht ausgewertet werden: {{reason}} {{next}}"
+  },
+  "hold": {
+    "title": "Analyse angehalten",
+    "statusTitle": "Stand der Analyse",
+    "unclear": "Ob die Analyse angehalten ist, ist gerade unklar.",
+    "unconfirmed": "Ob die Analyse angehalten ist, steht hier wieder, sobald PostFuchs antwortet.",
+    "retrying": "Analyse wird erneut gestartet …",
+    "retryOutcome": "der Brief erneut geschickt wurde",
+    "goToSettings": "Zu den Einstellungen",
+    "resentAutomatically": "Ein Brief wird erneut geschickt. Klappt es, folgen die übrigen von selbst.",
+    "resentManually": "Ein Brief wird erneut geschickt. Weitere Analysen startest du per Klick.",
+    "waiting_one": " Ein Brief wartet.",
+    "waiting_other": " {{count}} Briefe warten.",
+    "billingRetry": " Sonst versucht PostFuchs es von selbst wieder, spätestens nach einem Tag.",
+    "billing": "Bei {{name}} ist das Guthaben aufgebraucht oder eine Ausgabengrenze erreicht.{{waiting}} Lade beim Anbieter Guthaben auf (oder trag einen anderen Schlüssel ein) und tippe dann auf „Erneut versuchen“.{{retry}}",
+    "requestInterrupted": "Ein Neustart von PostFuchs hat die Übertragung eines Briefs an {{name}} unterbrochen. Ob der Brief angekommen ist, ist unklar, deshalb wartet PostFuchs.{{waiting}} Tippe auf „Erneut versuchen“, um ihn noch einmal zu senden. Dabei können für diesen Brief erneut Kosten entstehen.",
+    "receiptUnknown": "Die Verbindung zu {{name}} ist während einer Analyse abgebrochen. Ob der Brief angekommen ist, ist unklar. Damit nicht die übrigen Briefe nacheinander in dieselbe Störung laufen, wartet PostFuchs.{{waiting}} Tippe auf „Erneut versuchen“, wenn die Verbindung wieder steht. Dabei können für diesen Brief erneut Kosten entstehen.",
+    "changeModelAutomatically": "Wähl in den Einstellungen ein anderes Modell, dann geht es von selbst weiter. Nach einem Update von PostFuchs hilft „Erneut versuchen“.",
+    "changeModelManually": "Wähl in den Einstellungen ein anderes Modell. Danach startest du die Analyse am Brief mit „Erneut versuchen“. Das hilft auch nach einem Update von PostFuchs.",
+    "requestFormat": "{{name}} lehnt die Anfragen von PostFuchs ab, weil ihr Aufbau nicht zu seinen Regeln passt. Das liegt nicht an deinen Briefen, sondern am eingestellten Modell oder an PostFuchs.{{waiting}} {{next}}",
+    "lock": {
+      "changing": "Gesperrt, bis der Wechsel von Anbieter oder Modell gespeichert ist.",
+      "unclear": "Gesperrt, solange der Stand unklar ist.",
+      "unconfirmed": "Gesperrt, bis PostFuchs antwortet.",
+      "retrying": "Der Brief wird gerade erneut geschickt. Danach geht „Erneut versuchen“ wieder."
+    }
+  },
+  "costs": {
+    "title": "Geschätzte Kosten der Analyse",
+    "loading": "Kosten werden geladen …",
+    "hint": "Schätzung aus den verbrauchten Tokens und unserer Preisliste (Stand {{date}}), in US-Dollar wie beim Anbieter, ohne Umrechnung. Maßgeblich ist die Abrechnung des Anbieters.",
+    "empty": "Noch keine Analysen.",
+    "month": "Monat",
+    "below": "unter {{amount}}",
+    "withoutPrice_one": "1 Analyse ohne Preis",
+    "withoutPrice_other": "{{count}} Analysen ohne Preis",
+    "unknown": "unbekannt ({{withoutPrice}})",
+    "minimum": "mindestens {{amount}}, {{withoutPrice}}"
+  },
+  "write": {
+    "checking": "Stand wird geprüft …",
+    "lastConfirmed": "zuletzt bestätigt:",
+    "confirmedAt": "{{value}} ({{date}})",
+    "changeBy": "{{when}} von {{by}}",
+    "savedOutcome": "das gespeichert wurde",
+    "outcomeKnown": "Unklar, ob {{outcome}}. Angezeigt ist jetzt der Stand von PostFuchs.",
+    "outcomeUnclear": "Unklar, ob {{outcome}}. PostFuchs liest den Stand gerade neu.",
+    "outcomeFailed": "Unklar, ob {{outcome}}. PostFuchs konnte den Stand gerade nicht lesen.",
+    "failed": "Nicht gespeichert: {{error}}",
+    "failureWithKept": "{{text}} {{kept}}",
+    "overtaken": "Gespeichert. Inzwischen wurde noch einmal geändert. Angezeigt ist der neueste Stand.",
+    "unconfirmed": "Gespeichert. Ob inzwischen noch etwas geändert wurde, ist unklar. PostFuchs liest den Stand gerade neu."
+  }
+}

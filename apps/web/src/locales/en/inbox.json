@@ -1,0 +1,215 @@
+{
+  "photos": {
+    "pageLimit": "You can add up to {{limit, number(useGrouping: false)}} photos to a letter.",
+    "sizeLimit": "The photos are too large together. Each letter can be up to 100 MB.",
+    "changedPhoto": "Page {{page, number(useGrouping: false)}} has changed since you selected it. Choose the photo again.",
+    "readFailed": "The photo could not be read.",
+    "title": "Upload photos as a letter",
+    "description": "Each photo becomes a page. You can reorder, rotate or change your photos before uploading. You can add up to 20 photos (JPEG, PNG or WebP), each up to 25 MB.",
+    "takeOrChoose": "Take or choose photos",
+    "addPage": "Add another page",
+    "choose": "Choose photos",
+    "rejected": "Skipped: {{problems}}",
+    "page": "Page {{page, number(useGrouping: false)}}",
+    "moveUp": "Move page {{page, number(useGrouping: false)}} up",
+    "moveDown": "Move page {{page, number(useGrouping: false)}} down",
+    "rotate": "Rotate page {{page, number(useGrouping: false)}}",
+    "remove": "Remove page {{page, number(useGrouping: false)}}",
+    "offline": "You are offline. Close this window to cancel the upload.",
+    "waiting": "Waiting for a connection …",
+    "checking": "Checking photos …",
+    "rotated": "rotated by {{degrees, number(useGrouping: false)}}°",
+    "submit_one": "Upload as a 1-page letter",
+    "submit_other": "Upload as a letter with {{count, number(useGrouping: false)}} pages",
+    "upload": "Upload photos",
+    "uploaded_one": "The photo was uploaded as a letter and will appear in the archive shortly.",
+    "uploaded_other": "{{count, number(useGrouping: false)}} photos were uploaded as one letter and will appear in the archive shortly.",
+    "problems": {
+      "notImage": "PostFuchs cannot use this image. Choose a JPEG, PNG or WebP photo.",
+      "heif": "PostFuchs cannot read HEIC photos yet. Set your phone camera to JPEG by choosing “Most Compatible”, or choose another photo.",
+      "tooLarge": "The photo is too large. Each photo can be up to 25 MB.",
+      "tooManyPixels": "The photo has too many pixels. Each photo can be up to 50 megapixels.",
+      "unreadable": "The photo is damaged and cannot be read."
+    }
+  },
+  "banner": {
+    "refreshFailed": "PostFuchs could not refresh the inbox status. The information shown may be out of date. It will try again shortly.",
+    "loadFailed": "PostFuchs could not load the inbox status. It will try again shortly.",
+    "title": "Inbox problems",
+    "fileInFolder": "“{{fileName}}” in {{folder}}",
+    "since": "Since {{date}}",
+    "moreProblems_one": "There is one more problem.",
+    "moreProblems_other": "There are {{count, number(useGrouping: false)}} more problems."
+  },
+  "folders": {
+    "scan": "scan folder",
+    "private": "“private” folder",
+    "oldLetters": "“old letters” folder"
+  },
+  "problems": {
+    "scannerLink": "Go to Scanner",
+    "storageLink": "Go to Storage and backup",
+    "failedLettersLink": "Show letters with errors",
+    "handoverName": "“.postfuchs-uebergabe”",
+    "ocrFailed": {
+      "title": "Text recognition failed",
+      "cause_one": "Text recognition failed for one letter after all attempts. The letter is still in the archive.",
+      "cause_other": "Text recognition failed for {{count, number(useGrouping: false)}} letters after all attempts. The letters are still in the archive.",
+      "action": "Open the letters in the archive with the “Failed” filter to see what went wrong. It also shows letters whose analysis failed. Select “Try again” to restart text recognition."
+    },
+    "ocrRetrying": {
+      "title": "Trying text recognition again",
+      "cause_one": "Text recognition failed for one letter because of a temporary problem, such as a full disk or low memory. The letter itself is usually fine.",
+      "cause_other": "Text recognition failed for {{count, number(useGrouping: false)}} letters because of a temporary problem, such as a full disk or low memory. The letters themselves are usually fine.",
+      "action": "PostFuchs will try again after a minute, up to three attempts in total. If the notice stays, check whether the disk is full. If the last attempt fails, the letter appears under “Text recognition failed”."
+    },
+    "scannerFolderBlocked": {
+      "title": "Scanner could not file the letter",
+      "cause": "PostFuchs could not move the file into the handover folder {{handoverName}} in {{name}}. It did not accept the file.",
+      "action": "Check the other notices for problems with the folder. Then scan the letter again."
+    },
+    "scannerDiskFull": {
+      "title": "Scanner: no free space",
+      "cause": "The server is out of space, so PostFuchs did not accept the file.",
+      "action": "Free up space on the server’s disk and scan the letter again."
+    },
+    "scannerUploadAborted": {
+      "title": "Scanner transfer interrupted",
+      "cause": "The connection to the scanner dropped during the transfer. PostFuchs discarded the incomplete file.",
+      "action": "Scan the letter again."
+    },
+    "scannerFileUnsupported": {
+      "title": "Scanner file rejected",
+      "cause": "The scanner sent an empty file or one that was neither a PDF nor a JPEG, PNG or WebP photo. PostFuchs did not accept it.",
+      "action": "Set the file type on the scanner to PDF. Avoid TIFF and secure PDF. Then scan the letter again."
+    },
+    "scannerFileTooLarge": {
+      "title": "Scanner file too large",
+      "cause": "The scanner sent a file that exceeds the limit of 50 MB for PDFs or 25 MB for photos. PostFuchs did not accept it.",
+      "action": "Scan the letter again at a lower resolution or select a smaller file size on the scanner."
+    },
+    "scannerNegotiationFailed": {
+      "title": "Scanner could not connect",
+      "cause": "A device tried to connect, but it and PostFuchs could not agree on how to encrypt the connection.",
+      "action": "The Scanner page shows what the device offered. For older scanners, turn on “Allow older scanners” there."
+    },
+    "scannerLoginBlocked": {
+      "title": "Scanner: too many attempts",
+      "cause": "After too many wrong passwords, PostFuchs blocks all sign-ins from this device for 15 minutes.",
+      "action": "Check the password on the scanner and try again after 15 minutes."
+    },
+    "scannerAccountDisabled": {
+      "title": "Scanner account locked",
+      "cause": "A scanner tried to sign in with a locked scanner account. PostFuchs received nothing.",
+      "action": "Unlock the account on the Scanner page if you want the scanner to send files again."
+    },
+    "scannerLoginFailed": {
+      "title": "Scanner sign-in failed",
+      "cause_one": "A device tried to sign in to the scanner receiver with the wrong username or password. PostFuchs received nothing.",
+      "cause_other": "A device tried {{count, number(useGrouping: false)}} times to sign in to the scanner receiver with the wrong username or password. PostFuchs received nothing.",
+      "action": "Check the username and password in the scanner’s SFTP profile. If it was not you, another device on your home network may have tried to sign in."
+    },
+    "ocrWaiting": {
+      "title": "Text recognition is waiting",
+      "cause_one": "One new letter is waiting for text recognition because PostFuchs cannot read a scan folder in full or the scanner is still sending to “private”. This keeps any letter that is also in “private” from being analysed.",
+      "cause_other": "{{count, number(useGrouping: false)}} new letters are waiting for text recognition because PostFuchs cannot read a scan folder in full or the scanner is still sending to “private”. This keeps any letter that is also in “private” from being analysed.",
+      "action": "Once PostFuchs can read both scan folders in full, it will resume automatically. Check the other notices to see what is missing."
+    },
+    "archiveNoRoom": {
+      "title": "Letter waiting for free space",
+      "cause": "The server does not have enough room for this letter. PostFuchs will hold it until more space is available.",
+      "action": "You can check the free space under “Storage and backup”."
+    },
+    "archiveFailed": {
+      "title": "Letter waiting to be archived",
+      "cause": "PostFuchs has taken the file from the folder but cannot move it to the archive. It is safe in the handover folder. PostFuchs will try again every minute.",
+      "action": "The disk may be full or PostFuchs may lack permission to write to the archive folder. If the notice stays, check the PostFuchs log for the reason."
+    },
+    "special": {
+      "title": "Unrecognised file",
+      "cause": "This entry is neither a regular file nor a letter.",
+      "action": "Delete the entry from the folder."
+    },
+    "folder": {
+      "title": "Subfolder",
+      "cause": "PostFuchs reads files directly in the folder and skips subfolders.",
+      "action": "Move the letters out of the subfolder into the inbox folder, then delete the subfolder."
+    },
+    "hardLink": {
+      "title": "File has more than one name",
+      "cause": "Another entry on the disk points to the same file. This is called a hard link. For safety, PostFuchs skips these files.",
+      "action": "Put a separate copy of the file in the folder and delete this entry."
+    },
+    "link": {
+      "title": "Link to another file",
+      "cause": "This is a link to a file elsewhere. For safety, PostFuchs skips links.",
+      "action": "Put the file itself in the folder and delete the link."
+    },
+    "notMovable": {
+      "title": "Cannot move file to the archive",
+      "cause": "PostFuchs cannot take this file from the folder and move it to the archive.",
+      "action": "Check whether PostFuchs can write to the folder and whether the disk is full. It will try again every minute."
+    },
+    "unreadable": {
+      "title": "Cannot read file",
+      "cause": "PostFuchs does not have permission to read this file. The scanner may have saved it with the wrong permissions.",
+      "action": "Give the PostFuchs account permission to read the file and to open its folder (execute permission). PostFuchs will pick up the file within about a minute."
+    },
+    "handoverLost": {
+      "title": "{{name}}: handover folder missing",
+      "cause": "The handover folder {{handoverName}} in {{name}} was renamed or removed. PostFuchs will no longer pick up letters that were waiting there. New letters will still arrive.",
+      "action": "Look for a hidden folder that has been renamed. Its subfolders contain letters in files called “datei”. Move them back into the inbox folder. This notice will disappear when PostFuchs next restarts."
+    },
+    "handoverUnusable": {
+      "title": "{{name}}: cannot receive files",
+      "cause": "PostFuchs cannot safely use its handover folder {{handoverName}} in {{name}}. The folder may be on a network drive without user permissions, PostFuchs may lack permission to create files, or another item may already have that name. New letters are waiting, and uploads to this folder are unavailable.",
+      "action": "Move the folder onto the local disk, give PostFuchs write permission there, or remove the other item named {{handoverName}}. It will resume automatically."
+    },
+    "scanFolderUnreadable": {
+      "title": "Cannot read {{name}}",
+      "cause": "PostFuchs does not have permission to read {{name}}. New letters will wait there.",
+      "action": "Give the PostFuchs account permission to read and write to the folder. It will resume automatically."
+    },
+    "scanFolderUnavailable": {
+      "title": "{{name}} unavailable",
+      "cause": "{{name}} is missing or has been replaced. PostFuchs cannot read it, so new letters will wait there.",
+      "action": "Check that the drive is connected and that the folder is in the right place. PostFuchs will resume automatically."
+    },
+    "ingestionStopped": {
+      "title": "Inbox paused",
+      "cause": "PostFuchs cannot receive or process letters right now. It may be unable to write to the archive, or the database may have a problem.",
+      "action": "Check whether the disk is full and whether PostFuchs can write to the archive and data folders. It will resume automatically."
+    }
+  },
+  "upload": {
+    "intake": "File as",
+    "uploading": "Uploading …",
+    "targets": {
+      "normal": {
+        "label": "Normal",
+        "description": "{{label}} <hint>(AI will analyse it)</hint>"
+      },
+      "private": {
+        "label": "Private",
+        "description": "{{label}} <hint>(never sent to AI)</hint>"
+      },
+      "oldLetters": {
+        "label": "Old letters",
+        "description": "{{label}} <hint>(payments are marked as done)</hint>"
+      }
+    },
+    "dragHint": "You can also drag PDFs and photos here.",
+    "drop": "Drop PDFs or photos here to upload"
+  },
+  "pdf": {
+    "upload": "Upload PDF",
+    "choose": "Choose PDF file",
+    "sizeLimit": "The file is too large. The limit is 50 MB.",
+    "onlyPdf": "Upload PDF files only.",
+    "uploadFailed": "Could not upload: {{files}}",
+    "uploadOffline_one": "You are offline, so this file was not uploaded: {{files}}. Upload it again when you reconnect.",
+    "uploadOffline_other": "You are offline, so these files were not uploaded: {{files}}. Upload them again when you reconnect.",
+    "uploaded_one": "The PDF was uploaded and will appear in the archive shortly.",
+    "uploaded_other": "{{count, number(useGrouping: false)}} PDFs were uploaded and will appear in the archive shortly."
+  }
+}

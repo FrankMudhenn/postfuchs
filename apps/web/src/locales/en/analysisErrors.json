@@ -1,0 +1,94 @@
+{
+  "earlier": " PostFuchs already sent an earlier version to the AI provider, and it cannot be recalled.",
+  "message": {
+    "auth": {
+      "text": "The AI provider rejected the key or the key lacks permissions. Check it in “Settings”."
+    },
+    "billing": {
+      "text": "The AI provider has run out of credit, reached a spending limit or has no payment method. Other letters will wait. After adding credit, start the analysis with “Try again”.",
+      "text_automatic": "The AI provider has run out of credit, reached a spending limit or has no payment method. Other letters will wait. PostFuchs will retry this letter automatically within a day. After adding credit, select “Try again” to continue immediately."
+    },
+    "model_unavailable": {
+      "text": "The selected model is unavailable from the AI provider. Check it in “Settings”."
+    },
+    "rate_limit": {
+      "text": "The AI provider is currently accepting no more requests. Try the analysis again later with “Try again”.",
+      "text_automatic": "The AI provider is currently accepting no more requests. PostFuchs will try again later."
+    },
+    "network": {
+      "text": "The AI provider could not be reached. Try the analysis again later with “Try again”.",
+      "text_automatic": "The AI provider could not be reached. PostFuchs will try again later."
+    },
+    "timeout": {
+      "text": "The AI provider could not be reached. Try the analysis again later with “Try again”.",
+      "text_automatic": "The AI provider could not be reached. PostFuchs will try again later."
+    },
+    "unreachable": {
+      "text": "PostFuchs could not connect to the AI provider. The letter did not arrive. If you started the analysis yourself, PostFuchs will try again automatically later. Otherwise, start it with “Try again”.",
+      "text_automatic": "PostFuchs could not connect to the AI provider. The letter did not arrive. PostFuchs will try again automatically later."
+    },
+    "overloaded": {
+      "text": "The AI provider is currently overloaded and did not accept the letter. If you started the analysis yourself, PostFuchs will try again automatically later. Otherwise, start it with “Try again”.",
+      "text_automatic": "The AI provider is currently overloaded and did not accept the letter. PostFuchs will try again automatically later."
+    },
+    "server_error": {
+      "text": "The AI provider reported a problem. Try the analysis again later with “Try again”.",
+      "text_automatic": "The AI provider reported a problem. PostFuchs will try again later."
+    },
+    "refusal": {
+      "text": "The AI provider declined to analyse this letter. Select “Try again” to send the letter again. This may incur further charges."
+    },
+    "bad_request": {
+      "text": "The AI provider rejected the request, for example because of the selected model or file."
+    },
+    "request_format": {
+      "text": "The AI provider rejected the request because its format did not meet its requirements (error type: request format). The issue is with PostFuchs or the selected model. PostFuchs will wait with this and the other letters, even after a restart. After changing the provider or model or updating PostFuchs, start the analysis with “Try again”.",
+      "text_automatic": "The AI provider rejected the request because its format did not meet its requirements (error type: request format). The issue is with PostFuchs or the selected model. PostFuchs will wait with this and the other letters, even after a restart. It will try again when you change the provider or model. After updating PostFuchs, select “Try again”."
+    },
+    "apply_failed": {
+      "text": "The AI provider’s response could not be saved. Select “Try again” to send the letter again. This may incur further charges."
+    },
+    "preflight_failed": {
+      "text": "PostFuchs could not prepare the analysis. The letter stayed on this device during this attempt."
+    },
+    "response_failed": {
+      "text": "The AI provider started the analysis but returned no result. Select “Try again” to send the letter again. This may incur further charges."
+    },
+    "receipt_unknown": {
+      "text": "It is unclear whether the AI provider received the letter. You may already have incurred charges. Select “Try again” to send the letter again."
+    },
+    "request_interrupted": {
+      "text": "The analysis was interrupted after the upload started. The AI provider may already have charged for it, even if PostFuchs recorded no usage. Select “Try again” to send the letter again."
+    },
+    "invalid_output": {
+      "text": "The AI provider’s response was unusable. Select “Try again” to send the letter again. This may incur further charges."
+    },
+    "max_tokens": {
+      "text": "The AI provider’s response was incomplete. Select “Try again” to send the letter again. This may incur further charges."
+    },
+    "file_too_large": {
+      "text": "The PDF is too large to analyse (maximum {{maxMb}} MB). PostFuchs will keep it on this device.{{earlier}} You can still view and search the text and pages. Enter the details yourself and select “File without analysis”."
+    },
+    "file_protected": {
+      "text": "This PDF is digitally signed or protected against changes. PostFuchs will keep it on this device.{{earlier}} You can still view and search the text and pages. Enter the details yourself and select “File without analysis”."
+    },
+    "file_integrity": {
+      "text": "PostFuchs could not match the searchable PDF to the letter. Ask the administrator to run text recognition again, then retry the analysis."
+    },
+    "file_invalid": {
+      "text": "The PDF could not be read for analysis."
+    },
+    "file_missing": {
+      "text": "The PDF could not be read for analysis."
+    },
+    "file_path_rejected": {
+      "text": "The PDF could not be read for analysis."
+    },
+    "aborted": {
+      "text": "The analysis failed."
+    },
+    "unknown": {
+      "text": "The analysis failed."
+    }
+  }
+}
