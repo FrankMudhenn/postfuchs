@@ -186,8 +186,8 @@ test('Abmelden entfernt auch im zweiten Tab die Konten und stoppt geschützte Ab
   }
 })
 
-test.describe('Abmeldung mit verzögerter Antwort', () => {
-  // The test must intercept the logout itself before the second tab signs in.
+test.describe('Verzögerte Antwort bei der Abmeldung', () => {
+  // Both tests rely on the page intercepting the session or logout request.
   test.use({ serviceWorkers: 'block' })
 
   test('Eine verspätete Abmeldung meldet die neue Anmeldung im anderen Tab nicht ab', async ({
@@ -251,59 +251,59 @@ test.describe('Abmeldung mit verzögerter Antwort', () => {
       await secondTab?.close()
     }
   })
-})
 
-test('Die erste Aktion nach dem Anmelden geht mit dem neuen Schlüssel hinaus, auch wenn die Sitzung langsam lädt (#53)', async ({
-  page,
-}) => {
-  const rejected: string[] = []
-  page.on('response', (response) => {
-    if (response.status() === 403) rejected.push(response.url())
-  })
-  // Holds back every session request after the login was sent until the test
-  // releases them, like a busy server. The login is sent before its answer
-  // starts the reload, so no earlier session request is held by mistake.
-  let hold = false
-  page.on('request', (request) => {
-    if (new URL(request.url()).pathname === '/api/auth/login') hold = true
-  })
-  let release = () => {}
-  const released = new Promise<void>((resolve) => (release = resolve))
-  let reloadHeld = () => {}
-  const reloadIsHeld = new Promise<void>((resolve) => (reloadHeld = resolve))
-  await page.route('**/api/auth/session', async (route) => {
-    if (hold) {
-      reloadHeld()
-      await released
-    }
-    await route.continue()
-  })
+  test('Die erste Aktion nach dem Anmelden geht mit dem neuen Schlüssel hinaus, auch wenn die Sitzung langsam lädt (#53)', async ({
+    page,
+  }) => {
+    const rejected: string[] = []
+    page.on('response', (response) => {
+      if (response.status() === 403) rejected.push(response.url())
+    })
+    // Holds back every session request after the login was sent until the test
+    // releases them, like a busy server. The login is sent before its answer
+    // starts the reload, so no earlier session request is held by mistake.
+    let hold = false
+    page.on('request', (request) => {
+      if (new URL(request.url()).pathname === '/api/auth/login') hold = true
+    })
+    let release = () => {}
+    const released = new Promise<void>((resolve) => (release = resolve))
+    let reloadHeld = () => {}
+    const reloadIsHeld = new Promise<void>((resolve) => (reloadHeld = resolve))
+    await page.route('**/api/auth/session', async (route) => {
+      if (hold) {
+        reloadHeld()
+        await released
+      }
+      await route.continue()
+    })
 
-  await page.goto('/anmelden')
-  await page.getByLabel('Benutzername').fill(testAccounts.anmeldung)
-  await page
-    .getByLabel('Passwort', { exact: true })
-    .fill('Erfundenes-Testpasswort-1')
-  await page.getByRole('button', { name: 'Anmelden' }).click()
-  await expect(
-    page.getByRole('navigation', { name: 'Hauptnavigation' }),
-  ).toBeVisible()
-  await reloadIsHeld
+    await page.goto('/anmelden')
+    await page.getByLabel('Benutzername').fill(testAccounts.anmeldung)
+    await page
+      .getByLabel('Passwort', { exact: true })
+      .fill('Erfundenes-Testpasswort-1')
+    await page.getByRole('button', { name: 'Anmelden' }).click()
+    await expect(
+      page.getByRole('navigation', { name: 'Hauptnavigation' }),
+    ).toBeVisible()
+    await reloadIsHeld
 
-  // Abmelden is the first request that needs the token of the new session.
-  const logout = page.waitForRequest('**/api/auth/logout')
-  await page.getByRole('button', { name: 'Abmelden' }).click()
-  await expect(page.getByRole('button', { name: 'Abmelden' })).toBeDisabled()
-  hold = false
-  release()
-  // Three answers in a row: the held session, then the logout that waited
-  // for it (#53), then the session asked again. Measured in CI (Firefox):
-  // the logout left 3.2 s after the click, the page came 5.3 s after it.
-  await expect(
-    page.getByRole('heading', { name: 'Bei PostFuchs anmelden' }),
-  ).toBeVisible({ timeout: 15_000 })
-  expect((await (await logout).response())?.status()).toBe(204)
-  expect(rejected).toEqual([])
+    // Abmelden is the first request that needs the token of the new session.
+    const logout = page.waitForRequest('**/api/auth/logout')
+    await page.getByRole('button', { name: 'Abmelden' }).click()
+    await expect(page.getByRole('button', { name: 'Abmelden' })).toBeDisabled()
+    hold = false
+    release()
+    // Three answers in a row: the held session, then the logout that waited
+    // for it (#53), then the session asked again. Measured in CI (Firefox):
+    // the logout left 3.2 s after the click, the page came 5.3 s after it.
+    await expect(
+      page.getByRole('heading', { name: 'Bei PostFuchs anmelden' }),
+    ).toBeVisible({ timeout: 15_000 })
+    expect((await (await logout).response())?.status()).toBe(204)
+    expect(rejected).toEqual([])
+  })
 })
 
 test.describe('Ablehnung mit 403 (#58)', () => {
