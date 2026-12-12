@@ -4,7 +4,7 @@ import {
   QueryObserver,
 } from '@tanstack/react-query'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { documentDetailSchema } from '@postfuchs/shared'
+import { documentDetailSchema, type DocumentDetail } from '@postfuchs/shared'
 import {
   browserPage,
   endPage,
@@ -20,6 +20,7 @@ import {
   uploadPhotos,
 } from '@/lib/documents'
 import { historyQuery } from '@/lib/notes'
+import { documentDefaults } from '@/test-fixtures/documents'
 
 it.each([
   ['soon', 5000],
@@ -264,49 +265,6 @@ it('sends no upload when the session reload shows another account', async () => 
   expect(uploads()).toEqual([])
 })
 
-it('stops waiting for a hanging session reload after five seconds', async () => {
-  vi.useFakeTimers()
-  try {
-    const client = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    })
-    client.setQueryData(sessionKey, {
-      setupRequired: false,
-      account: owner,
-      csrfToken: 'old-token',
-      timeZone: 'Europe/Berlin',
-      sourceUrl: 'https://github.com/FrankMudhenn/postfuchs',
-    })
-    // A reload on returning to the tab, with the token still valid, that never
-    // gets an answer.
-    const fetchApi = vi.fn<typeof fetch>(async (path) =>
-      path === '/api/auth/session'
-        ? new Promise<Response>(() => {})
-        : Response.json(
-            { fileName: 'brief-0123abcd.pdf', source: 'scan', legacy: false },
-            { status: 202 },
-          ),
-    )
-    vi.stubGlobal('fetch', fetchApi)
-    const uploads = () =>
-      fetchApi.mock.calls.filter(([path]) => path === '/api/uploads')
-    void client.fetchQuery(sessionOptions(client))
-
-    const upload = uploadPdf(client, file(), 'scan', 1)
-    await vi.advanceTimersByTimeAsync(4999)
-    expect(uploads()).toEqual([])
-    await vi.advanceTimersByTimeAsync(1)
-    await expect(upload).resolves.toEqual({
-      fileName: 'brief-0123abcd.pdf',
-      source: 'scan',
-      legacy: false,
-    })
-    expect(sentTokens(uploads())).toEqual(['old-token'])
-  } finally {
-    vi.useRealTimers()
-  }
-})
-
 it('gives up an upload after a rejection when the session does not load within five seconds', async () => {
   vi.useFakeTimers()
   try {
@@ -380,12 +338,16 @@ it('lets a series of uploads wait for a hanging session reload only once', async
     void client.fetchQuery(sessionOptions(client))
 
     const first = uploadPdf(client, file(), 'scan', 1)
-    await vi.advanceTimersByTimeAsync(5000)
+    await vi.advanceTimersByTimeAsync(4999)
+    expect(uploads()).toEqual([])
+    await vi.advanceTimersByTimeAsync(1)
+    expect(sentTokens(uploads())).toEqual(['old-token'])
     await expect(first).resolves.toEqual({
       fileName: 'brief-0123abcd.pdf',
       source: 'scan',
       legacy: false,
     })
+
     const second = uploadPdf(client, file(), 'scan', 1)
     await vi.advanceTimersByTimeAsync(0)
     expect(sentTokens(uploads())).toEqual(['old-token', 'old-token'])
@@ -399,7 +361,8 @@ it('lets a series of uploads wait for a hanging session reload only once', async
   }
 })
 
-const letter = {
+const letter: DocumentDetail = {
+  ...documentDefaults(),
   id: 7,
   analysisRevision: 0,
   letterDate: '2026-11-03',
@@ -410,37 +373,12 @@ const letter = {
   summary: 'Jahresabrechnung Strom',
   originalFileName: 'scan-0001.pdf',
   source: 'scan',
-  legacy: false,
   status: 'fertig',
   ocrStatus: 'complete',
   analysisStatus: 'complete',
-  analysisCost: null,
-  analysisWaitsUntil: null,
-  letterState: null,
   sentToProvider: false,
-  processingError: null,
-  processingErrorCode: null,
-  qualityWarning: null,
-  analysisError: null,
-  analysisErrorDetails: null,
-  canRetry: false,
-  canFileWithoutAnalysis: false,
-  filedWithoutAnalysis: false,
   hasPdf: true,
   pageCount: 1,
-  heldPageCount: null,
-  userFields: [],
-  paymentDismissed: false,
-  crossedHint: null,
-  crossedOpened: false,
-  tags: [],
-  folders: [],
-  removedFolders: [],
-  case: null,
-  contracts: [],
-  onBehalf: null,
-  payments: [],
-  tasks: [],
 }
 
 it('reloads the history once when polling finds a release made elsewhere', async () => {

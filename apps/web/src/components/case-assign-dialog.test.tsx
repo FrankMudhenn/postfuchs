@@ -18,6 +18,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
+import { documentDefaults } from '@/test-fixtures/documents'
 import { CaseAssignDialog, type CaseAssignTarget } from './case-assign-dialog'
 
 afterEach(() => {
@@ -308,6 +309,7 @@ it('says at once offline that nothing was saved and sends no request', async () 
 
 it('confirms the preselected current case', async () => {
   const savedLetter: DocumentDetail = {
+    ...documentDefaults(),
     id: 35,
     analysisRevision: 0,
     letterDate: '2026-04-03',
@@ -318,29 +320,12 @@ it('confirms the preselected current case', async () => {
     summary: null,
     originalFileName: 'papiersegel.pdf',
     source: 'scan',
-    legacy: false,
     status: 'fertig',
-    letterState: null,
     ocrStatus: 'complete',
     analysisStatus: 'complete',
-    analysisCost: null,
-    analysisWaitsUntil: null,
     sentToProvider: false,
-    processingError: null,
-    processingErrorCode: null,
-    qualityWarning: null,
-    analysisError: null,
-    analysisErrorDetails: null,
-    canRetry: false,
-    canFileWithoutAnalysis: false,
-    filedWithoutAnalysis: false,
     hasPdf: true,
     pageCount: 1,
-    heldPageCount: null,
-    userFields: [],
-    tags: [],
-    folders: [],
-    removedFolders: [],
     case: {
       id: 71,
       title: 'Hafenlaterne',
@@ -348,13 +333,6 @@ it('confirms the preselected current case', async () => {
       documentCount: 2,
       documents: [],
     },
-    contracts: [],
-    onBehalf: null,
-    payments: [],
-    tasks: [],
-    paymentDismissed: false,
-    crossedHint: null,
-    crossedOpened: false,
   }
   const { openDialog, user, savedBodies, onAssigned } = renderDialog({
     target: { currentCaseId: 71 },

@@ -41,6 +41,7 @@ import { UnencryptedConnectionNotice } from '@/components/protected-layout'
 import { browserPage, pageIsCurrent } from '@/lib/api'
 import { updateWatch } from '@/lib/app-update'
 import { createQueryClient } from '@/lib/query-client'
+import { paymentDefaults, paymentDetailFields } from '@/test-fixtures/payments'
 import { App } from './app'
 import { scan } from './test-support/girocode-scan'
 import { servedInOrder } from '@/test-support/served-in-order'
@@ -3923,7 +3924,9 @@ it('drops a check result once another account replaced the key', async () => {
 
 it('asks again before the GiroCode when a new analysis changed an uncertain amount', async () => {
   // Invented payment; the amount was read uncertainly.
-  let detail = {
+  let detail: PaymentDetail = {
+    ...paymentDefaults(),
+    ...paymentDetailFields(),
     id: 5,
     stamp: 'stempel-1',
     status: 'offen',
@@ -3933,44 +3936,18 @@ it('asks again before the GiroCode when a new analysis changed an uncertain amou
     recipient: 'Muster Wasser GmbH',
     dueDate: '2026-12-01',
     dunningLevel: 0,
-    overdue: false,
-    occasion: null,
     documentId: 9,
     letterDate: '2026-11-01',
     letterDateState: 'gelesen',
     receivedAt: '2026-11-02 08:00:00',
     sender: { id: 1, name: 'Muster Wasser GmbH' },
     caseId: 3,
-    paidAt: null,
-    settledAt: null,
-    settledBy: null,
-    note: null,
-    letterDeletedAt: null,
-    letterInTrash: false,
-    reopenedAfter: null,
-    duplicates: [],
-    ibanWarning: null,
-    transfer: null,
-    possibleTransfers: [],
-    claimOwnerId: null,
     letterSenderId: null,
-    paidInCase: null,
-    remainder: null,
-    relatedPaid: [],
-    caseUncertain: false,
-    sameFileOpen: [],
-    deferral: null,
     origin: 'ai',
-    userFields: [],
-    letterInvoiceNumber: null,
-    crossedHint: null,
-    crossedOpened: false,
     principalCents: null,
     iban: 'DE89370400440532013000',
-    invalidIban: null,
     referenceText: 'RE-77',
     uncertain: ['amount'],
-    creditor: null,
   }
   const user = renderApp(
     '/zu-erledigen/5',
@@ -4008,6 +3985,7 @@ it('asks again before the GiroCode when a new analysis changed an uncertain amou
 it('asks again before the GiroCode when the principal becomes uncertain', async () => {
   let detail: PaymentDetail = {
     ...listItem(5),
+    ...paymentDetailFields(),
     amountCents: 12000,
     payableCents: 2000,
     dunningLevel: 1,
@@ -4019,16 +3997,10 @@ it('asks again before the GiroCode when the principal becomes uncertain', async 
       current: true,
     },
     origin: 'ai',
-    userFields: [],
-    letterInvoiceNumber: null,
-    crossedHint: null,
-    crossedOpened: false,
     principalCents: 10000,
     iban: 'DE89370400440532013000',
-    invalidIban: null,
     referenceText: 'RE-77',
     uncertain: ['iban'],
-    creditor: null,
   }
   const user = renderApp(
     '/zu-erledigen/5',
@@ -4071,7 +4043,9 @@ it('puts the remainder into the GiroCode only after it was confirmed', async () 
     paidAt: '2026-10-10',
     settledAt: '2026-10-10 18:00:00.000',
   }
-  let detail = {
+  let detail: PaymentDetail = {
+    ...paymentDefaults(),
+    ...paymentDetailFields(),
     id: 5,
     stamp: 'stempel-1',
     status: 'offen',
@@ -4081,26 +4055,13 @@ it('puts the remainder into the GiroCode only after it was confirmed', async () 
     recipient: 'Muster Wasser GmbH',
     dueDate: '2026-12-01',
     dunningLevel: 1,
-    overdue: false,
-    occasion: null,
     documentId: 9,
     letterDate: '2026-10-20',
     letterDateState: 'gelesen',
     receivedAt: '2026-10-21 08:00:00',
     sender: { id: 1, name: 'Muster Wasser GmbH' },
     caseId: 3,
-    paidAt: null,
-    settledAt: null,
-    settledBy: null,
-    note: null,
-    letterDeletedAt: null,
-    letterInTrash: false,
     reopenedAfter: paidInvoice,
-    duplicates: [],
-    ibanWarning: null,
-    transfer: null,
-    possibleTransfers: [],
-    claimOwnerId: null,
     letterSenderId: null,
     paidInCase: {
       paidCents: 10000,
@@ -4108,22 +4069,11 @@ it('puts the remainder into the GiroCode only after it was confirmed', async () 
       suggestedRemainderCents: 2000,
       invoiceNumberMatches: true,
     },
-    remainder: null as null | Record<string, unknown>,
-    relatedPaid: [],
-    caseUncertain: false,
-    sameFileOpen: [],
-    deferral: null,
     origin: 'ai',
-    userFields: [],
-    letterInvoiceNumber: null,
-    crossedHint: null,
-    crossedOpened: false,
     principalCents: 10000,
     iban: 'DE89370400440532013000',
-    invalidIban: null,
     referenceText: 'RE-77',
     uncertain: [],
-    creditor: null,
   }
   const confirmed: unknown[] = []
   const user = renderApp(
@@ -4176,7 +4126,9 @@ it('puts the remainder into the GiroCode only after it was confirmed', async () 
 
 it('withdraws a confirmation that no longer fits, also without a new suggestion', async () => {
   // Invented reminder: the paid invoice was reopened, nothing counts as paid.
-  const detail = {
+  const detail: PaymentDetail = {
+    ...paymentDefaults(),
+    ...paymentDetailFields(),
     id: 5,
     stamp: 'stempel-1',
     status: 'offen',
@@ -4186,28 +4138,13 @@ it('withdraws a confirmation that no longer fits, also without a new suggestion'
     recipient: 'Muster Wasser GmbH',
     dueDate: '2026-12-01',
     dunningLevel: 1,
-    overdue: false,
-    occasion: null,
     documentId: 9,
     letterDate: '2026-10-20',
     letterDateState: 'gelesen',
     receivedAt: '2026-10-21 08:00:00',
     sender: { id: 1, name: 'Muster Wasser GmbH' },
     caseId: 3,
-    paidAt: null,
-    settledAt: null,
-    settledBy: null,
-    note: null,
-    letterDeletedAt: null,
-    letterInTrash: false,
-    reopenedAfter: null,
-    duplicates: [],
-    ibanWarning: null,
-    transfer: null,
-    possibleTransfers: [],
-    claimOwnerId: null,
     letterSenderId: null,
-    paidInCase: null,
     remainder: {
       remainderCents: 2000,
       basisCents: 12000,
@@ -4215,21 +4152,11 @@ it('withdraws a confirmation that no longer fits, also without a new suggestion'
       confirmedBy: 'Erika',
       current: false,
     },
-    relatedPaid: [],
-    caseUncertain: false,
-    sameFileOpen: [],
-    deferral: null,
     origin: 'ai',
-    userFields: [],
-    letterInvoiceNumber: null,
-    crossedHint: null,
-    crossedOpened: false,
     principalCents: 10000,
     iban: 'DE89370400440532013000',
-    invalidIban: null,
     referenceText: 'RE-77',
     uncertain: [],
-    creditor: null,
   }
   const withdrawn: string[] = []
   const user = renderApp(
@@ -4267,10 +4194,10 @@ it('withdraws a confirmation that no longer fits, also without a new suggestion'
 /** An invented open payment of the list. */
 function listItem(id: number): PaymentListItem {
   return {
+    ...paymentDefaults(),
     stamp: 'stempel-1',
     id,
     status: 'offen',
-    claimOwnerId: null,
     letterSenderId: null,
     amountCents: 100,
     payableCents: 100,
@@ -4279,31 +4206,12 @@ function listItem(id: number): PaymentListItem {
     iban: null,
     dueDate: '2099-12-01',
     dunningLevel: 0,
-    overdue: false,
-    occasion: null,
     documentId: id + 1000,
     letterDate: '2026-11-01',
     letterDateState: 'gelesen',
     receivedAt: '2026-11-02 08:00:00',
     sender: { id: 1, name: 'Muster AG' },
     caseId: id,
-    paidAt: null,
-    settledAt: null,
-    settledBy: null,
-    note: null,
-    letterDeletedAt: null,
-    letterInTrash: false,
-    reopenedAfter: null,
-    duplicates: [],
-    ibanWarning: null,
-    transfer: null,
-    possibleTransfers: [],
-    paidInCase: null,
-    remainder: null,
-    relatedPaid: [],
-    caseUncertain: false,
-    sameFileOpen: [],
-    deferral: null,
   }
 }
 
@@ -4922,6 +4830,7 @@ it('shows the GiroCode for a new bank account only after the user confirmed it (
   // Invented invoice: the sender used DE89… so far, this letter names DE02….
   let detail: PaymentDetail = {
     ...listItem(5),
+    ...paymentDetailFields(),
     amountCents: 4999,
     payableCents: 4999,
     recipient: 'Muster Wasser GmbH',
@@ -4932,17 +4841,11 @@ it('shows the GiroCode for a new bank account only after the user confirmed it (
       enteredByHand: false,
     },
     origin: 'ai',
-    userFields: [],
-    letterInvoiceNumber: null,
-    crossedHint: null,
-    crossedOpened: false,
     principalCents: null,
     iban: 'DE02120300000000202051',
-    invalidIban: null,
     referenceText: 'RE-88',
     // Even fields marked uncertain must not open the GiroCode by "Geprüft".
     uncertain: ['amount'],
-    creditor: null,
   }
   const confirmed: unknown[] = []
   const user = renderApp(
@@ -5018,21 +4921,16 @@ it('hides the GiroCode while a payment is loaded anew (#19)', async () => {
   // Invented invoice whose account is trusted at first.
   const detail: PaymentDetail = {
     ...listItem(6),
+    ...paymentDetailFields(),
     amountCents: 2500,
     payableCents: 2500,
     recipient: 'Muster Strom GmbH',
     sender: { id: 4, name: 'Muster Strom GmbH' },
     origin: 'ai',
-    userFields: [],
-    letterInvoiceNumber: null,
-    crossedHint: null,
-    crossedOpened: false,
     principalCents: null,
     iban: 'DE89370400440532013000',
-    invalidIban: null,
     referenceText: 'RE-12',
     uncertain: [],
-    creditor: null,
   }
   let release: (() => void) | undefined
   let held = false
@@ -5090,21 +4988,16 @@ it('hides the GiroCode while a payment is loaded anew (#19)', async () => {
 it('shows no GiroCode after a failed reload of the payment (#19)', async () => {
   const detail: PaymentDetail = {
     ...listItem(7),
+    ...paymentDetailFields(),
     amountCents: 3300,
     payableCents: 3300,
     recipient: 'Muster Gas GmbH',
     sender: { id: 5, name: 'Muster Gas GmbH' },
     origin: 'ai',
-    userFields: [],
-    letterInvoiceNumber: null,
-    crossedHint: null,
-    crossedOpened: false,
     principalCents: null,
     iban: 'DE89370400440532013000',
-    invalidIban: null,
     referenceText: 'RE-33',
     uncertain: [],
-    creditor: null,
   }
   let failing = false
   const user = renderApp(

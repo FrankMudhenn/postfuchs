@@ -12,6 +12,7 @@ import {
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
+import { documentDefaults } from '@/test-fixtures/documents'
 import { DocumentPreview } from './document-preview'
 
 afterEach(() => {
@@ -22,6 +23,7 @@ afterEach(() => {
 })
 
 const letter: DocumentDetail = {
+  ...documentDefaults(),
   id: 7,
   analysisRevision: 0,
   letterDate: null,
@@ -30,39 +32,14 @@ const letter: DocumentDetail = {
   docType: 'rechnung',
   sender: { id: 3, name: 'Erfundene Energie AG' },
   summary: 'Erfundener Brief',
-  analysisCost: null,
-  analysisWaitsUntil: null,
-  letterState: null,
   sentToProvider: false,
-  crossedHint: null,
-  crossedOpened: false,
-  folders: [],
-  removedFolders: [],
   originalFileName: 'erfundener-brief.pdf',
   source: 'scan',
-  legacy: false,
   status: 'fertig',
   ocrStatus: 'complete',
   analysisStatus: 'complete',
-  processingError: null,
-  processingErrorCode: null,
-  qualityWarning: null,
-  analysisError: null,
-  analysisErrorDetails: null,
-  canRetry: false,
-  canFileWithoutAnalysis: false,
-  filedWithoutAnalysis: false,
   hasPdf: true,
   pageCount: 2,
-  heldPageCount: null,
-  userFields: [],
-  paymentDismissed: false,
-  tags: [],
-  case: null,
-  contracts: [],
-  onBehalf: null,
-  payments: [],
-  tasks: [],
 }
 
 function renderPreview({

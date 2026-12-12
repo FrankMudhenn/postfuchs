@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import { SaveNoticeProvider } from '@/components/save-notice'
 import { setLanguage } from '@/lib/i18n'
+import { paymentDefaults } from '@/test-fixtures/payments'
 import { PaymentsPage } from './payments'
 
 afterEach(async () => {
@@ -19,6 +20,7 @@ afterEach(async () => {
 
 const sender = { id: 3, name: 'Fox Hill Council' }
 const payment: PaymentListItem = {
+  ...paymentDefaults(),
   stamp: 'test-stamp',
   id: 18,
   status: 'offen',
@@ -28,34 +30,14 @@ const payment: PaymentListItem = {
   recipient: sender.name,
   dueDate: '2026-12-16',
   dunningLevel: 0,
-  overdue: false,
-  occasion: null,
   documentId: 7,
   letterDate: '2026-11-01',
   letterDateState: 'gelesen',
   receivedAt: '2026-11-02 08:00:00',
   sender,
   caseId: 4,
-  paidAt: null,
-  settledAt: null,
-  settledBy: null,
-  note: null,
-  letterDeletedAt: null,
-  letterInTrash: false,
-  reopenedAfter: null,
-  duplicates: [],
   iban: null,
-  ibanWarning: null,
-  transfer: null,
-  possibleTransfers: [],
-  claimOwnerId: null,
   letterSenderId: sender.id,
-  paidInCase: null,
-  remainder: null,
-  relatedPaid: [],
-  caseUncertain: false,
-  sameFileOpen: [],
-  deferral: null,
 }
 
 it('shows the to-do heading, filters, total and selected payments in English', async () => {

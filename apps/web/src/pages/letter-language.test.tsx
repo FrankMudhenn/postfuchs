@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { SaveNoticeProvider } from '@/components/save-notice'
 import { setLanguage } from '@/lib/i18n'
+import { documentDefaults } from '@/test-fixtures/documents'
 import { LetterPage } from './letter'
 
 afterEach(async () => {
@@ -22,6 +23,7 @@ it('shows a letter on hold in English with its date and page count', async () =>
   onTestFinished(() => browserLanguages.mockRestore())
   await setLanguage('en')
   const letter: DocumentDetail = {
+    ...documentDefaults(),
     id: 7,
     analysisRevision: 7,
     letterDate: '2026-11-23',
@@ -32,37 +34,13 @@ it('shows a letter on hold in English with its date and page count', async () =>
     summary: null,
     originalFileName: 'example.pdf',
     source: 'scan',
-    legacy: false,
     status: 'zu-viele-seiten',
     ocrStatus: 'pending',
     analysisStatus: 'pending',
-    analysisCost: null,
-    analysisWaitsUntil: null,
-    letterState: null,
     sentToProvider: false,
-    processingError: null,
-    processingErrorCode: null,
-    qualityWarning: null,
-    analysisError: null,
-    analysisErrorDetails: null,
-    canRetry: false,
-    canFileWithoutAnalysis: false,
-    filedWithoutAnalysis: false,
     hasPdf: true,
     pageCount: 52,
     heldPageCount: 52,
-    userFields: [],
-    paymentDismissed: false,
-    crossedHint: null,
-    crossedOpened: false,
-    tags: [],
-    folders: [],
-    removedFolders: [],
-    case: null,
-    contracts: [],
-    onBehalf: null,
-    payments: [],
-    tasks: [],
   }
   vi.stubGlobal(
     'fetch',

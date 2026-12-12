@@ -18,6 +18,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import type { ApiError } from '@/lib/api'
+import { paymentDefaults } from '@/test-fixtures/payments'
 import { taskDeferralFixture, taskFixture } from '@/test-fixtures/tasks'
 import { DeferDialog, type DeferRequest } from './defer-dialog'
 import { SeenConflictNotice } from './seen-conflict-notice'
@@ -28,6 +29,7 @@ afterEach(() => {
 })
 
 const payment: PaymentListItem = {
+  ...paymentDefaults(),
   stamp: 'stempel-1',
   id: 1,
   documentId: 11,
@@ -42,29 +44,9 @@ const payment: PaymentListItem = {
   receivedAt: '2026-11-02 08:00:00',
   dueDate: '2026-12-10',
   dunningLevel: 0,
-  overdue: false,
-  occasion: null,
   sender: null,
-  paidAt: null,
-  settledAt: null,
-  settledBy: null,
-  note: null,
-  letterDeletedAt: null,
-  letterInTrash: false,
-  reopenedAfter: null,
-  duplicates: [],
-  ibanWarning: null,
-  paidInCase: null,
-  remainder: null,
-  relatedPaid: [],
-  caseUncertain: false,
-  sameFileOpen: [],
-  deferral: null,
   iban: null,
-  claimOwnerId: null,
   letterSenderId: null,
-  transfer: null,
-  possibleTransfers: [],
 }
 
 function openDialog(payments: PaymentListItem[]) {

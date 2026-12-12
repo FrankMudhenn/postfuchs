@@ -35,6 +35,7 @@ import {
 import { setServerTimeZone } from '@/lib/calendar'
 import { contractQuery } from '@/lib/contracts'
 import { documentQuery } from '@/lib/documents'
+import { documentDefaults } from '@/test-fixtures/documents'
 import { taskDeferralFixture, taskFixture } from '@/test-fixtures/tasks'
 import { FilingPage } from './filing'
 import { ContractPage } from './contract'
@@ -47,6 +48,7 @@ afterEach(() => {
 })
 
 const pending: DocumentDetail = {
+  ...documentDefaults(),
   id: 7,
   analysisRevision: 7,
   letterDate: null,
@@ -57,37 +59,12 @@ const pending: DocumentDetail = {
   summary: null,
   originalFileName: 'scan-0001.pdf',
   source: 'scan',
-  legacy: false,
   status: 'in-arbeit',
   ocrStatus: 'complete',
   analysisStatus: 'pending',
-  analysisCost: null,
-  analysisWaitsUntil: null,
-  letterState: null,
   sentToProvider: false,
-  processingError: null,
-  processingErrorCode: null,
-  qualityWarning: null,
-  analysisError: null,
-  analysisErrorDetails: null,
-  canRetry: false,
-  canFileWithoutAnalysis: false,
-  filedWithoutAnalysis: false,
   hasPdf: true,
   pageCount: 1,
-  heldPageCount: null,
-  userFields: [],
-  paymentDismissed: false,
-  crossedHint: null,
-  crossedOpened: false,
-  tags: [],
-  folders: [],
-  removedFolders: [],
-  case: null,
-  contracts: [],
-  onBehalf: null,
-  payments: [],
-  tasks: [],
 }
 
 const analyzed: DocumentDetail = {

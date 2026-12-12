@@ -20,6 +20,7 @@ import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { setServerTimeZone } from '@/lib/calendar'
 import { documentActions } from '@/lib/documents'
 import { setLanguage } from '@/lib/i18n'
+import { documentDefaults } from '@/test-fixtures/documents'
 import { HistoryPanel } from './history-panel'
 
 afterEach(() => {
@@ -366,6 +367,7 @@ it('applies no follow-up day chosen in a form that was closed again', async () =
 it('reloads the history when the letter moves into another case', async () => {
   let assigned = false
   const letter: DocumentDetail = {
+    ...documentDefaults(),
     id: 12,
     analysisRevision: 0,
     letterDate: null,
@@ -376,37 +378,13 @@ it('reloads the history when the letter moves into another case', async () => {
     summary: null,
     originalFileName: 'scan-0012.pdf',
     source: 'scan',
-    legacy: false,
     status: 'fertig',
     ocrStatus: 'complete',
     analysisStatus: 'complete',
-    analysisCost: null,
-    analysisWaitsUntil: null,
-    letterState: null,
     sentToProvider: false,
-    processingError: null,
-    processingErrorCode: null,
-    qualityWarning: null,
-    analysisError: null,
-    analysisErrorDetails: null,
-    canRetry: false,
-    canFileWithoutAnalysis: false,
-    filedWithoutAnalysis: false,
     hasPdf: true,
     pageCount: 1,
-    heldPageCount: null,
     userFields: ['case'],
-    paymentDismissed: false,
-    crossedHint: null,
-    crossedOpened: false,
-    tags: [],
-    folders: [],
-    removedFolders: [],
-    case: null,
-    contracts: [],
-    payments: [],
-    tasks: [],
-    onBehalf: null,
   }
   const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
     if (input === '/api/documents/12/history')

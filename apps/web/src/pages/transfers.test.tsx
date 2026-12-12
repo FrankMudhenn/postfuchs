@@ -27,6 +27,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, expect, it, vi, type Mock } from 'vitest'
 import { SaveNoticeProvider } from '@/components/save-notice'
 import { paymentListQuery } from '@/lib/payments'
+import { paymentDefaults, paymentDetailFields } from '@/test-fixtures/payments'
 import { PaymentPage } from './payment'
 import { PaymentsPage } from './payments'
 import { SenderPage } from './sender'
@@ -43,9 +44,9 @@ const sender = { id: 7, name: 'Gemeinde Fuchsberg' }
 
 function payment(id: number, cents: number, occasion: string): PaymentListItem {
   return {
+    ...paymentDefaults(),
     id,
     stamp: `stempel-${id}`,
-    claimOwnerId: null,
     letterSenderId: 7,
     caseId: id,
     status: 'offen',
@@ -56,30 +57,12 @@ function payment(id: number, cents: number, occasion: string): PaymentListItem {
     iban: 'DE02120300000000202051',
     dueDate: null,
     dunningLevel: 0,
-    overdue: false,
     occasion,
     documentId: id + 100,
-    letterDeletedAt: null,
-    letterInTrash: false,
     letterDate: '2026-11-02',
     letterDateState: 'gelesen',
     receivedAt: '2026-11-03 09:00:00',
     sender,
-    paidAt: null,
-    settledAt: null,
-    settledBy: null,
-    note: null,
-    reopenedAfter: null,
-    duplicates: [],
-    ibanWarning: null,
-    paidInCase: null,
-    remainder: null,
-    relatedPaid: [],
-    caseUncertain: false,
-    transfer: null,
-    possibleTransfers: [],
-    deferral: null,
-    sameFileOpen: [],
   }
 }
 
@@ -233,16 +216,11 @@ function paymentList(items: PaymentListItem[]) {
 function paymentDetail(bill: PaymentListItem): PaymentDetail {
   return {
     ...bill,
-    invalidIban: null,
+    ...paymentDetailFields(),
     origin: 'ai',
-    userFields: [],
-    letterInvoiceNumber: null,
-    crossedHint: null,
-    crossedOpened: false,
     principalCents: null,
     referenceText: null,
     uncertain: [],
-    creditor: null,
   }
 }
 

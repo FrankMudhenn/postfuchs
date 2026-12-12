@@ -11,6 +11,8 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import { SaveNoticeProvider } from '@/components/save-notice'
 import { setLanguage } from '@/lib/i18n'
+import { documentDefaults } from '@/test-fixtures/documents'
+import { paymentDefaults, paymentDetailFields } from '@/test-fixtures/payments'
 import { PaymentPage } from './payment'
 
 afterEach(async () => {
@@ -33,6 +35,8 @@ const earlierPayment: SettledPaymentRef = {
 }
 
 const payment: PaymentDetail = {
+  ...paymentDefaults(),
+  ...paymentDetailFields(),
   stamp: 'stempel-1',
   id: 18,
   status: 'offen',
@@ -42,50 +46,26 @@ const payment: PaymentDetail = {
   recipient: 'Fox Hill Council',
   dueDate: '2026-12-16',
   dunningLevel: 1,
-  overdue: false,
-  occasion: null,
   documentId: 7,
   letterDate: '2026-11-01',
   letterDateState: 'gelesen',
   receivedAt: '2026-11-02 08:00:00',
   sender: { id: 3, name: 'Fox Hill Council' },
   caseId: 4,
-  paidAt: null,
-  settledAt: null,
-  settledBy: null,
-  note: null,
-  letterDeletedAt: null,
-  letterInTrash: false,
-  reopenedAfter: null,
-  duplicates: [],
-  ibanWarning: null,
-  transfer: null,
-  possibleTransfers: [],
-  claimOwnerId: null,
   letterSenderId: 3,
-  paidInCase: null,
-  remainder: null,
   relatedPaid: [
     earlierPayment,
     { ...earlierPayment, paymentId: 12, documentId: 22 },
   ],
-  caseUncertain: false,
-  sameFileOpen: [],
-  deferral: null,
   origin: 'ai',
-  userFields: [],
-  letterInvoiceNumber: null,
-  crossedHint: null,
-  crossedOpened: false,
   principalCents: 3500,
   iban: null,
-  invalidIban: null,
   referenceText: null,
   uncertain: [],
-  creditor: null,
 }
 
 const letter: DocumentDetail = {
+  ...documentDefaults(),
   id: 7,
   analysisRevision: 0,
   letterDate: '2026-11-01',
@@ -96,37 +76,12 @@ const letter: DocumentDetail = {
   summary: 'Payment reminder',
   originalFileName: 'example-reminder.pdf',
   source: 'scan',
-  legacy: false,
   status: 'fertig',
   ocrStatus: 'complete',
   analysisStatus: 'complete',
-  processingError: null,
-  processingErrorCode: null,
-  qualityWarning: null,
-  analysisError: null,
-  analysisErrorDetails: null,
-  canRetry: false,
-  canFileWithoutAnalysis: false,
-  filedWithoutAnalysis: false,
   hasPdf: false,
   pageCount: 0,
-  heldPageCount: null,
-  userFields: [],
-  paymentDismissed: false,
-  crossedHint: null,
-  crossedOpened: false,
-  analysisCost: null,
-  analysisWaitsUntil: null,
-  letterState: null,
   sentToProvider: false,
-  tags: [],
-  folders: [],
-  removedFolders: [],
-  case: null,
-  contracts: [],
-  onBehalf: null,
-  payments: [],
-  tasks: [],
 }
 
 it('shows the payment, its status, related payments and the settlement dialog in English', async () => {

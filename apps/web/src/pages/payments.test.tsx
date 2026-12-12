@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import type {
   PaymentDetail,
   PaymentListItem,
+  SettledPaymentRef,
   TaskItem,
 } from '@postfuchs/shared'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -18,6 +19,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import { TaskRow } from '@/components/task-row'
+import { paymentDefaults, paymentDetailFields } from '@/test-fixtures/payments'
 import { taskDeferralFixture, taskFixture } from '@/test-fixtures/tasks'
 import { SaveNoticeProvider } from '@/components/save-notice'
 import { PaymentPage } from './payment'
@@ -29,9 +31,9 @@ afterEach(() => {
 })
 
 const oldPayment: PaymentListItem = {
+  ...paymentDefaults(),
   stamp: 'stempel-1',
   id: 81,
-  claimOwnerId: null,
   letterSenderId: null,
   documentId: 17,
   caseId: 29,
@@ -45,27 +47,8 @@ const oldPayment: PaymentListItem = {
   receivedAt: '2026-11-20 09:00:00',
   dueDate: null,
   dunningLevel: 0,
-  overdue: false,
-  occasion: null,
   sender: null,
-  paidAt: null,
-  settledAt: null,
-  settledBy: null,
-  note: null,
-  letterDeletedAt: null,
-  letterInTrash: false,
-  reopenedAfter: null,
-  duplicates: [],
-  ibanWarning: null,
   iban: null,
-  transfer: null,
-  possibleTransfers: [],
-  paidInCase: null,
-  remainder: null,
-  relatedPaid: [],
-  caseUncertain: false,
-  sameFileOpen: [],
-  deferral: null,
 }
 
 it.each([
@@ -530,7 +513,7 @@ it('falls back to the order by due date when nothing usable is stored', async ()
 
 it('keeps a paid payment in the list and detail without the deleted letter or a reopen action', async () => {
   const user = userEvent.setup()
-  const removedLetter = {
+  const removedLetter: PaymentListItem = {
     ...oldPayment,
     documentId: null,
     letterDeletedAt: '2026-11-22T12:00:00.000Z',
@@ -538,7 +521,7 @@ it('keeps a paid payment in the list and detail without the deleted letter or a 
     status: 'bezahlt',
     paidAt: '2026-11-19',
   }
-  const earlier = {
+  const earlier: SettledPaymentRef = {
     paymentId: 50,
     documentId: null,
     status: 'bezahlt',
@@ -575,20 +558,15 @@ it('keeps a paid payment in the list and detail without the deleted letter or a 
     if (input === '/api/payments/81')
       return Response.json({
         ...removedLetter,
+        ...paymentDetailFields(),
         origin: 'ai',
-        userFields: [],
-        letterInvoiceNumber: null,
-        crossedHint: null,
-        crossedOpened: false,
         principalCents: null,
         iban: null,
-        invalidIban: null,
         referenceText: null,
         uncertain: [],
-        creditor: null,
         reopenedAfter: earlier,
         duplicates: [{ ...earlier, paymentId: 51 }],
-      })
+      } satisfies PaymentDetail)
     // The history stays with a paid payment whose letter is gone (#87).
     if (input === '/api/payments/81/history')
       return Response.json({
@@ -649,20 +627,15 @@ it('shows the server conflict when a letter was deleted before reopening', async
     if (input === '/api/payments/81')
       return Response.json({
         ...oldPayment,
+        ...paymentDetailFields(),
         status: 'bezahlt',
         settledAt: '2026-11-21 12:00:00',
         origin: 'ai',
-        userFields: [],
-        letterInvoiceNumber: null,
-        crossedHint: null,
-        crossedOpened: false,
         principalCents: null,
         iban: null,
-        invalidIban: null,
         referenceText: null,
         uncertain: [],
-        creditor: null,
-      })
+      } satisfies PaymentDetail)
     if (input === '/api/payments/reopen')
       return Response.json(
         { message: 'Der zugehörige Brief wurde gelöscht.' },
@@ -1748,17 +1721,12 @@ it('lifts and undoes a deferral in the payment detail while keeping the GiroCode
   const user = userEvent.setup()
   const payment: PaymentDetail = {
     ...deferredPayment,
+    ...paymentDetailFields(),
     principalCents: null,
     iban: 'DE36000000000000000000',
-    invalidIban: null,
     referenceText: 'RE-12',
     uncertain: [],
     origin: 'ai',
-    userFields: [],
-    letterInvoiceNumber: null,
-    crossedHint: null,
-    crossedOpened: false,
-    creditor: null,
   }
   let deferral = payment.deferral
   const fetchMock = vi.fn<typeof fetch>(async (path, init) => {
