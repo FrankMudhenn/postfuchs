@@ -28,6 +28,7 @@ import {
   type DocumentSelectionResponse,
   type DocumentStatus,
   type FilterOptions,
+  type TagAssignment,
   type UserEditableField,
   documentListQuerySchema,
   documentUpdateSchema,
@@ -451,6 +452,10 @@ function caseSummaries(sqlite: Sqlite, where = '', ...params: number[]) {
     .all(...params)
 }
 
+// The same tags can be offered for selection and assigned by ID.
+const selectableTagSql = `t.shelf_position IS NULL
+  AND ${shownWithActiveLetters({ table: 'document_tag', column: 'tag_id' }, 't.id')}`
+
 export function filterOptions(sqlite: Sqlite): FilterOptions {
   return {
     senders: sqlite
@@ -463,8 +468,7 @@ export function filterOptions(sqlite: Sqlite): FilterOptions {
     tags: sqlite
       .prepare<[], { id: number; name: string }>(
         `SELECT id, name FROM tag t
-         WHERE t.shelf_position IS NULL
-           AND ${shownWithActiveLetters({ table: 'document_tag', column: 'tag_id' }, 't.id')}
+         WHERE ${selectableTagSql}
          ORDER BY name COLLATE NOCASE, name`,
       )
       .all(),
@@ -1112,23 +1116,41 @@ function applyDocumentUpdate(
   })()
 }
 
-export function addTag(sqlite: Sqlite, id: number, name: string) {
-  return sqlite.transaction(() => {
-    if (!exists(sqlite, id)) return false
-    const tagId =
-      tagIdsByName(sqlite, name)[0] ??
-      Number(
-        sqlite
-          .prepare(`INSERT INTO tag (name, origin) VALUES (?, 'user')`)
-          .run(name).lastInsertRowid,
+export function addTag(
+  sqlite: Sqlite,
+  id: number,
+  assignment: TagAssignment,
+): 'ok' | 'not-found' | 'tag-unavailable' {
+  return sqlite
+    .transaction(() => {
+      if (!exists(sqlite, id)) return 'not-found'
+      let tagId: number
+      if ('tagId' in assignment) tagId = assignment.tagId
+      else {
+        const name = 'name' in assignment ? assignment.name : assignment.newName
+        tagId =
+          tagIdsByName(sqlite, name)[0] ??
+          Number(
+            sqlite
+              .prepare(`INSERT INTO tag (name, origin) VALUES (?, 'user')`)
+              .run(name).lastInsertRowid,
+          )
+      }
+      // Only the original name request may hand-file a folder (#113).
+      // Both the chosen tag and a name just taken must still be selectable.
+      if (
+        !('name' in assignment) &&
+        !sqlite
+          .prepare(`SELECT 1 FROM tag t WHERE t.id = ? AND ${selectableTagSql}`)
+          .get(tagId)
       )
-    // Assigning a tag the AI already set confirms it as the user's choice;
-    // for a folder, it is filed there by hand (#113).
-    markHandFiling(sqlite, id, tagId)
-    markUserFields(sqlite, id, ['tags'], { protectRow: false })
-    refile(sqlite, new Date())
-    return true
-  })()
+        return 'tag-unavailable'
+      markHandFiling(sqlite, id, tagId)
+      markUserFields(sqlite, id, ['tags'], { protectRow: false })
+      refile(sqlite, new Date())
+      return 'ok'
+    })
+    .immediate()
 }
 
 export function removeTag(sqlite: Sqlite, id: number, tagId: number) {

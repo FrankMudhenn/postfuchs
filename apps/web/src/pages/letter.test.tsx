@@ -787,6 +787,43 @@ it('submits details just once and preserves the draft when the server refuses', 
   expect(screen.getByText('Nicht gespeichert')).toBeVisible()
 })
 
+it('adds a long suggestion by its exact ID while keeping the limit for new tags', async () => {
+  const name = 'W'.repeat(350)
+  const { user, fetchMock } = renderLetterOnPage(analyzed, (path, init) => {
+    if (path === '/api/documents/filters')
+      return Response.json({
+        senders: [],
+        years: [],
+        cases: [],
+        tags: [
+          { id: 21, name: 'w'.repeat(350) },
+          { id: 22, name },
+        ],
+      })
+    if (path === '/api/documents/7/tags' && init?.method === 'POST')
+      return Response.json({
+        ...analyzed,
+        tags: [{ id: 22, name, origin: 'user' }],
+      })
+  })
+  const field = await screen.findByLabelText('Neues Schlagwort')
+  const add = screen.getByRole('button', { name: 'Hinzufügen' })
+  await user.click(field)
+  await user.paste('A'.repeat(101))
+  expect(add).toBeDisabled()
+  expect(
+    screen.getByText('Neue Schlagworte dürfen höchstens 100 Zeichen haben.'),
+  ).toBeVisible()
+  await user.clear(field)
+  await user.paste(name)
+  expect(field).toHaveValue(name)
+  await user.click(add)
+  await expectSaveNotice('Schlagwort hinzugefügt.')
+  expect(letterWrites(fetchMock)).toEqual([
+    ['/api/documents/7/tags', 'POST', '{"tagId":22}'],
+  ])
+})
+
 const linkedLetter: DocumentDetail = {
   ...analyzed,
   tags: [{ id: 21, name: 'Probetag', origin: 'user' }],
@@ -884,7 +921,7 @@ it('blocks other writes while saving type and releases the shared lock after a r
   expect(screen.getByLabelText('Neues Schlagwort')).toHaveValue('')
   expect(letterWrites(fetchMock)).toEqual([
     ['/api/documents/7', 'PATCH', '{"docType":"mahnung"}'],
-    ['/api/documents/7/tags', 'POST', '{"name":"Prüfung"}'],
+    ['/api/documents/7/tags', 'POST', '{"newName":"Prüfung"}'],
   ])
 })
 
@@ -944,7 +981,7 @@ it.each([
     button: 'Hinzufügen',
     path: '/api/documents/7/tags',
     method: 'POST',
-    body: '{"name":"Prüfung"}',
+    body: '{"newName":"Prüfung"}',
     notice: 'Schlagwort hinzugefügt.',
     detail: linkedLetter,
   },

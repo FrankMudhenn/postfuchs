@@ -42,6 +42,7 @@ import {
   type AssignmentReport,
   type AssignmentSnapshot,
   type NamedChoice,
+  type TagChoice,
 } from '@/lib/letter-assignments'
 import { useSenderList } from '@/lib/senders'
 
@@ -216,9 +217,7 @@ export function LetterAssignmentDialog({
   const blockedId = useId()
   const single = bulk ? undefined : letters[0]
   const assignedFolders = letters.flatMap(({ folders }) => folders)
-  const assignedTags = letters.flatMap(({ tags }) =>
-    tags.map(({ name }) => name),
-  )
+  const assignedTags = letters.flatMap(({ tags }) => tags)
   const [search, setSearch] = useState('')
   const [folderEdits, setFolderEdits] = useState<
     Map<number, AssignmentDraft['folders'][number]>
@@ -274,22 +273,30 @@ export function LetterAssignmentDialog({
     Infinity,
   )
   const editedTags = [...tagEdits.values()].map(({ value }) => value)
-  const knownTags = assignedTags.concat(
-    (options.data?.tags ?? []).map(({ name }) => name),
-    editedTags,
-  )
+  const availableTags = options.data?.tags ?? []
+  const availableIds = new Set(availableTags.map(({ id }) => id))
+  // A private letter can keep a keyword after its tag became a folder.
+  // Prefer a selectable spelling, but keep old keywords for removal.
+  const knownTags = [
+    ...assignedTags.filter(({ id }) => availableIds.has(id)),
+    ...availableTags,
+    ...assignedTags,
+    ...editedTags,
+  ]
   const { items: tags, more: moreTags } = choices(
     editedTags,
     knownTags,
-    (name) => name.toLowerCase(),
-    matches,
+    ({ name }) => name.toLowerCase(),
+    ({ name }) => matches(name),
     resultLimit,
     assignedTags,
   )
   const unusedTagSearch =
     !!options.data &&
-    tagAssignmentSchema.safeParse({ name: searchText }).success &&
-    !knownTags.some((name) => name.trim().toLocaleLowerCase(locale) === term)
+    tagAssignmentSchema.safeParse({ newName: searchText }).success &&
+    !knownTags.some(
+      ({ name }) => name.trim().toLocaleLowerCase(locale) === term,
+    )
   const folderWithTagName = shelf.data?.folders.some(
     ({ name }) => name.toLocaleLowerCase(locale) === term,
   )
@@ -423,10 +430,14 @@ export function LetterAssignmentDialog({
     setFolderEdits((edits) => new Map(edits).set(value.id, { value, checked }))
   }
 
-  function editTag(value: string, checked: boolean) {
-    setTagEdits((edits) =>
-      new Map(edits).set(value.toLowerCase(), { value, checked }),
-    )
+  function editTag(value: TagChoice, checked: boolean | undefined) {
+    setTagEdits((edits) => {
+      const next = new Map(edits)
+      const key = value.name.toLowerCase()
+      if (checked === undefined) next.delete(key)
+      else next.set(key, { value, checked })
+      return next
+    })
   }
 
   function editContract(value: ContractChoice, checked: boolean) {
@@ -556,19 +567,37 @@ export function LetterAssignmentDialog({
                 error={options.error}
                 loading={options.isPending}
               >
-                {tags.map((name) => (
-                  <MultiChoice
-                    key={name.toLowerCase()}
-                    count={
-                      letters.filter((letter) => hasTag(letter, name)).length
-                    }
-                    total={letters.length}
-                    checked={tagEdits.get(name.toLowerCase())?.checked}
-                    onChange={(checked) => editTag(name, checked)}
-                  >
-                    {name}
-                  </MultiChoice>
-                ))}
+                {tags.map((tag) => {
+                  const { id, name } = tag
+                  const key = name.toLowerCase()
+                  const checked = tagEdits.get(key)?.checked
+                  const count = letters.filter((letter) =>
+                    hasTag(letter, name),
+                  ).length
+                  const mixed = count > 0 && count < letters.length
+                  const removeOnly =
+                    mixed &&
+                    !options.isPending &&
+                    !checked &&
+                    id !== null &&
+                    !availableIds.has(id)
+                  return (
+                    <MultiChoice
+                      key={key}
+                      count={count}
+                      total={letters.length}
+                      checked={removeOnly ? checked === false : checked}
+                      disabled={mixed && options.isPending}
+                      onChange={
+                        removeOnly
+                          ? (remove) => editTag(tag, remove ? false : undefined)
+                          : (next) => editTag(tag, next)
+                      }
+                    >
+                      {removeOnly ? t('page.removeTag', { name }) : name}
+                    </MultiChoice>
+                  )
+                })}
                 {unusedTagSearch && folderWithTagName && (
                   <p className="text-sm text-muted-foreground">
                     {t('assignment.existingFolder', { name: searchText })}
@@ -579,7 +608,9 @@ export function LetterAssignmentDialog({
                     type="button"
                     variant="link"
                     className="h-auto justify-start px-0 py-1 text-left whitespace-normal"
-                    onClick={() => editTag(searchText, true)}
+                    onClick={() =>
+                      editTag({ id: null, name: searchText }, true)
+                    }
                   >
                     {t('assignment.newTag', { name: searchText })}
                   </Button>

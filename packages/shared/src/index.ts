@@ -673,7 +673,13 @@ export type DocumentUpdate = z.input<typeof documentUpdateSchema>
 
 const tagNameSchema = z.string().trim().min(1).max(100)
 
-export const tagAssignmentSchema = z.strictObject({ name: tagNameSchema })
+export const tagAssignmentSchema = z.union([
+  z.strictObject({ tagId: idSchema }),
+  z.strictObject({ newName: tagNameSchema }),
+  // Older clients also file letters in folders by name.
+  z.strictObject({ name: tagNameSchema }),
+])
+export type TagAssignment = z.infer<typeof tagAssignmentSchema>
 
 /** Marks a letter as "Altbestand" or takes it out again (#15). */
 export const documentLegacyUpdateSchema = z.strictObject({

@@ -18,6 +18,8 @@ export function handFilingNames(view, retry) {
     dropFolder: `Pegelatlas ${suffix}`,
     pending: `pegelentwurf-${view}-${number}.pdf`,
     batchPrefix: `pegelmappe-${view}-${number}-`,
+    keywordPrefix: `pegelwort-${view}-${number}-`,
+    longTag: `Pegelwert ${suffix}${' am Wasser'.repeat(32)}`,
   }
 }
 
@@ -78,6 +80,24 @@ export const ordnerAblegen = {
         addLetter(names.pending)
         addLetter(`${names.batchPrefix}1.pdf`)
         addLetter(`${names.batchPrefix}2.pdf`)
+
+        // Old analysis keywords of a letter later marked private. One of
+        // them has since become a folder, the other predates the length cap.
+        const first = addLetter(`${names.keywordPrefix}1.pdf`)
+        addLetter(`${names.keywordPrefix}2.pdf`)
+        sqlite
+          .prepare(
+            "UPDATE document SET source = 'privat', analysis_status = 'skipped' WHERE id = ?",
+          )
+          .run(first)
+        const longTag = sqlite
+          .prepare('INSERT INTO tag (name) VALUES (?)')
+          .run(names.longTag)
+        sqlite
+          .prepare(
+            "INSERT INTO document_tag (document_id, tag_id, origin) VALUES (?, ?, 'ai'), (?, ?, 'ai')",
+          )
+          .run(first, houseId, first, longTag.lastInsertRowid)
       }
     }
   },

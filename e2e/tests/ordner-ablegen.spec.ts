@@ -217,6 +217,35 @@ test('Zwei Briefe aus dem Korb über die Ordnersuche ablegen', async ({
     await expect(row.getByText(names.water, { exact: true })).toBeVisible()
 })
 
+test('Im Korb ein altes Schlagwort entfernen und ein langes zuordnen, ohne Briefe in einen Ordner zu legen', async ({
+  page,
+}, { project, retry }) => {
+  const account = ablageAccounts[project.name]
+  if (!account) throw new Error('Kein Ablage-Testkonto für diese Ansicht.')
+  const names = handFilingNames(project.name, retry)
+  await signIn(page, account)
+  await page.goto(partOfList(names.keywordPrefix))
+  const rows = filingRows(page)
+  await expect(rows).toHaveCount(2)
+  await expect(rows.getByText(names.house, { exact: true })).toHaveCount(1)
+  await expect(rows.getByText(names.longTag, { exact: true })).toHaveCount(1)
+  for (const row of await rows.all())
+    await row.getByRole('checkbox', { name: 'In den Korb: Info' }).check()
+  const basket = await openFilingBasket(page)
+  await basket.getByRole('button', { name: 'Zuordnen … (2 Briefe)' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Zuordnen' })
+  const tags = dialog.getByRole('group', { name: 'Schlagworte' })
+  await tags
+    .getByRole('checkbox', { name: `Schlagwort ${names.house} entfernen` })
+    .check()
+  await tags.getByRole('checkbox', { name: names.longTag }).check()
+  await dialog.getByRole('button', { name: 'Übernehmen' }).click()
+  await expect(dialog).toBeHidden()
+  await page.reload()
+  await expect(rows.getByText(names.longTag, { exact: true })).toHaveCount(2)
+  await expect(rows.getByText(names.house, { exact: true })).toHaveCount(0)
+})
+
 test.describe('Speichern mit verzögerter Antwort', () => {
   test.use({ serviceWorkers: 'block' })
 

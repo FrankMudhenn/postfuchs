@@ -584,7 +584,7 @@ it('sends exactly the chosen tag and folder writes', async () => {
   ).toBeVisible()
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(writes()).toEqual([
-    ['/api/documents/72/tags', 'POST', { name: 'Strom' }],
+    ['/api/documents/72/tags', 'POST', { tagId: 21 }],
     ['/api/documents/72/folders', 'POST', { folderIds: [11] }],
   ])
 })
@@ -688,9 +688,7 @@ it('keeps a saved assignment and skips the next write when the connection drops'
   expect(alert).toHaveTextContent(
     'Ordner Wohnung zuordnen: Keine Verbindung. Es wurde nichts gespeichert. Versuch es noch einmal, wenn du wieder online bist.',
   )
-  expect(writes()).toEqual([
-    ['/api/documents/72/tags', 'POST', { name: 'Strom' }],
-  ])
+  expect(writes()).toEqual([['/api/documents/72/tags', 'POST', { tagId: 21 }]])
   expect(dialog.getByRole('button', { name: 'Übernehmen' })).toBeEnabled()
 })
 
@@ -784,7 +782,7 @@ it('reports a partial failure and retries only the outstanding write', async () 
     ),
   ).toBeVisible()
   expect(writes()).toEqual([
-    ['/api/documents/72/tags', 'POST', { name: 'Strom' }],
+    ['/api/documents/72/tags', 'POST', { tagId: 21 }],
     [
       '/api/documents/72/case',
       'PUT',
@@ -794,7 +792,7 @@ it('reports a partial failure and retries only the outstanding write', async () 
       },
     ],
     ['/api/documents/72/folders', 'POST', { folderIds: [11] }],
-    ['/api/documents/72/tags', 'POST', { name: 'Strom' }],
+    ['/api/documents/72/tags', 'POST', { tagId: 21 }],
   ])
 })
 
@@ -862,7 +860,7 @@ it('keeps the rule assignments from a sender change when a tag write fails', asy
   await user.click(dialog.getByRole('button', { name: 'Übernehmen' }))
   const alert = within(await dialog.findByRole('alert'))
   expect(writes()).toEqual([
-    ['/api/documents/72/tags', 'POST', { name: 'Strom' }],
+    ['/api/documents/72/tags', 'POST', { tagId: 21 }],
     ['/api/documents/72', 'PATCH', { senderId: 33 }],
   ])
   expect(alert.getByText('Zugeordnet: Absender Stromwerk.')).toBeVisible()
@@ -932,7 +930,7 @@ it('creates a tag and a case from the search only on submit', async () => {
     ),
   ).toBeVisible()
   expect(writes()).toEqual([
-    ['/api/documents/72/tags', 'POST', { name: 'Wasserstand' }],
+    ['/api/documents/72/tags', 'POST', { newName: 'Wasserstand' }],
     [
       '/api/documents/72/case',
       'PUT',
@@ -1208,7 +1206,7 @@ it.each([
   {
     toggleCount: 1,
     expected: [
-      ['/api/documents/73/tags', 'POST', { name: 'Strom' }],
+      ['/api/documents/73/tags', 'POST', { tagId: 21 }],
       ['/api/folders/file', 'POST', { documentIds: [73], folderIds: [11] }],
     ],
   },
@@ -1269,3 +1267,118 @@ it.each([
     )
   },
 )
+
+it('only offers removal for a private keyword that has become a folder', async () => {
+  const { user, writes } = renderDialog({
+    target: {
+      letters: [
+        { ...letter, source: 'privat', tags: [{ id: 11, name: 'Wohnung' }] },
+        { ...letter, id: 73 },
+      ],
+    },
+    reply: (path, method) => {
+      if (path === '/api/documents/72/tags/11' && method === 'DELETE')
+        return Response.json(detail)
+    },
+  })
+  await user.click(screen.getByRole('button', { name: 'Zuordnen öffnen' }))
+  const dialog = within(screen.getByRole('dialog'))
+  const tags = within(dialog.getByRole('group', { name: 'Schlagworte' }))
+  const remove = await tags.findByRole('checkbox', {
+    name: 'Schlagwort Wohnung entfernen',
+  })
+  expect(tags.queryByRole('checkbox', { name: 'Wohnung' })).toBeNull()
+  expect(dialog.getByRole('checkbox', { name: 'Wohnung' })).not.toBeChecked()
+  await user.click(remove)
+  await user.click(dialog.getByRole('button', { name: 'Übernehmen' }))
+  expect(await screen.findByText('Entfernt: Schlagwort Wohnung.')).toBeVisible()
+  expect(writes()).toEqual([['/api/documents/72/tags/11', 'DELETE', undefined]])
+})
+
+it('assigns the visible namesake of a former keyword and removes every spelling', async () => {
+  const { user, writes } = renderDialog({
+    target: {
+      letters: [
+        {
+          ...letter,
+          source: 'privat',
+          tags: [{ id: 11, name: 'Wohnung' }, { id: 32, name: 'STROM' }, power],
+        },
+        { ...letter, id: 73 },
+      ],
+    },
+    filters: {
+      senders: [],
+      years: [],
+      cases: [],
+      tags: [power, { id: 31, name: 'wohnung' }, { id: 32, name: 'STROM' }],
+    },
+    reply: (path, method) => {
+      if (path === '/api/documents/73/tags' && method === 'POST')
+        return Response.json({
+          ...detail,
+          id: 73,
+          tags: [{ id: 31, name: 'wohnung', origin: 'user' }],
+        })
+      if (method === 'DELETE') return Response.json(detail)
+    },
+  })
+  await user.click(screen.getByRole('button', { name: 'Zuordnen öffnen' }))
+  const dialog = within(screen.getByRole('dialog'))
+  const tags = within(dialog.getByRole('group', { name: 'Schlagworte' }))
+  const tag = await tags.findByRole('checkbox', { name: 'wohnung' })
+  expect(tag).toBePartiallyChecked()
+  await user.click(tag)
+  const powerChoice = tags.getByRole('checkbox', { name: 'STROM' })
+  await user.click(powerChoice)
+  await user.click(powerChoice)
+  await user.click(dialog.getByRole('button', { name: 'Übernehmen' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(writes()).toEqual([
+    ['/api/documents/73/tags', 'POST', { tagId: 31 }],
+    ['/api/documents/72/tags/32', 'DELETE', undefined],
+    ['/api/documents/72/tags/21', 'DELETE', undefined],
+  ])
+})
+
+it('keeps the ID of a long tag across a partial failure even when a namesake replaces it', async () => {
+  const name = 'A'.repeat(350)
+  const filters = {
+    senders: [],
+    years: [],
+    cases: [],
+    tags: [{ id: 22, name }],
+  }
+  const { user, writes } = renderDialog({
+    target: {
+      letters: [letter, { ...letter, id: 73, originalFileName: 'zweiter.pdf' }],
+    },
+    filters,
+    reply: (path, method) => {
+      if (path === '/api/documents/72/tags' && method === 'POST') {
+        filters.tags = [{ id: 23, name }]
+        return Response.json({
+          ...detail,
+          tags: [{ id: 22, name, origin: 'user' }],
+        })
+      }
+      if (path === '/api/documents/73/tags' && method === 'POST')
+        return Response.json({ code: 'tag-unavailable' }, { status: 409 })
+    },
+  })
+  await user.click(screen.getByRole('button', { name: 'Zuordnen öffnen' }))
+  const dialog = within(screen.getByRole('dialog'))
+  await user.click(await dialog.findByRole('checkbox', { name }))
+  const apply = dialog.getByRole('button', { name: 'Übernehmen' })
+  await user.click(apply)
+  const alert = await dialog.findByRole('alert')
+  expect(alert).toHaveTextContent('bei „zweiter.pdf“')
+  expect(alert).toHaveTextContent('Dieses Schlagwort ist nicht mehr verfügbar.')
+  await user.click(apply)
+  await waitFor(() => expect(writes()).toHaveLength(3))
+  expect(writes()).toEqual([
+    ['/api/documents/72/tags', 'POST', { tagId: 22 }],
+    ['/api/documents/73/tags', 'POST', { tagId: 22 }],
+    ['/api/documents/73/tags', 'POST', { tagId: 22 }],
+  ])
+})

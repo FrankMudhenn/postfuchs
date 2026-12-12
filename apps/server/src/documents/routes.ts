@@ -351,8 +351,10 @@ export function registerDocumentRoutes(
     if (!params.success) return sendError(reply, 404, 'letter-not-found')
     const body = tagAssignmentSchema.safeParse(request.body)
     if (!body.success) return sendError(reply, 400, 'invalid-input')
-    if (!addTag(sqlite, params.data.id, body.data.name))
-      return sendError(reply, 404, 'letter-not-found')
+    const result = addTag(sqlite, params.data.id, body.data)
+    if (result === 'not-found') return sendError(reply, 404, 'letter-not-found')
+    if (result === 'tag-unavailable')
+      return sendError(reply, 409, 'tag-unavailable')
     return detail(reply, params.data.id)
   })
 

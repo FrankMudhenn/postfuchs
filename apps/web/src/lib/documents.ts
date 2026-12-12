@@ -13,6 +13,7 @@ import {
   documentPageSizes,
   documentTextSchema,
   filterOptionsSchema,
+  tagAssignmentSchema,
   uploadResponseSchema,
   type CaseAssignment,
   type DocumentDetail,
@@ -376,8 +377,16 @@ async function changeDocument(
 export const documentActions = {
   update: (client: QueryClient, id: number, update: DocumentUpdate) =>
     changeDocument(client, id, `/api/documents/${id}`, 'PATCH', update),
-  addTag: (client: QueryClient, id: number, name: string) =>
-    changeDocument(client, id, `/api/documents/${id}/tags`, 'POST', { name }),
+  addTag: (client: QueryClient, id: number, tag: number | string) =>
+    changeDocument(
+      client,
+      id,
+      `/api/documents/${id}/tags`,
+      'POST',
+      tagAssignmentSchema.parse(
+        typeof tag === 'number' ? { tagId: tag } : { newName: tag },
+      ),
+    ),
   removeTag: (client: QueryClient, id: number, tagId: number) =>
     changeDocument(client, id, `/api/documents/${id}/tags/${tagId}`, 'DELETE'),
   assignCase: (client: QueryClient, id: number, assignment: CaseAssignment) =>

@@ -73,6 +73,7 @@
     "summary": "Kurzfassung",
     "received": "Eingegangen",
     "file": "Datei",
+    "tagTooLong": "Neue Schlagworte dürfen höchstens 100 Zeichen haben.",
     "tagAdded": "Schlagwort hinzugefügt.",
     "tagRemoved": "Schlagwort entfernt.",
     "tags": "Schlagworte",

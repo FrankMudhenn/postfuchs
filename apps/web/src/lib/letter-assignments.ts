@@ -15,6 +15,7 @@ import { sendWhenOnline } from '@/lib/offline-write'
 import { senderActions, type SenderChoice } from '@/lib/senders'
 
 export type NamedChoice = { id: number; name: string }
+export type TagChoice = { id: number | null; name: string }
 type NewCaseChoice = { title: string; requestId: string }
 type Toggle<T> = { value: T; checked: boolean }
 
@@ -26,7 +27,7 @@ export function newCaseRequestId() {
 
 export type AssignmentDraft = {
   folders: Toggle<FolderRef>[]
-  tags: Toggle<string>[]
+  tags: Toggle<TagChoice>[]
   caseChoice: NamedChoice | NewCaseChoice | null | undefined
   contracts: Toggle<NamedChoice>[]
   sender: SenderChoice | undefined
@@ -118,7 +119,10 @@ export async function saveLetterAssignments(
     }
   }
 
-  for (const { value: name, checked } of draft.tags) {
+  for (const {
+    value: { id: tagId, name },
+    checked,
+  } of draft.tags) {
     for (const letter of letters.values()) {
       const context = bulk
         ? i18n.t('letter:assignments.letterContext', {
@@ -132,7 +136,11 @@ export async function saveLetterAssignments(
           label,
           [letter.id],
           async () => {
-            const detail = await documentActions.addTag(client, letter.id, name)
+            const detail = await documentActions.addTag(
+              client,
+              letter.id,
+              tagId ?? name,
+            )
             updateLetter(letter.id, { tags: detail.tags })
           },
           context,
