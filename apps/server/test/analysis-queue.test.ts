@@ -19,6 +19,7 @@ import {
 import { documentAnalysisCost } from '../src/analysis/costs.js'
 import { analysisHold } from '../src/analysis/hold.js'
 import { runCost } from '../src/analysis/prices.js'
+import { markPrivate } from '../src/analysis/release.js'
 import { Secret } from '../src/config.js'
 import { readDocumentPdf } from '../src/analysis/read-pdf.js'
 import { retryDocument } from '../src/documents/queries.js'
@@ -37,6 +38,7 @@ import {
   message,
   networkError,
 } from './fake-anthropic.js'
+import { folderData } from './folders-fixture.js'
 import { letters } from './letters/letters.js'
 import { createTextPdf } from './letters/pdf.js'
 
@@ -200,13 +202,14 @@ it.each(['privat', 'pending'])(
   async (state) => {
     const f = analysisFixture()
     const doc = f.seed(letters.rechnung)
+    const folders = folderData(f)
+    folders.hand(doc.id, folders.folder('Haus'))
+    folders.folder('Garten')
+    let afterRescan: ReturnType<typeof f.getDocument>
     f.fake.replies.push(async () => {
       if (state === 'privat') {
-        f.db
-          .update(documents)
-          .set({ source: 'privat', analysisStatus: 'skipped' })
-          .where(eq(documents.id, doc.id))
-          .run()
+        markPrivate(f.db, doc.id, f.now(), 'rescan')
+        afterRescan = f.getDocument(doc.id)
       } else {
         // Text recognition starts again during the request.
         f.db
@@ -215,10 +218,24 @@ it.each(['privat', 'pending'])(
           .where(eq(documents.id, doc.id))
           .run()
       }
-      return message(letters.rechnung.expected)()
+      return message({ ...letters.rechnung.expected, folder: 'Garten' })()
     })
 
     expect(await f.worker.runOnce()).toBe(1)
+    if (state === 'privat') {
+      expect(afterRescan).toMatchObject({
+        analysisSentAt: '2026-11-21T10:00:00.000Z',
+        analysisReleasedAt: null,
+        analysisNextAttemptAt: null,
+        analysisRevision: 1,
+      })
+      expect(f.getDocument(doc.id)).toEqual(afterRescan)
+      expect(await f.worker.runOnce()).toBe(0)
+    }
+    expect(folders.links()).toEqual([[1, 1, 'user', null, null]])
+    expect(f.sqlite.prepare('SELECT * FROM folder_suggestion').all()).toEqual(
+      [],
+    )
     expect(f.fake.calls).toHaveLength(1)
     expect(f.getDocument(doc.id)).toMatchObject({
       source: state === 'privat' ? 'privat' : 'scan',

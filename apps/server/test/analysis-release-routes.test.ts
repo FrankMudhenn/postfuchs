@@ -627,28 +627,73 @@ it('D4: a letter analysed before the sending time was recorded says it was sent'
   expect(unsent.json<unknown>()).toMatchObject({ sentToProvider: false })
 })
 
-it('D5: the private route removes AI filing and suggestions but keeps hand filing', async () => {
-  const f = await start()
-  const doc = f.seed(letters.info, { receivedAt, analysisStatus: 'complete' })
-  const folders = folderData(f)
-  const handFolder = folders.folder('Haus')
-  const aiFolder = folders.folder('Garten')
-  folders.hand(doc.id, handFolder)
-  folders.suggest(doc.id, aiFolder)
-  refile(f.sqlite, folders.now)
-  const suggestions = f.sqlite
-    .prepare('SELECT document_id, tag_id FROM folder_suggestion')
-    .raw()
-  expect(suggestions.all()).toEqual([[doc.id, aiFolder]])
-  expect(folders.links()).toEqual([
-    [doc.id, handFolder, 'user', null, null],
-    [doc.id, aiFolder, 'ai', 'ai', null],
-  ])
+it.each(['complete', 'error'] as const)(
+  'D5: the private route stops analysis and keeps only hand filing (%s)',
+  async (analysisStatus) => {
+    const f = await start()
+    const doc = f.seed(letters.info, {
+      receivedAt,
+      analysisStatus,
+      analysisRevision: 4,
+      analysisSentAt: '2026-11-28T10:04:30.000Z',
+      ...(analysisStatus === 'error' && {
+        analysisAttempts: 1,
+        analysisErrorCode: 'rate_limit',
+        analysisReleasedAt: '2026-11-28T10:04:00.000Z',
+        analysisNextAttemptAt: '2026-11-28T10:05:30.000Z',
+      }),
+    })
+    const folders = folderData(f)
+    const handFolder = folders.folder('Haus')
+    const aiFolder = folders.folder('Garten')
+    folders.hand(doc.id, handFolder)
+    folders.suggest(doc.id, aiFolder)
+    refile(f.sqlite, folders.now)
+    const suggestions = f.sqlite
+      .prepare('SELECT document_id, tag_id FROM folder_suggestion')
+      .raw()
+    expect(suggestions.all()).toEqual([[doc.id, aiFolder]])
+    expect(folders.links()).toEqual([
+      [doc.id, handFolder, 'user', null, null],
+      [doc.id, aiFolder, 'ai', 'ai', null],
+    ])
 
+    const response = await f.send('POST', `/api/documents/${doc.id}/private`)
+    expect(response.statusCode).toBe(200)
+    expect(response.json()).toMatchObject({ sentToProvider: true })
+    expect(f.getDocument(doc.id)).toMatchObject({
+      source: 'privat',
+      analysisStatus: 'skipped',
+      analysisReleasedAt: null,
+      analysisNextAttemptAt: null,
+      analysisRevision: 5,
+      analysisSentAt: '2026-11-28T10:04:30.000Z',
+    })
+    expect(suggestions.all()).toEqual([])
+    expect(folders.links()).toEqual([[doc.id, handFolder, 'user', null, null]])
+
+    const stale = await f.send('POST', `/api/documents/${doc.id}/reanalyze`, {
+      revision: 4,
+    })
+    expect(stale.statusCode).toBe(409)
+    expect(stale.json().code).toBe('changed-letter')
+    f.setTime('2026-11-28T10:06:00.000Z')
+    expect(await f.worker.runOnce()).toBe(0)
+    expect(f.fake.calls).toHaveLength(0)
+  },
+)
+
+it('leaves letters in the trash untouched by the private route', async () => {
+  const f = await start()
+  const doc = f.seed(letters.info, { receivedAt })
+  expect(
+    (await f.send('POST', '/api/trash', { ids: [doc.id] })).statusCode,
+  ).toBe(200)
+  const trashed = f.getDocument(doc.id)
   const response = await f.send('POST', `/api/documents/${doc.id}/private`)
-  expect(response.statusCode).toBe(200)
-  expect(suggestions.all()).toEqual([])
-  expect(folders.links()).toEqual([[doc.id, handFolder, 'user', null, null]])
+  expect(response.statusCode).toBe(404)
+  expect(response.json().code).toBe('in-trash')
+  expect(f.getDocument(doc.id)).toEqual(trashed)
 })
 
 it('F: shows the waiting deadline, elapsed wait and manual release', async () => {

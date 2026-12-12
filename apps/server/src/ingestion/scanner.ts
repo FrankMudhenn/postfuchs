@@ -20,9 +20,9 @@ import type {
   Intake,
 } from '@postfuchs/shared'
 import { z } from 'zod'
+import { markPrivate } from '../analysis/release.js'
 import type { openDatabase } from '../database.js'
 import { documents } from '../db/schema.js'
-import { refile } from '../folders/filing.js'
 import {
   originalArchivePath,
   resolveArchivePath,
@@ -1550,7 +1550,6 @@ export class Scanner {
         const existing = tx
           .select({
             id: documents.id,
-            source: documents.source,
             originalPath: documents.originalPath,
             deletedAt: documents.deletedAt,
             purgeStartedAt: documents.purgeStartedAt,
@@ -1565,25 +1564,8 @@ export class Scanner {
         if (existing?.purgeStartedAt)
           throw Object.assign(new Error(), { code: 'LETTER_BEING_DELETED' })
         if (existing) {
-          if (source === 'privat' && existing.source === 'scan') {
-            tx.update(documents)
-              // A decision about its analysis: a click from before is
-              // refused by the new revision (#293).
-              .set({
-                source: 'privat',
-                analysisStatus: 'skipped',
-                analysisReleasedAt: null,
-                analysisRevision: sql`${documents.analysisRevision} + 1`,
-              })
-              .where(eq(documents.id, existing.id))
-              .run()
-            // A private letter gets no folder from the analysis (#113).
-            // Same connection, so in this transaction.
-            this.db.$client
-              .prepare('DELETE FROM folder_suggestion WHERE document_id = ?')
-              .run(existing.id)
-            refile(this.db.$client, new Date())
-          }
+          if (source === 'privat')
+            markPrivate(this.db, existing.id, this.now(), 'rescan')
           // The same letter lies in the trash: it is not filed twice. The
           // trash says it was scanned again and offers to restore it (#81).
           const inTrash = existing.deletedAt !== null

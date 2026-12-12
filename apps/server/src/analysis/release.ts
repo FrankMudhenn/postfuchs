@@ -245,12 +245,17 @@ function skipReason(
 }
 
 /**
- * "Doch privat" (#170): the letter becomes private for good. It never goes
- * to a provider from now on; a request running for it is cancelled by the
- * caller (and by the queue's own check). What was already sent cannot be
- * taken back; `analysisSentAt` keeps that visible.
+ * "Doch privat" (#170) and a private copy both stop future analysis.
+ * Only a rescan may reach a letter in the trash. It runs inside the
+ * scanner's transaction, after checking for a purge. The route also stops
+ * a running request. `analysisSentAt` keeps a past transmission visible.
  */
-export function markPrivate(db: AnalysisDb, id: number, now: Date): boolean {
+export function markPrivate(
+  db: AnalysisDb,
+  id: number,
+  now: Date,
+  origin: 'action' | 'rescan' = 'action',
+): boolean {
   return db.transaction((tx) => {
     const marked =
       tx
@@ -266,14 +271,13 @@ export function markPrivate(db: AnalysisDb, id: number, now: Date): boolean {
           and(
             eq(documents.id, id),
             eq(documents.source, 'scan'),
-            isNull(documents.deletedAt),
+            isNull(documents.purgeStartedAt),
+            origin === 'rescan' ? undefined : isNull(documents.deletedAt),
           ),
         )
         .run().changes > 0
     if (marked) {
-      // A private letter gets no folder from the analysis (#113), as for a
-      // private copy arriving in the ingestion. Same connection, so in this
-      // transaction; folders filed by hand stay.
+      // Same transaction as the change of source. Hand filing stays (#113).
       db.$client
         .prepare('DELETE FROM folder_suggestion WHERE document_id = ?')
         .run(id)
