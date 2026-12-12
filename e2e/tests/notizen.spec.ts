@@ -111,6 +111,88 @@ test('Eine Notiz zum Brief steht im ganzen Vorgang und bei der Zahlung und führ
   await expect(letters.getByRole('listitem')).toContainText(names.invoice)
 })
 
+test('Leere und vor dem Server abgebrochene Notizen ändern nichts; Marker bleiben nach dem Neuladen Text', async ({
+  page,
+  names,
+  network,
+}, testInfo) => {
+  const marker = `Robustheitsmarker${testInfo.project.name}${testInfo.retry + 1}`
+  const text = [
+    `${marker}: „Anführungszeichen“ und 'einfache Zeichen'`,
+    "' OR '1'='1'; SELECT * FROM document; DROP TABLE document; --",
+    '<em data-marker="robust">nur Text</em>',
+    'Unicode: Grüße 🦊, Καλημέρα, 漢字, e\u0301',
+    `Längerer harmloser Text: ${'x'.repeat(512)}`,
+  ].join('\n')
+
+  await openLetter(page, names.invoice)
+  await history(page)
+    .getByRole('button', { name: 'Eintrag hinzufügen' })
+    .click()
+  const form = history(page).getByRole('form', { name: 'Neuer Eintrag' })
+  const note = form.getByLabel('Notiz')
+  const save = form.getByRole('button', { name: 'Speichern' })
+  let requests = 0
+  page.on('request', (request) => {
+    if (
+      request.method() === 'POST' &&
+      new URL(request.url()).pathname === '/api/notes'
+    )
+      requests += 1
+  })
+
+  await note.fill('   ')
+  await save.click()
+  await expect(form).toBeVisible()
+  expect(requests).toBe(0)
+
+  let writes = 0
+  await page.route('**/api/notes', async (route) => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    writes += 1
+    if (writes === 1) return route.abort('failed')
+    return route.fallback()
+  })
+  await note.fill(text)
+  await network.aborted(page, [['POST', '/api/notes']], async () => {
+    await save.click()
+    await expect(form.getByRole('alert')).toBeVisible()
+  })
+  await expect(note).toHaveValue(text)
+  expect(requests).toBe(1)
+
+  const created = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === '/api/notes',
+  )
+  await save.click()
+  expect((await created).status()).toBe(201)
+  expect(requests).toBe(2)
+
+  let entry = history(page).getByRole('listitem').filter({ hasText: marker })
+  await expect(entry).toHaveCount(1)
+  await expect(entry.getByText(text, { exact: true })).toBeVisible()
+  await expect(page.locator('em[data-marker="robust"]')).toHaveCount(0)
+  await expectNoHorizontalOverflow(page)
+
+  await page.reload()
+  entry = history(page).getByRole('listitem').filter({ hasText: marker })
+  await expect(entry).toHaveCount(1)
+  await expect(entry.getByText(text, { exact: true })).toBeVisible()
+
+  await page.goto(`/ablage?q=${encodeURIComponent(marker)}`)
+  const letters = page.getByRole('region', { name: 'Briefe' })
+  await expect(letters.getByText('1 Brief', { exact: true })).toBeVisible()
+  await expect(letters.getByRole('listitem')).toContainText(names.invoice)
+
+  // The SQL-like marker was stored as text: another seeded letter is still
+  // present and unchanged after the write and reload.
+  await page.goto(`/ablage?q=${encodeURIComponent(names.reminder)}`)
+  await expect(letters.getByText('1 Brief', { exact: true })).toBeVisible()
+  await expect(letters.getByRole('listitem')).toContainText(names.reminder)
+})
+
 test.describe('Notizen bei anderer Gerätezeitzone', () => {
   test.use({ timezoneId: 'America/New_York' })
 

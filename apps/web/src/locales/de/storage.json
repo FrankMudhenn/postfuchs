@@ -246,7 +246,7 @@
       "gigabyte": "GB",
       "terabyte": "TB"
     },
-    "invalidDate": "Invalid Date"
+    "invalidDate": "Ungültiges Datum"
   },
   "roles": {
     "archive": "Archiv",

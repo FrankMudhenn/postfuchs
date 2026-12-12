@@ -171,7 +171,7 @@
   "scanner-account-not-found": "This scanner account does not exist.",
   "unknown-host-key": "Unknown key.",
   "calendar-username-colon": "The username cannot contain a colon.",
-  "calendar-input-invalid": "Invalid input",
+  "calendar-input-invalid": "Please check the calendar entries.",
   "calendar-address-invalid": "The address must start with https:// and cannot contain a username or password. The calendar must belong to the same service.",
   "calendar-required": "Test the connection first and choose a calendar.",
   "calendar-password-required": "Enter the password. A saved password only works with the same address and username.",

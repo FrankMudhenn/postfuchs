@@ -171,7 +171,7 @@
   "scanner-account-not-found": "Dieses Scanner-Konto gibt es nicht.",
   "unknown-host-key": "Unbekannter Schlüssel.",
   "calendar-username-colon": "Der Benutzername darf keinen Doppelpunkt enthalten.",
-  "calendar-input-invalid": "Invalid input",
+  "calendar-input-invalid": "Bitte überprüfe die Kalenderangaben.",
   "calendar-address-invalid": "Die Adresse muss mit https:// beginnen und darf keinen Benutzernamen oder kein Passwort enthalten. Der Kalender muss zum selben Dienst gehören.",
   "calendar-required": "Bitte teste zuerst die Verbindung und wähle einen Kalender.",
   "calendar-password-required": "Bitte gib das Passwort ein. Ein gespeichertes Passwort gilt nur für dieselbe Adresse und denselben Benutzernamen.",

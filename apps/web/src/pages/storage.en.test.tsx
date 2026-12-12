@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import type { BackupStatus, StorageStatus } from '@postfuchs/shared'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { SaveNoticeProvider } from '@/components/save-notice'
 import { setLanguage } from '@/lib/i18n'
@@ -119,3 +120,24 @@ it.each([
     )
   },
 )
+
+it('shows English example folder names for SMB and SFTP', async () => {
+  const user = userEvent.setup()
+  await setLanguage('en')
+  renderPage(30)
+
+  expect(
+    await screen.findByRole('textbox', { name: 'Network share name' }),
+  ).toHaveAccessibleDescription('For example, Backup.')
+
+  await user.click(
+    screen.getByRole('radio', {
+      name: /^Direct to the NAS using SFTP \(encrypted\)/u,
+    }),
+  )
+  expect(
+    screen.getByRole('textbox', { name: 'Folder on the NAS' }),
+  ).toHaveAccessibleDescription(
+    'For example, /shares/Backup. The folder already exists on the NAS. PostFuchs creates a folder called “postfuchs-sicherung” inside it.',
+  )
+})
