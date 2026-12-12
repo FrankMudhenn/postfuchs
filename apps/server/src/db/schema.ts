@@ -1058,6 +1058,10 @@ export const backupSettings = sqliteTable(
   {
     id: integer('id').primaryKey(),
     enabled: integer('enabled', { mode: 'boolean' }).notNull().default(false),
+    /** Set only on a restored copy, until daily backups have a usable target again. */
+    restorePending: integer('restore_pending', { mode: 'boolean' })
+      .notNull()
+      .default(false),
     /** When the backup was last switched on ("never backed up" counts from here). */
     enabledAt: text('enabled_at'),
     target: text('target', { enum: backupTargetKinds }),

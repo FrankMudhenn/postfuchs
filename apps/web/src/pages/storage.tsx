@@ -1929,6 +1929,7 @@ function Restore() {
       <ul className="grid list-disc gap-1 pl-5">
         <li>{t('restore.aiKey')}</li>
         <li>{t('restore.backup')}</li>
+        <li>{t('restore.calendar')}</li>
         <li>{t('restore.signIn')}</li>
         <li>{t('restore.scanner')}</li>
       </ul>

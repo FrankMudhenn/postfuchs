@@ -385,7 +385,12 @@ export async function runRestoreCommand(
         : [
             `Achtung: In diesem Stand ${result.missingOriginals === 1 ? 'fehlt 1 Brief' : `fehlen ${result.missingOriginals} Briefe`} (${skipDamaged ? 'das Original fehlt im Stand oder ist beschädigt' : 'die Datei fehlte beim Sichern oder war beschädigt'}). Ein älterer Stand hat sie vielleicht noch; die Stände zeigt --liste.`,
           ]),
-      'Bitte richte danach neu ein:',
+      ...(result.heldForClick > 0
+        ? [
+            `Nach dem Update ${result.heldForClick === 1 ? 'wartet 1 Brief' : `warten ${result.heldForClick} Briefe`} auf einen Klick auf „Erneut versuchen“.`,
+          ]
+        : []),
+      'So richtest du PostFuchs wieder ein.',
       ...setUpAgain.map((item) => `- ${item}`),
     ].join('\n'),
   )

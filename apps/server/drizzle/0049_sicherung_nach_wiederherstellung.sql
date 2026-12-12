@@ -1,0 +1,1 @@
+ALTER TABLE `backup_settings` ADD `restore_pending` integer DEFAULT false NOT NULL;

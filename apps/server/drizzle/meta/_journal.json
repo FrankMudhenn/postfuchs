@@ -344,6 +344,13 @@
       "when": 1796792265588,
       "tag": "0048_verlauf_ereignis",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "6",
+      "when": 1797080242550,
+      "tag": "0049_sicherung_nach_wiederherstellung",
+      "breakpoints": true
     }
   ]
 }

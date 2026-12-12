@@ -963,7 +963,8 @@
           "heading": "Restoring",
           "body": [
             "You do not restore a backup here, but on the server while PostFuchs is stopped. The instructions are in the PostFuchs documentation.",
-            "Accounts and their passwords come back with it. The backup is then turned off: turn “Daily backup” back on, enter the NAS password again and, if needed, allow sending without encryption again. You also enter the AI key and the calendar password again; the scanners need the new server key, and everyone signs in again."
+            "Your accounts and their passwords are restored. Everyone signs in again. Enter your AI API key and calendar password again. The scanner needs the new server key.",
+            "Daily backups are switched off after a restore. Check the mounted folder or enter your NAS password again for SFTP, a Windows network share (SMB), WebDAV or FTP. Any unencrypted transfer requires your explicit permission again. Then turn “Daily backup” back on."
           ]
         }
       }

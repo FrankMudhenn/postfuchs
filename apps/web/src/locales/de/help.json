@@ -965,7 +965,8 @@
           "heading": "Wiederherstellen",
           "body": [
             "Zurückgeholt wird eine Sicherung nicht hier, sondern auf dem Server, während PostFuchs angehalten ist. Die Anleitung steht in der Dokumentation von PostFuchs.",
-            "Konten und Passwörter kommen mit zurück. Die Sicherung ist danach ausgeschaltet: Schalte „Tägliche Sicherung“ wieder ein, trag das Passwort für das NAS neu ein und erlaube gegebenenfalls erneut das Senden ohne Verschlüsselung. Neu eintragen musst du außerdem den KI-Schlüssel und das Passwort des Kalenders; die Scanner brauchen den neuen Serverschlüssel, und alle melden sich neu an."
+            "Deine Konten und ihre Passwörter kommen mit zurück. Alle melden sich neu an. Trag den KI-Schlüssel und das Passwort für deinen Kalender neu ein. Der Scanner braucht den neuen Serverschlüssel.",
+            "Die tägliche Sicherung ist nach dem Wiederherstellen ausgeschaltet. Prüfe den eingebundenen Ordner oder trag bei SFTP, Windows-Freigabe (SMB), WebDAV oder FTP das NAS-Passwort neu ein. Eine Übertragung ohne Verschlüsselung musst du erneut ausdrücklich erlauben. Schalte dann „Tägliche Sicherung“ wieder ein."
           ]
         }
       }

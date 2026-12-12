@@ -138,6 +138,17 @@ export function formatDateTime(iso: string) {
 
 /** Title and text of the notice shown on every page, if any. */
 export function backupNoticeText(status: BackupStatus) {
+  const notice = backupProblem(status)
+  if (!status.restorePending) return notice
+  const reminder = status.enabled
+    ? i18n.t('storage:notices.afterRestore.incomplete')
+    : i18n.t('storage:notices.afterRestore.disabled')
+  return notice
+    ? { title: notice.title, text: `${notice.text} ${reminder}` }
+    : { title: i18n.t('storage:notices.afterRestore.title'), text: reminder }
+}
+
+function backupProblem(status: BackupStatus) {
   const notice = status.notice
   if (!notice) return undefined
   const last = notice.lastSuccessAt

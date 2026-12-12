@@ -11,7 +11,11 @@ import {
 } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import Database from 'better-sqlite3'
-import { restoreMarkerName } from '../database.js'
+import {
+  DatabaseMigrationError,
+  migrateDatabase,
+  restoreMarkerName,
+} from '../database.js'
 import { archiveLockName } from '../ingestion/archive.js'
 import { errorCode } from '../ingestion/errors.js'
 import { acquireFolderLocks, dataLockName } from '../ingestion/lock.js'
@@ -60,11 +64,11 @@ const databaseFiles = [
 
 /** What has to be set up again after a restore; secrets are not backed up. */
 export const setUpAgain = [
-  'den KI-Schlüssel (Einstellungen),',
-  'die Sicherung: Sie ist nach dem Wiederherstellen ausgeschaltet. Schalte sie wieder ein und trag bei SFTP und bei der Windows-Freigabe das Passwort für das NAS neu ein (Speicher und Sicherung),',
-  'den Kalender: das Passwort neu eintragen (Einstellungen, Kalender),',
-  'die Anmeldung: Alle melden sich neu an,',
-  'den Scanner: Er braucht den neuen Server-Schlüssel des Scanner-Empfangs (Seite „Scanner“).',
+  'Trag den KI-Schlüssel unter „Einstellungen“ → „KI-Anbieter“ neu ein.',
+  'Die tägliche Sicherung ist ausgeschaltet. Prüfe bei „Ordner auf dem Server“ den eingebundenen Ordner. Trag bei SFTP, Windows-Freigabe (SMB), WebDAV oder FTP das NAS-Passwort neu ein. Für eine Übertragung ohne Verschlüsselung ist erneut deine ausdrückliche Zustimmung nötig. Schalte danach unter „Speicher und Sicherung“ die „Tägliche Sicherung“ wieder ein.',
+  'Trag das Passwort für deinen Kalender unter „Einstellungen“ → „Kalender“ neu ein.',
+  'Alle melden sich neu an.',
+  'Übernimm am Scanner den neuen Serverschlüssel von der Seite „Scanner“.',
 ] as const
 
 const readFlags = constants.O_RDONLY | constants.O_NOFOLLOW
@@ -492,6 +496,7 @@ export async function restoreBackup(options: RestoreOptions) {
     const total = manifest.files.length + 1
     let done = 0
     let missingOriginals = 0
+    let heldForClick = 0
     let letters: AffectedLetter[] = []
     try {
       for (const file of manifest.files) {
@@ -539,10 +544,28 @@ export async function restoreBackup(options: RestoreOptions) {
         await verifyObject(root, database, temporary, options.skipDamaged)
         const copy = new Database(temporary, { fileMustExist: true })
         try {
-          if (copy.pragma('integrity_check', { simple: true }) !== 'ok')
+          // An empty SQLite file passes the integrity check. Migrations would
+          // initialise it as a new installation, replacing the real database.
+          if (
+            copy.pragma('integrity_check', { simple: true }) !== 'ok' ||
+            !copy
+              .prepare(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'document'",
+              )
+              .get()
+          )
             throw new RestoreError(
               'Die Datenbank der Sicherung ist beschädigt.',
             )
+          // Check every stand's migration history, upgrading only this verified
+          // copy before setting the reminder and moving the live database.
+          try {
+            heldForClick = migrateDatabase(copy).heldForClick
+          } catch (error) {
+            if (error instanceof DatabaseMigrationError)
+              throw new RestoreError(error.message)
+            throw error
+          }
           // Originals the stand lacks or holds only damaged (it was made while
           // they were lost or damaged on the server): said after restoring,
           // since an older stand may still hold them.
@@ -568,40 +591,20 @@ export async function restoreBackup(options: RestoreOptions) {
             // NAS password may belong to a target replaced since.
             copy
               .prepare(
-                'UPDATE backup_settings SET enabled = 0, sftp_password_encrypted = NULL',
+                `INSERT INTO backup_settings (id, updated_at, restore_pending)
+                 VALUES (1, ?, 1)
+                 ON CONFLICT(id) DO UPDATE SET
+                   enabled = 0, restore_pending = 1,
+                   sftp_password_encrypted = NULL,
+                   smb_password_encrypted = NULL, smb_allow_unencrypted = 0,
+                   webdav_password_encrypted = NULL, webdav_allow_unencrypted = 0,
+                   ftp_password_encrypted = NULL, ftp_allow_unencrypted = 0`,
               )
-              .run()
-            const columns = copy
-              .prepare<[], { name: string }>(
-                'PRAGMA table_info(backup_settings)',
-              )
-              .all()
-            // Passwords and consents to send without encryption; columns
-            // a stand of an older version does not have yet are skipped.
-            for (const [column, value] of [
-              ['smb_password_encrypted', 'NULL'],
-              ['smb_allow_unencrypted', '0'],
-              ['webdav_password_encrypted', 'NULL'],
-              ['webdav_allow_unencrypted', '0'],
-              ['ftp_password_encrypted', 'NULL'],
-              ['ftp_allow_unencrypted', '0'],
-            ] as const)
-              if (columns.some(({ name }) => name === column))
-                copy
-                  .prepare(`UPDATE backup_settings SET ${column} = ${value}`)
-                  .run()
+              .run(new Date().toISOString())
             // Read-back findings of the time of the backup (#157) may be
-            // long settled; the next runs read the copies anew. A stand of
-            // an older version has no such tables yet (it is migrated on
-            // the next start).
-            for (const table of ['backup_damaged_copy', 'backup_read_back']) {
-              const exists = copy
-                .prepare(
-                  "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
-                )
-                .get(table)
-              if (exists) copy.prepare(`DELETE FROM ${table}`).run()
-            }
+            // long settled. The next runs read the copies anew.
+            copy.prepare('DELETE FROM backup_damaged_copy').run()
+            copy.prepare('DELETE FROM backup_read_back').run()
           })()
         } finally {
           copy.close()
@@ -647,6 +650,7 @@ export async function restoreBackup(options: RestoreOptions) {
       files: manifest.files.length,
       bytes: manifest.files.reduce((sum, file) => sum + file.size, 0),
       missingOriginals,
+      heldForClick,
       skippedFiles: [...skipped],
       affectedLetters: letters,
     }
