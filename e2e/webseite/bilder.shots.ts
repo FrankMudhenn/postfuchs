@@ -137,13 +137,11 @@ test('Zahlung mit GiroCode', async ({ page }) => {
     .first()
     .click()
   await expect(
-    page
-      .getByRole('region', { name: 'GiroCode' })
-      .getByRole('img', {
-        name: english()
-          ? 'GiroCode for your banking app'
-          : 'GiroCode für die Banking-App',
-      }),
+    page.getByRole('region', { name: 'GiroCode' }).getByRole('img', {
+      name: english()
+        ? 'GiroCode for your banking app'
+        : 'GiroCode für die Banking-App',
+    }),
   ).toBeVisible()
   await showLetterPage(page)
   await save(page, 'girocode', { height: 1380 })
