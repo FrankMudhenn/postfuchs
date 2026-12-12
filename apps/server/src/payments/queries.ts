@@ -165,7 +165,7 @@ export function handFields(
   return paymentUserFields.filter((field) => stored.includes(field))
 }
 
-const selectRows = `
+const selectRows = (extra = '') => `
   SELECT p.id, p.status, p.amount_cents AS amountCents,
     p.principal_cents AS principalCents, p.currency, p.recipient, p.iban,
     p.invalid_iban AS invalidIban, p.reference_text AS referenceText,
@@ -201,90 +201,78 @@ const selectRows = `
     (SELECT count(*) FROM ${visiblePayment} o
       WHERE o.case_id = p.case_id AND o.id <> p.id) AS caseOthers,
     p.transfer_id AS transferId,
-    p.origin, p.user_fields AS userFields, p.iban_by_hand AS ibanByHand
+    p.origin, p.user_fields AS userFields, p.iban_by_hand AS ibanByHand${extra}
   ${paymentsWithLetter}
   LEFT JOIN sender s ON s.id = ${senderSql}
   LEFT JOIN user_account a ON a.id = p.paid_by_account_id
   LEFT JOIN user_account r ON r.id = p.remainder_confirmed_by_account_id`
 
-type SettledRow = SettledPaymentRef & {
-  letterInvoiceNumber: string | null
-  id: number
-  caseId: number
-  senderId: number | null
-  /** Who the claim belongs to: the creditor a collector writes for (#19), else the sender. */
-  ownerId: number | null
-  /** Written on a creditor's behalf: a reminder of the creditor's claim. */
-  onBehalf: number
-  invoiceNumber: string | null
-  fileNumber: string | null
-  referenceText: string | null
-  settledOn: string | null
-  principalCents: number | null
-  remainderCents: number | null
-  remainderBasisCents: number | null
-  docType: string | null
-  effectiveDate: string
-  /** The letter date read with certainty (see sureLetterDateSql). */
-  sureLetterDate: string | null
-  /** Date of the case's oldest letter with a payment. */
-  caseStart: string
-  reminder: boolean
-  normalizedInvoice: string
-  transferId: number | null
-}
+type SettledRow = RemainderPayment &
+  Pick<
+    Row,
+    | 'documentId'
+    | 'ownerId'
+    | 'invoiceNumber'
+    | 'fileNumber'
+    | 'referenceText'
+    | 'paidAt'
+    | 'settledAt'
+  > & {
+    status: SettledPaymentStatus
+    caseStart: string
+    transfer: SettledPaymentRef['transfer']
+  }
 
-/** All settled payments, for the hints about earlier payments. */
-function settledPayments(
+const closedStatus = `p.status IN (${settledList}, '${legacyPaymentStatus}')`
+
+/** Settled payments in history order, shared with the crossed hints of one response. */
+export function paymentHistory(
   sqlite: Sqlite,
-  transfers: Map<number, TransferRow> = transferRows(sqlite),
+  view: ListQuery['ansicht'] = 'offen',
 ) {
-  return sqlite
-    .prepare<[], SettledRow>(
-      `SELECT p.id AS paymentId, p.id, d.id AS documentId, p.status,
-         p.amount_cents AS amountCents, p.currency, p.paid_at AS paidAt,
-         p.settled_at AS settledAt, p.case_id AS caseId,
-         ${senderSql} AS senderId,
-         coalesce(${creditorSql}, ${senderSql}) AS ownerId,
-         (${creditorSql} IS NOT NULL) AS onBehalf,
-         ${invoiceSql} AS invoiceNumber,
-         coalesce(d.file_number, c.file_number) AS fileNumber,
-         p.reference_text AS referenceText,
-         ${settledOnSql()} AS settledOn,
-         p.principal_cents AS principalCents,
-         p.remainder_cents AS remainderCents,
-         p.remainder_basis_cents AS remainderBasisCents,
-         ${docTypeSql} AS docType, ${letterDateSql} AS effectiveDate,
-         ${sureLetterDateSql()} AS sureLetterDate,
-         (SELECT min(coalesce(${effectiveLetterDateSql('d2.')},
-              p2.deleted_letter_date))
-            FROM ${visiblePayment} p2
-            LEFT JOIN ${activeDocument} d2 ON d2.id = p2.document_id
-            WHERE p2.case_id = p.case_id) AS caseStart,
-         (${docTypeSql} = 'mahnung' OR p.dunning_level > 0
-           OR ${creditorSql} IS NOT NULL) AS reminder,
-         ${letterInvoiceSql} AS letterInvoiceNumber,
-         p.transfer_id AS transferId
-       ${paymentsWithLetter}
-       WHERE p.status IN (${settledList})
-       ORDER BY settledOn DESC, p.id DESC`,
+  const transfers = transferRows(sqlite)
+  const includeLegacy = view === 'erledigt'
+  // Date of the case's oldest letter with a payment.
+  const caseStart = `, (SELECT min(coalesce(${effectiveLetterDateSql('d2.')},
+        p2.deleted_letter_date))
+      FROM ${visiblePayment} p2
+      LEFT JOIN ${activeDocument} d2 ON d2.id = p2.document_id
+      WHERE p2.case_id = p.case_id) AS caseStart`
+  const rows = sqlite
+    .prepare<[], Row & { caseStart: string }>(
+      `${selectRows(caseStart)}
+       WHERE ${includeLegacy ? closedStatus : `p.status IN (${settledList})`}
+       ORDER BY ${settledOnSql()} DESC, p.id DESC`,
     )
     .all()
-    .map((row) => {
-      const transfer =
-        row.transferId === null ? undefined : transfers.get(row.transferId)
-      return {
-        ...row,
-        reminder: Boolean(row.reminder),
-        normalizedInvoice: normalizeReference(row.letterInvoiceNumber),
+  const settled = rows.flatMap((row): SettledRow[] => {
+    // Letters from "Altbestand" belong in the closed list only.
+    if (row.status !== 'bezahlt' && row.status !== 'nicht_zu_bezahlen')
+      return []
+    const transfer =
+      row.transferId === null ? undefined : transfers.get(row.transferId)
+    return [
+      {
+        ...asReminder(row),
+        status: row.status,
+        documentId: row.documentId,
+        ownerId: row.ownerId,
+        invoiceNumber: row.invoiceNumber,
+        fileNumber: row.fileNumber,
+        referenceText: row.referenceText,
+        paidAt: row.paidAt,
+        settledAt: row.settledAt,
+        caseStart: row.caseStart,
         transfer: transfer ? transferRef(transfer) : undefined,
-      }
-    })
+      },
+    ]
+  })
+  return { closed: includeLegacy ? rows : [], settled, transfers }
 }
 
 /**
  * Settled payments grouped by case and by claim owner, newest first as
- * settledPayments orders them. Every rule below compares a payment only with
+ * paymentHistory orders them. Every rule below compares a payment only with
  * payments of its own case or of its own claim owner, so looking into its
  * group gives the same result in the same order as scanning the whole
  * history, without comparing every open payment with every settled one
@@ -323,7 +311,7 @@ function groupOpen(rows: Row[]): OpenByOwner {
 
 function reference(row: SettledRow): SettledPaymentRef {
   return {
-    paymentId: row.paymentId,
+    paymentId: row.id,
     documentId: row.documentId,
     status: row.status,
     amountCents: row.amountCents,
@@ -338,10 +326,11 @@ function reference(row: SettledRow): SettledPaymentRef {
 export function crossedHintResponses(
   sqlite: Sqlite,
   hints: readonly CrossedHint[],
+  history?: ReturnType<typeof paymentHistory>,
 ): CrossedReminderHint[] {
   if (hints.length === 0) return []
   const paidById = new Map(
-    settledPayments(sqlite).map((row) => [row.paymentId, row]),
+    (history ?? paymentHistory(sqlite)).settled.map((row) => [row.id, row]),
   )
   const letterDate = sqlite.prepare<[number], { letterDate: string | null }>(
     `SELECT letter_date AS letterDate FROM ${activeDocument} WHERE id = ?`,
@@ -378,10 +367,14 @@ export function crossedHintResponses(
 }
 
 /** The crossed reminder hints for "Zu erledigen", without dismissed ones. */
-export function listCrossedHintResponses(database: Database) {
+export function listCrossedHintResponses(
+  database: Database,
+  history: ReturnType<typeof paymentHistory>,
+) {
   return crossedHintResponses(
     database.sqlite,
     crossedReminderHints(database).filter(({ dismissed }) => !dismissed),
+    history,
   )
 }
 
@@ -412,14 +405,15 @@ function asReminder(row: Row): RemainderPayment {
  */
 function remainderOf(row: Row, settled: SettledGroups) {
   // Only paid payments of the same case count (assessReminder).
+  const reminder = asReminder(row)
   const assessment = assessReminder(
-    asReminder(row),
+    reminder,
     settled.byCase.get(row.caseId) ?? [],
   )
   // Only a reminder gets the hint; another letter that reopened a paid
   // case keeps the warning "Wieder offen".
   const paidInCase: PaidInCase | null =
-    assessment.paid.length === 0 || !asReminder(row).reminder
+    assessment.paid.length === 0 || !reminder.reminder
       ? null
       : {
           paidCents: assessment.paidCents,
@@ -493,7 +487,7 @@ function hints(row: Row, settled: SettledGroups) {
     row.ownerId === null ? [] : (settled.byOwner.get(row.ownerId) ?? [])
   const duplicates = sameOwner.filter(
     (other) =>
-      other.paymentId !== row.id &&
+      other.id !== row.id &&
       // Earlier payments of the same case are the case's history, not a
       // second claim: the reopened case already names the latest one.
       other.caseId !== row.caseId &&
@@ -518,12 +512,12 @@ function hints(row: Row, settled: SettledGroups) {
             normalizeReference(other.invoiceNumber) === '' ||
             normalizeReference(other.invoiceNumber) === invoice))),
   )
-  const shown = new Set(duplicates.map(({ paymentId }) => paymentId))
+  const shown = new Set(duplicates.map(({ id }) => id))
   return {
     reopenedAfter: previous ? reference(previous) : null,
     duplicates: duplicates.map(reference),
     relatedPaid: relatedPaid(row, settled)
-      .filter(({ paymentId }) => !shown.has(paymentId))
+      .filter(({ id }) => !shown.has(id))
       .map(reference),
   }
 }
@@ -535,11 +529,13 @@ function isOverdue(
   return row.status === 'offen' && row.dueDate !== null && row.dueDate < today
 }
 
+type RemainderOf = (row: Row) => ReturnType<typeof remainderOf>
+
 /**
  * Other open payments of the same sender under the same file number, in
  * other cases, unless two different invoice numbers tell them apart (#75).
  */
-function sameFileOpen(row: Row, open: OpenByOwner, settled: SettledGroups) {
+function sameFileOpen(row: Row, open: OpenByOwner, remainder: RemainderOf) {
   const file = normalizeReference(row.fileNumber)
   const invoice = normalizeReference(row.invoiceNumber)
   if (row.status !== 'offen' || row.ownerId === null) return []
@@ -562,7 +558,7 @@ function sameFileOpen(row: Row, open: OpenByOwner, settled: SettledGroups) {
               {
                 paymentId: other.id,
                 documentId: other.documentId,
-                amountCents: remainderOf(other, settled).payableCents,
+                amountCents: remainder(other).payableCents,
                 currency: other.currency,
                 letterDate: other.letterDate,
               },
@@ -574,16 +570,14 @@ function sameFileOpen(row: Row, open: OpenByOwner, settled: SettledGroups) {
 function toItem(
   row: Row,
   stamp: string,
-  settled: SettledGroups,
   today: string,
-  open: OpenByOwner,
-  trust: IbanTrust,
-  transfers: Map<number, TransferRow>,
-  deferrals: Map<number, PaymentDeferral>,
+  state: Pick<PaymentListItem, 'deferral' | 'possibleTransfers'> & {
+    hints: ReturnType<typeof shownHints>
+  },
+  data: { transfers: Map<number, TransferRow>; remainder: RemainderOf },
 ): PaymentListItem {
-  const remainder = remainderOf(row, settled)
   const transfer =
-    row.transferId === null ? undefined : transfers.get(row.transferId)
+    row.transferId === null ? undefined : data.transfers.get(row.transferId)
   return {
     id: row.id,
     stamp,
@@ -618,17 +612,12 @@ function toItem(
     settledAt: row.settledAt,
     settledBy: row.settledBy,
     note: row.note,
-    ...remainder,
-    ...shownHints(row, settled, open, trust),
+    ...data.remainder(row),
+    ...state.hints,
     caseUncertain: storedUncertain(row.uncertainFields).includes('case'),
     transfer: transfer ? transferRef(transfer) : null,
-    possibleTransfers: possibleTransfers(
-      row,
-      remainder.payableCents,
-      transfers.values(),
-    ),
-    // Put off (#88): only an open payment, whatever else it shows.
-    deferral: row.status === 'offen' ? (deferrals.get(row.id) ?? null) : null,
+    possibleTransfers: state.possibleTransfers,
+    deferral: state.deferral,
   }
 }
 
@@ -642,10 +631,11 @@ function shownHints(
   settled: SettledGroups,
   open: OpenByOwner,
   trust: IbanTrust,
+  remainder: RemainderOf,
 ) {
   return {
     ...hints(row, settled),
-    sameFileOpen: sameFileOpen(row, open, settled),
+    sameFileOpen: sameFileOpen(row, open, remainder),
     // Checked against the letter's own sender only: a sender inherited from
     // the case says nothing about who names this account (#19).
     ibanWarning: ibanWarning(trust, {
@@ -666,14 +656,13 @@ function isDeferred(row: Row, deferrals: Map<number, PaymentDeferral>) {
 }
 
 /** Totals per currency, euro first, then other currencies alphabetically. */
-function totalsOf(rows: Row[], settled: SettledGroups) {
+function totalsOf(rows: Row[], remainder: RemainderOf) {
   const totals = new Map<string, number>()
   // A remainder counts only once the user confirmed it (#35).
   for (const payment of rows)
     totals.set(
       payment.currency,
-      (totals.get(payment.currency) ?? 0) +
-        remainderOf(payment, settled).payableCents,
+      (totals.get(payment.currency) ?? 0) + remainder(payment).payableCents,
     )
   return [...totals]
     .map(([currency, amountCents]) => ({ currency, amountCents }))
@@ -787,37 +776,22 @@ export function listPayments(
   query: ListQuery,
   today: string,
   analysisReady = true,
+  history = paymentHistory(sqlite, query.ansicht),
 ): Omit<PaymentListResponse, 'crossedHints'> {
   const view = query.ansicht ?? 'offen'
   // Payments from "Altbestand" (#15) count as settled and are listed there.
-  const statusClause =
-    view === 'offen'
-      ? `p.status = 'offen'`
-      : `p.status IN (${settledList}, '${legacyPaymentStatus}')`
-  const where = [statusClause]
-  const params: Record<string, string | number> = {}
-  if (query.absender !== undefined) {
-    where.push(`${senderSql} = @senderId`)
-    params.senderId = query.absender
-  }
-  if (query.von !== undefined) {
-    where.push(`${letterDateSql} >= @from`)
-    params.from = query.von
-  }
-  if (query.bis !== undefined) {
-    where.push(`${letterDateSql} <= @until`)
-    params.until = query.bis
-  }
-  const all = sqlite
-    .prepare<Record<string, string | number>, Row>(
-      `${selectRows} WHERE ${where.join(' AND ')}`,
-    )
-    .all(params)
-  // All open payments, also for the summary, which ignores the filters.
-  const open = sqlite
-    .prepare<[], Row>(`${selectRows} WHERE p.status = 'offen'`)
-    .all()
-  const deferrals = paymentDeferrals(sqlite, open, today)
+  const statusClause = view === 'offen' ? `p.status = 'offen'` : closedStatus
+  const data = readPayments(sqlite, today, history)
+  const { open, deferrals } = data
+  // Filters and display order never narrow or reorder the open payments
+  // used for totals, related payments and dialog stamps.
+  const candidates = view === 'offen' ? open : history.closed
+  const all = candidates.filter(
+    (row) =>
+      (query.absender === undefined || row.senderId === query.absender) &&
+      (query.von === undefined || row.effectiveDate >= query.von) &&
+      (query.bis === undefined || row.effectiveDate <= query.bis),
+  )
   // Payments put off (#88) leave the main list for a section of their own.
   const rows = all.filter((row) => !isDeferred(row, deferrals))
   const deferredRows =
@@ -880,28 +854,7 @@ export function listPayments(
       ? { type: 'payment', id: entry.row.id }
       : { type: 'task', id: entry.task.id },
   )
-  const transfers = transferRows(sqlite)
-  const settled = groupSettled(settledPayments(sqlite, transfers))
-  const openByOwner = groupOpen(open)
-  const trust = ibanTrust(sqlite)
-  const current = all.map((row) => ({ row, ...remainderOf(row, settled) }))
-  const stamps = paymentStamps(
-    sqlite,
-    all.map(({ id }) => id),
-    today,
-    current,
-  )
-  const item = (row: Row) =>
-    toItem(
-      row,
-      stamps.get(row.id)!,
-      settled,
-      today,
-      openByOwner,
-      trust,
-      transfers,
-      deferrals,
-    )
+  const { item } = data.forRows(all)
   const openMain = open.filter((row) => !isDeferred(row, deferrals))
   const openDeferred = open.filter((row) => isDeferred(row, deferrals))
 
@@ -924,9 +877,9 @@ export function listPayments(
       overdueCount: openMain.filter((payment) =>
         isOverdue({ status: 'offen', dueDate: payment.dueDate }, today),
       ).length,
-      totals: totalsOf(openMain, settled),
+      totals: totalsOf(openMain, data.remainder),
       deferredCount: openDeferred.length,
-      deferredTotals: totalsOf(openDeferred, settled),
+      deferredTotals: totalsOf(openDeferred, data.remainder),
       unreadLetters,
       pageLimitHeldLetters,
       waitingForKey: !analysisReady && unreadLetters > pageLimitHeldLetters,
@@ -980,39 +933,28 @@ function uncertainPaymentFields(value: string): PaymentField[] {
   return paymentFields.filter((field) => stored.includes(`payment.${field}`))
 }
 
-export function getPayment(
+export function getPayment(sqlite: Sqlite, id: number, today: string) {
+  return getPaymentWithHistory(sqlite, id, today)?.payment
+}
+
+/** Reuse the history for crossed hints, only after finding a visible payment. */
+export function getPaymentWithHistory(
   sqlite: Sqlite,
   id: number,
   today: string,
-): Omit<PaymentDetail, 'crossedHint'> | undefined {
+) {
   const row = sqlite
-    .prepare<[number], Row>(`${selectRows} WHERE p.id = ?`)
+    .prepare<[number], Row>(`${selectRows()} WHERE p.id = ?`)
     .get(id)
   if (!row) return undefined
-  const transfers = transferRows(sqlite)
-  const open = sqlite
-    .prepare<[], Row>(`${selectRows} WHERE p.status = 'offen'`)
-    .all()
+  const history = paymentHistory(sqlite)
   const hand = handFields(row)
-  const settled = groupSettled(settledPayments(sqlite, transfers))
-  const stamp = paymentStamps(sqlite, [id], today, [
-    { row, ...remainderOf(row, settled) },
-  ]).get(id)!
-  return {
-    ...toItem(
-      row,
-      stamp,
-      settled,
-      today,
-      groupOpen(open),
-      // Without a letter (#81) nothing is compared: an empty trust, not that
-      // of every sender.
-      row.documentSenderId === null
-        ? { oldest: new Map(), confirmed: new Map(), firstLetters: new Map() }
-        : ibanTrust(sqlite, row.documentSenderId),
-      transfers,
-      paymentDeferrals(sqlite, [row], today),
-    ),
+  const selected = [row]
+  const { item } = readPayments(sqlite, today, history, selected).forRows(
+    selected,
+  )
+  const payment: Omit<PaymentDetail, 'crossedHint'> = {
+    ...item(row),
     creditor:
       row.documentId === null
         ? null
@@ -1056,6 +998,7 @@ export function getPayment(
           uncertainPaymentFields(row.uncertainFields).includes('iban')),
     ),
   }
+  return { payment, history }
 }
 
 /** The original creditor named in a debt collector's or lawyer's letter. */
@@ -1102,60 +1045,119 @@ export function payableAmounts(sqlite: Sqlite, ids: number[]) {
   )
 }
 
-/** Payments with their remainder as the user sees it. */
-export function currentRows(sqlite: Sqlite, ids: number[]) {
+/** Read the requested visible payments in the caller's order. */
+export function paymentRows(sqlite: Sqlite, ids: number[]) {
   if (ids.length === 0) return []
-  const settled = groupSettled(settledPayments(sqlite))
-  const byId = sqlite.prepare<[number], Row>(`${selectRows} WHERE p.id = ?`)
-  return ids.flatMap((id) => {
-    const row = byId.get(id)
-    return row ? [{ row, ...remainderOf(row, settled) }] : []
-  })
+  return sqlite
+    .prepare<[string], Row>(
+      `${selectRows()}
+     JOIN json_each(?) requested ON requested.value = p.id
+     ORDER BY requested.key`,
+    )
+    .all(JSON.stringify(ids))
 }
 
-/** Read the payment state used by the confirmation dialogs. */
-export function actionStates(
+/** Only the remainder is needed on other pages and to confirm it. */
+function currentRows(sqlite: Sqlite, ids: number[]) {
+  const rows = paymentRows(sqlite, ids)
+  if (rows.length === 0) return []
+  const settled = groupSettled(paymentHistory(sqlite).settled)
+  return rows.map((row) => ({
+    row,
+    ...remainderOf(row, settled),
+  }))
+}
+
+/**
+ * Read once for this list, detail or write transaction. The database order
+ * of all open payments determines sameFileOpen, including deferred and
+ * filtered-out payments. A detail or a write needs only its own deferrals.
+ */
+function readPayments(
   sqlite: Sqlite,
-  current: ReturnType<typeof currentRows>,
   today: string,
+  history = paymentHistory(sqlite),
+  selected?: Row[],
 ) {
+  const open = sqlite
+    .prepare<[], Row>(`${selectRows()} WHERE p.status = 'offen'`)
+    .all()
+  const openByOwner = groupOpen(open)
+  const { transfers } = history
+  const settled = groupSettled(history.settled)
   const deferrals = paymentDeferrals(
     sqlite,
-    current.filter(({ row }) => row.status === 'offen').map(({ row }) => row),
+    selected ? selected.filter((row) => row.status === 'offen') : open,
     today,
   )
-  const settled = groupSettled(settledPayments(sqlite))
-  const open = groupOpen(
-    sqlite.prepare<[], Row>(`${selectRows} WHERE p.status = 'offen'`).all(),
-  )
-  const trust = ibanTrust(sqlite)
-  const transfers = transferRows(sqlite)
-  return new Map(
-    current.map(({ row, payableCents, remainder }) => [
-      row.id,
-      {
-        status: row.status,
-        amountCents: row.amountCents,
-        payableCents,
-        currency: row.currency,
-        recipient: row.recipient,
-        iban: row.iban,
-        letterSenderId: row.documentSenderId,
-        claimOwnerId: row.ownerId,
-        caseId: row.caseId,
-        dueDate: row.dueDate,
+  // A payment without a letter or its own sender has no account to check.
+  const senderId =
+    selected?.length === 1 ? selected[0]!.documentSenderId : undefined
+  const trust: IbanTrust =
+    senderId === null
+      ? { oldest: new Map(), confirmed: new Map(), firstLetters: new Map() }
+      : ibanTrust(sqlite, senderId)
+  const amounts = new Map<number, ReturnType<typeof remainderOf>>()
+  const remainder: RemainderOf = (row) => {
+    let value = amounts.get(row.id)
+    if (!value) {
+      value = remainderOf(row, settled)
+      amounts.set(row.id, value)
+    }
+    return value
+  }
+
+  // Both the fields and their order matter for the dialog stamp (#214).
+  function state(row: Row) {
+    const amount = remainder(row)
+    return {
+      status: row.status,
+      amountCents: row.amountCents,
+      payableCents: amount.payableCents,
+      currency: row.currency,
+      recipient: row.recipient,
+      iban: row.iban,
+      letterSenderId: row.documentSenderId,
+      claimOwnerId: row.ownerId,
+      caseId: row.caseId,
+      dueDate: row.dueDate,
+      remainder: amount.remainder,
+      deferral: deferrals.get(row.id) ?? null,
+      hints: shownHints(row, settled, openByOwner, trust, remainder),
+      possibleTransfers: possibleTransfers(
+        row,
+        amount.payableCents,
+        transfers.values(),
+      ),
+    }
+  }
+
+  function forRows(rows: Row[]) {
+    const states = new Map(rows.map((row) => [row.id, state(row)]))
+    const stamps = paymentStamps(sqlite, states)
+    const item = (row: Row) =>
+      toItem(row, stamps.get(row.id)!, today, states.get(row.id)!, {
+        transfers,
         remainder,
-        deferral: deferrals.get(row.id) ?? null,
-        hints: shownHints(row, settled, open, trust),
-        // Transfers it may belong to: a new one changes what settling means.
-        possibleTransfers: possibleTransfers(
-          row,
-          payableCents,
-          transfers.values(),
-        ),
-      },
-    ]),
-  )
+      })
+    return { stamps, item }
+  }
+  return { open, transfers, deferrals, remainder, forRows }
+}
+
+/** Always called inside the write transaction, before changing any rows. */
+export function currentPayments(sqlite: Sqlite, ids: number[], today: string) {
+  const rows = paymentRows(sqlite, ids)
+  if (rows.length === 0)
+    return {
+      current: [],
+      stamps: new Map<number, string>(),
+      transfers: new Map<number, TransferRow>(),
+    }
+  const data = readPayments(sqlite, today, paymentHistory(sqlite), rows)
+  const { stamps } = data.forRows(rows)
+  const current = rows.map((row) => ({ row, ...data.remainder(row) }))
+  return { current, stamps, transfers: data.transfers }
 }
 
 /**
@@ -1211,7 +1213,7 @@ export function withdrawRemainder(
     if (!row) return 'not-found'
     if (
       row.status !== 'offen' ||
-      paymentStamps(database.sqlite, [id], localToday(now)).get(id) !==
+      currentPayments(database.sqlite, [id], localToday(now)).stamps.get(id) !==
         seenStamp
     )
       return 'conflict'
@@ -1259,12 +1261,10 @@ export function settlePayments(
       const settledAt = now.toISOString().replace('T', ' ').slice(0, 23)
       // What a paid reminder paid is its remainder only if that still was the
       // remainder shown; a confirmation that no longer fits is dropped (#35).
-      const current = currentRows(database.sqlite, settle.ids)
-      const stamps = paymentStamps(
+      const { current, stamps } = currentPayments(
         database.sqlite,
         settle.ids,
         localToday(now),
-        current,
       )
       if (
         stamps.size !== rows.length ||

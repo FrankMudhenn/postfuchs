@@ -20,8 +20,7 @@ import {
   type PaymentHistory,
   type PaymentSnapshot,
 } from './history-text.js'
-import { getPayment, unknownRecipient } from './queries.js'
-import { paymentStamps } from './stamp.js'
+import { currentPayments, getPayment, unknownRecipient } from './queries.js'
 
 type Database = ReturnType<typeof openDatabase>
 type Transaction = Parameters<Parameters<Database['db']['transaction']>[0]>[0]
@@ -332,8 +331,8 @@ export function updatePayment(
     // The form shows what was stored when it opened; if a new analysis or
     // another tab changed the payment, its letter or a hint shown with it
     // since, saving would undo that unseen (#214).
-    if (paymentStamps(database.sqlite, [id], today).get(id) !== input.stamp)
-      return 'changed'
+    const detail = getPayment(database.sqlite, id, today)
+    if (!detail || detail.stamp !== input.stamp) return 'changed'
     const invoiceChanged =
       shownText(document.invoiceNumber) !== shownText(input.invoiceNumber)
     if (
@@ -368,7 +367,7 @@ export function updatePayment(
     // An uncertain field counts as checked only when the user ticked it
     // ("geprüft") or changed it. The placeholder recipient of the analysis
     // is never confirmed as it is: it must not reach a GiroCode.
-    const shown = getPayment(database.sqlite, id, today)?.uncertain ?? []
+    const shown = detail.uncertain
     const confirmed = paymentUserFields.filter(
       (field) =>
         row.userFields.includes(field) ||
@@ -455,8 +454,9 @@ export function deletePayment(
       if (settled.has(row.status) || row.transferId !== null) return 'settled'
       if (
         !seenStamp ||
-        paymentStamps(database.sqlite, [id], localToday(now)).get(id) !==
-          seenStamp
+        currentPayments(database.sqlite, [id], localToday(now)).stamps.get(
+          id,
+        ) !== seenStamp
       )
         return 'changed'
       record(

@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto'
 import type { openDatabase } from '../database.js'
-import { actionStates, currentRows } from './queries.js'
 
 type Sqlite = ReturnType<typeof openDatabase>['sqlite']
 
@@ -18,8 +17,8 @@ const unrelatedLetterColumns = [
   'analysis_next_attempt_at',
 ]
 
-function letterOnly(row: object | undefined) {
-  if (!row) return null
+function letterOnly(row: { id: number | null }) {
+  if (row.id === null) return null
   const kept: Record<string, unknown> = { ...row }
   for (const column of unrelatedLetterColumns) delete kept[column]
   return kept
@@ -27,31 +26,34 @@ function letterOnly(row: object | undefined) {
 
 export function paymentStamps(
   sqlite: Sqlite,
-  ids: number[],
-  today: string,
-  current = currentRows(sqlite, ids),
+  states: ReadonlyMap<number, object>,
 ): Map<number, string> {
   const stamps = new Map<number, string>()
-  if (ids.length === 0) return stamps
-  const states = actionStates(sqlite, current, today)
-  // Hash whole rows in SQLite's column order so no stored field can be
-  // missed; of the letter, all but the columns above.
-  const paymentById = sqlite.prepare<[number], { document_id: number | null }>(
-    // trash-guard: the stamp covers the full stored payment even in the trash
-    'SELECT * FROM payment WHERE id = ?',
-  )
-  const letterById = sqlite.prepare<[number | null], object>(
-    // trash-guard: a paid payment retains its letter's state while it is in the trash
-    'SELECT * FROM document WHERE id = ?',
-  )
-  for (const id of ids) {
-    const payment = paymentById.get(id)
-    if (!payment) continue
-    const letter = letterOnly(letterById.get(payment.document_id))
+  if (states.size === 0) return stamps
+  // Keep the full rows in SQLite's column order. expand() separates the
+  // two tables' columns, including both ids. Stream one letter at a time
+  // so its OCR text does not stay in memory while hashing the other rows.
+  const rows = sqlite
+    .prepare<
+      [string],
+      {
+        payment: { id: number }
+        document: { id: number | null }
+      }
+    >(
+      // trash-guard: paid payments keep their letter's state even in the trash
+      `SELECT p.*, d.* FROM payment p LEFT JOIN document d ON d.id = p.document_id
+       WHERE p.id IN (SELECT value FROM json_each(?))`,
+    )
+    .expand()
+  for (const { payment, document } of rows.iterate(
+    JSON.stringify([...states.keys()]),
+  )) {
+    const letter = letterOnly(document)
     const stamp = createHash('sha256')
-      .update(JSON.stringify([payment, letter, states.get(id) ?? null]))
+      .update(JSON.stringify([payment, letter, states.get(payment.id)]))
       .digest('hex')
-    stamps.set(id, stamp)
+    stamps.set(payment.id, stamp)
   }
   return stamps
 }
