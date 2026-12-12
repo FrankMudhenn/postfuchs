@@ -90,6 +90,9 @@ export const rules = [
 const A = 'private-address'
 const W = 'workflow-word'
 export const allowed = [
+  // Public contact in the legal notice on both language versions of the site.
+  ['site/index.html', 'email', 'postfuchs@dev0.cloud'],
+  ['site/en/index.html', 'email', 'postfuchs@dev0.cloud'],
   // Technical facts about the Codex sandbox and the rules for coding agents.
   ['AGENTS.md', W, 'codex'],
   ['CLAUDE.md', W, 'codex'],

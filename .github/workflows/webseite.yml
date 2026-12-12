@@ -1,15 +1,27 @@
 name: Webseite
 
-# Publishes the project website from site/ on GitHub Pages, together with
-# both assistant guides from the repository root. Runs on demand and when a
-# push to main changes the site or either guide. It needs Pages switched on in
-# the repository settings with "GitHub Actions" as the source and the custom
-# domain entered there: GitHub does not read site/CNAME for this kind of
-# publication. Skip deployment while Pages is disabled.
+# Package the same files on pull requests and on main, even with Pages off.
+# The mirror uses the default GitHub Pages project URL.
 on:
+  pull_request:
+    paths:
+      [
+        'site/**',
+        'llms.txt',
+        'llms.en.txt',
+        'scripts/prepare-site.sh',
+        '.github/workflows/webseite.yml',
+      ]
   push:
     branches: [main]
-    paths: ['site/**', 'llms.txt', 'llms.en.txt']
+    paths:
+      [
+        'site/**',
+        'llms.txt',
+        'llms.en.txt',
+        'scripts/prepare-site.sh',
+        '.github/workflows/webseite.yml',
+      ]
   workflow_dispatch:
 
 permissions: {}
@@ -17,39 +29,40 @@ permissions: {}
 # One publication at a time; a newer one waits instead of cancelling a
 # deployment halfway.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    if: github.event.repository.has_pages
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            site
+            scripts
+      - name: Webseite und Kurzfassungen für beide Sprachen vorbereiten
+        run: bash scripts/prepare-site.sh website
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: website
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          # Cone mode always includes the files in the root, including both guides.
-          sparse-checkout: site
-      - name: Kurzfassungen für Assistenten übernehmen
-        # The same guides serve the repository and the website. Rewrite their
-        # relative links to point to GitHub when published on the website.
-        run: |
-          rewrite_links() {
-            sed -E 's#\]\((docs/[^)]+|\.env\.example)\)#](https://github.com/FrankMudhenn/postfuchs/blob/main/\1)#g' "$1"
-          }
-          rewrite_links llms.txt > site/llms.txt
-          rewrite_links llms.en.txt > site/en/llms.txt
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: site
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
