@@ -4,11 +4,7 @@ Digitaler Assistent für die eingehende Briefpost: Er liest gescannte PDFs, legt
 
 Diese Datei fasst zusammen, was jede Person und jeder KI-Agent braucht, um am Code zu arbeiten. Für Coding-Agenten gelten zusätzlich die Verbote in `AGENTS.md`.
 
-- Zielbild: `docs/konzept.md`
-- Stack, Aufbau und Grundsätze: `docs/architektur.md`
-- Browser-Tests: `docs/browser-tests.md`
-
-Lies Konzept und Architektur, bevor du etwas baust.
+Beginne mit „Wozu PostFuchs da ist“ in `docs/konzept.md` und den „Grundsätzen“ in `docs/architektur.md`. Lies dann die Abschnitte zur betroffenen Funktion. Prüfe bei Änderungen am Verhalten die Aufrufer und mögliche Gegenbeispiele. Beziehe bei übergreifenden Änderungen die angrenzenden Bereiche ein. Widerspricht ein Kommentar dem beobachteten Verhalten, kläre die beabsichtigte Regel anhand von Produktziel, Anforderungen und Tests.
 
 ## Sprache
 
@@ -39,11 +35,11 @@ Migrationen bekommen die nächste freie Nummer ohne Lücken. Kommt beim Einholen
 
 ## Tests
 
-Ein tautologischer Test kann nicht fehlschlagen, weil der erwartete Wert aus derselben Quelle stammt wie der geprüfte Code. Solche Tests sind verboten:
+Wähle die Prüfung, die den Fehler tatsächlich erkennen kann. Bei einer Textkorrektur lies die Stelle im Zusammenhang und prüfe betroffene Links und Übersetzungen. Geänderte Installationsschritte erprobe in einer leeren Testumgebung. Bei einem Verhaltensfehler genügt es oft, einen bestehenden Test um den Fall zu erweitern.
 
 1. **Erwartungswerte sind unabhängig.** Verwende feste Werte aus dem Issue oder einer externen Referenz. Leite sie nie aus dem getesteten Code, seinen Konstanten, den geprüften Daten oder einem Mock ab. Mehrere Tests dürfen von Hand festgelegte Sollwerte aus einer gemeinsamen Testdatei verwenden. So steht der erwartete Migrationsstand in `apps/server/test/expected-migrations.ts`, unabhängig vom Migrationsjournal.
 2. **Nachgestellt (gemockt) werden nur Abhängigkeiten,** nie der Testgegenstand. Kein Test ohne Assertion. Browser-Tests mit nachgestelltem Server sind in Ordnung, solange sie das Verhalten der Oberfläche prüfen; wertlos sind sie, wenn sie nur den vorgegebenen Wert zurückprüfen.
-3. **Bruch-Probe:** Bei neuen Tests wird die geprüfte Stelle absichtlich gebrochen, um zu zeigen, dass der Test rot wird. Bei sicherheitskritischem Code ist das Pflicht. Eine Bruch-Probe hat immer eine feste Obergrenze: nie eine Endlosschleife und nie unbegrenzter Speicherverbrauch.
+3. **Fehler nachweisen.** Bei einem gewöhnlichen Fehler genügt ein Test, der vor der Korrektur aus dem erwarteten Grund fehlschlägt und danach besteht. Bei sicherheitskritischen Änderungen ist eine gezielte Bruch-Probe Pflicht. Setze zum Beispiel in der Testumgebung die geänderte Freigabeprüfung für die Analyse kurz außer Kraft. Prüfe, dass der Test den unerlaubten Versand an den nachgestellten Anbieter erkennt. Stelle die Prüfung wieder her und führe den Test erneut aus. Begrenze jede Bruch-Probe von Anfang an in Laufzeit und Speicherverbrauch.
 4. **Ein roter Test wird nie grün gemacht,** indem die Erwartung an den Code angepasst wird.
 
 Sicherheitskritisch sind bei PostFuchs: Login und Sitzungen, der Umgang mit dem API-Schlüssel, Dateipfade beim Einlesen und Ausliefern, und alles, was Briefinhalte nach außen schickt (auch die Trennung des Ordners „privat“).
@@ -52,7 +48,7 @@ Sicherheitskritisch sind bei PostFuchs: Login und Sitzungen, der Umgang mit dem 
 
 Bei jedem Pull Request und jedem Push auf `main` prüft GitHub Actions Chromium, Firefox und die Handy-Ansicht. Der Pflichtcheck `e2e` verlangt alle drei erfolgreichen Läufe. Lokale Läufe sind ergänzend. Aufbau, Ports, Sperre und der Grund für die Regeln unten stehen in `docs/browser-tests.md`.
 
-- **Jeder Bereich der Oberfläche hat Playwright-Tests** für seine wichtigsten Wege. Ein behobener Fehler bekommt einen Test, der ihn künftig erkennt.
+- **Jeder Bereich der Oberfläche hat Playwright-Tests** für seine wichtigsten Wege. Decke einen behobenen Fehler dort ab, wo er sich zuverlässig nachstellen lässt. Prüfe etwa die Auswahl und das Übernehmen im Korb mit `apps/web/src/components/letter-assignment-dialog.test.tsx`. Für das Zusammenspiel von Browser und Server erweitere möglichst den passenden Playwright-Test.
 - **Browser laufen nur über Playwright und nur ohne Fenster.** Keine direkt gestarteten Browser für Versuche oder Bildschirmfotos, kein `--headed`, kein `--ui`. In der Codex-Sandbox laufen Browser-Tests nur mit ausdrücklich im Auftrag gesetzter Netzfreigabe (`-c sandbox_workspace_write.network_access=true`) und in Arbeitsverzeichnissen ohne Zugangsdaten. Ohne Netzfreigabe bricht der Lauf mit einer Meldung ab.
 - **Temporäre Dateien** gehören in das Verzeichnis aus `TMPDIR` bzw. unter `e2e/.tmp/`, nie direkt nach `/tmp`.
 - **Höchstens 2 Worker pro Lauf.** `npm run test:e2e` lässt standardmäßig zwei Läufe je Rechner zu (`POSTFUCHS_E2E_MAX_RUNS`, 1 bis 4) und sucht freie Ports. Weitere Läufe warten auf einen Platz. Je Arbeitskopie läuft höchstens ein Lauf.
@@ -61,8 +57,8 @@ Bei jedem Pull Request und jedem Push auf `main` prüft GitHub Actions Chromium,
 
 So ergänzt ein Bereich eigene Tests:
 
-1. Testdatei `e2e/tests/<bereich>.spec.ts` anlegen, `test` und `expect` aus `../support/fixtures` importieren. Locator nach Rolle und sichtbarem Text (`getByRole`, `getByLabel`), nicht nach CSS-Klassen.
-2. Braucht der Test Daten: ein Modul `e2e/seed/<bereich>.mjs` mit erfundenen Daten anlegen und in `e2e/seed/index.mjs` anhängen. Erfundene PDFs kommen nach `e2e/fixtures/`. Nie echte Briefe.
+1. Passende Testdatei in `e2e/tests/` erweitern oder für einen neuen Bereich `<bereich>.spec.ts` anlegen. Importiere `test` und `expect` aus `../support/fixtures`. Suche Elemente nach Rolle und sichtbarem Text (`getByRole`, `getByLabel`).
+2. Ergänze bei Bedarf erfundene Daten in `e2e/seed/<bereich>.mjs`. Binde neue Module in `e2e/seed/index.mjs` ein. Erfundene PDFs kommen nach `e2e/fixtures/`. Nie echte Briefe.
 3. Ändert sich das Schema, werden die Seeds in derselben Änderung angepasst.
 4. Bei Bedarf lokal eine einzelne Datei in einer Ansicht prüfen, etwa mit `npm run test:e2e -- e2e/tests/<datei> --project=chromium`.
 
@@ -77,7 +73,7 @@ So ergänzt ein Bereich eigene Tests:
 ## Regeln für die Oberfläche
 
 - **Keine schwebenden Leisten:** Keine Leisten, die mit `sticky` oder `fixed` dauerhaft über dem Inhalt stehen. Über dem Inhalt liegen dürfen nur Dialoge und der Hinweis nach dem Speichern. Dieser Hinweis verdeckt nie, was man gerade bedient. „Gespeichert“ verschwindet von selbst, eine Fehlermeldung bleibt, bis man sie schließt. Die Navigation steht auch am Handy oben in der Kopfzeile und scrollt mit weg.
-- **Sofort speichern:** Schalter, Haken und Auswahlen speichern beim Anklicken, und zwar nur sich selbst. Textfelder speichern nur mit ihrem Knopf. Eine Auswahl, die zu Zugangsdaten gehört (etwa „Wohin“ bei der Sicherung oder die Kalenderwahl), wird mit deren Knopf gespeichert.
+- **Eigenständige Einstellungen** wie Schalter, Haken und Auswahlen speichern beim Anklicken nur sich selbst. Ist eine Bestätigung vorgesehen, wird die Änderung erst danach wirksam. Textfelder speicherst du mit dem zugehörigen Knopf. Das gilt auch für Auswahlen zu Zugangsdaten wie „Wohin“ bei der Sicherung oder die Kalenderwahl. Im Korb bleiben die Zuordnungen im Dialog ein Entwurf, bis du auf „Übernehmen“ klickst.
 - **Laufende Knöpfe sind gesperrt:** Ein Knopf, der etwas auslöst, ist gesperrt, solange sein Vorgang läuft, und zeigt sichtbar, dass es läuft (nicht nur über Farbe, auch für Screenreader). Das gilt ebenso für sofort speichernde Schalter: Während sie speichern, nehmen sie keinen zweiten Klick an.
 
 ### Sprachen
@@ -85,4 +81,4 @@ So ergänzt ein Bereich eigene Tests:
 - Texte der Oberfläche stehen in `apps/web/src/locales/<sprache>/` und werden über Übersetzungsschlüssel eingebunden. Neue Schlüssel gehören in alle Sprachen.
 - Datum, Zahlen und Beträge werden mit der Region aus `formatLocale()` formatiert.
 - Der Wächter prüft den Code mit `npm run lint` und die Sprachdateien mit `npm test`.
-- Tests erwarten englische Texte als feste Werte und lesen die Erwartung nie aus der Sprachdatei.
+- Tests verwenden feste Erwartungen in der jeweils getesteten Sprache. Lies den erwarteten Text nie aus der Sprachdatei.
