@@ -546,17 +546,22 @@ it.each(['trash', 'private'] as const)(
   },
 )
 
+function pausedReader() {
+  let finishReading!: () => void
+  const reading = new Promise<void>((resolve) => {
+    finishReading = resolve
+  })
+  const readPdf = vi.fn<typeof readDocumentPdf>(async (config, doc) => {
+    await reading
+    return readDocumentPdf(config, doc)
+  })
+  return { readPdf, finishReading }
+}
+
 it.each(['trash', 'private'] as const)(
   'records no analysis when the %s action stops preparation before sending',
   async (action) => {
-    let finishReading!: () => void
-    const reading = new Promise<void>((resolve) => {
-      finishReading = resolve
-    })
-    const readPdf = vi.fn<typeof readDocumentPdf>(async (config, doc) => {
-      await reading
-      return readDocumentPdf(config, doc)
-    })
+    const { readPdf, finishReading } = pausedReader()
     const f = await start(analysisFixture({ readPdf }))
     const doc = f.seed(letters.info, { receivedAt })
 
@@ -751,6 +756,350 @@ it('F: shows the waiting deadline, elapsed wait and manual release', async () =>
   expect(f.fake.calls).toHaveLength(1)
 })
 
+const policyPath = '/api/settings/ai/analysis'
+
+it('requires confirmation for an import still awaiting text recognition', async () => {
+  const f = await start()
+  const reading = f.seed(letters.info, { receivedAt, ocrStatus: 'running' })
+  f.seed(letters.info, { receivedAt, ocrStatus: 'pending' })
+  f.seed(letters.info, { receivedAt, ocrStatus: 'pending', heldPageCount: 52 })
+  const off = await f.send('PATCH', policyPath, {
+    automatic: false,
+    delayMinutes: 10,
+  })
+  const refused = await f.send('PATCH', policyPath, {
+    automatic: true,
+    ifRevision: off.json().revision,
+  })
+  // Recognition finishes while the dialog is open. The delay still applies,
+  // so the totals alone cannot tell the two previews apart.
+  f.sqlite
+    .prepare("UPDATE document SET ocr_status = 'complete' WHERE id = ?")
+    .run(reading.id)
+  const stale = await f.send('PATCH', policyPath, {
+    automatic: true,
+    ifWaiting: off.json().automaticRelease?.stamp,
+  })
+  f.setTime('2026-11-28T10:10:00.000Z')
+  f.fake.replies.push(message(letters.info.expected))
+  await f.worker.runOnce()
+  expect(f.fake.calls).toHaveLength(0)
+  expect(refused.statusCode).toBe(409)
+  expect(stale.statusCode).toBe(409)
+  expect(off.json().automaticRelease).toMatchObject({ dueNow: 0, dueLater: 2 })
+  expect(stale.json().settings.automaticRelease).toMatchObject({
+    dueNow: 0,
+    dueLater: 2,
+  })
+})
+
+it.each([
+  {
+    phase: 'preparing',
+    status: 'pending',
+    delayMinutes: 0,
+    dueNow: 1,
+    dueLater: 0,
+  },
+  {
+    phase: 'preparing_retry',
+    status: 'error',
+    delayMinutes: 0,
+    dueNow: 1,
+    dueLater: 0,
+  },
+  {
+    phase: 'preparing',
+    status: 'pending',
+    delayMinutes: 10,
+    dueNow: 0,
+    dueLater: 1,
+  },
+] as const)(
+  'requires confirmation before reading finishes ($phase, $delayMinutes min)',
+  async ({ phase, status, delayMinutes, dueNow, dueLater }) => {
+    const { readPdf, finishReading } = pausedReader()
+    const f = await start(analysisFixture({ readPdf }))
+    const doc = f.seed(letters.info, {
+      receivedAt,
+      analysisStatus: status,
+      ...(status === 'error' && {
+        analysisErrorCode: 'rate_limit',
+        analysisSentAt: '2026-11-28T10:01:00.000Z',
+        analysisNextAttemptAt: '2026-11-28T10:04:00.000Z',
+      }),
+    })
+    f.fake.replies.push(message(letters.info.expected))
+    const running = f.worker.analyzeDocument(doc.id)
+    try {
+      await vi.waitFor(() => expect(readPdf).toHaveBeenCalledOnce())
+      expect(f.getDocument(doc.id)?.analysisDispatch).toBe(phase)
+      const off = await f.send('PATCH', policyPath, {
+        automatic: false,
+        delayMinutes,
+      })
+      expect.soft(off.json()).toMatchObject({
+        analysis: { automatic: false },
+        automaticRelease: { dueNow, dueLater },
+      })
+      const refused = await f.send('PATCH', policyPath, { automatic: true })
+      expect.soft(refused.statusCode).toBe(409)
+    } finally {
+      finishReading()
+      await running
+    }
+    expect(f.fake.calls.length).toBe(0)
+    expect(f.getDocument(doc.id)?.analysisStatus).toBe(status)
+    const preview = await f.send('GET', '/api/settings/ai')
+    const accepted = await f.send('PATCH', policyPath, {
+      automatic: true,
+      ifWaiting: preview.json().automaticRelease.stamp,
+    })
+    expect(accepted.statusCode).toBe(200)
+    if (delayMinutes === 10) {
+      expect(await f.worker.runOnce()).toBe(0)
+      f.setTime('2026-11-28T10:10:00.000Z')
+    }
+    expect(await f.worker.runOnce()).toBe(1)
+    expect(f.fake.calls.length).toBe(1)
+  },
+)
+
+it('does not count a clicked letter again during preparation or sending', async () => {
+  const { readPdf, finishReading } = pausedReader()
+  const f = await start(analysisFixture({ readPdf }))
+  const doc = f.seed(letters.info, { receivedAt })
+  expect((await f.clickAnalysis(doc.id, 'analyze')).statusCode).toBe(200)
+  let finishSending!: () => void
+  const sending = new Promise<void>((resolve) => {
+    finishSending = resolve
+  })
+  f.fake.replies.push(async () => {
+    await sending
+    return message(letters.info.expected)()
+  })
+  const running = f.worker.analyzeDocument(doc.id)
+  try {
+    await vi.waitFor(() => expect(readPdf).toHaveBeenCalledOnce())
+    expect(f.getDocument(doc.id)?.analysisDispatch).toBe('preparing')
+    const off = await f.send('PATCH', policyPath, { automatic: false })
+    expect(off.statusCode).toBe(200)
+    expect(off.json()).not.toHaveProperty('automaticRelease')
+    finishReading()
+    await vi.waitFor(() => expect(f.fake.calls.length).toBe(1))
+    expect(f.getDocument(doc.id)).toMatchObject({
+      analysisDispatch: 'sending',
+      analysisReleasedAt: null,
+    })
+    const preview = await f.send('GET', '/api/settings/ai')
+    expect(preview.json()).not.toHaveProperty('automaticRelease')
+    const enabled = await f.send('PATCH', policyPath, { automatic: true })
+    expect(enabled.statusCode).toBe(200)
+  } finally {
+    finishReading()
+    finishSending()
+    await running
+  }
+  expect(f.fake.calls.length).toBe(1)
+  expect(f.getDocument(doc.id)?.analysisStatus).toBe('complete')
+})
+
+it('rejects approval if the provider changed after the preview', async () => {
+  const f = await start()
+  f.seed(letters.info, { receivedAt })
+  const off = await f.send('PATCH', policyPath, { automatic: false })
+  const changed = await f.send('PATCH', '/api/settings/ai', {
+    activeProvider: 'openai',
+  })
+  expect(changed.statusCode).toBe(200)
+  const stale = await f.send('PATCH', policyPath, {
+    automatic: true,
+    ifWaiting: off.json().automaticRelease.stamp,
+  })
+  expect(stale.statusCode).toBe(409)
+  expect(stale.json()).toMatchObject({
+    code: 'analysis-release-changed',
+    settings: {
+      activeProvider: 'openai',
+      analysis: { automatic: false },
+      automaticRelease: { dueNow: 1, dueLater: 0 },
+    },
+  })
+  expect(await f.worker.runOnce()).toBe(0)
+  expect(f.fake.calls.length).toBe(0)
+})
+
+it('requires approval for newly eligible letters, using arrival and retry times', async () => {
+  const f = await start()
+  const due = f.seed(letters.info, { receivedAt, legacy: true })
+  const later = f.seed(letters.info, { receivedAt: '2026-11-28 10:03:00' })
+  f.seed(letters.info, {
+    receivedAt,
+    analysisStatus: 'error',
+    analysisErrorCode: 'rate_limit',
+    analysisNextAttemptAt: '2026-11-28T10:06:00.000Z',
+  })
+  f.seed(letters.info, {
+    receivedAt,
+    analysisStatus: 'error',
+    analysisErrorCode: 'receipt_unknown',
+    analysisNextAttemptAt: '2026-11-28T10:00:00.000Z',
+  })
+  f.seed(letters.info, { receivedAt, source: 'privat' })
+  f.seed(letters.info, { receivedAt, deletedAt: '2026-11-28T10:02:00.000Z' })
+  f.seed(letters.info, { receivedAt, ocrStatus: 'pending', heldPageCount: 52 })
+  f.seed(letters.info, { receivedAt, analysisStatus: 'complete' })
+  const clicked = f.seed(letters.info, { receivedAt })
+  const off = await f.send('PATCH', policyPath, { automatic: false })
+  expect(off.statusCode).toBe(200)
+  expect((await f.clickAnalysis(clicked.id, 'analyze')).statusCode).toBe(200)
+  const prepared = await f.send('PATCH', policyPath, {
+    delayMinutes: 5,
+    ifAutomatic: false,
+  })
+  expect(prepared.statusCode).toBe(200)
+  expect(prepared.json()).toMatchObject({
+    analysis: { automatic: false, delayMinutes: 5 },
+    waitingDocuments: 3,
+    automaticRelease: { dueNow: 1, dueLater: 2 },
+  })
+  const refused = await f.send('PATCH', policyPath, { automatic: true })
+  expect(refused.statusCode).toBe(409)
+  expect(refused.json()).toMatchObject({
+    code: 'analysis-release-changed',
+    settings: { revision: 2, analysis: { automatic: false } },
+  })
+  f.fake.replies.push(message(letters.info.expected))
+  expect(await f.worker.runOnce()).toBe(1)
+  expect(f.getDocument(clicked.id)?.analysisStatus).toBe('complete')
+  expect(f.getDocument(due.id)?.analysisStatus).toBe('pending')
+  expect(f.fake.calls).toHaveLength(1)
+
+  const enabled = await f.send('PATCH', policyPath, {
+    automatic: true,
+    ifWaiting: prepared.json().automaticRelease.stamp,
+  })
+  expect(enabled.statusCode).toBe(200)
+  expect(enabled.json()).not.toHaveProperty('automaticRelease')
+  f.fake.replies.push(message(letters.info.expected))
+  expect(await f.worker.runOnce()).toBe(1)
+  expect(f.getDocument(due.id)?.analysisStatus).toBe('complete')
+  expect(f.getDocument(later.id)?.analysisStatus).toBe('pending')
+  expect(f.fake.calls).toHaveLength(2)
+})
+
+it('rejects a stale confirmation even when a different letter gives the same count', async () => {
+  const f = await start()
+  const first = f.seed(letters.info, { receivedAt })
+  const off = await f.send('PATCH', policyPath, { automatic: false })
+  expect(off.json().automaticRelease).toEqual({
+    dueNow: 1,
+    dueLater: 0,
+    stamp: expect.stringMatching(/^[a-f0-9]{64}$/u),
+  })
+  expect(
+    (await f.send('POST', `/api/documents/${first.id}/private`)).statusCode,
+  ).toBe(200)
+  const other = f.seed(letters.info, { receivedAt })
+  const stale = await f.send('PATCH', policyPath, {
+    automatic: true,
+    ifWaiting: off.json().automaticRelease.stamp,
+  })
+  expect(stale.statusCode).toBe(409)
+  expect(stale.json()).toMatchObject({
+    code: 'analysis-release-changed',
+    settings: { revision: 1, automaticRelease: { dueNow: 1, dueLater: 0 } },
+  })
+  expect(await f.worker.runOnce()).toBe(0)
+  expect(f.fake.calls).toHaveLength(0)
+
+  expect(
+    (await f.send('POST', `/api/documents/${other.id}/private`)).statusCode,
+  ).toBe(200)
+  const removed = await f.send('PATCH', policyPath, {
+    automatic: true,
+    ifWaiting: stale.json().settings.automaticRelease.stamp,
+  })
+  expect(removed.statusCode).toBe(409)
+  expect(removed.json().settings.analysis.automatic).toBe(false)
+  expect(removed.json().settings).not.toHaveProperty('automaticRelease')
+  const empty = await f.send('PATCH', policyPath, { automatic: true })
+  expect(empty.statusCode).toBe(200)
+  expect(await f.worker.runOnce()).toBe(0)
+})
+
+it('keeps automatic analysis off when another tab shortened the delay with no letters waiting', async () => {
+  const f = await start()
+  const shown = await f.send('PATCH', policyPath, {
+    automatic: false,
+    delayMinutes: 30,
+  })
+  expect(shown.json()).not.toHaveProperty('automaticRelease')
+  const changed = await f.send('PATCH', policyPath, { delayMinutes: 0 })
+  expect(changed.statusCode).toBe(200)
+
+  const stale = await f.send('PATCH', policyPath, {
+    automatic: true,
+    ifRevision: shown.json().revision,
+  })
+  expect(stale.statusCode).toBe(409)
+  expect(stale.json()).toMatchObject({
+    code: 'analysis-release-changed',
+    settings: { revision: 2, analysis: { automatic: false, delayMinutes: 0 } },
+  })
+  const current = await f.send('PATCH', policyPath, {
+    automatic: true,
+    ifRevision: stale.json().settings.revision,
+  })
+  expect(current.statusCode).toBe(200)
+  expect(current.json().analysis).toEqual({ automatic: true, delayMinutes: 0 })
+})
+
+it('checks the saved delay and time boundary again, then accepts the current confirmation', async () => {
+  const f = await start()
+  const empty = await f.send('PATCH', policyPath, { automatic: false })
+  expect(empty.json()).not.toHaveProperty('automaticRelease')
+  f.seed(letters.info, { receivedAt })
+  const added = await f.send('PATCH', policyPath, { automatic: true })
+  expect(added.statusCode).toBe(409)
+  const changed = await f.send('PATCH', policyPath, { delayMinutes: 10 })
+  expect(changed.json().automaticRelease).toMatchObject({
+    dueNow: 0,
+    dueLater: 1,
+  })
+  const oldDelay = await f.send('PATCH', policyPath, {
+    automatic: true,
+    ifWaiting: added.json().settings.automaticRelease.stamp,
+  })
+  expect(oldDelay.statusCode).toBe(409)
+  f.setTime('2026-11-28T10:10:00.000Z')
+  const elapsed = await f.send('PATCH', policyPath, {
+    automatic: true,
+    ifWaiting: changed.json().automaticRelease.stamp,
+  })
+  expect(elapsed.statusCode).toBe(409)
+  expect(elapsed.json().settings.automaticRelease).toMatchObject({
+    dueNow: 1,
+    dueLater: 0,
+  })
+  expect(await f.worker.runOnce()).toBe(0)
+  f.setTime('2026-11-28T10:10:03.000Z')
+  const accepted = await f.send('PATCH', policyPath, {
+    automatic: true,
+    ifWaiting: elapsed.json().settings.automaticRelease.stamp,
+  })
+  expect(accepted.statusCode).toBe(200)
+  const stale = await f.send('PATCH', policyPath, {
+    delayMinutes: 0,
+    ifAutomatic: false,
+  })
+  expect(stale.statusCode).toBe(409)
+  expect(stale.json().settings.analysis).toEqual({
+    automatic: true,
+    delayMinutes: 10,
+  })
+})
+
 it('G: stores analysis settings and rejects invalid policy values', async () => {
   const f = await start()
   const response = await f.send('PATCH', '/api/settings/ai/analysis', {
@@ -764,6 +1113,10 @@ it('G: stores analysis settings and rejects invalid policy values', async () => 
     { automatic: true, delayMinutes: 10081 },
     { automatic: true, delayMinutes: 1.5 },
     { automatic: 'nein', delayMinutes: 0 },
+    { automatic: true, ifWaiting: 'short' },
+    { automatic: false, ifWaiting: 'a'.repeat(64) },
+    { automatic: true, ifAutomatic: false },
+    { ifAutomatic: false },
     {},
   ]) {
     const invalid = await f.send('PATCH', '/api/settings/ai/analysis', payload)
@@ -834,10 +1187,13 @@ it.each([
       canRetry: true,
     })
 
-    await f.send('PATCH', '/api/settings/ai/analysis', {
+    const settings = await f.send('GET', '/api/settings/ai')
+    const change = await f.send('PATCH', policyPath, {
       automatic: true,
       delayMinutes: 0,
+      ifWaiting: settings.json().automaticRelease?.stamp,
     })
+    expect(change.statusCode).toBe(200)
     const enabled = await f.send('GET', `/api/documents/${doc.id}`)
     expect(enabled.json<unknown>()).toMatchObject({
       analysisError: automatic,

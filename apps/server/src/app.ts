@@ -395,6 +395,7 @@ export function buildApp(
     db: database.db,
     crypto: keyCrypto,
     environmentKey: config.anthropicApiKey,
+    now: options.now,
     // Asked only once a request comes in, after the worker exists.
     isStartedByHand: (documentId) => analysisWorker.isStartedByHand(documentId),
     isSending: (documentId) => analysisWorker.isSending(documentId),

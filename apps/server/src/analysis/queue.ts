@@ -14,6 +14,7 @@ import {
 } from 'drizzle-orm'
 import type { Config } from '../config.js'
 import { analysisRuns, documents } from '../db/schema.js'
+import type { activeDocuments } from '../documents/active.js'
 import { refile } from '../folders/filing.js'
 import { householdLanguage } from '../settings/household.js'
 import {
@@ -136,24 +137,31 @@ export function nextAttemptAt(
  * automatic analysis once the waiting time is over.
  */
 function due(now: Date, policy: AnalysisPolicy) {
-  const timestamp = now.toISOString()
   return and(
-    eq(documents.source, 'scan'),
-    releasedForAnalysis(policy, now),
-    // A letter in the trash is never sent (#81), also not after the
-    // retention ends; restored, it waits as before.
     isNull(documents.deletedAt),
-    eq(documents.ocrStatus, 'complete'),
+    releasedForAnalysis(policy, now),
+    waitingForAnalysis(documents, now),
+  )
+}
+
+/** Without a deadline, include later retries in the settings preview. */
+export function waitingForAnalysis(
+  letter: typeof documents | typeof activeDocuments,
+  at?: Date,
+) {
+  return and(
+    eq(letter.source, 'scan'),
+    eq(letter.ocrStatus, 'complete'),
     or(
-      eq(documents.analysisStatus, 'pending'),
+      eq(letter.analysisStatus, 'pending'),
       and(
-        eq(documents.analysisStatus, 'error'),
+        eq(letter.analysisStatus, 'error'),
         or(
-          isNull(documents.analysisErrorCode),
-          notInArray(documents.analysisErrorCode, terminalErrors),
+          isNull(letter.analysisErrorCode),
+          notInArray(letter.analysisErrorCode, terminalErrors),
         ),
-        isNotNull(documents.analysisNextAttemptAt),
-        lte(documents.analysisNextAttemptAt, timestamp),
+        isNotNull(letter.analysisNextAttemptAt),
+        at ? lte(letter.analysisNextAttemptAt, at.toISOString()) : undefined,
       ),
     ),
   )

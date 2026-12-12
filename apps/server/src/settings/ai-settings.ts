@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import {
   aiProviders,
   type AiProvider,
@@ -22,7 +22,7 @@ import {
 import { alias } from 'drizzle-orm/sqlite-core'
 import { analysisHold, type StoredHold } from '../analysis/hold.js'
 import { defaultModels } from '../analysis/provider.js'
-import { reanalyzeByClick } from '../analysis/queue.js'
+import { reanalyzeByClick, waitingForAnalysis } from '../analysis/queue.js'
 import {
   nextAnalysisRevision,
   readAnalysisPolicy,
@@ -41,6 +41,7 @@ import {
   userAccounts,
 } from '../db/schema.js'
 import { activeDocuments } from '../documents/active.js'
+import { canProcessPages } from '../documents/page-limit.js'
 import type { KeyCrypto } from './key-crypto.js'
 
 /** Errors that a new key, provider or model may resolve. */
@@ -103,9 +104,9 @@ export function createAiSettings({
       .get().revision
   }
 
-  function currentRevision() {
+  function currentRevision(database: SettingsDb = db) {
     return (
-      db
+      database
         .select({ revision: aiSettingsRevision.revision })
         .from(aiSettingsRevision)
         .where(eq(aiSettingsRevision.id, 1))
@@ -298,6 +299,76 @@ export function createAiSettings({
     )
   }
 
+  /**
+   * Only a click can release a letter while automatic analysis is off.
+   * Preview the rest using the queue's rules. Bind the confirmation to the
+   * same letters, provider settings and deadlines, without exposing IDs.
+   */
+  function automaticRelease(
+    database: SettingsDb,
+    delayMinutes: number,
+    at: Date,
+    revision: number,
+  ) {
+    // While the worker reads the PDF it has claimed the letter, but still
+    // checks the policy before sending. Switching back on can release it.
+    const affected = (deadline?: Date) =>
+      or(
+        waitingForAnalysis(activeDocuments, deadline),
+        and(
+          eq(activeDocuments.source, 'scan'),
+          eq(activeDocuments.ocrStatus, 'complete'),
+          eq(activeDocuments.analysisStatus, 'running'),
+          inArray(activeDocuments.analysisDispatch, [
+            'preparing',
+            'preparing_retry',
+          ]),
+        ),
+      )
+    // Imported scans can go out as soon as text recognition finishes.
+    // Count them as due later without changing what the queue may send.
+    const awaitingText = and(
+      eq(activeDocuments.source, 'scan'),
+      eq(activeDocuments.analysisStatus, 'pending'),
+      inArray(activeDocuments.ocrStatus, ['pending', 'running']),
+      canProcessPages(activeDocuments),
+    )
+    const letters = database
+      .select({
+        id: activeDocuments.id,
+        revision: activeDocuments.analysisRevision,
+        textReady: sql<number>`${activeDocuments.ocrStatus} = 'complete'`,
+        receivedAt: activeDocuments.receivedAt,
+        retry: activeDocuments.analysisNextAttemptAt,
+        due: sql<number>`${releasedForAnalysis(
+          { automatic: true, delayMinutes },
+          at,
+          activeDocuments,
+        )} AND ${affected(at)}`,
+      })
+      .from(activeDocuments)
+      .where(
+        and(
+          isNull(activeDocuments.analysisReleasedAt),
+          or(affected(), awaitingText),
+        ),
+      )
+      .orderBy(activeDocuments.id)
+      .all()
+    const stamp = createHash('sha256').update(
+      JSON.stringify([boot, revision, delayMinutes]),
+    )
+    let dueNow = 0
+    let dueLater = 0
+    for (const letter of letters) {
+      stamp.update(JSON.stringify(letter))
+      if (letter.due) dueNow++
+      else dueLater++
+    }
+    if (!dueNow && !dueLater) return undefined
+    return { dueNow, dueLater, stamp: stamp.digest('hex') }
+  }
+
   const store = {
     resolve,
 
@@ -448,15 +519,21 @@ export function createAiSettings({
       ) as AiSettings['providers']
 
       const held = hold()
+      const analysis = readAnalysisPolicy(db)
+      const revision = currentRevision()
+      const release = analysis.automatic
+        ? undefined
+        : automaticRelease(db, analysis.delayMinutes, now(), revision)
       // get() is synchronous from the first read above to here (better-sqlite3,
       // no await), so no other request changes anything in between: `seq`
       // orders the states exactly as the server had them (#297).
       seq += 1
       return {
-        revision: currentRevision(),
+        revision,
         served: { boot, seq },
         activeProvider: settings?.activeProvider ?? 'anthropic',
-        analysis: readAnalysisPolicy(db),
+        analysis,
+        ...(release && { automaticRelease: release }),
         analysisReady: resolve() !== undefined,
         waitingDocuments: waiting?.count ?? 0,
         keyProblem:
@@ -537,14 +614,28 @@ export function createAiSettings({
      * stored arrival, not from a timer.
      */
     updatePolicy(accountId: number, patch: AnalysisPolicyPatch) {
-      const timestamp = now().toISOString()
-      db.transaction(
+      return db.transaction(
         (tx) => {
-          nextRevision(tx)
+          const at = now()
+          const timestamp = at.toISOString()
+          const before = readAnalysisPolicy(tx)
+          const revision = currentRevision(tx)
           const policy: AnalysisPolicy = {
-            ...readAnalysisPolicy(tx),
-            ...patch,
+            automatic: patch.automatic ?? before.automatic,
+            delayMinutes: patch.delayMinutes ?? before.delayMinutes,
           }
+          const release =
+            !before.automatic && policy.automatic
+              ? automaticRelease(tx, policy.delayMinutes, at, revision)
+              : undefined
+          if (
+            patch.ifWaiting !== release?.stamp ||
+            (patch.ifRevision !== undefined && patch.ifRevision !== revision) ||
+            (patch.ifAutomatic !== undefined &&
+              before.automatic !== patch.ifAutomatic)
+          )
+            return { saved: false as const, settings: store.get() }
+          nextRevision(tx)
           tx.insert(aiSettings)
             .values({
               id: 1,
@@ -564,6 +655,7 @@ export function createAiSettings({
               },
             })
             .run()
+          return { saved: true as const }
         },
         { behavior: 'immediate' },
       )

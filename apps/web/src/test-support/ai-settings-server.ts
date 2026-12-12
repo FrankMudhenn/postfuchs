@@ -151,7 +151,25 @@ export function createAiSettingsServer(
     if (method === 'PATCH' && pathname === settingsPath + '/analysis') {
       const patch = analysisPolicyPatchSchema.safeParse(body)
       if (!patch.success) return error(400, invalidInput)
-      Object.assign(state.analysis, patch.data)
+      const { automatic, delayMinutes, ifWaiting, ifAutomatic } = patch.data
+      if (
+        (patch.data.ifRevision !== undefined &&
+          patch.data.ifRevision !== state.revision) ||
+        (ifAutomatic !== undefined &&
+          state.analysis.automatic !== ifAutomatic) ||
+        (automatic === true && ifWaiting !== state.automaticRelease?.stamp)
+      )
+        return Response.json(
+          {
+            code: 'analysis-release-changed',
+            message: 'Der Stand hat sich geändert.',
+            settings: served(),
+          },
+          { status: 409 },
+        )
+      if (automatic !== undefined) state.analysis.automatic = automatic
+      if (delayMinutes !== undefined) state.analysis.delayMinutes = delayMinutes
+      if (state.analysis.automatic) delete state.automaticRelease
       state.changed = recordChange()
       return settingsResponse()
     }

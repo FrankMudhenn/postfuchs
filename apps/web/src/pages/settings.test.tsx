@@ -140,6 +140,7 @@ function renderPage(
         const { activeProvider, models } = request.body as AiSettingsPatch
         saved = {
           ...saved,
+          revision: saved.revision + 1,
           activeProvider: activeProvider ?? saved.activeProvider,
           providers: {
             anthropic: {
@@ -153,14 +154,17 @@ function renderPage(
           },
         }
       }
-      if (writing && path === '/api/settings/ai/analysis')
+      if (writing && path === '/api/settings/ai/analysis') {
+        const { automatic, delayMinutes } = request.body as AnalysisPolicyPatch
         saved = {
           ...saved,
+          revision: saved.revision + 1,
           analysis: {
-            ...saved.analysis,
-            ...(request.body as AnalysisPolicyPatch),
+            automatic: automatic ?? saved.analysis.automatic,
+            delayMinutes: delayMinutes ?? saved.analysis.delayMinutes,
           },
         }
+      }
       return Response.json(saved)
     }) satisfies typeof fetch),
   )
@@ -211,7 +215,7 @@ it('loads and saves the analysis policy independently of the provider selection'
     name: 'Wartezeit vor der Analyse (Minuten)',
   })
   expect(off).toBeChecked()
-  expect(delay).toBeDisabled()
+  expect(delay).toBeEnabled()
   expect(delay).toHaveValue(45)
   expect(delay).toHaveAttribute('min', '0')
   expect(delay).toHaveAttribute('max', '10080')
@@ -253,7 +257,7 @@ it('loads and saves the analysis policy independently of the provider selection'
     {
       path: '/api/settings/ai/analysis',
       method: 'PATCH',
-      body: { automatic: true },
+      body: { automatic: true, ifRevision: 5 },
     },
     {
       path: '/api/settings/ai/analysis',
@@ -398,7 +402,7 @@ it('keeps the saved delay when automatic analysis is turned off with a half-ente
   expect(
     await screen.findByText('Gespeichert: Automatische Analyse ist aus.'),
   ).toBeVisible()
-  expect(delay).toBeDisabled()
+  expect(delay).toBeEnabled()
   expect(delay).toHaveValue(8)
   expect(requests.filter(({ method }) => method === 'PATCH')).toEqual([
     {
@@ -423,7 +427,7 @@ it('keeps an empty delay draft when turning automatic analysis off until it is d
   expect(
     await screen.findByText('Gespeichert: Automatische Analyse ist aus.'),
   ).toBeVisible()
-  expect(delay).toBeDisabled()
+  expect(delay).toBeEnabled()
   expect(delay).toHaveValue(null)
   await user.click(discard)
   expect(delay).toHaveValue(15)

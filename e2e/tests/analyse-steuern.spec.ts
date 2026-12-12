@@ -227,7 +227,7 @@ test('Die Wartezeit und Automatik werden gespeichert und nach dem Neuladen angez
   await expect(
     page.getByText('Gespeichert: Automatische Analyse ist aus.'),
   ).toBeVisible()
-  await expect(delay).toBeDisabled()
+  await expect(delay).toBeEnabled()
   await expect(delay).toHaveValue('37')
   expect(saved).toEqual([
     {
@@ -247,14 +247,64 @@ test('Die Wartezeit und Automatik werden gespeichert und nach dem Neuladen angez
     {
       method: 'PATCH',
       path: '/api/settings/ai/analysis',
-      body: { delayMinutes: 37 },
+      body: { delayMinutes: 37, ifAutomatic: false },
     },
   ])
 
   await page.reload()
   await expect(off).toBeChecked()
-  await expect(delay).toBeDisabled()
+  await expect(delay).toBeEnabled()
   await expect(delay).toHaveValue('37')
+})
+
+test('Nur nach Bestätigung gehen wartende Briefe in die automatische Analyse', async ({
+  page,
+}) => {
+  const saved = await fakeSettingsApi(page, {
+    analysis: { automatic: false, delayMinutes: 0 },
+    automaticRelease: { dueNow: 2, dueLater: 0, stamp: 'a'.repeat(64) },
+  })
+  await signIn(page, testAccounts.einstellungen)
+  await page.goto('/einstellungen/ki')
+  const group = page.getByRole('radiogroup', {
+    name: 'Briefe automatisch analysieren',
+  })
+  const on = group.getByRole('radio', { name: 'An' })
+  const off = group.getByRole('radio', { name: 'Aus' })
+  await expect(off).toBeChecked()
+  await expect(
+    page.getByText('2 Briefe warten auf die automatische Analyse.'),
+  ).toBeVisible()
+  await on.click()
+  const dialog = page.getByRole('dialog', {
+    name: 'Automatische Analyse einschalten?',
+  })
+  await expect(dialog).toContainText('2 Briefe sind sofort fällig.')
+  await expect(dialog).toContainText(
+    'Bei 0 Minuten (Voreinstellung) bleibt nach der Texterkennung keine Zeit',
+  )
+  await expect(dialog).toContainText('Anthropic (Claude)')
+  await dialog.getByRole('button', { name: 'Abbrechen' }).click()
+  await expect(off).toBeChecked()
+  expect(saved).toEqual([])
+
+  await on.click()
+  await dialog.getByRole('button', { name: 'Einschalten' }).click()
+  await expect(
+    page.getByText('Gespeichert: Automatische Analyse ist an.'),
+  ).toBeVisible()
+  await expect(on).toBeChecked()
+  expect(saved).toEqual([
+    {
+      method: 'PATCH',
+      path: '/api/settings/ai/analysis',
+      body: {
+        automatic: true,
+        ifWaiting:
+          'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      },
+    },
+  ])
 })
 
 test('Automatik und Wartezeit erklären am jeweiligen Feld, dass Freigaben per Klick gelten bleiben', async ({
@@ -283,7 +333,7 @@ test('Automatik und Wartezeit erklären am jeweiligen Feld, dass Freigaben per K
       }),
     )
     .toHaveAccessibleDescription(
-      'Eine geänderte Wartezeit gilt nach dem Speichern auch für Briefe, die noch auf die automatische Analyse warten. Bereits per Klick freigegebene Briefe behalten ihre Freigabe. Bei 0 Minuten entfällt diese Wartezeit.',
+      'Die Wartezeit zählt ab dem Eingang. Änderungen gelten auch für wartende Briefe. Bereits per Klick freigegebene Briefe behalten ihre Freigabe. Du kannst die Wartezeit bei ausgeschalteter Automatik speichern, ohne Briefe freizugeben. Bei 0 Minuten (Voreinstellung) bleibt nach der Texterkennung keine Zeit, einen neuen Brief vor dem Versand als privat zu markieren.',
     )
 })
 

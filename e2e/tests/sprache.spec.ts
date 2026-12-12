@@ -146,37 +146,22 @@ test.describe('Englisches Gerät', () => {
 
     // The household language is shared with every other test, so the
     // stand-in answers for the server instead of changing it.
-    const saved = await fakeSettingsApi(page, {
-      analysisReady: true,
-      providers: {
-        ...presets,
-        anthropic: {
-          ...presets.anthropic,
-          keySource: 'settings',
-          keyHint: 'K9L8',
-          keyRevision: 1,
+    const saved = await fakeSettingsApi(
+      page,
+      {
+        analysisReady: true,
+        providers: {
+          ...presets,
+          anthropic: {
+            ...presets.anthropic,
+            model: 'claude-pruefmodell-133',
+            keySource: 'settings',
+            keyHint: 'K9L8',
+            keyRevision: 1,
+          },
         },
       },
-    })
-    // Registered last, so it answers before the stand-in. The first check
-    // succeeds with a model other than the preset, the second cannot connect.
-    const checks = [
-      {
-        result: 'ok',
-        model: 'claude-pruefmodell-133',
-        message:
-          'Verbindung erfolgreich: Der Schlüssel gilt, und das Modell „claude-pruefmodell-133“ ist verfügbar. Ob genug Guthaben da ist, zeigt erst die erste Auswertung.',
-      },
-      {
-        result: 'network',
-        message:
-          'Der Anbieter ist nicht erreichbar. Bitte prüfe die Internetverbindung des Servers.',
-      },
-    ]
-    await page.route('**/api/settings/ai/keys/anthropic/check', (route) =>
-      route.request().method() === 'POST'
-        ? route.fulfill({ json: checks.shift() })
-        : route.fulfill({ status: 405, json: { message: 'Nicht erlaubt' } }),
+      { checks: ['ok', 'model_missing', 'network'] },
     )
 
     await page.goto('/einstellungen/ki')
@@ -209,11 +194,19 @@ test.describe('Englisches Gerät', () => {
     await expect(page.getByText('Verbindung erfolgreich')).toHaveCount(0)
     await key.getByRole('button', { name: 'Check connection' }).click()
     await expect(key.getByRole('alert')).toHaveText(
+      'The key is valid, but the model “claude-pruefmodell-133” is unavailable with this key. Check the model name.',
+    )
+    await key.getByRole('button', { name: 'Check connection' }).click()
+    await expect(key.getByRole('alert')).toHaveText(
       'The provider could not be reached. Check the server’s internet connection.',
     )
-    await expect(
-      page.getByText('Der Anbieter ist nicht erreichbar'),
-    ).toHaveCount(0)
+    await expect(page.getByText('Test response.')).toHaveCount(0)
+    expect(saved).toEqual([
+      { household: { language: 'en' } },
+      { check: '/api/settings/ai/keys/anthropic/check' },
+      { check: '/api/settings/ai/keys/anthropic/check' },
+      { check: '/api/settings/ai/keys/anthropic/check' },
+    ])
   })
 
   test.describe('mit abgelehnter Anmeldung', () => {

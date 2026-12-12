@@ -218,6 +218,8 @@ export const germanErrorMessages: Record<ApiErrorCode, string> = {
   // Settings and AI
   'ai-key-changed':
     'Der Schlüssel wurde inzwischen geändert, deshalb hat PostFuchs nichts gelöscht. Sieh dir den neuen Stand an und lösche ihn bei Bedarf noch einmal.',
+  'analysis-release-changed':
+    'Die wartenden Briefe oder die Einstellungen haben sich geändert. Prüfe den neuen Stand, bevor du es erneut versuchst.',
   'analysis-hold-changed':
     'Der Stand der Analyse hat sich inzwischen geändert, deshalb hat PostFuchs keinen Brief geschickt. Sieh dir den neuen Stand an, bevor du es erneut versuchst.',
   'analysis-hold-not-released':

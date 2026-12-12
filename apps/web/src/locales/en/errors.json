@@ -140,6 +140,7 @@
   "trash-letter-rescanned": "A letter has just been scanned again. Check it in the bin, then delete it again.",
   "purge-incomplete": "Some letters could not be fully deleted. They show as “Deleting” in the bin. PostFuchs tries again every hour.",
   "ai-key-changed": "The API key has changed, so PostFuchs did not delete it. Check the current key and delete it again if needed.",
+  "analysis-release-changed": "The waiting letters or settings have changed. Check the latest details before trying again.",
   "analysis-hold-changed": "The analysis status has changed, so PostFuchs did not send a letter. Check the current status before trying again.",
   "analysis-hold-not-released": "The letter cannot be sent right now, for example because its text is being read again. PostFuchs did not send it. Try again later.",
   "backup-host-invalid": "Enter the address or name of the NAS on your home network.",
