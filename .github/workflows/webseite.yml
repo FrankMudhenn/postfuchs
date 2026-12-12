@@ -1,7 +1,7 @@
 name: Webseite
 
 # Package the same files on pull requests and on main, even with Pages off.
-# The mirror uses the default GitHub Pages project URL.
+# Set the custom domain in Pages settings. Actions ignores a CNAME file.
 on:
   pull_request:
     paths:

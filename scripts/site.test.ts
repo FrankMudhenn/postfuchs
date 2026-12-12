@@ -243,7 +243,7 @@ describe.each([
       }
     })
 
-    it('verweist auch auf GitHub Pages auf die Hauptadresse in der jeweiligen Sprache', () => {
+    it('nennt die Hauptadresse in der jeweiligen Sprache und die Sprachvarianten', () => {
       const canonical = document.head.querySelectorAll('link[rel="canonical"]')
       expect(
         Array.from(canonical, (link) => link.getAttribute('href')),
