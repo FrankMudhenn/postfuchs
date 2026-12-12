@@ -818,6 +818,42 @@ describe('rejected task deferrals', () => {
     expect(await t.notes(second.documentId)).toEqual([])
   })
 
+  it('rolls back both tasks and their notes on a failed batch write or undo', async () => {
+    const t = await setup()
+    const first = await t.task()
+    const second = await t.task()
+    const ids = [first.id, second.id]
+    const change = { ids, until: '2026-12-15', reason: 'Wait' }
+    t.sqlite.exec(`
+      CREATE TRIGGER reject_second BEFORE UPDATE OF deferred_until ON task
+      WHEN EXISTS (SELECT 1 FROM task WHERE deferred_until IS NOT NULL)
+      BEGIN SELECT RAISE(ABORT, 'Second update failed'); END;
+    `)
+    expect((await t.defer(change)).statusCode).toBe(500)
+    expect((await t.payments()).tasks).toMatchObject([
+      { id: first.id, deferral: null },
+      { id: second.id, deferral: null },
+    ])
+    expect(await t.notes(first.documentId)).toEqual([])
+    expect(await t.notes(second.documentId)).toEqual([])
+
+    t.sqlite.exec('DROP TRIGGER reject_second')
+    const { deferredAt } = await t.deferOk(change)
+    t.sqlite.exec(`
+      CREATE TRIGGER reject_delete BEFORE DELETE ON note
+      BEGIN SELECT RAISE(ABORT, 'Cannot remove reason'); END;
+    `)
+    expect((await t.undefer({ ids, deferredAt, undo: true })).statusCode).toBe(
+      500,
+    )
+    expect((await t.payments()).deferredTasks).toMatchObject([
+      { id: first.id, deferral: { until: '2026-12-15' } },
+      { id: second.id, deferral: { until: '2026-12-15' } },
+    ])
+    expect(await t.notes(first.documentId)).toHaveLength(1)
+    expect(await t.notes(second.documentId)).toHaveLength(1)
+  })
+
   it('rejects today and a day beyond the three-year limit', async () => {
     const t = await setup()
     const { id } = await t.task()

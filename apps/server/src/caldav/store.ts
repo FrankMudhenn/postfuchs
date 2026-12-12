@@ -10,7 +10,7 @@ import { atLocalTime } from '../calendar.js'
 import type { openDatabase } from '../database.js'
 import { activeDocument } from '../documents/active.js'
 import { householdLanguage } from '../settings/household.js'
-import { taskBoard } from '../tasks/board.js'
+import { openTaskIds } from '../tasks/board.js'
 import { taskCalendarFile } from '../tasks/ics.js'
 
 type Sqlite = ReturnType<typeof openDatabase>['sqlite']
@@ -268,7 +268,6 @@ export function createCalendarStore(sqlite: Sqlite) {
     /** Every task as it should stand in the calendar now. */
     wanted(
       settings: CalendarSettingsRow,
-      today: string,
       db: ReturnType<typeof openDatabase>['db'],
     ): Map<number, WantedEntry> {
       const wanted = new Map<number, WantedEntry>()
@@ -281,13 +280,9 @@ export function createCalendarStore(sqlite: Sqlite) {
       }
       const language = householdLanguage(db)
       const kinds = new Set(settings.kinds)
-      // Open as the task list shows it: a copy of a task standing behind
-      // the one listed (tasks/board.ts) is no second entry.
-      const open = new Set(
-        taskBoard(sqlite, today)
-          .filter((task) => task.open)
-          .map((task) => task.id),
-      )
+      // Include deferred tasks and future follow-ups, but no second
+      // event for a copy standing behind another task in the same case.
+      const open = openTaskIds(sqlite)
       for (const task of wantedTasks.all()) {
         if (!kinds.has(task.kind) || !open.has(task.id)) continue
         // Letters from "privat" stay out unless the household said so.
