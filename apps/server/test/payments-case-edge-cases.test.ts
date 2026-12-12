@@ -1,68 +1,20 @@
 import { expectedFrom } from './payment-seen-fixture.js'
-import type { PaymentDetail, PaymentUpdate } from '@postfuchs/shared'
+import type { PaymentUpdate } from '@postfuchs/shared'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import type { Extraction } from '../src/analysis/extraction-schema.js'
 import { buildApp } from '../src/app.js'
 import { Secret } from '../src/config.js'
 import { analysisFixture, dummyKey } from './analysis-fixture.js'
 import { apiClient } from './api-client.js'
-import { message } from './fake-anthropic.js'
 import { letters } from './letters/letters.js'
-import { taskApi } from './tasks-fixture.js'
-
-const ibanA = 'DE89370400440532013000'
-const ibanB = 'DE02120300000000202051'
-const sender = 'Erfundene Auenwerke GmbH'
-const invoiceNumber = 'RE-AUE-26'
-
-type ReadingPayment = NonNullable<Extraction['payment']>
-
-function invoice(
-  fields: Partial<Extraction> = {},
-  payment: Partial<ReadingPayment> = {},
-): Extraction {
-  return {
-    ...letters.rechnung.expected,
-    sender_name: sender,
-    customer_number: null,
-    invoice_number: invoiceNumber,
-    ...fields,
-    payment: {
-      amount: '123.45',
-      principal_amount: null,
-      currency: 'EUR',
-      recipient: sender,
-      iban: ibanA,
-      reference: invoiceNumber,
-      due_date: '2026-10-15',
-      dunning_level: 0,
-      ...payment,
-    },
-  }
-}
-
-function reminder(
-  fields: Partial<Extraction> = {},
-  payment: Partial<ReadingPayment> = {},
-): Extraction {
-  return {
-    ...letters.mahnung.expected,
-    sender_name: sender,
-    invoice_number: invoiceNumber,
-    ...fields,
-    payment: {
-      amount: '128.45',
-      principal_amount: '123.45',
-      currency: 'EUR',
-      recipient: sender,
-      iban: ibanA,
-      reference: null,
-      due_date: '2026-12-20',
-      dunning_level: 1,
-      ...payment,
-    },
-  }
-}
+import {
+  ibanA,
+  ibanB,
+  invoice,
+  invoiceNumber,
+  paymentAnalysis,
+  reminder,
+  sender,
+} from './payment-analysis-fixture.js'
 
 async function setup() {
   const f = analysisFixture()
@@ -78,50 +30,6 @@ async function setup() {
   const client = apiClient(app)
   await client.signUp('auenwerke.test', 'synthetic-money-findings-1')
   const { send } = client
-  const api = taskApi(client)
-
-  async function runAnalysis(documentId: number, reading: Extraction) {
-    f.fake.replies.push(message(reading))
-    expect(await f.worker.runOnce()).toBe(1)
-    expect((await api.detail(documentId)).analysisStatus).toBe('complete')
-  }
-
-  async function reanalyze(documentId: number, reading: Extraction) {
-    const queued = await send(
-      'POST',
-      `/api/documents/${documentId}/reanalyze`,
-      {
-        revision: f.shown(documentId),
-      },
-    )
-    expect(queued.statusCode, queued.body).toBe(200)
-    await runAnalysis(documentId, reading)
-  }
-
-  async function analyze(
-    reading: Extraction,
-    receivedAt = '2026-11-21T09:00:00.000Z',
-  ) {
-    const { id } = f.seed(
-      reading.payment?.dunning_level ? letters.mahnung : letters.rechnung,
-      { receivedAt },
-    )
-    await runAnalysis(id, reading)
-    return id
-  }
-
-  async function analyzePayment(reading: Extraction, receivedAt?: string) {
-    const documentId = await analyze(reading, receivedAt)
-    const row = f.getPayment(documentId)
-    expect(row, 'Die Analyse legt eine Zahlung an').toBeDefined()
-    return { documentId, id: row!.id }
-  }
-
-  async function get<T>(path: string) {
-    const response = await send('GET', path)
-    expect(response.statusCode, response.body).toBe(200)
-    return response.json<T>()
-  }
 
   async function settle(id: number) {
     const response = await send('POST', '/api/payments/settle', {
@@ -143,12 +51,8 @@ async function setup() {
   }
 
   return {
-    ...api,
+    ...paymentAnalysis(f, client),
     send,
-    analyze,
-    analyzePayment,
-    reanalyze,
-    payment: (id: number) => get<PaymentDetail>(`/api/payments/${id}`),
     settle,
     confirmRemainder,
   }
