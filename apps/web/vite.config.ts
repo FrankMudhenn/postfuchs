@@ -125,7 +125,11 @@ export default defineConfig(({ command }) => ({
   server:
     command === 'serve'
       ? {
-          proxy: { '/api': { target: apiTarget() } },
+          // Vitest also uses "serve" but must not read the dev server's settings.
+          proxy:
+            process.env.VITEST === 'true'
+              ? undefined
+              : { '/api': { target: apiTarget() } },
           // Serve only the web app, the shared package and dependencies. Vite would
           // otherwise allow the whole repository, including .dev-data/ with letters.
           fs: {
