@@ -478,7 +478,9 @@ function relatedPaid(row: Row, settled: SettledGroups) {
 function hints(row: Row, settled: SettledGroups) {
   if (row.status !== 'offen')
     return { reopenedAfter: null, duplicates: [], relatedPaid: [] }
-  const previous = settled.byCase.get(row.caseId)?.[0]
+  const previous = settled.byCase
+    .get(row.caseId)
+    ?.find((other) => other.currency === row.currency)
   const invoice = normalizeReference(row.invoiceNumber)
   const text = normalizeReference(row.referenceText)
   const file = normalizeReference(row.fileNumber)

@@ -662,9 +662,56 @@ function remindersFit(
   )
 }
 
+type CaseDocument = {
+  id: number
+  origin: 'ai' | 'user'
+  /** Currency of the payment the letter will keep after this analysis. */
+  currency: string | undefined
+}
+
+/**
+ * A reference number never makes payments in different currencies comparable.
+ * Exclude cases with payments only in other currencies. A mixed case can
+ * still contain the original of a re-scanned invoice or reminder. The
+ * letter's old reading is not another claim. A paid one still counts even
+ * if its letter was removed.
+ */
+function otherCurrencyCases(
+  tx: AnalysisTransaction,
+  caseIds: number[],
+  document: CaseDocument,
+  previousCaseId: number | null,
+) {
+  if (!document.currency || caseIds.length === 0) return new Set<number>()
+  const rows = tx
+    .select({ caseId: payments.caseId })
+    // trash-guard: payments of active letters and retained paid claims
+    .from(payments)
+    .leftJoin(activeDocuments, eq(activeDocuments.id, payments.documentId))
+    .where(
+      and(
+        inArray(payments.caseId, caseIds),
+        or(isNull(payments.documentId), ne(payments.documentId, document.id)),
+        or(isNotNull(activeDocuments.id), eq(payments.status, 'bezahlt')),
+        // A letter assigned here by hand must not push the original out
+        // of its case on re-analysis.
+        previousCaseId === null
+          ? undefined
+          : or(
+              ne(payments.caseId, previousCaseId),
+              sql`'case' NOT IN (SELECT value FROM json_each(${activeDocuments.userFields}))`,
+            ),
+      ),
+    )
+    .groupBy(payments.caseId)
+    .having(sql`sum(${payments.currency} = ${document.currency}) = 0`)
+    .all()
+  return new Set(rows.map(({ caseId }) => caseId))
+}
+
 export function assignCase(
   tx: AnalysisTransaction,
-  document: { id: number; origin: 'ai' | 'user' },
+  document: CaseDocument,
   previousCaseId: number | null,
   sender: typeof senders.$inferSelect | undefined,
   result: Extraction,
@@ -759,9 +806,11 @@ export function assignCase(
     )
     for (let index = all.length - 1; index >= 0; index -= 1)
       if (foreign.has(all[index]!.case.id)) all.splice(index, 1)
-    const candidates = all.filter(
-      (candidate) =>
-        !(candidate.case.id === previous?.id && otherLetters === 0),
+    const otherCurrencies = otherCurrencyCases(
+      tx,
+      all.map((entry) => entry.case.id),
+      document,
+      previousCaseId,
     )
     const invoice = normalizeReference(result.invoice_number)
     // Without a new match the letter stays in its previous case only if that
@@ -794,6 +843,10 @@ export function assignCase(
             invoice,
           }
         : null
+    const candidates = all.filter(
+      ({ case: { id } }) =>
+        (id !== previous?.id || otherLetters > 0) && !otherCurrencies.has(id),
+    )
     const fitsClaimsOf = (caseId: number) => {
       if (!identity || !payment) return true
       const claims = caseClaims(tx, caseId, document.id)
@@ -805,6 +858,7 @@ export function assignCase(
     // own is there that it is no copy of (#75).
     const keepPrevious =
       previous !== undefined &&
+      !otherCurrencies.has(previous.id) &&
       (otherLetters === 0 ||
         (previousEntry !== undefined &&
           !conflicts(invoice, previousEntry.invoices) &&
@@ -966,7 +1020,23 @@ export function assignCase(
       previous !== undefined &&
       hasOpenClaim(tx, previous.id, document.id)
     current = match.case ?? (keepPrevious && !hidesClaim ? previous : undefined)
-    if (match.ambiguous) uncertain.add('case')
+    const rejected = matchByReference(
+      all.filter((entry) => otherCurrencies.has(entry.case.id)),
+      invoice,
+      file,
+    )
+    if (
+      match.ambiguous ||
+      (!match.case && (rejected.case || rejected.ambiguous))
+    )
+      uncertain.add('case')
+  } else if (
+    previous &&
+    otherCurrencyCases(tx, [previous.id], document, previous.id).size > 0
+  ) {
+    // A re-analysis without a sender must not fall back to another currency.
+    current = undefined
+    uncertain.add('case')
   }
 
   if (!current) {
@@ -990,9 +1060,10 @@ export function assignCase(
 /**
  * Recomputes the current state of a case from all of its letters, ordered by
  * letter date (receipt date when the letter date is missing), so the order in
- * which letters are scanned never matters. The newest letter's payment is the
- * open one and carries the case's amount, due date and dunning level; every
- * older open or superseded payment is superseded.
+ * which letters are scanned never matters. Within each currency the newest
+ * letter's payment is the open one and carries its amount, due date and
+ * dunning level. Older open or superseded payments in that currency are
+ * superseded.
  *
  * A payment of an old letter scanned later ("Altbestand", #15) counts as
  * settled on its letter date: it is never open, and like a settled payment it
@@ -1015,7 +1086,17 @@ export function assignCase(
  */
 export function refreshCase(tx: AnalysisTransaction, caseId: number) {
   const ordered = casePaymentsInOrder(tx, caseId)
-  const current = refreshStatuses(tx, ordered)
+  // Cases can still include several currencies, e.g. after a manual assignment.
+  const groups = new Map<string, OrderedCasePayment[]>()
+  for (const payment of ordered) {
+    const group = groups.get(payment.currency) ?? []
+    group.push(payment)
+    groups.set(payment.currency, group)
+  }
+  for (const group of groups.values()) refreshStatuses(tx, group)
+  const current =
+    ordered.find((payment) => payment.status === 'offen') ??
+    ordered.find((payment) => !isAnalysisPaymentStatus(payment.status))
   refreshCaseDetails(tx, caseId, ordered, current)
 }
 
@@ -1188,9 +1269,9 @@ function refreshStatuses(
         .set({ status })
         .where(eq(payments.id, payment.id))
         .run()
+      payment.status = status
     }
   }
-  return current
 }
 
 function refreshCaseDetails(
