@@ -227,7 +227,7 @@
         "bankDetails": {
           "heading": "Neue Bankverbindung",
           "body": [
-            "Nennt ein Brief eine IBAN, die du für diesen Absender noch nicht bestätigt hast und die nicht aus seinem ersten Brief stammt, warnt eine rote Karte. Ein Kontowechsel kann echt sein, ist aber auch ein typisches Zeichen für gefälschte Rechnungen. Das klappt nur, wenn die Zahlung einen Absender hat. Fehlt er, ordne ihn zuerst zu und prüf die IBAN selbst.",
+            "Bei einer offenen Zahlung warnt eine rote Karte, wenn PostFuchs die IBAN für diesen Absender noch nicht kennt. Das kann schon beim ersten Brief passieren, etwa bei einer unsicher gelesenen oder von Hand eingegebenen IBAN. Ein Kontowechsel kann echt sein, ist aber auch ein typisches Zeichen für gefälschte Rechnungen. Fehlt der Absender, ordne ihn zuerst zu und prüf die IBAN selbst.",
             "Prüf die Bankverbindung, am besten über eine Telefonnummer, die du schon kennst – nicht die aus dem Brief. Dann klick auf „Bankverbindung bestätigen …“. Erst danach kannst du die IBAN kopieren und den GiroCode nutzen.",
             "Als bezahlt markieren bestätigt die Bankverbindung nicht. Eine Bestätigung zurücknehmen kannst du auf der Seite des Absenders."
           ]
@@ -716,7 +716,7 @@
         "bank": {
           "heading": "Bankverbindungen",
           "body": [
-            "Hier stehen die IBANs aus den Briefen dieses Absenders. Von selbst vertraut PostFuchs nur der IBAN, die sicher lesbar im allerersten Brief dieses Absenders steht; stand dort keine, vertraut es keiner. Jede andere ist „Neu – noch nicht bestätigt“, bis du sie mit „Bankverbindung bestätigen …“ bestätigst. Bis dahin warnt jede Zahlung an diese IBAN.",
+            "Hier stehen die IBANs aus den Briefen dieses Absenders. PostFuchs vertraut einer sicher gelesenen IBAN automatisch, wenn der Brief zuerst eingegangen ist und zugleich das früheste Briefdatum hat. Fehlt das Briefdatum, zählt der Eingangstag. Stand im ersten Brief keine IBAN, musst du auch die Bankverbindung auf der ersten Rechnung danach prüfen. Bis zu deiner Bestätigung zeigt PostFuchs sie als „Neu – noch nicht bestätigt“ an.",
             "Prüf eine neue Bankverbindung immer über einen Weg, den du schon kennst – nicht über die Telefonnummer aus dem Brief. „Bestätigung zurücknehmen“ macht eine Bestätigung ohne Rückfrage rückgängig."
           ]
         },

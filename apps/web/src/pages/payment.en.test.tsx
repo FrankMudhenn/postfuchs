@@ -225,6 +225,9 @@ it('shows the full sender name and fraud guidance in the English new bank detail
   expect(warning).toHaveTextContent(
     'Firma <info@firma.example> gives the IBAN DE89 3704 0044 0532 0130 00 here.',
   )
+  expect(warning).toHaveTextContent(
+    'You have yet to confirm an IBAN for this sender.',
+  )
   expect(
     within(warning).getByText(
       'A change of bank details may be genuine, but it is also a common sign of invoice fraud. Check the new bank details, for example by calling a number you already know. Do not use the number in the letter. The GiroCode is only available once you have confirmed the new bank details.',

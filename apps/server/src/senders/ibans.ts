@@ -111,10 +111,9 @@ export function trustedIbans(trust: IbanTrust, senderId: number): string[] {
 }
 
 /**
- * The warning for an open payment whose account the sender has not used
- * before (#19): another account than that of the sender's oldest letter,
- * not confirmed by the user. A payment of the sender's oldest letter, or of
- * a sender PostFuchs knows no account of, never warns.
+ * Warn when an open payment names an IBAN outside the sender's trusted set.
+ * This includes a first letter with an uncertain or manually entered IBAN
+ * if the user has not confirmed it. See ibanTrust for automatic trust.
  */
 export function ibanWarning(
   trust: IbanTrust,
@@ -133,8 +132,6 @@ export function ibanWarning(
   )
     return null
   const trusted = trustedIbans(trust, payment.senderId)
-  // With no trusted account (oldest and first letter disagree), every
-  // account of the sender warns until the user confirms one.
   if (trusted.includes(payment.iban)) return null
   return {
     senderId: payment.senderId,

@@ -170,7 +170,10 @@ export const absender = {
         for (let attempt = 0; attempt < attempts; attempt += 1) {
           const suffix = senderSuffix(view, attempt)
           sender(`Muster Briefdienst${suffix}`, 'firma', 'user')
-          const energy = sender(`Muster Energie AG${suffix}`, 'firma')
+          const energy = sender(
+            `Muster Energie AG <Fernwärmeversorgungsgenossenschaft>${suffix}`,
+            'firma',
+          )
           invoice(energy, {
             letterDate: '2026-01-10',
             summary: 'Energierechnung Januar',

@@ -184,6 +184,9 @@ it('zeigt den vollständigen Absendernamen in der Warnung zur neuen Bankverbindu
   expect(warning).toHaveTextContent(
     'Firma <info@firma.example> nennt hier die IBAN DE89 3704 0044 0532 0130 00.',
   )
+  expect(warning).toHaveTextContent(
+    'Du hast für diesen Absender bisher keine IBAN bestätigt.',
+  )
 })
 
 it('verlinkt den vollständigen Absendernamen in der Briefüberschrift', async () => {

@@ -183,7 +183,7 @@ test('Eine neue Bankverbindung sperrt den GiroCode bis zur Bestätigung', async 
   const suffix = senderSuffix(testInfo.project.name, testInfo.retry)
   await page.goto('/zu-erledigen')
   await page.getByLabel('Absender', { exact: true }).selectOption({
-    label: `Muster Energie AG${suffix}`,
+    label: `Muster Energie AG <Fernwärmeversorgungsgenossenschaft>${suffix}`,
   })
   const payments = page.getByRole('region', { name: 'Zahlungen' })
   const payment = payments.getByRole('listitem')
@@ -203,6 +203,10 @@ test('Eine neue Bankverbindung sperrt den GiroCode bis zur Bestätigung', async 
   await expect(
     warning.getByText('Neue Bankverbindung – bitte prüfen'),
   ).toBeVisible()
+  await expect(warning).toContainText(
+    `Muster Energie AG <Fernwärmeversorgungsgenossenschaft>${suffix} nennt hier die IBAN`,
+  )
+  await expectNoHorizontalOverflow(page)
   const giroCode = page.getByRole('region', { name: 'GiroCode' })
   const image = giroCode.getByRole('img', {
     name: 'GiroCode für die Banking-App',
@@ -217,6 +221,7 @@ test('Eine neue Bankverbindung sperrt den GiroCode bis zur Bestätigung', async 
   await warning
     .getByRole('button', { name: 'Bankverbindung bestätigen …' })
     .click()
+  await expectNoHorizontalOverflow(page)
   await warning
     .getByRole('button', { name: 'Ja, geprüft – Bankverbindung stimmt' })
     .click()

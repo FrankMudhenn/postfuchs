@@ -237,7 +237,6 @@
     "earlierPayment": "Frühere Zahlung",
     "assignToTransfer": "Dieser Überweisung zuordnen",
     "manualBankDetailsHint": "Diese IBAN hast du von Hand eingetragen. Sie gilt erst als bekannt, wenn du sie bestätigst.",
-    "differentBankDetails": "Seine Briefe nennen verschiedene Bankverbindungen, und keine davon hast du bisher bestätigt.",
     "bankDetailsFraudHint": "Ein Kontowechsel kann echt sein, ist aber auch ein typisches Zeichen für gefälschte Rechnungen. Prüfe die neue Bankverbindung, zum Beispiel über eine Telefonnummer, die du schon kennst (nicht die aus dem Brief). Den GiroCode gibt es erst danach.",
     "bankDetailsChecked": "Ja, geprüft – Bankverbindung stimmt",
     "confirmBankDetails": "Bankverbindung bestätigen …",
