@@ -1,6 +1,6 @@
 // Folders and filing rules (#113): creating, changing and removing them.
-// Every change works the letters' folders out again (filing.ts) in the same
-// transaction; previewFiling() shows beforehand what that would move.
+// Changes that affect membership refile the letters in the same transaction.
+// previewCounts() runs the same operation and rolls it back.
 import type {
   DocumentType,
   FilingRuleCondition,

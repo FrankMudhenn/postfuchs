@@ -4,7 +4,6 @@ import { addTag, assignCase, removeTag } from '../src/documents/queries.js'
 import {
   addToFolderByHand,
   allowFolderAgain,
-  previewFiling,
   refile,
   removeFromFolderByHand,
 } from '../src/folders/filing.js'
@@ -18,9 +17,23 @@ import { mergeSenders } from '../src/senders/queries.js'
 import { moveToTrash, restoreFromTrash } from '../src/trash/trash.js'
 import { analysisFixture } from './analysis-fixture.js'
 import { message } from './fake-anthropic.js'
-import { documentFolders, readShelf } from '../src/folders/queries.js'
+import {
+  documentFolders,
+  previewCounts,
+  readShelf,
+} from '../src/folders/queries.js'
 import { folderData, foldersFixture } from './folders-fixture.js'
 import { letters } from './letters/letters.js'
+
+function expectNoFilingWrites(
+  sqlite: ReturnType<typeof foldersFixture>['sqlite'],
+  now: Date,
+) {
+  const changes = sqlite.prepare<[], number>('SELECT total_changes()').pluck()
+  const before = changes.get()!
+  refile(sqlite, now)
+  expect(changes.get()! - before).toBe(0)
+}
 
 it('leaves ordinary tag links untouched and skips reading the letters without folders', () => {
   const f = foldersFixture()
@@ -35,7 +48,7 @@ it('leaves ordinary tag links untouched and skips reading the letters without fo
 
   const prepare = vi.spyOn(sqlite, 'prepare')
   try {
-    expect(refile(sqlite, now)).toEqual([])
+    expectNoFilingWrites(sqlite, now)
     expect(prepare).not.toHaveBeenCalledWith(
       expect.stringMatching(/\bFROM\s+document\b/iu),
     )
@@ -144,9 +157,11 @@ it('ignores folders that another letter only received by case or analysis', () =
     .run(house, travel)
   f.suggest(1, travel)
 
-  expect(refile(sqlite, now)).toEqual([
-    { documentId: 1, added: [], removed: [1] },
+  expect(f.links()).toEqual([
+    [1, 1, 'ai', 'case', null],
+    [1, 2, 'ai', 'ai', null],
   ])
+  refile(sqlite, now)
   expect(f.links()).toEqual([[1, 2, 'ai', 'ai', null]])
 })
 
@@ -237,7 +252,7 @@ it.each([
     f.rule(replacementRuleId, house, { docType: 'info' })
     expect(f.links()).toEqual(afterRemoval)
     expect(f.removals()).toEqual([[1, 1]])
-    expect(refile(sqlite, now)).toEqual([])
+    expectNoFilingWrites(sqlite, now)
     expect(f.links()).toEqual(afterRemoval)
     expect(f.removals()).toEqual([[1, 1]])
 
@@ -290,9 +305,8 @@ it('files a private letter by rule when its analysis suggestion was ignored', ()
   f.suggest(1, car)
   f.suggest(2, car)
 
-  expect(refile(sqlite, now)).toEqual([
-    { documentId: 2, added: [2], removed: [] },
-  ])
+  expect(f.links()).toEqual([])
+  refile(sqlite, now)
   expect(f.links()).toEqual([[2, 2, 'ai', 'ai', null]])
 
   f.rule(1, house, { docType: 'info' })
@@ -325,7 +339,7 @@ it('keeps trashed links and only uses the rule filing again after restore', () =
     status: 'ok',
     id: 1,
   })
-  expect(refile(sqlite, now)).toEqual([])
+  expectNoFilingWrites(sqlite, now)
   expect(f.links()).toEqual([[1, 1, 'ai', 'rule', 1]])
   expect(updateRule(sqlite, 1, { enabled: true }, now)).toEqual({
     status: 'ok',
@@ -340,7 +354,43 @@ it('keeps trashed links and only uses the rule filing again after restore', () =
   ])
 })
 
-it('previews sorted additions and removals and rolls back the rule changes', () => {
+it('previews a hand tag as a folder for both letters of a case with one filing pass', () => {
+  const f = foldersFixture()
+  const { sqlite } = f
+  f.caseFile(10)
+  f.letter(1, { caseId: 10 })
+  f.letter(2, { caseId: 10 })
+  sqlite.exec("INSERT INTO tag (id, name, origin) VALUES (1, 'Reise', 'user')")
+  f.hand(1, 1)
+  const makeTravelFolder = () => f.folder('Reise')
+
+  const prepare = vi.spyOn(sqlite, 'prepare')
+  try {
+    expect(previewCounts(sqlite, makeTravelFolder)).toEqual({
+      letters: 2,
+      newlyFiled: 2,
+      nowUnfiled: 0,
+    })
+    // Each filing pass reads the rules, even if it writes no more links.
+    expect(
+      prepare.mock.calls.filter(([sql]) =>
+        /\bFROM\s+filing_rule\b/iu.test(sql),
+      ),
+    ).toHaveLength(1)
+  } finally {
+    prepare.mockRestore()
+  }
+  expect(readShelf(sqlite).folders).toEqual([])
+  expect(f.links()).toEqual([[1, 1, 'user', null, null]])
+
+  expect(makeTravelFolder()).toBe(1)
+  expect(f.links()).toEqual([
+    [1, 1, 'user', null, null],
+    [2, 1, 'ai', 'case', null],
+  ])
+})
+
+it('previews rule changes by folder membership and rolls back links, reasons and timestamps', () => {
   const f = foldersFixture()
   const { sqlite, now } = f
   const house = f.folder('Haus')
@@ -356,9 +406,7 @@ it('previews sorted additions and removals and rolls back the rule changes', () 
   f.suggest(2, water)
   f.rule(1, water, { docType: 'info' }, false)
   f.rule(2, travel, { docType: 'info' }, false)
-  const enableRules = () => {
-    sqlite.prepare('UPDATE filing_rule SET enabled = 1').run()
-  }
+  const enable = (id: number) => updateRule(sqlite, id, { enabled: true }, now)
   const ruleRows = () =>
     sqlite
       .prepare('SELECT id, enabled, last_filed_at FROM filing_rule ORDER BY id')
@@ -374,20 +422,38 @@ it('previews sorted additions and removals and rolls back the rule changes', () 
     [1, 0, null],
     [2, 0, null],
   ]
-  const changes = [
-    { documentId: 1, added: [3, 4], removed: [1, 2] },
-    { documentId: 2, added: [3], removed: [] },
-  ]
   expect(f.links()).toEqual(originalLinks)
   expect(ruleRows()).toEqual(originalRules)
 
-  expect(previewFiling(sqlite, now, enableRules)).toEqual(changes)
+  // Letter 2 stays in Wasser. Only its filing reason changes.
+  expect(previewCounts(sqlite, () => enable(1))).toEqual({
+    letters: 1,
+    nowUnfiled: 0,
+    newlyFiled: 0,
+  })
   expect(f.links()).toEqual(originalLinks)
   expect(ruleRows()).toEqual(originalRules)
   expect(f.removals()).toEqual([])
 
-  enableRules()
-  expect(refile(sqlite, now)).toEqual(changes)
+  expect(enable(1)).toEqual({ status: 'ok', id: 1 })
+  const waterLinks = [
+    [1, 4, 'ai', 'rule', 1],
+    [2, 4, 'ai', 'rule', 1],
+    [3, 1, 'user', null, null],
+  ]
+  expect(f.links()).toEqual(waterLinks)
+  expect(previewCounts(sqlite, () => enable(2))).toEqual({
+    letters: 2,
+    nowUnfiled: 0,
+    newlyFiled: 0,
+  })
+  expect(f.links()).toEqual(waterLinks)
+  expect(ruleRows()).toEqual([
+    [1, 1, '2026-11-28T10:00:00.000Z'],
+    [2, 0, null],
+  ])
+
+  expect(enable(2)).toEqual({ status: 'ok', id: 2 })
   expect(f.links()).toEqual([
     [1, 3, 'ai', 'rule', 2],
     [1, 4, 'ai', 'rule', 1],
@@ -396,11 +462,34 @@ it('previews sorted additions and removals and rolls back the rule changes', () 
     [3, 1, 'user', null, null],
   ])
   const later = new Date('2026-11-29T10:00:00.000Z')
-  expect(refile(sqlite, later)).toEqual([])
+  expectNoFilingWrites(sqlite, later)
   expect(ruleRows()).toEqual([
     [1, 1, '2026-11-28T10:00:00.000Z'],
     [2, 1, '2026-11-28T10:00:00.000Z'],
   ])
+})
+
+it('propagates a filing error and rolls back the rule preview', () => {
+  const f = foldersFixture()
+  const { sqlite, now } = f
+  const house = f.folder('Haus')
+  f.letter(1, { docType: 'info' })
+  f.rule(1, house, { docType: 'info' }, false)
+  sqlite.exec(`
+    CREATE TEMP TRIGGER reject_stamp BEFORE UPDATE OF last_filed_at ON filing_rule
+    BEGIN SELECT RAISE(ABORT, 'Cannot stamp rule'); END;
+  `)
+
+  expect(() =>
+    previewCounts(sqlite, () => updateRule(sqlite, 1, { enabled: true }, now)),
+  ).toThrow('Cannot stamp rule')
+  expect(f.links()).toEqual([])
+  expect(
+    sqlite
+      .prepare('SELECT enabled, last_filed_at FROM filing_rule')
+      .raw()
+      .all(),
+  ).toEqual([[0, null]])
 })
 
 it('converts existing tags to hand filings and analysis suggestions when making a folder', () => {
@@ -604,7 +693,7 @@ it('removes and hand-files a folder through the tag editor', () => {
   expect(addTag(sqlite, 1, 'haus')).toBe(true)
   expect(f.links()).toEqual([[1, 1, 'user', null, null]])
   expect(f.removals()).toEqual([])
-  expect(refile(sqlite, now)).toEqual([])
+  expectNoFilingWrites(sqlite, now)
   expect(f.links()).toEqual([[1, 1, 'user', null, null]])
 })
 
@@ -967,7 +1056,7 @@ it('keeps an old analysis keyword of a private letter when the tag becomes a fol
   expect(f.links()).toEqual([[1, 7, 'ai', null, null]])
   // A rule naming the same folder adds no second link and removes nothing.
   f.rule(1, 7, { docType: 'info' })
-  expect(refile(sqlite, now)).toEqual([])
+  expectNoFilingWrites(sqlite, now)
   expect(f.links()).toEqual([[1, 7, 'ai', null, null]])
   // It is a keyword, not a folder: the letter counts as not filed.
   expect(documentFolders(sqlite, 1)).toEqual([])
@@ -986,6 +1075,6 @@ it('adds no second link when the analysis suggests a folder the letter lies in b
   f.hand(1, house)
   f.suggest(1, house)
 
-  expect(refile(sqlite, now)).toEqual([])
+  expectNoFilingWrites(sqlite, now)
   expect(f.links()).toEqual([[1, 1, 'user', null, null]])
 })

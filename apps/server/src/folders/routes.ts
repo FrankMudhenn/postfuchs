@@ -59,7 +59,7 @@ export function registerFolderRoutes(
       return sendError(reply, 409, 'folder-name-taken')
     const at = now()
     return reply.send(
-      previewCounts(sqlite, at, () =>
+      previewCounts(sqlite, () =>
         makeFolder(
           sqlite,
           { ...body.data, color: 'grau', aiFiling: false },
@@ -90,7 +90,7 @@ export function registerFolderRoutes(
     if (!params.success) return sendError(reply, 404, 'folder-not-found')
     const at = now()
     let found = false
-    const result = previewCounts(sqlite, at, () => {
+    const result = previewCounts(sqlite, () => {
       found = dissolveFolder(sqlite, params.data.id, at) === 'ok'
     })
     if (!found) return sendError(reply, 404, 'folder-not-found')
