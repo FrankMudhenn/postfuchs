@@ -20,6 +20,8 @@ export const portVariables = {
   notizenWeb: 'POSTFUCHS_E2E_NOTIZEN_WEB_PORT',
   webseiteApi: 'POSTFUCHS_E2E_WEBSEITE_API_PORT',
   webseiteWeb: 'POSTFUCHS_E2E_WEBSEITE_WEB_PORT',
+  webseiteEnApi: 'POSTFUCHS_E2E_WEBSEITE_EN_API_PORT',
+  webseiteEnWeb: 'POSTFUCHS_E2E_WEBSEITE_EN_WEB_PORT',
 }
 
 function readPort(variable) {
@@ -61,5 +63,9 @@ export function testServers() {
     ),
     notizen: server(portVariables.notizenApi, portVariables.notizenWeb),
     webseite: server(portVariables.webseiteApi, portVariables.webseiteWeb),
+    webseiteEn: server(
+      portVariables.webseiteEnApi,
+      portVariables.webseiteEnWeb,
+    ),
   }
 }

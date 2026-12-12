@@ -322,34 +322,54 @@ describe.each([
       )
     })
 
-    it('hat dieselbe feste Abschnittszahl und dieselben Bilder in beiden Sprachen', () => {
+    it('zeigt die acht Bildschirmfotos in der Sprache der Seite, auch in der Großansicht', () => {
       expect(document.querySelectorAll('section')).toHaveLength(5)
-      const images = Array.from(
-        document.querySelectorAll('img[src]'),
-        (image) =>
-          relative(
-            root,
-            fileURLToPath(
-              new URL(image.getAttribute('src')!, pathToFileURL(index)),
-            ),
-          )
-            .split(sep)
-            .join('/'),
-      )
-      expect(images).toEqual([
+      const path = (image: Element) =>
+        relative(
+          root,
+          fileURLToPath(
+            new URL(image.getAttribute('src')!, pathToFileURL(index)),
+          ),
+        )
+          .split(sep)
+          .join('/')
+      expect(
+        Array.from(document.querySelectorAll('img:not(figure img)'), path),
+      ).toEqual([
         'favicon.png',
         'bilder/banner.webp',
-        'bilder/fotos/scanner.webp',
-        'bilder/fotos/ablage.webp',
-        'bilder/fotos/brief.webp',
-        'bilder/fotos/zu-erledigen.webp',
-        'bilder/fotos/girocode.webp',
-        'bilder/fotos/vertraege.webp',
-        'bilder/fotos/absender.webp',
-        'bilder/fotos/handy.webp',
         'bilder/privat.webp',
         'bilder/maskottchen.webp',
       ])
+      const directory = lang === 'en' ? 'en/bilder/fotos' : 'bilder/fotos'
+      const pictures = [
+        'scanner',
+        'ablage',
+        'brief',
+        'zu-erledigen',
+        'girocode',
+        'vertraege',
+        'absender',
+        'handy',
+      ]
+      const buttons = document.querySelectorAll('figure > button[commandfor]')
+      expect(buttons).toHaveLength(pictures.length)
+      buttons.forEach((button, i) => {
+        const file = `${directory}/${pictures[i]}.webp`
+        const popup = document.getElementById(
+          button.getAttribute('commandfor')!,
+        )
+        expect(path(button.querySelector('img')!)).toBe(file)
+        expect(path(popup!.querySelector('img')!)).toBe(file)
+        if (lang === 'en') {
+          expect(
+            readFileSync(join(root, file)).equals(
+              readFileSync(join(root, 'bilder/fotos', `${pictures[i]}.webp`)),
+            ),
+            file,
+          ).toBe(false)
+        }
+      })
     })
   },
 )

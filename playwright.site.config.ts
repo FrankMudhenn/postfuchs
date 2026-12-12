@@ -5,7 +5,7 @@ import { testServers } from './e2e/support/servers.mjs'
 // Screenshots for the project website (site/), taken from the app with
 // invented letters on its own test server. Started with `npm run site:shots`,
 // which goes through e2e/support/run-e2e.mjs like every browser run.
-const { webseite } = testServers()
+const { webseite, webseiteEn } = testServers()
 
 export default defineConfig({
   ...base,
@@ -14,32 +14,43 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  use: { ...base.use, baseURL: webseite.baseURL, serviceWorkers: 'block' },
+  use: {
+    ...base.use,
+    ...devices['Desktop Firefox'],
+    serviceWorkers: 'block',
+    colorScheme: 'light',
+  },
   globalSetup: './e2e/webseite/global-setup.ts',
   outputDir: 'e2e/.output/webseite-results',
   reporter: [['list']],
-  // Firefox only: its built-in PDF viewer shows the letter next to the
-  // cards, which Chromium without a window leaves blank. The phone picture
-  // uses the width of a Pixel 7; the layout depends on the width alone.
+  // Each locale gets its own letters, scanner account and session.
   projects: [
+    { locale: 'de-DE', baseURL: webseite.baseURL },
+    { locale: 'en-GB', baseURL: webseiteEn.baseURL },
+  ].flatMap(({ locale, baseURL }) => [
     {
-      name: 'rechner',
+      name: `rechner-${locale}`,
+      grepInvert: /@phone/u,
       use: {
-        ...devices['Desktop Firefox'],
+        baseURL,
+        locale,
         viewport: { width: 1280, height: 800 },
         deviceScaleFactor: 1.5,
-        colorScheme: 'light',
       },
     },
     {
-      name: 'handy',
+      name: `handy-${locale}`,
+      grep: /@phone/u,
       use: {
-        ...devices['Desktop Firefox'],
+        baseURL,
+        locale,
         viewport: { width: 412, height: 839 },
         deviceScaleFactor: 2.625,
-        colorScheme: 'light',
       },
     },
+  ]),
+  webServer: [
+    ...testServer(webseite, 'webseite'),
+    ...testServer(webseiteEn, 'webseite-en'),
   ],
-  webServer: testServer(webseite, 'webseite'),
 })

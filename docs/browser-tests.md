@@ -64,7 +64,7 @@ Das alles erledigt `e2e/support/run-e2e.mjs`, das hinter `npm run test:e2e` steh
 | Ablage-Server | nur `basis.mjs` und `ablage.mjs` | `ablage.spec.ts` und `ablage-seiten.spec.ts` |
 | Regalstart-Server | nur `regal-start.mjs` | erstes Öffnen des Regals in `regal.spec.ts` |
 | Notiz-Server | nur `notizen.mjs` | Verlauf und Wiedervorlagen in `notizen.spec.ts` bei einer festen Uhrzeit |
-| Webseite-Server | nur `webseite.mjs` | Bildschirmfotos der Projekt-Webseite (`npm run site:shots`), bei einer festen Uhrzeit; startet nur mit `playwright.site.config.ts` |
+| Webseite-Server für Deutsch und Englisch | je ein Haushalt aus `webseite.mjs` | Bildschirmfotos der Projekt-Webseite (`npm run site:shots`) bei fester Uhrzeit, nur mit `playwright.site.config.ts` |
 
 Der Ablage-Server startet mit **4.998 Briefen**. `basis.mjs` liefert einen Brief, `ablage.mjs` weitere 4.973 gleichartige Briefe und 24 gezielt vorbereitete Beispiele. Dazu gehören die drei Wiederholungsbriefe, einer je Ansicht. Den Altbestand lädt nur der Hauptserver.
 
@@ -131,8 +131,10 @@ Im November 2026 scheiterten Firefox-Tests gelegentlich mit „InvalidStateError
 
 ## Bildschirmfotos für die Projekt-Webseite
 
-Die Seite unter `site/` zeigt Bildschirmfotos der Anwendung. `npm run site:shots` nimmt sie neu auf: Der Befehl läuft wie `npm run test:e2e` über `run-e2e.mjs` (Platzvergabe, eigene Ports), nutzt aber `playwright.site.config.ts`. Diese startet nur den Webseite-Server mit dem erfundenen Haushalt aus `e2e/seed/webseite.mjs` und nimmt mit Firefox ohne Fenster und einem Worker auf, einmal in Rechner- und einmal in Handy-Breite. Die Aufnahmen stehen in `e2e/webseite/bilder.shots.ts` und landen als WebP in `site/bilder/fotos/`.
+Mit `npm run site:shots` nimmst du alle acht Bildschirmfotos der Anwendung in beiden Sprachen neu auf. Die deutschen WebP-Dateien landen in `site/bilder/fotos/`, die englischen in `site/en/bilder/fotos/`. Sieh dir vor dem Einchecken jedes neue Bild an. Prüfe dabei auch die Sprache der Beispielbriefe und die Bildbeschreibungen auf der jeweiligen Seite.
+
+Wie `npm run test:e2e` verwendet der Befehl `run-e2e.mjs` für die Platzvergabe und eigene Ports. Die Konfiguration `playwright.site.config.ts` startet pro Sprache einen eigenen Testserver mit erfundenen Briefen aus `e2e/seed/webseite.mjs`. Die Schritte in `e2e/webseite/bilder.shots.ts` laufen in Firefox ohne Fenster mit einem Worker, jeweils in Rechner- und Handybreite.
 
 Zwei Dinge weichen dort bewusst von der echten Anwendung ab: Der Testserver hat keinen KI-Schlüssel, die Aufnahmen zeigen aber einen Haushalt mit Schlüssel, deshalb antwortet die Einstellungsabfrage dort mit einem eingetragenen Schlüssel. Und ein Browser ohne Fenster zeichnet das eingebettete PDF neben den Karten nicht; an seiner Stelle zeigt das Foto das Seitenbild desselben Briefs.
 
-`e2e/tests/webseite.spec.ts` öffnet die Seite aus dem Ordner und prüft, dass sie nur eigene Dateien lädt. `scripts/site.test.ts` prüft dasselbe ohne Browser, dazu Überschriftenfolge und Alternativtexte.
+`e2e/tests/webseite.spec.ts` prüft in beiden Sprachen die Großansicht, die Rückkehr zur Leseposition und das Laden ausschließlich eigener Dateien. `scripts/site.test.ts` prüft ohne Browser unter anderem die Überschriftenfolge, Alternativtexte und die Zuordnung der Bilder zur Sprachfassung.

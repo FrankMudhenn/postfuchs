@@ -7,9 +7,10 @@ import { seedTestAccount } from './konten.mjs'
 export const webseiteTime = '2026-12-07T09:00:00Z'
 export const webseiteAccount = 'Webseite.Bilder'
 
-export const webseite = {
-  name: 'webseite',
+const websiteSeed = (language) => ({
+  name: language === 'en' ? 'webseite-en' : 'webseite',
   run(sqlite, { archiveDir }) {
+    const text = (de, en) => (language === 'en' ? en : de)
     const insertSender = sqlite
       .prepare(
         'INSERT INTO sender (name, normalized_name, kind) VALUES (?, ?, ?) RETURNING id',
@@ -180,25 +181,35 @@ export const webseite = {
       sqlite
         .prepare('INSERT INTO shelf (id, set_up_at) VALUES (1, ?)')
         .run('2026-10-02T08:30:00Z')
-      const strom = insertTag.get('Strom', 'gelb', 1)
-      const handy = insertTag.get('Handy', 'blau', 2)
-      const versicherung = insertTag.get('Versicherung', 'lila', 3)
-      const gesundheit = insertTag.get('Gesundheit', 'gruen', 4)
-      const abfall = insertTag.get('Abfall', 'orange', 5)
-      const steuer = insertTag.get('Steuer', 'tuerkis', 6)
-      const auto = insertTag.get('Auto', 'grau', 7)
+      const electricity = text('Strom', 'Electricity')
+      const energyTag = insertTag.get(electricity, 'gelb', 1)
+      const phone = insertTag.get(text('Handy', 'Mobile'), 'blau', 2)
+      const insurance = insertTag.get(
+        text('Versicherung', 'Insurance'),
+        'lila',
+        3,
+      )
+      const health = insertTag.get(text('Gesundheit', 'Health'), 'gruen', 4)
+      const waste = insertTag.get(text('Abfall', 'Waste'), 'orange', 5)
+      const tax = insertTag.get(text('Steuer', 'Tax'), 'tuerkis', 6)
+      const car = insertTag.get(text('Auto', 'Car'), 'grau', 7)
 
-      const utility = sender('Stadtwerke Musterstadt')
+      const utility = sender(
+        text('Stadtwerke Musterstadt', 'Meadowbrook Energy'),
+      )
       const utilityIban = 'DE89370400440532013000'
       const advance = invoice(
         utility,
         '2026-10-02',
-        'Abschlag Strom Oktober',
-        strom,
+        text('Abschlag Strom Oktober', 'October electricity payment'),
+        energyTag,
         7200,
         {
           iban: utilityIban,
-          reference: 'Kd-Nr. 104 2287 Abschlag Oktober 2026',
+          reference: text(
+            'Kd-Nr. 104 2287 Abschlag Oktober 2026',
+            '104 2287 October 2026',
+          ),
           status: 'bezahlt',
           paidAt: '2026-10-12',
           settledAt: '2026-10-12T10:00:00Z',
@@ -209,30 +220,35 @@ export const webseite = {
       const annualBill = invoice(
         utility,
         '2026-11-24',
-        'Jahresabrechnung Strom 2026',
-        strom,
+        text('Jahresabrechnung Strom 2026', '2026 annual electricity bill'),
+        energyTag,
         8640,
         {
           iban: utilityIban,
-          reference: 'Kd-Nr. 104 2287 Jahresabrechnung 2026',
+          reference: text(
+            'Kd-Nr. 104 2287 Jahresabrechnung 2026',
+            '104 2287 Annual bill 2026',
+          ),
           dueDate: '2026-12-15',
         },
-        { customerNumber: '104 2287', fixture: 'erfundene-jahresabrechnung' },
+        {
+          customerNumber: '104 2287',
+          fixture: text(
+            'erfundene-jahresabrechnung',
+            'erfundene-jahresabrechnung-en',
+          ),
+        },
       )
 
-      const mobile = sender('Funkwerk Mobil GmbH')
-      const mobileCase = insertCase.get(
-        'Mobilfunk November',
-        mobile.id,
-        'offen',
-        1,
-      )
+      const mobile = sender(text('Funkwerk Mobil GmbH', 'Fernwick Mobile'))
+      const mobileTitle = text('Mobilfunk November', 'November mobile bill')
+      const mobileCase = insertCase.get(mobileTitle, mobile.id, 'offen', 1)
       const mobileBill = letter(
         mobile,
         '2026-11-03',
-        'Mobilfunk November',
+        mobileTitle,
         'rechnung',
-        handy,
+        phone,
         {
           caseId: mobileCase,
           contractNumber: 'FM-20 99 71',
@@ -241,9 +257,9 @@ export const webseite = {
       const mobileReminder = letter(
         mobile,
         '2026-11-28',
-        '1. Mahnung',
+        text('1. Mahnung', 'First payment reminder'),
         'mahnung',
-        handy,
+        phone,
         {
           caseId: mobileCase,
           contractNumber: 'FM-20 99 71',
@@ -251,7 +267,10 @@ export const webseite = {
       )
       const mobileTransfer = {
         iban: 'DE02120300000000202051',
-        reference: 'FM-20 99 71 Mobilfunk November 2026',
+        reference: text(
+          'FM-20 99 71 Mobilfunk November 2026',
+          'FM-20 99 71 November 2026',
+        ),
       }
       payment(mobile, mobileCase, mobileBill, 2499, {
         ...mobileTransfer,
@@ -271,108 +290,142 @@ export const webseite = {
         )
         .run(
           mobileBill,
-          'Am 1.12. angerufen, Lastschrift war geplatzt. Zahle per Überweisung.',
+          text(
+            'Am 1.12. angerufen, Lastschrift war geplatzt. Zahle per Überweisung.',
+            'Called on 1 December. The direct debit failed, so I’ll pay by bank transfer.',
+          ),
           '2026-12-01T10:00:00Z',
           '2026-12-01T10:00:00Z',
           accountId,
         )
 
-      const insurer = sender('Musterversicherung AG', 'versicherung')
+      const insurer = sender(
+        text('Musterversicherung AG', 'Briarwood Insurance'),
+        'versicherung',
+      )
       const householdBill = invoice(
         insurer,
         '2026-12-01',
-        'Beitrag Hausratversicherung 2027',
-        versicherung,
+        text(
+          'Beitrag Hausratversicherung 2027',
+          '2027 contents insurance premium',
+        ),
+        insurance,
         6480,
         { dueDate: '2027-01-02' },
         { contractNumber: 'HR-558 201' },
       )
-      const practice = sender('Hausarztpraxis Sonnenweg')
+      const practice = sender(
+        text('Hausarztpraxis Sonnenweg', 'Sunfield Medical Centre'),
+      )
       invoice(
         practice,
         '2026-11-26',
-        'Privatrechnung Vorsorge',
-        gesundheit,
+        text('Privatrechnung Vorsorge', 'Health check invoice'),
+        health,
         3850,
         {
           dueDate: '2026-12-20',
         },
       )
-      const city = sender('Stadt Musterstadt', 'behoerde')
-      const wasteCase = insertCase.get(
-        'Abfallgebühren 2027',
-        city.id,
-        'offen',
-        0,
+      const city = sender(
+        text('Stadt Musterstadt', 'Meadowbrook Council'),
+        'behoerde',
       )
+      const wasteTitle = text(
+        'Abfallgebühren 2027',
+        '2027 waste collection fees',
+      )
+      const wasteCase = insertCase.get(wasteTitle, city.id, 'offen', 0)
       const wasteBill = letter(
         city,
         '2026-11-30',
-        'Abfallgebühren 2027',
+        wasteTitle,
         'bescheid',
-        abfall,
+        waste,
         { caseId: wasteCase },
       )
       payment(city, wasteCase, wasteBill, 12400, { dueDate: '2027-02-15' })
 
-      const taxOffice = sender('Finanzamt Beispielstadt', 'behoerde')
+      const taxOffice = sender(
+        text('Finanzamt Beispielstadt', 'Meadowbrook Tax Office'),
+        'behoerde',
+      )
       const taxNotice = letter(
         taxOffice,
         '2026-11-25',
-        'Einkommensteuer 2025',
+        text('Einkommensteuer 2025', '2025 income tax assessment'),
         'bescheid',
-        steuer,
+        tax,
       )
       insertTask.run(
         taxNotice,
         'frist',
-        'Bescheid prüfen, Einspruch bis 28.12.2026 möglich',
+        text(
+          'Bescheid prüfen, Einspruch bis 28.12.2026 möglich',
+          'Check the tax assessment and appeal by 28 December if needed',
+        ),
         '2026-12-28',
         null,
         '2026-11-25T09:00:00Z',
       )
-      const dentist = sender('Zahnarztpraxis Lindenhof')
+      const dentist = sender(
+        text('Zahnarztpraxis Lindenhof', 'Linden Court Dental Practice'),
+      )
       const appointment = letter(
         dentist,
         '2026-12-01',
-        'Erinnerung Vorsorgetermin',
+        text('Erinnerung Vorsorgetermin', 'Dental check-up reminder'),
         'info',
-        gesundheit,
+        health,
       )
       insertTask.run(
         appointment,
         'termin',
-        'Vorsorgetermin',
+        text('Vorsorgetermin', 'Dental check-up'),
         '2026-12-17',
         '10:30',
         '2026-12-01T09:00:00Z',
       )
 
-      const autoInsurer = sender('Beispiel Autoversicherung', 'versicherung')
+      const autoInsurer = sender(
+        text('Beispiel Autoversicherung', 'Oakfen Motor Insurance'),
+        'versicherung',
+      )
       const autoPolicy = letter(
         autoInsurer,
         '2026-11-20',
-        'Kfz-Haftpflicht, Beitragsübersicht 2027',
+        text(
+          'Kfz-Haftpflicht, Beitragsübersicht 2027',
+          '2027 third-party car insurance premium',
+        ),
         'vertrag',
-        auto,
+        car,
         {
           contractNumber: 'KH-77 3410',
         },
       )
       letter(
-        sender('Möbelhaus Beispiel'),
+        sender(text('Möbelhaus Beispiel', 'Elmstead Furniture')),
         '2026-12-02',
-        'Winterangebote',
+        text('Winterangebote', 'Winter sale'),
         'werbung',
       )
-      letter(practice, '2026-11-27', 'Laborbefund', null, gesundheit, {
-        privateMail: true,
-      })
+      letter(
+        practice,
+        '2026-11-27',
+        text('Laborbefund', 'Lab results'),
+        null,
+        health,
+        {
+          privateMail: true,
+        },
+      )
 
       contract(
         insurer,
         'versicherung',
-        'Hausratversicherung',
+        text('Hausratversicherung', 'Contents insurance'),
         'HR-558 201',
         6480,
         'jährlich',
@@ -381,7 +434,7 @@ export const webseite = {
       contract(
         autoInsurer,
         'versicherung',
-        'Kfz-Haftpflicht',
+        text('Kfz-Haftpflicht', 'Third-party car insurance'),
         'KH-77 3410',
         41200,
         'jährlich',
@@ -390,7 +443,7 @@ export const webseite = {
       contract(
         mobile,
         'telekommunikation',
-        'Mobilfunk',
+        text('Mobilfunk', 'Mobile phone plan'),
         'FM-20 99 71',
         2499,
         'monatlich',
@@ -399,7 +452,7 @@ export const webseite = {
       contract(
         utility,
         'energie',
-        'Strom',
+        electricity,
         '104 2287',
         7200,
         'monatlich',
@@ -408,4 +461,7 @@ export const webseite = {
       )
     })()
   },
-}
+})
+
+export const webseite = websiteSeed('de')
+export const webseiteEn = websiteSeed('en')
