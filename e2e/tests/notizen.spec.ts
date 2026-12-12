@@ -125,6 +125,34 @@ test('Leere und vor dem Server abgebrochene Notizen ändern nichts; Marker bleib
     `Längerer harmloser Text: ${'x'.repeat(512)}`,
   ].join('\n')
 
+  const other = followUpNames(testInfo.project.name, testInfo.retry)
+  async function expectOtherLetterUnchanged() {
+    await openLetter(page, other.damage)
+    await expect(
+      page
+        .getByRole('heading', { level: 1 })
+        .getByRole('link', { name: other.sender, exact: true }),
+    ).toBeVisible()
+    await expect(
+      page
+        .locator('dl')
+        .filter({ has: page.getByText('Briefdatum:', { exact: true }) }),
+    ).toContainText('02.03.2026')
+    await expect(
+      page
+        .getByRole('region', { name: 'Vorgang', exact: true })
+        .getByRole('link', { name: other.caseTitle, exact: true }),
+    ).toBeVisible()
+    await expect(
+      history(page).getByText(other.dueToday, { exact: true }),
+    ).toBeVisible()
+    await expect(
+      history(page).getByText(other.overdue, { exact: true }),
+    ).toBeVisible()
+    await expect(history(page).getByText(text, { exact: true })).toHaveCount(0)
+  }
+
+  await expectOtherLetterUnchanged()
   await openLetter(page, names.invoice)
   await history(page)
     .getByRole('button', { name: 'Eintrag hinzufügen' })
@@ -188,10 +216,7 @@ test('Leere und vor dem Server abgebrochene Notizen ändern nichts; Marker bleib
   await expect(letters.getByText('1 Brief', { exact: true })).toBeVisible()
   await expect(letters.getByRole('listitem')).toContainText(names.invoice)
 
-  // Another letter can still be found after the note was saved.
-  await page.goto(`/ablage?q=${encodeURIComponent(names.reminder)}`)
-  await expect(letters.getByText('1 Brief', { exact: true })).toBeVisible()
-  await expect(letters.getByRole('listitem')).toContainText(names.reminder)
+  await expectOtherLetterUnchanged()
 })
 
 test.describe('Notizen bei anderer Gerätezeitzone', () => {
