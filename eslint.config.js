@@ -1,17 +1,9 @@
-import { readFileSync } from 'node:fs'
 import js from '@eslint/js'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import postfuchs from './scripts/eslint/postfuchs-i18n.mjs'
-
-const pendingFiles = JSON.parse(
-  readFileSync(
-    new URL('./apps/web/i18n-pending.json', import.meta.url),
-    'utf8',
-  ),
-)
 
 /** German label tables from @postfuchs/shared that the web app must not show. */
 export const germanTables = [
@@ -25,7 +17,7 @@ export const germanTables = [
   'taskStateLabels',
 ]
 
-export function i18nConfig(pending = []) {
+export function i18nConfig() {
   return [
     {
       files: ['apps/web/src/**/*.{ts,tsx}'],
@@ -60,7 +52,6 @@ export function i18nConfig(pending = []) {
         '**/*.test.{ts,tsx}',
         'apps/web/src/test-support/**',
         'apps/web/src/test-fixtures/**',
-        ...pending,
       ],
       rules: {
         'postfuchs/no-literal-text': 'error',
@@ -106,5 +97,5 @@ export default defineConfig(
     files: ['apps/web/public/theme.js'],
     languageOptions: { globals: globals.browser },
   },
-  ...i18nConfig(pendingFiles),
+  ...i18nConfig(),
 )

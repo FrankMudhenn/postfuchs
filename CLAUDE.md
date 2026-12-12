@@ -84,5 +84,5 @@ So ergänzt ein Bereich eigene Tests:
 
 - Texte der Oberfläche stehen in `apps/web/src/locales/<sprache>/` und werden über Übersetzungsschlüssel eingebunden. Neue Schlüssel gehören in alle Sprachen.
 - Datum, Zahlen und Beträge werden mit der Region aus `formatLocale()` formatiert.
-- Der Wächter prüft den Code mit `npm run lint` und die Sprachdateien mit `npm test`. `apps/web/i18n-pending.json` listet die Dateien, die noch umgestellt werden müssen. Die Liste wird nur kürzer. Nach der Umstellung einer Datei wird ihr Eintrag gestrichen.
+- Der Wächter prüft den Code mit `npm run lint` und die Sprachdateien mit `npm test`.
 - Tests erwarten englische Texte als feste Werte und lesen die Erwartung nie aus der Sprachdatei.
