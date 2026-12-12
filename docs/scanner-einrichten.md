@@ -57,7 +57,7 @@ Das kann nur jemand ausnutzen, der im Scan-Ordner schreiben darf. Gib dort nur v
 Die Zielordner:
 
 - `post`: normale Briefe. Sie werden archiviert, durchsuchbar gemacht und vom gewählten KI-Anbieter ausgewertet.
-- `privat`: Briefe, die nie an einen KI-Anbieter gehen. Sie werden archiviert und durchsuchbar gemacht; die Angaben trägst du von Hand ein. Einen bereits eingelesenen Brief stellst du nachträglich in der Oberfläche mit „Doch privat“ privat, nicht durch Umkopieren der Datei in den privaten Eingang.
+- `privat`: Briefe, die nie an einen KI-Anbieter gehen. Sie werden archiviert und durchsuchbar gemacht; die Angaben trägst du von Hand ein. Für einen bereits eingelesenen Brief nutze „Doch privat“. Eine unveränderte Kopie der Originaldatei im privaten Eingang macht den vorhandenen Brief ebenfalls privat. Ein neuer Scan kann als eigener Brief eingehen. Was schon beim Anbieter angekommen ist, lässt sich nicht zurückholen.
 - `altbestand` (nur, wenn du den [Altbestand-Ordner](betrieb.md#freiwillige-ordner-altbestand-und-sicherungsordner) eingerichtet hast): alte Unterlagen, die du nachscannst. Sie werden ausgewertet und abgelegt wie normale Briefe, ihre Zahlungen gelten aber als erledigt und erscheinen nicht unter „Zu erledigen“. Ein alter privater Brief gehört nach `privat`; auf seiner Seite in der Ablage kannst du ihn danach in den Altbestand legen.
 
 ## Am Brother ADS-2400N

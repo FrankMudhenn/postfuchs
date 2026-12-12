@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { openDatabase } from '../src/database.js'
 import { sweepTrash } from '../src/trash/trash.js'
+import { shownAiSettings } from './api-client.js'
 import { readAnalysisRevision } from './app-fixture.js'
 import { startTrashApp, type TrashApp } from './trash-fixture.js'
 
@@ -285,6 +286,7 @@ describe('changing a letter in the trash', () => {
       code: 'in-trash',
       messageCode: 'in-trash',
     }
+    const settings = await shownAiSettings(context.send)
     const analysisClickBody = () => ({
       revision: readAnalysisRevision(context.sqlite, letter.id),
     })
@@ -305,7 +307,11 @@ describe('changing a letter in the trash', () => {
         undefined,
       ],
       ['POST', `/api/documents/${letter.id}/retry`, analysisClickBody],
-      ['POST', `/api/documents/${letter.id}/reanalyze`, analysisClickBody],
+      [
+        'POST',
+        `/api/documents/${letter.id}/reanalyze`,
+        () => ({ ...analysisClickBody(), settings }),
+      ],
       ['GET', `/api/documents/${letter.id}/pdf`, undefined],
       ['GET', `/api/documents/${letter.id}/pages/1`, undefined],
     ] as const) {

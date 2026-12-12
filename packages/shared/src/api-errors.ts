@@ -62,6 +62,7 @@ export const apiErrorCodes = [
   'letter-not-found',
   'file-unavailable',
   'changed-letter',
+  'analysis-settings-changed',
   'letter-processing',
   'held-for-pages',
   'no-failure',

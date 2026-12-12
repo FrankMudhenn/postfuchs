@@ -7,7 +7,7 @@ import { buildApp } from '../src/app.js'
 import { loadConfig, type Config } from '../src/config.js'
 import { openDatabase } from '../src/database.js'
 import { documents } from '../src/db/schema.js'
-import { apiClient } from './api-client.js'
+import { apiClient, shownAiSettings } from './api-client.js'
 import { readAnalysisRevision } from './app-fixture.js'
 import { fakeAnthropic, message } from './fake-anthropic.js'
 import { tempEnvironment } from './fixtures.js'
@@ -99,7 +99,7 @@ async function start(
       )
       .pluck()
       .all(id)
-  const clickAnalysis = (
+  const clickAnalysis = async (
     id: number,
     action: 'reanalyze' | 'retry',
     csrf?: null,
@@ -109,11 +109,134 @@ async function start(
       `/api/documents/${id}/${action}`,
       {
         revision: readAnalysisRevision(sqlite, id),
+        ...(action === 'reanalyze' && {
+          settings: await shownAiSettings(client.send),
+        }),
       },
       csrf,
     )
   return { app, config, fake, sqlite, client, row, runs, clickAnalysis }
 }
+
+it('refuses old, missing or inconsistent settings on a reanalysis click', async () => {
+  const { app, client, config, fake, sqlite, runs } = await start({
+    worker: false,
+  })
+  const id = seedLetter(config, { analysisStatus: 'complete' })
+  const path = `/api/documents/${id}/reanalyze`
+  const settings = await shownAiSettings(client.send)
+  const old = await client.send('POST', path, { revision: 0 })
+  expect(old.statusCode).toBe(409)
+  expect(old.json().code).toBe('outdated-page')
+  const invalid = await client.send('POST', path, {
+    revision: 0,
+    settings: { ...settings, boot: '' },
+  })
+  expect(invalid.statusCode).toBe(400)
+  const wrong = await client.send('POST', path, {
+    revision: 0,
+    settings: { ...settings, activeProvider: 'openai' },
+  })
+  await app.analysisWorker.runOnce()
+  expect(fake.calls.length).toBe(0)
+  expect(runs(id)).toEqual([])
+  expect(readAnalysisRevision(sqlite, id)).toBe(0)
+  expect(wrong.statusCode).toBe(409)
+  expect(wrong.json().code).toBe('analysis-settings-changed')
+})
+
+it('rejects a provider switch in another tab, then uses the household choice at send time', async () => {
+  const { app, client, config, fake, sqlite, runs } = await start({
+    worker: false,
+  })
+  const id = seedLetter(config, { analysisStatus: 'complete' })
+  const path = `/api/documents/${id}/reanalyze`
+  const other = apiClient(app)
+  await other.signUp('Ida.Test', password)
+  const key = await other.send('PUT', '/api/settings/ai/keys/openai', {
+    apiKey: 'synthetic-reanalysis-openai-key',
+  })
+  expect(key.statusCode).toBe(200)
+  const settings = await shownAiSettings(client.send)
+  expect(settings).toMatchObject({ revision: 1, activeProvider: 'anthropic' })
+  const change = (activeProvider: string) =>
+    other.send('PATCH', '/api/settings/ai', { activeProvider })
+  expect((await change('openai')).statusCode).toBe(200)
+  const stale = await client.send('POST', path, { revision: 0, settings })
+  expect(stale.statusCode).toBe(409)
+  expect(stale.json().code).toBe('analysis-settings-changed')
+  expect(readAnalysisRevision(sqlite, id)).toBe(0)
+  expect(await app.analysisWorker.runOnce()).toBe(0)
+  expect(fake.calls).toHaveLength(0)
+  expect(runs(id)).toEqual([])
+
+  // A new revision also matters if the provider name has come back.
+  expect((await change('anthropic')).statusCode).toBe(200)
+  expect(
+    (await client.send('POST', path, { revision: 0, settings })).statusCode,
+  ).toBe(409)
+  expect((await change('openai')).statusCode).toBe(200)
+  const current = await shownAiSettings(client.send)
+  expect(current).toMatchObject({ revision: 4, activeProvider: 'openai' })
+  const accepted = await client.send('POST', path, {
+    revision: 0,
+    settings: current,
+  })
+  expect(accepted.statusCode).toBe(200)
+  expect(readAnalysisRevision(sqlite, id)).toBe(1)
+  expect((await change('anthropic')).statusCode).toBe(200)
+  fake.replies.push(message(letters.rechnung.expected))
+  expect(await app.analysisWorker.runOnce()).toBe(1)
+  expect(fake.calls.map(({ url }) => url)).toEqual([
+    'https://api.anthropic.com/v1/messages',
+  ])
+  expect(runs(id)).toEqual(['complete'])
+})
+
+it('refuses the same settings revision from a page opened before a restart', async () => {
+  const { app, config, client, sqlite, fake } = await start({ worker: false })
+  const id = seedLetter(config, { analysisStatus: 'complete' })
+  const settings = await shownAiSettings(client.send)
+  await app.close()
+  const restarted = buildApp(
+    config,
+    { enabled: false },
+    { analysis: { fetch: fake.fetch, start: false } },
+  )
+  onTestFinished(() => restarted.close())
+  const fresh = apiClient(restarted)
+  await fresh.signUp('Ida.Test', password)
+  const path = `/api/documents/${id}/reanalyze`
+  const stale = await fresh.send('POST', path, { revision: 0, settings })
+  expect(stale.statusCode).toBe(409)
+  expect(stale.json().code).toBe('analysis-settings-changed')
+  expect(readAnalysisRevision(sqlite, id)).toBe(0)
+  expect(await restarted.analysisWorker.runOnce()).toBe(0)
+  expect(fake.calls).toHaveLength(0)
+  const accepted = await fresh.send('POST', path, {
+    revision: 0,
+    settings: await shownAiSettings(fresh.send),
+  })
+  expect(accepted.statusCode).toBe(200)
+})
+
+it('keeps a letter private even with a current provider confirmation', async () => {
+  const { app, config, client, fake, runs } = await start({ worker: false })
+  const id = seedLetter(config, { analysisStatus: 'complete' })
+  const settings = await shownAiSettings(client.send)
+  expect(
+    (await client.send('POST', `/api/documents/${id}/private`)).statusCode,
+  ).toBe(200)
+  const click = await client.send('POST', `/api/documents/${id}/reanalyze`, {
+    revision: 0,
+    settings,
+  })
+  expect(click.statusCode).toBe(409)
+  expect(click.json().code).toBe('changed-letter')
+  expect(await app.analysisWorker.runOnce()).toBe(0)
+  expect(runs(id)).toEqual([])
+  expect(fake.calls).toHaveLength(0)
+})
 
 it('analyses a letter again at once and keeps everything changed by hand', async () => {
   let id = 0
@@ -303,7 +426,7 @@ it('also takes a failed analysis, and answers 404 for an unknown letter', async 
   const missing = await context.client.send(
     'POST',
     '/api/documents/999/reanalyze',
-    { revision: 0 },
+    { revision: 0, settings: await shownAiSettings(context.client.send) },
   )
   expect(missing.statusCode).toBe(404)
   expect(missing.json<unknown>()).toEqual({
@@ -591,7 +714,10 @@ it('requires a sign-in and the CSRF token', async () => {
   const signedOut = await context.app.inject({
     method: 'POST',
     url: `/api/documents/${id}/reanalyze`,
-    payload: { revision: readAnalysisRevision(context.sqlite, id) },
+    payload: {
+      revision: readAnalysisRevision(context.sqlite, id),
+      settings: await shownAiSettings(context.client.send),
+    },
   })
   expect(signedOut.statusCode).toBe(401)
   expect(context.row(id)).toMatchObject({ analysisStatus: 'complete' })

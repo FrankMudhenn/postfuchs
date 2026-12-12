@@ -2,7 +2,7 @@ import type { PaymentDetail, TransferDetail } from '@postfuchs/shared'
 import { expect } from 'vitest'
 import type { Extraction } from '../src/analysis/extraction-schema.js'
 import type { analysisFixture } from './analysis-fixture.js'
-import type { apiClient } from './api-client.js'
+import { type apiClient, shownAiSettings } from './api-client.js'
 import { message } from './fake-anthropic.js'
 import { letters } from './letters/letters.js'
 import { taskApi } from './tasks-fixture.js'
@@ -80,6 +80,7 @@ export function paymentAnalysis(
       'POST',
       `/api/documents/${documentId}/reanalyze`,
       {
+        settings: await shownAiSettings(send),
         revision: fixture.shown(documentId),
       },
     )

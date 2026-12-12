@@ -50,6 +50,8 @@ export const germanErrorMessages: Record<ApiErrorCode, string> = {
   ...processingApiMessages,
   'letter-not-found': 'Der Brief wurde nicht gefunden.',
   'file-unavailable': 'Die Datei zu diesem Brief ist nicht verfügbar.',
+  'analysis-settings-changed':
+    'Die KI-Einstellungen haben sich geändert oder PostFuchs wurde neu gestartet. Lade die Einstellungen neu und bestätige noch einmal.',
   'changed-letter':
     'Der Brief wurde inzwischen geändert. Sieh ihn dir noch einmal an.',
   'letter-processing':

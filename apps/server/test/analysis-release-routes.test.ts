@@ -6,7 +6,7 @@ import { analysisRuns } from '../src/db/schema.js'
 import { refile } from '../src/folders/filing.js'
 import { reprocessDocument } from '../src/ingestion/processor.js'
 import { analysisFixture, dummyKey } from './analysis-fixture.js'
-import { apiClient } from './api-client.js'
+import { apiClient, shownAiSettings } from './api-client.js'
 import {
   apiError,
   message,
@@ -29,12 +29,15 @@ async function start(f = analysisFixture()) {
   const client = apiClient(app)
   await client.signUp('testkonto', 'synthetic-analysis-release-password-1')
   // Drives the queue on the same database, with the same clock as the routes.
-  const clickAnalysis = (
+  const clickAnalysis = async (
     id: number,
     action: 'analyze' | 'reanalyze' | 'retry',
   ) =>
     client.send('POST', `/api/documents/${id}/${action}`, {
       revision: f.shown(id),
+      ...(action === 'reanalyze' && {
+        settings: await shownAiSettings(client.send),
+      }),
     })
   const releaseSelection = (ids: number[]) =>
     client.send('POST', '/api/documents/analyze', {
@@ -679,6 +682,7 @@ it.each(['complete', 'error'] as const)(
     expect(folders.links()).toEqual([[doc.id, handFolder, 'user', null, null]])
 
     const stale = await f.send('POST', `/api/documents/${doc.id}/reanalyze`, {
+      settings: await shownAiSettings(f.send),
       revision: 4,
     })
     expect(stale.statusCode).toBe(409)

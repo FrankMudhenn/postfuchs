@@ -13,6 +13,7 @@ import {
   documentPageSizes,
   documentTextSchema,
   filterOptionsSchema,
+  reanalysisClickSchema,
   tagAssignmentSchema,
   uploadResponseSchema,
   type CaseAssignment,
@@ -24,6 +25,7 @@ import {
   type DocumentType,
   type DocumentUpdate,
   type Intake,
+  type ReanalysisClick,
 } from '@postfuchs/shared'
 import {
   keepPreviousData,
@@ -405,13 +407,13 @@ export const documentActions = {
       `/api/documents/${id}/without-analysis/undo`,
       'POST',
     ),
-  reanalyze: (client: QueryClient, id: number, revision: number) =>
+  reanalyze: (client: QueryClient, id: number, click: ReanalysisClick) =>
     changeDocument(
       client,
       id,
       `/api/documents/${id}/reanalyze`,
       'POST',
-      analysisClickSchema.parse({ revision }),
+      reanalysisClickSchema.parse(click),
     ),
   analyze: (client: QueryClient, id: number, revision: number) =>
     changeDocument(

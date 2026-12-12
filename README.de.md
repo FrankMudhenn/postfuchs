@@ -23,7 +23,7 @@ PostFuchs liest deine gescannten Briefe, legt sie mit Schlagworten ab und zeigt 
 ## Was mit deinen Briefen passiert
 
 - PostFuchs läuft bei dir zu Hause. Briefe, Datenbank und Archiv liegen auf deinem Server.
-- Zur Auswertung geht der Inhalt eines Briefs an den KI-Anbieter, den du eingestellt hast. Was du in den Eingang „privat“ gibst, wird nie an einen Anbieter gesendet. Einen bereits eingelesenen Brief stellst du nachträglich in der Oberfläche mit „Doch privat“ privat, nicht durch Umkopieren der Datei in den privaten Eingang.
+- Zur Auswertung geht der Inhalt eines Briefs an den KI-Anbieter, den du eingestellt hast. Was du in den Eingang „privat“ gibst, wird nie an einen Anbieter gesendet. Für einen bereits eingelesenen Brief nutze „Doch privat“. Eine unveränderte Kopie der Originaldatei im privaten Eingang macht den vorhandenen Brief ebenfalls privat. Ein neuer Scan kann als eigener Brief eingehen. Was schon beim Anbieter angekommen ist, lässt sich nicht zurückholen.
 - Originale werden nie verändert. PostFuchs überweist nie selbst Geld.
 
 Mehr dazu im [Konzept](docs/konzept.md).

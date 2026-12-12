@@ -6,6 +6,7 @@ import {
   type AiSettingsPatch,
   type AnalysisPolicy,
   type AnalysisPolicyPatch,
+  type ReanalysisClick,
 } from '@postfuchs/shared'
 import {
   and,
@@ -359,6 +360,14 @@ export function createAiSettings({
     resolve,
 
     isReady: () => resolve() !== undefined,
+
+    matchesSettings(shown: ReanalysisClick['settings']) {
+      return (
+        shown.boot === boot &&
+        shown.revision === currentRevision() &&
+        shown.activeProvider === currentProvider()
+      )
+    },
 
     hold,
 

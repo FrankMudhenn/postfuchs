@@ -121,7 +121,7 @@ test('Mit Schlüssel fragt PostFuchs nach und schickt den Brief nur einmal', asy
   await button.click()
   const dialog = page.getByRole('dialog', { name: 'Brief neu analysieren?' })
   await expect(dialog).toContainText(
-    'Der Brief geht dafür noch einmal an den KI-Anbieter, der beim Senden in den Einstellungen gewählt ist (zurzeit Anthropic (Claude)). Das kostet beim Anbieter etwas, meist ein paar Cent. Was du von Hand geändert hast, bleibt erhalten.',
+    'Für deinen Haushalt ist gerade Anthropic (Claude) ausgewählt. Wechselt jemand nach deiner Bestätigung und vor dem Versand den KI-Anbieter, bekommt der neue Anbieter den Brief. Die neue Analyse kostet meist ein paar Cent. Was du von Hand geändert hast, bleibt erhalten.',
   )
   await expectNoHorizontalOverflow(page)
   await dialog.getByRole('button', { name: 'Abbrechen' }).click()

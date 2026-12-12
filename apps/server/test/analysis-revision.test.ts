@@ -2,6 +2,7 @@
 // analysis revision its page showed (#293). Trash, restore, "Doch privat",
 // "Ohne Analyse ablegen" and every accepted release raise it; a click with
 // an older revision releases nothing.
+import type { AiSettings } from '@postfuchs/shared'
 import { expect, it, onTestFinished } from 'vitest'
 import { buildApp } from '../src/app.js'
 import { Secret } from '../src/config.js'
@@ -34,7 +35,9 @@ async function start() {
   })
   expect(off.statusCode).toBe(200)
   const send = client.send
+  const { served, revision, activeProvider } = off.json<AiSettings>()
   return {
+    settings: { boot: served.boot, revision, activeProvider },
     ...f,
     app,
     send,
@@ -200,6 +203,7 @@ it('"Neu analysieren" from before trash and restore queues nothing', async () =>
   await f.trashAndRestore(letter.id)
 
   const late = await f.send('POST', `/api/documents/${letter.id}/reanalyze`, {
+    settings: f.settings,
     revision: 0,
   })
   expect(late.statusCode).toBe(409)
@@ -211,6 +215,7 @@ it('"Neu analysieren" from before trash and restore queues nothing', async () =>
   })
 
   const click = await f.send('POST', `/api/documents/${letter.id}/reanalyze`, {
+    settings: f.settings,
     revision: 2,
   })
   expect(click.statusCode).toBe(200)
@@ -229,6 +234,7 @@ it('a second "Neu analysieren" from a page that did not see the first one sends 
   f.fake.replies.push(message(letters.info.expected))
 
   const first = await f.send('POST', `/api/documents/${letter.id}/reanalyze`, {
+    settings: f.settings,
     revision: 0,
   })
   expect(first.statusCode).toBe(200)
@@ -236,6 +242,7 @@ it('a second "Neu analysieren" from a page that did not see the first one sends 
   expect(f.getDocument(letter.id)?.analysisStatus).toBe('complete')
 
   const second = await f.send('POST', `/api/documents/${letter.id}/reanalyze`, {
+    settings: f.settings,
     revision: 0,
   })
   expect(second.statusCode).toBe(409)
@@ -454,6 +461,7 @@ it.each(['analyze', 'reanalyze'])(
     }
 
     const second = await f.send('POST', `/api/documents/${letter.id}/${path}`, {
+      ...(path === 'reanalyze' && { settings: f.settings }),
       revision: 0,
     })
     expect(second.statusCode).toBe(409)
@@ -522,10 +530,14 @@ it.each([
   async (path, _case, state, change) => {
     const f = await start()
     const letter = f.seed(letters.info, { receivedAt, ...state })
+    const click = {
+      revision: 0,
+      ...(path === 'reanalyze' && { settings: f.settings }),
+    }
     const first = await f.send(
       'POST',
       `/api/documents/${letter.id}/${change}`,
-      change === 'private' ? undefined : { revision: 0 },
+      change === 'private' ? undefined : click,
     )
     expect(first.statusCode).toBe(200)
     if (change === 'reanalyze')
@@ -534,9 +546,11 @@ it.each([
         .run(letter.id)
     const before = f.getDocument(letter.id)
 
-    const stale = await f.send('POST', `/api/documents/${letter.id}/${path}`, {
-      revision: 0,
-    })
+    const stale = await f.send(
+      'POST',
+      `/api/documents/${letter.id}/${path}`,
+      click,
+    )
     expect(stale.statusCode).toBe(409)
     expect(stale.json()).toEqual({ code: 'changed-letter', message: changed })
     expect(f.getDocument(letter.id)).toEqual(before)

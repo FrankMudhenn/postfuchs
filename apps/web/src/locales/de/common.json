@@ -23,6 +23,7 @@
     "previewLoading": "Vorschau wird geladen …",
     "name": "Name"
   },
+  "analysisAtSend": "PostFuchs sendet an den KI-Anbieter, den dein Haushalt beim Versand ausgewählt hat.",
   "navigation": {
     "label": "Hauptnavigation",
     "toDo": "Zu erledigen",
