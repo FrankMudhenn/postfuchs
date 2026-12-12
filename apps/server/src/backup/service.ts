@@ -183,6 +183,7 @@ export function createBackupService(options: BackupServiceOptions) {
     return {
       id: 1,
       enabled: false,
+      restorePending: false,
       enabledAt: null,
       target: null,
       ...wayDefaults,
@@ -200,6 +201,11 @@ export function createBackupService(options: BackupServiceOptions) {
 
   function save(values: Partial<SettingsRow>) {
     const current = row()
+    // The switch, password and trust confirmation can be saved in any order.
+    // Clear the reminder in the same write that completes setup.
+    const next = { ...current, ...values }
+    if (current.restorePending && next.enabled && targetProblem(next) === null)
+      values = { ...values, restorePending: false }
     db.insert(backupSettings)
       .values({ ...current, ...values, id: 1 })
       .onConflictDoUpdate({ target: backupSettings.id, set: values })
@@ -331,16 +337,20 @@ export function createBackupService(options: BackupServiceOptions) {
     return atLocalHour(addDays(dayOf(slot), 1), hour)
   }
 
-  function configured(settings: SettingsRow) {
+  /** Build the target without opening a connection. */
+  function targetProblem(settings: SettingsRow): BackupErrorKind | null {
     try {
       target(settings)
-      return true
+      return null
     } catch (error) {
-      // Record a failed attempt for a fully configured target awaiting consent.
-      return (
-        error instanceof BackupError && error.kind === 'unencrypted-not-allowed'
-      )
+      return error instanceof BackupError ? error.kind : 'failed'
     }
+  }
+
+  function configured(settings: SettingsRow) {
+    const problem = targetProblem(settings)
+    // Record a failed attempt for a fully configured target awaiting consent.
+    return problem === null || problem === 'unencrypted-not-allowed'
   }
 
   /** When the next attempt is due; undefined if none is planned. */
@@ -401,6 +411,7 @@ export function createBackupService(options: BackupServiceOptions) {
           .get()?.errorKind ?? null,
     )
     if (kind) return { kind, lastSuccessAt }
+    if (settings.restorePending) return { kind: 'after-restore', lastSuccessAt }
     if (!settings.enabled) return null
     const limit = settings.warnAfterDays * dayMs
     const at = now().getTime()

@@ -379,6 +379,42 @@ it('saves only the backup way from a tab with a stale schedule', async () => {
   expect(await dailySwitch()).not.toBeChecked()
 })
 
+it('keeps the restore reminder after a rejected save and when the destination is still incomplete', async () => {
+  const restored = {
+    ...saved,
+    smb: { ...saved.smb, passwordSet: false },
+    notice: { kind: 'after-restore', lastSuccessAt: null },
+  }
+  let attempts = 0
+  const { user } = renderPage({
+    getBackup: () => Response.json(restored),
+    patch: async () =>
+      ++attempts === 1
+        ? Response.json({ message: 'Nicht gespeichert.' }, { status: 409 })
+        : Response.json({ ...restored, enabled: true }),
+  })
+  const daily = await dailySwitch()
+  const disabled =
+    'Nach dem Wiederherstellen ist die tägliche Sicherung ausgeschaltet. Prüfe den Sicherungsweg und schalte „Tägliche Sicherung“ wieder ein.'
+  expect(screen.getByText('Sicherung wieder einrichten')).toBeVisible()
+  expect(screen.getByText(disabled)).toBeVisible()
+  expect(
+    screen.getByText(
+      'Trag das Passwort für deinen Kalender unter „Einstellungen“ → „Kalender“ neu ein.',
+    ),
+  ).toBeVisible()
+  await user.click(daily)
+  await waitFor(() => expect(daily).not.toBeChecked())
+  expect(screen.getByText(disabled)).toBeVisible()
+  await user.click(daily)
+  expect(
+    await screen.findByText(
+      'Die tägliche Sicherung ist eingeschaltet, aber nach dem Wiederherstellen fehlen noch Angaben für das Ziel. Prüfe den Sicherungsweg und die Verbindung zum NAS.',
+    ),
+  ).toBeVisible()
+  expect(screen.queryByText(disabled)).not.toBeInTheDocument()
+})
+
 it('restores the off switch when the saved folder cannot be enabled', async () => {
   const { patches, user } = renderPage({
     getBackup: () => Response.json({ ...saved, target: 'ordner', smb: null }),

@@ -1773,6 +1773,120 @@ describe('a share that is not mounted', () => {
 })
 
 describe('restoring', () => {
+  it('keeps the reminder across sign-in, a failed save and restart until daily backups are set up', async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'postfuchs-nas-ordner-'))
+    onTestFinished(() => rmSync(folder, { recursive: true, force: true }))
+    const before = await backupApp({
+      environment: { ...tempEnvironment(), POSTFUCHS_BACKUP_DIR: folder },
+      listen: false,
+    })
+    expect((await status(before)).notice).toBeNull()
+    const destination = { target: 'ordner', sftp: null, smb: null }
+    const path = '/api/backup/settings'
+    expect((await before.api.send('PUT', path, destination)).statusCode).toBe(
+      200,
+    )
+    expect(
+      (await before.api.send('PATCH', path, { enabled: true })).statusCode,
+    ).toBe(200)
+    expect(
+      (await before.api.send('PATCH', path, { enabled: false })).statusCode,
+    ).toBe(200)
+    expect((await status(before)).notice).toBeNull()
+    expect((await runNow(before)).statusCode).toBe(202)
+    await before.app.close()
+
+    const environment = tempEnvironment()
+    await restoreBackup({
+      source: folder,
+      archiveDir: environment.POSTFUCHS_ARCHIVE_DIR,
+      dataDir: environment.POSTFUCHS_DATA_DIR,
+    })
+    const restored = await backupApp({ environment, listen: false })
+    expect((await restored.api.session()).account?.username).toBe('anna')
+    expect(await status(restored)).toMatchObject({
+      enabled: false,
+      nextAttemptAt: null,
+      notice: { kind: 'after-restore' },
+    })
+    // The restored server has no mounted folder configured yet.
+    const rejected = await restored.api.send('PATCH', path, { enabled: true })
+    expect(rejected.statusCode).toBe(409)
+    expect(rejected.json().code).toBe('backup-folder-missing')
+    expect((await status(restored)).notice?.kind).toBe('after-restore')
+    await restored.app.close()
+
+    const restarted = await backupApp({
+      environment: { ...environment, POSTFUCHS_BACKUP_DIR: folder },
+      listen: false,
+    })
+    expect((await status(restarted)).notice?.kind).toBe('after-restore')
+    const saved = await restarted.api.send('PUT', path, destination)
+    expect(saved.json()).toMatchObject({
+      enabled: false,
+      notice: { kind: 'after-restore' },
+    })
+    const enabled = await restarted.api.send('PATCH', path, { enabled: true })
+    expect(enabled.json()).toMatchObject({ enabled: true, notice: null })
+    const paused = await restarted.api.send('PATCH', path, { enabled: false })
+    expect(paused.json()).toMatchObject({ enabled: false, notice: null })
+    await restarted.app.close()
+    const again = await backupApp({ environment, listen: false })
+    expect(await status(again)).toMatchObject({ enabled: false, notice: null })
+  })
+
+  it('keeps the reminder if the switch is on before the NAS access is ready', async () => {
+    const context = await backupApp({ listen: false })
+    // A restored WebDAV destination has neither a password nor consent.
+    const sqlite = new Database(
+      join(context.config.dataDir, 'postfuchs.sqlite'),
+    )
+    try {
+      sqlite.exec(`INSERT INTO backup_settings
+        (id, updated_at, restore_pending, target, webdav_host, webdav_port,
+         webdav_username, webdav_path, webdav_encryption)
+        VALUES (1, '2026-11-23T03:00:00Z', 1, 'webdav', '127.0.0.1', 80,
+          'testkonto', '/Sicherung', 'none')`)
+    } finally {
+      sqlite.close()
+    }
+    const path = '/api/backup/settings'
+    const enabled = await context.api.send('PATCH', path, { enabled: true })
+    expect(enabled.json()).toMatchObject({
+      enabled: true,
+      notice: { kind: 'after-restore' },
+      webdav: { passwordSet: false, allowUnencrypted: false },
+    })
+    const settings = {
+      target: 'webdav',
+      sftp: null,
+      smb: null,
+      webdav: {
+        host: '127.0.0.1',
+        port: 80,
+        username: 'testkonto',
+        path: '/Sicherung',
+        encryption: 'none',
+        password: 'Erfundenes-Testpasswort',
+        allowUnencrypted: false,
+      },
+    }
+    const saved = await context.api.send('PUT', path, settings)
+    expect(saved.json()).toMatchObject({
+      notice: { kind: 'after-restore' },
+      webdav: { passwordSet: true, allowUnencrypted: false },
+    })
+    const secure = await context.api.send('PUT', path, {
+      ...settings,
+      webdav: { ...settings.webdav, port: 443, encryption: 'tls' },
+    })
+    expect(secure.json()).toMatchObject({
+      enabled: true,
+      notice: null,
+      webdav: { passwordSet: true, allowUnencrypted: false },
+    })
+  })
+
   it('needs PostFuchs stopped and an empty data folder, unless told to overwrite', async () => {
     const folder = mkdtempSync(join(tmpdir(), 'postfuchs-nas-ordner-'))
     onTestFinished(() => rmSync(folder, { recursive: true, force: true }))

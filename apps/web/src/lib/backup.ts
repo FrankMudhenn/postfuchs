@@ -146,6 +146,13 @@ export function backupNoticeText(status: BackupStatus) {
       })
     : ''
   switch (notice.kind) {
+    case 'after-restore':
+      return {
+        title: i18n.t('storage:notices.afterRestore.title'),
+        text: status.enabled
+          ? i18n.t('storage:notices.afterRestore.incomplete')
+          : i18n.t('storage:notices.afterRestore.disabled'),
+      }
     case 'host-key-changed':
       return {
         title: i18n.t('storage:notices.hostKeyChanged.title'),

@@ -214,13 +214,14 @@
   },
   "restore": {
     "title": "Restore",
-    "instructions": "You can restore a backup on the server while PostFuchs is stopped. The data folder and archive must both be empty. See docs/sicherung.md for the full instructions.",
-    "secrets": "The backup excludes files containing secrets. After restoring, set up the following again:",
-    "aiKey": "the AI API key (Settings),",
-    "signIn": "sign-in: everyone signs in again,",
+    "instructions": "Restore a backup on the server. Stop PostFuchs first. See docs/sicherung.md for the full instructions.",
+    "secrets": "The backup excludes the secret key files. Follow these steps after restoring.",
+    "aiKey": "Enter the AI API key again under “Settings” → “AI provider”.",
+    "signIn": "Everyone signs in again.",
     "accounts": "Accounts and their passwords are restored with the database.",
-    "backup": "backup: it will be switched off. Switch it back on here and enter the password again if PostFuchs connects directly to your NAS,",
-    "scanner": "the scanner: it needs the new server key for receiving scans (on the “Scanner” page)."
+    "backup": "Daily backups are switched off. For “Folder on the server”, check the mounted folder. For SFTP, a Windows network share (SMB), WebDAV or FTP, enter your NAS password again. Any unencrypted transfer requires your explicit permission again. Then turn “Daily backup” back on.",
+    "calendar": "Enter your calendar password again under “Settings” → “Calendar”.",
+    "scanner": "Update the scanner with the new server key from the “Scanner” page."
   },
   "page": {
     "title": "Storage and backup",
@@ -284,6 +285,11 @@
   },
   "notices": {
     "lastSuccess": " The last successful backup was on {{date}}.",
+    "afterRestore": {
+      "title": "Set up backups again",
+      "disabled": "Daily backups are switched off after a restore. Check the backup destination and turn “Daily backup” back on.",
+      "incomplete": "Daily backups are on, but the destination still needs to be set up after the restore. Check the backup destination and the connection to your NAS."
+    },
     "hostKeyChanged": {
       "title": "Backup paused: The NAS presented a different key",
       "message": "The NAS presented a different key from the one you confirmed. This can happen after a NAS reset, but it can also mean another device is pretending to be your NAS. For this reason, PostFuchs sent nothing, including the password.{{last}}"

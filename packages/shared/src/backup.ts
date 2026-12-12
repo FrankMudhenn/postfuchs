@@ -364,6 +364,7 @@ export type BackupRun = z.infer<typeof backupRunSchema>
 
 /** Notices shown on every page while they apply. */
 const backupNoticeKinds = [
+  'after-restore',
   'too-old',
   'never',
   'prune-held',

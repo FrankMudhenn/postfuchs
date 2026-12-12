@@ -106,6 +106,11 @@ it.each([
     expect(
       await screen.findByRole('heading', { name: 'Restore' }),
     ).toBeVisible()
+    expect(
+      screen.getByText(
+        'Enter your calendar password again under “Settings” → “Calendar”.',
+      ),
+    ).toBeVisible()
     expect(await screen.findByText('50.5 GB free out of 100 GB')).toBeVisible()
     expect(
       screen.getByRole('textbox', { name: 'Days to keep' }),

@@ -214,13 +214,14 @@
   },
   "restore": {
     "title": "Wiederherstellen",
-    "instructions": "Wiederherstellen geht auf dem Server, während PostFuchs angehalten ist, und nur in einen leeren Datenordner und ein leeres Archiv. Die genaue Anleitung steht in docs/sicherung.md.",
-    "secrets": "Nicht gesichert sind die Geheimnis-Dateien. Nach dem Wiederherstellen richtest du deshalb neu ein:",
-    "aiKey": "den KI-Schlüssel (Einstellungen),",
-    "signIn": "die Anmeldung: Alle melden sich neu an,",
+    "instructions": "Eine Sicherung stellst du auf dem Server wieder her. Halte PostFuchs vorher an. Die genaue Anleitung steht in docs/sicherung.md.",
+    "secrets": "Nach dem Wiederherstellen fehlen die Schlüsseldateien. So richtest du PostFuchs wieder ein.",
+    "aiKey": "Trag den KI-Schlüssel unter „Einstellungen“ → „KI-Anbieter“ neu ein.",
+    "signIn": "Alle melden sich neu an.",
     "accounts": "Konten und Passwörter der Konten kommen mit der Datenbank zurück.",
-    "backup": "die Sicherung: Sie ist danach ausgeschaltet; schalte sie hier wieder ein und trag das Passwort neu ein, wenn PostFuchs sich direkt mit deinem NAS verbindet,",
-    "scanner": "den Scanner: Er braucht den neuen Server-Schlüssel des Scanner-Empfangs (Seite „Scanner“)."
+    "backup": "Die tägliche Sicherung ist ausgeschaltet. Prüfe bei „Ordner auf dem Server“ den eingebundenen Ordner. Trag bei SFTP, Windows-Freigabe (SMB), WebDAV oder FTP das NAS-Passwort neu ein. Für eine Übertragung ohne Verschlüsselung ist erneut deine ausdrückliche Zustimmung nötig. Schalte danach „Tägliche Sicherung“ wieder ein.",
+    "calendar": "Trag das Passwort für deinen Kalender unter „Einstellungen“ → „Kalender“ neu ein.",
+    "scanner": "Übernimm am Scanner den neuen Serverschlüssel von der Seite „Scanner“."
   },
   "page": {
     "title": "Speicher und Sicherung",
@@ -284,6 +285,11 @@
   },
   "notices": {
     "lastSuccess": " Die letzte erfolgreiche Sicherung war am {{date}}.",
+    "afterRestore": {
+      "title": "Sicherung wieder einrichten",
+      "disabled": "Nach dem Wiederherstellen ist die tägliche Sicherung ausgeschaltet. Prüfe den Sicherungsweg und schalte „Tägliche Sicherung“ wieder ein.",
+      "incomplete": "Die tägliche Sicherung ist eingeschaltet, aber nach dem Wiederherstellen fehlen noch Angaben für das Ziel. Prüfe den Sicherungsweg und die Verbindung zum NAS."
+    },
     "hostKeyChanged": {
       "title": "Sicherung angehalten: NAS meldet einen anderen Schlüssel",
       "message": "Das NAS hat sich mit einem anderen Schlüssel gemeldet als dem, den du bestätigt hast. Das passiert nach einem Zurücksetzen des NAS, kann aber auch heißen, dass sich ein anderes Gerät als dein NAS ausgibt. PostFuchs hat deshalb nichts gesendet, auch nicht das Passwort.{{last}}"

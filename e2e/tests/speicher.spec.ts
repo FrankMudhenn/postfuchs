@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import type { Page } from '@playwright/test'
 import type { BackupStatus } from '@postfuchs/shared'
 import ssh2 from 'ssh2'
-import { testAccounts } from '../seed/konten.mjs'
+import { testAccounts, testPassword } from '../seed/konten.mjs'
 import { expect, test } from '../support/fixtures'
 import { fact } from '../support/locators'
 import { expectNoHorizontalOverflow, signIn } from '../support/session'
@@ -92,6 +92,68 @@ test('shows free space, growth per month and what the backup holds', async ({
   ).toBeVisible()
   await expectNoHorizontalOverflow(page)
 })
+
+for (const { locale, title, link, daily } of [
+  {
+    locale: 'de-DE',
+    title: 'Sicherung wieder einrichten',
+    link: 'Zu „Speicher und Sicherung“',
+    daily: 'Tägliche Sicherung',
+  },
+  {
+    locale: 'en-GB',
+    title: 'Set up backups again',
+    link: 'Go to “Storage and backup”',
+    daily: 'Daily backup',
+  },
+]) {
+  test.describe(`Sicherung nach dem Wiederherstellen (${locale})`, () => {
+    test.use({ locale, serviceWorkers: 'block' })
+
+    test('Der Hinweis führt nach der Anmeldung zur Sicherung und verschwindet nach dem Einschalten', async ({
+      page,
+    }) => {
+      // Only this page sees the restored state. Other views share the server.
+      let backup: BackupStatus = {
+        ...emptyBackup,
+        folderAvailable: true,
+        target: 'ordner',
+        notice: { kind: 'after-restore', lastSuccessAt: null },
+      }
+      await page.route('**/api/backup', (route) =>
+        route.fulfill({ json: backup }),
+      )
+      await page.route('**/api/backup/settings', (route) => {
+        expect(route.request().method()).toBe('PATCH')
+        expect(route.request().postDataJSON()).toEqual({ enabled: true })
+        backup = { ...backup, enabled: true, notice: null }
+        return route.fulfill({ json: backup })
+      })
+      if (locale === 'de-DE') await signIn(page, testAccounts.speicher)
+      else {
+        await page.goto('/anmelden')
+        await page.getByLabel('Username').fill(testAccounts.speicher)
+        await page.getByLabel('Password', { exact: true }).fill(testPassword)
+        await page.getByRole('button', { name: 'Sign in' }).click()
+      }
+      const banner = page.getByRole('region', { name: title, exact: true })
+      const open = banner.getByRole('link', { name: link })
+      await expect(open).toBeVisible()
+      await expectNoHorizontalOverflow(page)
+      await open.click()
+      await expect(page).toHaveURL(/\/einstellungen\/speicher$/u)
+      await page.reload()
+      await expect(banner).toBeVisible()
+      await expect(open).toHaveCount(0)
+      const toggle = page.getByRole('switch', { name: daily })
+      await expect(toggle).not.toBeChecked()
+      await expectNoHorizontalOverflow(page)
+      await toggle.click()
+      await expect(toggle).toBeChecked()
+      await expect(banner).toHaveCount(0)
+    })
+  })
+}
 
 test('keeps unsaved retention edits when choosing to stay on the page', async ({
   page,

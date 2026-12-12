@@ -197,15 +197,13 @@ PostFuchs kopiert die Datenbank mit der Sicherungsfunktion von SQLite, während 
 
 ### Was nicht gesichert wird
 
-Die Geheimnis-Dateien im Datenordner (`session-secret`, `ai-key-secret`, `backup-key-secret`, `calendar-key-secret`, `sftp-host-ed25519`, `sftp-host-rsa`). So verrät eine Sicherung keine Zugangsdaten. Nach dem Wiederherstellen richtest du deshalb neu ein:
+PostFuchs lässt die Geheimnis-Dateien im Datenordner aus (`session-secret`, `ai-key-secret`, `backup-key-secret`, `calendar-key-secret`, `sftp-host-ed25519`, `sftp-host-rsa`). Konten mit ihren Passwörtern, Briefe, Zahlungen, Verträge, Scanner-Konten und die übrigen Einstellungen kommen mit der Datenbank zurück.
 
-- den **KI-Schlüssel** („Einstellungen“ → „KI-Anbieter“),
-- die **Sicherung**: Sie ist nach dem Wiederherstellen ausgeschaltet, damit sie nicht mit alten Angaben an ein inzwischen ersetztes Ziel geht. Schalte sie wieder ein und trag bei SFTP, der Windows-Freigabe, WebDAV und FTP das **Passwort für das NAS** neu ein („Speicher und Sicherung“). Wenn du die Windows-Freigabe, WebDAV oder FTP ohne Verschlüsselung nutzt, erteile auch die Erlaubnis dafür erneut.
-- den **Kalender**: das Passwort neu eintragen (Einstellungen, Kalender),
-- die **Anmeldung**: Alle melden sich neu an,
-- den **Scanner**: PostFuchs erzeugt neue Server-Schlüssel für den Scanner-Empfang; der Scanner muss den neuen öffentlichen Schlüssel importieren (Seite „Scanner“).
-
-Konten mit ihren Passwörtern, alle Briefe, Zahlungen, Verträge, Scanner-Konten und die übrigen Einstellungen kommen mit der Datenbank zurück. Laufende Anmeldungen nicht: Sie werden beim Wiederherstellen gelöscht.
+- **Anmeldung** – Alle melden sich neu an. Das Wiederherstellen löscht die alten Sitzungen.
+- **Sicherung** – Die tägliche Sicherung ist nach dem Wiederherstellen ausgeschaltet, damit PostFuchs keine Briefe an ein inzwischen ersetztes Ziel sendet. Der Hinweis „Sicherung wieder einrichten“ führt zu „Speicher und Sicherung“. Prüfe bei „Ordner auf dem Server“ den eingebundenen Ordner. Trag bei SFTP, Windows-Freigabe (SMB), WebDAV oder FTP das NAS-Passwort neu ein. Für eine unverschlüsselte Übertragung bei SMB, WebDAV oder FTP ist deine ausdrückliche Zustimmung erneut nötig. Prüfe die Verbindung und schalte „Tägliche Sicherung“ wieder ein. Der Hinweis verschwindet, sobald der Sicherungsweg eingerichtet und die tägliche Sicherung eingeschaltet ist.
+- **KI-Schlüssel** – Trag ihn unter „Einstellungen“ → „KI-Anbieter“ neu ein.
+- **Kalender** – Trag das Passwort unter „Einstellungen“ → „Kalender“ neu ein.
+- **Scanner** – Übernimm am Scanner den neuen öffentlichen Serverschlüssel von der Seite „Scanner“.
 
 Ein Sicherungsordner gehört zu einem PostFuchs. Sichern zwei Installationen in denselben Ordner, können sie sich beim Aufräumen gegenseitig Dateien wegnehmen.
 
@@ -222,6 +220,8 @@ Hast du das Papier nicht mehr, kannst du das Original aus dem Archiv holen.
 1. Suche die Datei im Archivordner unter `<Jahr>/<Monat>/<Prüfsumme>/original.pdf`. Jahr und Monat beziehen sich auf den Eingang des Briefs. Die Prüfsumme ist eine Kennung aus dem Dateiinhalt. Bei einem Brief aus „Fotos hochladen“ heißt die Datei `original.tar`. Entpacke sie (etwa mit `tar -xf original.tar`) und wähle beim Hochladen alle Bilder daraus gemeinsam aus.
 2. Kopiere die Datei aus dem Archiv. Sie gehört dem Konto von PostFuchs. Verwende zum Kopieren bei Bedarf `sudo cp`.
 3. Lade die Kopie in der Oberfläche hoch. PostFuchs legt den Brief neu an. Der Tag des neuen Hochladens gilt dann als Eingangstag. **War es ein privater Brief, wähle beim Hochladen „Ablegen als“ → „Privat“.** Sonst geht er an den KI-Anbieter, denn die wiederhergestellte Datenbank weiß nicht mehr, dass er privat war.
+
+Bei älteren Ständen aktualisiert PostFuchs die geprüfte Datenbankkopie schon beim Wiederherstellen. Dafür braucht es im Datenordner vorübergehend Platz für das Update neben der bisherigen Datenbank. Die Sicherung selbst bleibt unverändert.
 
 Eine ältere Fassung von PostFuchs kann eine Datenbank aus einer neueren Fassung nicht öffnen. Stelle eine Sicherung deshalb mit der Fassung wieder her, die sie geschrieben hat, oder mit einer neueren. [Zurück zu einer älteren Fassung](betrieb.md#zurück-zu-einer-älteren-fassung)
 

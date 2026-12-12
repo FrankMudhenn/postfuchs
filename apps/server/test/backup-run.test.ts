@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { Readable } from 'node:stream'
 import Database from 'better-sqlite3'
+import { drizzle } from 'drizzle-orm/better-sqlite3'
 import Fastify from 'fastify'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { DataFileError } from '../src/auth/secret.js'
@@ -39,11 +40,13 @@ import {
   type TargetSession,
 } from '../src/backup/target.js'
 import { loadConfig, Secret } from '../src/config.js'
-import { openDatabase } from '../src/database.js'
+import { migrateDatabase, openDatabase } from '../src/database.js'
+import * as schema from '../src/db/schema.js'
 import { documents, userAccounts } from '../src/db/schema.js'
 import { registerDocumentRoutes } from '../src/documents/routes.js'
 import { startIngestion } from '../src/ingestion/index.js'
 import { tempEnvironment } from './fixtures.js'
+import { stageMigrations } from './stage-migrations.js'
 import { missingSmbTools, smbFixture, smbHost } from './smb-fixture.js'
 import {
   startWebDavServer,
@@ -53,7 +56,7 @@ import {
 
 it('points to the calendar page when the password must be entered after a restore', () => {
   expect(setUpAgain).toContain(
-    'den Kalender: das Passwort neu eintragen (Einstellungen, Kalender),',
+    'Trag das Passwort für deinen Kalender unter „Einstellungen“ → „Kalender“ neu ein.',
   )
 })
 
@@ -208,6 +211,25 @@ const zoomCacheFile =
 const absentHash =
   '8f00000000000000000000000000000000000000000000000000000000000000'
 
+async function expectRejectedOverwrite(source: string, reason: string) {
+  const destination = loadConfig(tempEnvironment())
+  openDatabase(destination.dataDir).sqlite.close()
+  const main = join(destination.dataDir, 'postfuchs.sqlite')
+  const before = sha256(readFileSync(main))
+  await expect(
+    restoreBackup({
+      source,
+      archiveDir: destination.archiveDir,
+      dataDir: destination.dataDir,
+      overwrite: true,
+    }),
+  ).rejects.toThrow(reason)
+  expect(sha256(readFileSync(main))).toBe(before)
+  expect(
+    existsSync(join(destination.dataDir, 'wiederherstellung-laeuft')),
+  ).toBe(false)
+}
+
 describe('restoring a stand with unreadable archive objects', () => {
   const original =
     '2026/11/8fdb9ee1fa85a447720460ae65131189bd713549ec74edec47861d00522afe32/original.pdf'
@@ -241,7 +263,7 @@ describe('restoring a stand with unreadable archive objects', () => {
       'manifest.json',
     )
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
-      database: { sha256: string }
+      database: { sha256: string; size: number }
       files: { path: string; sha256: string }[]
     }
     const object = (hash: string) =>
@@ -374,6 +396,26 @@ describe('restoring a stand with unreadable archive objects', () => {
     writeFileSync(database, 'defekt')
     await expect(restoreBackup(options)).rejects.toThrow(
       /^Im Datenordner liegt schon eine Datenbank\. Wiederherstellen schreibt nur in einen leeren Datenordner; mit --ueberschreiben wird sie ersetzt\.$/u,
+    )
+  })
+
+  it('never installs a fresh database from an empty SQLite file with a valid checksum', async () => {
+    const { options, manifest, manifestPath } = await fixture()
+    const empty = new Database(':memory:')
+    empty.exec('VACUUM')
+    const bytes = empty.serialize()
+    empty.close()
+    const hash = sha256(bytes)
+    putFile(
+      options.source,
+      `postfuchs-sicherung/objekte/${hash.slice(0, 2)}/${hash}`,
+      bytes,
+    )
+    manifest.database = { sha256: hash, size: bytes.length }
+    writeFileSync(manifestPath, JSON.stringify(manifest))
+    await expectRejectedOverwrite(
+      options.source,
+      'Die Datenbank der Sicherung ist beschädigt.',
     )
   })
 
@@ -662,12 +704,12 @@ describe('restoring a stand with unreadable archive objects', () => {
 … 100 %
 Wiederhergestellt: Stand 2026-11-23T03-00-00Z mit 3 Dateien.
 Achtung: In diesem Stand fehlt 1 Brief (die Datei fehlte beim Sichern oder war beschädigt). Ein älterer Stand hat sie vielleicht noch; die Stände zeigt --liste.
-Bitte richte danach neu ein:
-- den KI-Schlüssel (Einstellungen),
-- die Sicherung: Sie ist nach dem Wiederherstellen ausgeschaltet. Schalte sie wieder ein und trag bei SFTP und bei der Windows-Freigabe das Passwort für das NAS neu ein (Speicher und Sicherung),
-- den Kalender: das Passwort neu eintragen (Einstellungen, Kalender),
-- die Anmeldung: Alle melden sich neu an,
-- den Scanner: Er braucht den neuen Server-Schlüssel des Scanner-Empfangs (Seite „Scanner“).
+So richtest du PostFuchs wieder ein.
+- Trag den KI-Schlüssel unter „Einstellungen“ → „KI-Anbieter“ neu ein.
+- Die tägliche Sicherung ist ausgeschaltet. Prüfe bei „Ordner auf dem Server“ den eingebundenen Ordner. Trag bei SFTP, Windows-Freigabe (SMB), WebDAV oder FTP das NAS-Passwort neu ein. Für eine Übertragung ohne Verschlüsselung ist erneut deine ausdrückliche Zustimmung nötig. Schalte danach unter „Speicher und Sicherung“ die „Tägliche Sicherung“ wieder ein.
+- Trag das Passwort für deinen Kalender unter „Einstellungen“ → „Kalender“ neu ein.
+- Alle melden sich neu an.
+- Übernimm am Scanner den neuen Serverschlüssel von der Seite „Scanner“.
 `)
   })
 
@@ -2723,44 +2765,88 @@ describe('the home network', () => {
 })
 
 describe('restoring a stand', () => {
-  it('restores a stand made before read-back, SMB, WebDAV and FTP settings existed', async () => {
-    const context = source()
-    context.sqlite.exec(
-      `DROP TABLE backup_damaged_copy;
-       DROP TABLE backup_read_back;
-       ALTER TABLE backup_settings DROP COLUMN smb_password_encrypted;
-       ALTER TABLE backup_settings DROP COLUMN smb_allow_unencrypted;
-       ALTER TABLE backup_settings DROP COLUMN webdav_password_encrypted;
-       ALTER TABLE backup_settings DROP COLUMN webdav_allow_unencrypted;
-       ALTER TABLE backup_settings DROP COLUMN ftp_password_encrypted;
-       ALTER TABLE backup_settings DROP COLUMN ftp_allow_unencrypted;`,
-    )
-    const target = tempFolder('postfuchs-ziel-')
-    await backupOf(context, target)('2026-11-23T03:00:00.000Z')
-    const restoredEnvironment = tempEnvironment()
-
-    const restored = await restoreBackup({
-      source: target,
-      archiveDir: restoredEnvironment.POSTFUCHS_ARCHIVE_DIR,
-      dataDir: restoredEnvironment.POSTFUCHS_DATA_DIR,
+  function oldSource() {
+    const config = loadConfig(tempEnvironment())
+    const staged = stageMigrations(config.dataDir, 18, '0017_backup')
+    const sqlite = new Database(join(config.dataDir, 'postfuchs.sqlite'))
+    onTestFinished(() => {
+      sqlite.close()
     })
-    expect(restored).toMatchObject({ stand: '2026-11-23T03-00-00Z', files: 4 })
-    const sqlite = new Database(
-      join(restoredEnvironment.POSTFUCHS_DATA_DIR, 'postfuchs.sqlite'),
-      { readonly: true, fileMustExist: true },
-    )
+    migrateDatabase(sqlite, staged)
+    return { config, sqlite, db: drizzle(sqlite, { schema }) }
+  }
+
+  it('updates only the restored copy of an old stand and marks setup even without a settings row', async () => {
+    const context = oldSource()
+    context.sqlite.exec(`INSERT INTO document
+      (sha256, source, original_file_name, original_path, analyzed_at)
+      VALUES ('alt', 'scan', 'alt.pdf', 'alt.pdf', '2026-11-20T09:00:00Z')`)
+    const folder = tempFolder('postfuchs-alter-stand-')
+    await backupOf(context, folder)('2026-11-23T03:00:00.000Z')
+    const oldFiles = filesBelow(folder)
+    const destination = loadConfig(tempEnvironment())
+    const restored = await restoreBackup({
+      source: folder,
+      archiveDir: destination.archiveDir,
+      dataDir: destination.dataDir,
+    })
+    expect(restored.heldForClick).toBe(1)
+    expect(filesBelow(folder)).toEqual(oldFiles)
+    const current = openDatabase(destination.dataDir)
     try {
       expect(
-        sqlite
-          .prepare(
-            "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('backup_damaged_copy', 'backup_read_back')",
-          )
+        current.sqlite
+          .prepare('SELECT enabled, restore_pending FROM backup_settings')
           .all(),
-      ).toEqual([])
+      ).toEqual([{ enabled: 0, restore_pending: 1 }])
+      expect(
+        current.sqlite
+          .prepare('SELECT analysis_error_code FROM document')
+          .pluck()
+          .get(),
+      ).toBe('request_interrupted')
     } finally {
-      sqlite.close()
+      current.sqlite.close()
     }
   })
+
+  const wrongHistory =
+    "UPDATE __drizzle_migrations SET hash = 'unexpected' WHERE rowid = 1"
+  it.each([
+    {
+      issue: '0017 migration history',
+      make: oldSource,
+      change: wrongHistory,
+      reason: 'erste Abweichung',
+    },
+    {
+      issue: 'current migration history',
+      make: source,
+      change: wrongHistory,
+      reason: 'erste Abweichung',
+    },
+    {
+      issue: 'missing password column',
+      make: source,
+      change: 'ALTER TABLE backup_settings DROP COLUMN smb_password_encrypted',
+      reason: 'smb_password_encrypted',
+    },
+    {
+      issue: 'missing read-back table',
+      make: source,
+      change: 'DROP TABLE backup_read_back',
+      reason: 'backup_read_back',
+    },
+  ])(
+    'leaves the installed database in place on an inconsistent stand ($issue)',
+    async ({ make, change, reason }) => {
+      const context = make()
+      context.sqlite.exec(change)
+      const folder = tempFolder('postfuchs-defekter-stand-')
+      await backupOf(context, folder)('2026-11-23T03:00:00.000Z')
+      await expectRejectedOverwrite(folder, reason)
+    },
+  )
 
   it('clears read-back findings and progress in the restored database', async () => {
     const context = source()

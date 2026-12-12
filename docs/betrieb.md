@@ -41,13 +41,13 @@ Auf anderen Rechnern als 64-Bit-PCs, etwa mit ARM, kann PostFuchs laufen, ist ab
 
 PostFuchs sichert Archiv und Datenbank. Die Geheimnis-Dateien im Datenordner (`postfuchs-daten/db`) sichert es absichtlich nicht: `session-secret`, `ai-key-secret`, `backup-key-secret`, `calendar-key-secret`, `sftp-host-ed25519` und `sftp-host-rsa`. So verrät eine Sicherung keine Zugangsdaten. Auch `.env` und `docker-compose.yml` sind nicht in der Sicherung. Heb dir außerhalb des Servers (etwa in deinem Passwortmanager) eine Kopie davon auf, wenn du etwas geändert hast. Notiere dort auch die Angaben zur Sicherung: Adresse des NAS, Name der Freigabe, Unterordner und Benutzer. Sie liegen zwar in der gesicherten Datenbank, aber für den Befehl zum Wiederherstellen brauchst du sie vorher.
 
-Nach jedem Wiederherstellen gibst du deshalb neu ein:
+So richtest du PostFuchs nach dem Wiederherstellen wieder ein.
 
-- den KI-Schlüssel („Einstellungen“ → „KI-Anbieter“),
-- die Sicherung: Sie ist danach ausgeschaltet. Schalte sie wieder ein und trag das Passwort für das NAS neu ein („Einstellungen“ → „Speicher und Sicherung“). Hattest du eine unverschlüsselte Übertragung erlaubt, erteile auch diese Erlaubnis neu,
-- das Passwort für den Kalender, falls du einen eingerichtet hast,
-- am Scanner den neuen Serverschlüssel von der Seite „Scanner“,
-- alle melden sich neu an.
+- Alle melden sich neu an.
+- Trag den KI-Schlüssel unter „Einstellungen“ → „KI-Anbieter“ neu ein.
+- Die tägliche Sicherung ist ausgeschaltet. Prüfe den eingebundenen Ordner oder trag bei SFTP, Windows-Freigabe (SMB), WebDAV oder FTP das NAS-Passwort neu ein. Eine Übertragung ohne Verschlüsselung braucht erneut deine ausdrückliche Zustimmung. Schalte danach unter „Einstellungen“ → „Speicher und Sicherung“ die „Tägliche Sicherung“ wieder ein.
+- Falls du einen Kalender eingerichtet hast, trag unter „Einstellungen“ → „Kalender“ sein Passwort neu ein.
+- Übernimm am Scanner den neuen Serverschlüssel von der Seite „Scanner“.
 
 Konten und Passwörter, Briefe, Zahlungen, Verträge, Scanner-Konten und die übrigen Einstellungen kommen mit der Sicherung zurück. Mehr unter [Was nicht gesichert wird](sicherung.md#was-nicht-gesichert-wird).
 
