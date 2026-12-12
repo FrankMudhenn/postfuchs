@@ -742,12 +742,12 @@ export function applyAnalysisResult(
   // So does a settled payment if the reading finds no payment or a
   // different currency. Moving it could reopen a copy of the paid claim
   // or supersede an unrelated claim (#156).
+  const settled =
+    aiPayment !== undefined && !isAnalysisPaymentStatus(aiPayment.status)
   const ownCase =
     own('case') ||
     userPayment !== undefined ||
-    (aiPayment !== undefined &&
-      !isAnalysisPaymentStatus(aiPayment.status) &&
-      payable?.currency !== aiPayment.currency)
+    (settled && payable?.currency !== aiPayment.currency)
   const priorCaseId = ownCase
     ? document.caseId
     : (document.caseId ?? aiPayment?.caseId ?? null)
@@ -758,6 +758,7 @@ export function applyAnalysisResult(
     {
       id: document.id,
       origin: ownCase ? 'user' : 'ai',
+      settled,
       // If the amount is unreadable, the stored payment stays with the letter.
       currency: converted.paymentUnreadable
         ? aiPayment?.currency
