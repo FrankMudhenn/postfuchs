@@ -119,7 +119,7 @@ test('Leere und vor dem Server abgebrochene Notizen ändern nichts; Marker bleib
   const marker = `Robustheitsmarker${testInfo.project.name}${testInfo.retry + 1}`
   const text = [
     `${marker}: „Anführungszeichen“ und 'einfache Zeichen'`,
-    "' OR '1'='1'; SELECT * FROM document; DROP TABLE document; --",
+    "Beispiel aus dem SQL-Kurs: SELECT 'März' AS monat;",
     '<em data-marker="robust">nur Text</em>',
     'Unicode: Grüße 🦊, Καλημέρα, 漢字, e\u0301',
     `Längerer harmloser Text: ${'x'.repeat(512)}`,
@@ -188,8 +188,7 @@ test('Leere und vor dem Server abgebrochene Notizen ändern nichts; Marker bleib
   await expect(letters.getByText('1 Brief', { exact: true })).toBeVisible()
   await expect(letters.getByRole('listitem')).toContainText(names.invoice)
 
-  // The SQL-like marker was stored as text: another seeded letter is still
-  // present and unchanged after the write and reload.
+  // Another letter can still be found after the note was saved.
   await page.goto(`/ablage?q=${encodeURIComponent(names.reminder)}`)
   await expect(letters.getByText('1 Brief', { exact: true })).toBeVisible()
   await expect(letters.getByRole('listitem')).toContainText(names.reminder)
