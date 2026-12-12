@@ -482,7 +482,11 @@ function PaymentView({
             )}
           <Warnings payment={payment} />
           <PaymentDetails
-            key={`${payment.id}:${payment.stamp}`}
+            key={
+              ibanWithoutSender(payment)
+                ? `${payment.id}:${payment.stamp}`
+                : undefined
+            }
             payment={payment}
             checking={checking}
           />

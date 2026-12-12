@@ -3942,7 +3942,7 @@ it('asks again before the GiroCode when a new analysis changed an uncertain amou
     receivedAt: '2026-11-02 08:00:00',
     sender: { id: 1, name: 'Muster Wasser GmbH' },
     caseId: 3,
-    letterSenderId: null,
+    letterSenderId: 1,
     origin: 'ai',
     principalCents: null,
     iban: 'DE89370400440532013000',
@@ -3985,6 +3985,7 @@ it('asks again before the GiroCode when a new analysis changed an uncertain amou
 it('asks again before the GiroCode when the principal becomes uncertain', async () => {
   let detail: PaymentDetail = {
     ...listItem(5),
+    letterSenderId: 1,
     ...paymentDetailFields(),
     amountCents: 12000,
     payableCents: 2000,
@@ -4062,7 +4063,7 @@ it('puts the remainder into the GiroCode only after it was confirmed', async () 
     sender: { id: 1, name: 'Muster Wasser GmbH' },
     caseId: 3,
     reopenedAfter: paidInvoice,
-    letterSenderId: null,
+    letterSenderId: 1,
     paidInCase: {
       paidCents: 10000,
       payments: [paidInvoice],
@@ -4835,6 +4836,7 @@ it('shows the GiroCode for a new bank account only after the user confirmed it (
     payableCents: 4999,
     recipient: 'Muster Wasser GmbH',
     sender: { id: 3, name: 'Muster Wasser GmbH' },
+    letterSenderId: 3,
     ibanWarning: {
       senderId: 3,
       trustedIbans: ['DE89370400440532013000'],
@@ -4926,6 +4928,7 @@ it('hides the GiroCode while a payment is loaded anew (#19)', async () => {
     payableCents: 2500,
     recipient: 'Muster Strom GmbH',
     sender: { id: 4, name: 'Muster Strom GmbH' },
+    letterSenderId: 4,
     origin: 'ai',
     principalCents: null,
     iban: 'DE89370400440532013000',
@@ -4993,6 +4996,7 @@ it('shows no GiroCode after a failed reload of the payment (#19)', async () => {
     payableCents: 3300,
     recipient: 'Muster Gas GmbH',
     sender: { id: 5, name: 'Muster Gas GmbH' },
+    letterSenderId: 5,
     origin: 'ai',
     principalCents: null,
     iban: 'DE89370400440532013000',
