@@ -10,6 +10,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState, type ReactNode, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormError } from '@/components/auth-form'
+import { ExternalLink } from '@/components/external-link'
 import { LeaveGuard } from '@/components/leave-guard'
 import { useSaveNotice } from '@/components/save-notice'
 import {
@@ -757,7 +758,9 @@ function Guide({ settings }: { settings: ScannerSettings }) {
         </li>
       </ol>
       <p className="text-sm">
-        {t('guide.modelInstructions', { path: 'docs/scanner-einrichten.md' })}
+        <ExternalLink href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/scanner-einrichten.md">
+          {t('guide.modelInstructions')}
+        </ExternalLink>
       </p>
     </Section>
   )

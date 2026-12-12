@@ -38,6 +38,8 @@ Open PostFuchs over HTTPS when entering your AI key from another device. Over HT
 
 ## Versions
 
+[Changelog](CHANGELOG.md) · [Installing a prebuilt image by digest](docs/versionen.md) (in preparation, in German)
+
 `main` is the development branch. PostFuchs releases come with a version number (for example, `v1.0.0`) and a list of changes. You can find them under Releases on the project page. Always run the latest version. For now, you build the Docker image yourself from the repository. A ready-to-download image will come with the first release. [Update to a new version](docs/betrieb.md#auf-eine-neue-fassung-aktualisieren)
 
 ## Looking ahead to 2027

@@ -41,7 +41,9 @@ test('Über PostFuchs zeigt Lizenztext, Quelltext und freiwillige Spende', async
     page.getByRole('heading', { name: 'Über PostFuchs' }),
   ).toBeVisible()
   const details = page.getByRole('complementary')
-  await expect(details.getByText(/^Version \d+\./u)).toBeVisible()
+  await expect(
+    details.getByText('Version 1.0.0-dev.0', { exact: true }),
+  ).toBeVisible()
   await expect(
     details.getByRole('link', { name: /^Lizenztext \(AGPL-3\.0\)/u }),
   ).toHaveAttribute('href', 'https://www.gnu.org/licenses/agpl-3.0.html')

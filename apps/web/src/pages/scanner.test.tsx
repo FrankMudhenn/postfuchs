@@ -161,6 +161,14 @@ it('explains which address and port count at the scanner', async () => {
     ),
   ).toBeVisible()
   expect(
+    screen.getByRole('link', {
+      name: /Anleitung zur Scanner-Einrichtung auf GitHub/,
+    }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/FrankMudhenn/postfuchs/blob/main/docs/scanner-einrichten.md',
+  )
+  expect(
     screen.getByText(/^Trag am Scanner ein Ziel „SFTP“ ein:/),
   ).toHaveTextContent(
     'Trag am Scanner ein Ziel „SFTP“ ein: Host-Adresse und Port-Nummer von dieser Seite (hast du in .env mit POSTFUCHS_SFTP_PUBLISH einen anderen Port eingetragen, diesen; nicht die am Scanner vorgegebene 22), Benutzername und Kennwort des Scanner-Kontos, als Anmeldeverfahren das Kennwort und als Serverschlüssel den eben importierten. Zielordner ohne Schrägstrich: „post“ (oder „privat“).',

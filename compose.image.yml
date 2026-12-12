@@ -1,0 +1,6 @@
+# Zweite Compose-Datei für eine fertig gebaute Fassung. Sie übernimmt
+# Ordner, Netzwerk und Einstellungen aus docker-compose.yml.
+services:
+  postfuchs:
+    build: !reset null
+    image: ${POSTFUCHS_IMAGE:?Gib das geprüfte Abbild der gewählten Version an.}

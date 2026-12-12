@@ -101,7 +101,7 @@
     "allFolders": "„{{post}}“ (oder „{{private}}“ oder „{{oldLetters}}“)",
     "fileType": "Wähle als Dateityp ein mehrseitiges PDF ohne Kennwort. Ein PDF mit Kennwort kann PostFuchs nicht lesen.",
     "testScan": "Scanne einen Brief. Er erscheint nach wenigen Sekunden in der Ablage. Klappt es nicht, steht oben beim Konto und unter „{{lastConnection}}“, woran es lag; oft hilft „{{allowOlder}}“.",
-    "modelInstructions": "Anleitungen für einzelne Scanner-Modelle stehen in {{path}}."
+    "modelInstructions": "Anleitung zur Scanner-Einrichtung auf GitHub"
   },
   "page": {
     "title": "Scanner",

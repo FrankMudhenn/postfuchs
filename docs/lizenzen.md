@@ -23,6 +23,8 @@ Die drei Pakete mit „fehlt“ (`buildcheck`, `cpu-features`, `ssh2`, gebraucht
 
 ## Programme im Container
 
+Für jeden geprüften Quellstand stellt der [Probelauf](versionen.md#eine-fassung-zur-freigabe-vorbereiten) ein Inventar des gebauten Abbilds bereit. `debian.tsv` nennt Binärpakete, Versionen und die zugehörigen Quellpakete. `copyright-files.txt` listet die Pfade der mitgelieferten Debian-Lizenzhinweise auf. `npm.tsv` und `npm.md` beschreiben das gesamte Lockfile einschließlich der Entwicklungsabhängigkeiten. Die nachstehende Übersicht dient zur Orientierung.
+
 Quelle: Paketangaben der Distribution, Stand 2026-11-28. Nicht jedes Programm ist in jedem Abbild enthalten; einige bringt ocrmypdf nur als Empfehlung mit.
 
 | Programm | Lizenz |
@@ -33,13 +35,14 @@ Quelle: Paketangaben der Distribution, Stand 2026-11-28. Nicht jedes Programm is
 | Leptonica | BSD-2-Clause-ähnlich (Leptonica-Lizenz) |
 | Ghostscript | AGPL-3.0-or-later |
 | Poppler-Werkzeuge (pdftoppm) | GPL-2.0-only oder GPL-3.0-only |
+| [smbclient für Sicherungen](https://packages.debian.org/trixie/smbclient) | Lizenzhinweise des Samba-Pakets unter `/usr/share/doc/smbclient/copyright` |
 | qpdf | Apache-2.0 |
 | pikepdf | MPL-2.0 |
 | img2pdf | LGPL-3.0-or-later |
 | Pillow | MIT-CMU (HPND) |
 | pdfminer.six | MIT |
-| unpaper | GPL-2.0-only |
-| pngquant | GPL-3.0-or-later |
+| unpaper (optional) | GPL-2.0-only |
+| pngquant (optional) | GPL-3.0-or-later |
 | Python | PSF-2.0 |
 | tzdata | gemeinfrei |
 | Debian-Basis | gemischt |

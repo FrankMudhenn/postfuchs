@@ -45,8 +45,13 @@ COPY --from=production-dependencies /app/packages/shared/package.json ./packages
 COPY --from=build /app/apps/server/dist ./apps/server/dist
 COPY --from=build /app/apps/server/drizzle ./apps/server/drizzle
 COPY --from=build /app/apps/web/dist ./apps/web/dist
-# AGPL: the license travels with every copy of the image.
-COPY LICENSE ./
+# Include the project license and the changes shipped with this build.
+COPY LICENSE CHANGELOG.md ./
+
+ARG POSTFUCHS_SOURCE_URL=https://github.com/FrankMudhenn/postfuchs
+ENV POSTFUCHS_SOURCE_URL=${POSTFUCHS_SOURCE_URL}
+LABEL org.opencontainers.image.source="https://github.com/FrankMudhenn/postfuchs" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
 
 USER node
 EXPOSE 3000 2222
