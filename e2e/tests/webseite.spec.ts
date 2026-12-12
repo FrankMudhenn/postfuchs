@@ -31,84 +31,145 @@ async function serveWebsite(page: Page, directory = folder) {
   return requests
 }
 
-for (const edition of ['bisher', 'vorschlag']) {
-  test(`Leseprobe auf Handy und großen Monitoren – ${edition}`, async ({
-    page,
-  }, info) => {
-    test.skip(
-      info.project.name !== 'chromium',
-      'Ein direkter Bildvergleich am gleichen Browser genügt.',
-    )
-    test.setTimeout(150_000)
-    const baseline = fileURLToPath(
+const previews = [
+  {
+    id: 'aktuell',
+    directory: fileURLToPath(
       new URL('../.tmp/leseprobe-bisher/', import.meta.url),
-    )
-    await serveWebsite(page, edition === 'bisher' ? baseline : folder)
-    for (const language of ['de', 'en']) {
-      for (const [width, height] of [
-        [320, 740],
-        [390, 844],
-        [812, 375],
-        [1280, 800],
-        [1920, 1080],
-        [2560, 1080],
-        [3440, 1440],
-      ]) {
-        await page.setViewportSize({ width, height })
-        await page.goto(new URL(language === 'de' ? '' : 'en/', site).href)
-        const banner = page.locator('.banner img')
-        await banner.evaluate((img: HTMLImageElement) => img.decode())
-        const box = await page.locator('header.wrap').boundingBox()
-        const size = await page
-          .locator('.feature .text p')
-          .first()
-          .evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
-        console.log(
-          `LESEPROBE ${edition} ${language} ${width}x${height}: Schrift ${size}px, Inhalt ${Math.round(box!.width)}px`,
+    ),
+  },
+  {
+    id: 'erster',
+    directory: fileURLToPath(
+      new URL('../.tmp/leseprobe-erster/', import.meta.url),
+    ),
+  },
+  { id: 'kompakt', directory: folder },
+]
+
+for (const { id, directory } of previews) {
+  test(
+    'Firefox-Leseprobe – ' + id,
+    async ({ page, browser, browserName }, info) => {
+      test.skip(
+        browserName !== 'firefox',
+        'Die Vergleichsaufnahmen entstehen in Firefox.',
+      )
+      test.setTimeout(150_000)
+      await serveWebsite(page, directory)
+      const screens = [
+        { width: 1920, height: 1080 },
+        { width: 1920, height: 960 },
+      ]
+      if (id === 'kompakt') {
+        screens.push(
+          { width: 320, height: 740 },
+          { width: 390, height: 844 },
+          { width: 1280, height: 800 },
+          { width: 1536, height: 768 },
+          { width: 2560, height: 1080 },
         )
-        if (edition === 'vorschlag') {
-          expect(size).toBeGreaterThanOrEqual(width >= 1280 ? 24 : 18)
-          expect(box!.width / width).toBeGreaterThan(width > 2560 ? 0.65 : 0.85)
-          await expectNoHorizontalOverflow(page)
-        }
-        if ([390, 1920, 2560].includes(width)) {
-          await page.screenshot({
-            path: info.outputPath(`${edition}-${language}-${width}-start.png`),
-          })
-          await page
-            .locator('.feature')
-            .first()
-            .evaluate((el) => el.scrollIntoView({ block: 'start' }))
-          await page
-            .locator('.feature .zoom img')
-            .first()
-            .evaluate((img: HTMLImageElement) => img.decode())
-          await page.screenshot({
-            path: info.outputPath(
-              `${edition}-${language}-${width}-funktion.png`,
-            ),
-          })
-        }
-        if (edition === 'vorschlag' && (width === 320 || width === 2560)) {
-          for (const button of await page.locator('.shot .zoom').all()) {
-            const thumb = await button.locator('img').boundingBox()
-            await button.click()
-            const dialog = page.getByRole('dialog')
-            const image = dialog.locator('img')
-            await image.evaluate((img: HTMLImageElement) => img.decode())
-            const enlarged = await image.boundingBox()
-            expect(
-              enlarged!.width,
-              (await button.getAttribute('commandfor')) ?? '',
-            ).toBeGreaterThan(thumb!.width)
-            await expect(dialog.getByRole('button')).toBeInViewport()
-            await page.keyboard.press('Escape')
-            await expect(dialog).toBeHidden()
+      }
+      for (const language of ['de', 'en']) {
+        const url = new URL(language === 'de' ? '' : 'en/', site).href
+        for (const { width, height } of screens) {
+          await page.setViewportSize({ width, height })
+          const schemes: ('light' | 'dark')[] =
+            height === 960 ? ['light', 'dark'] : ['light']
+          for (const colorScheme of schemes) {
+            await page.emulateMedia({ colorScheme })
+            await page.goto(url)
+            await page
+              .locator('.banner img')
+              .evaluate((img: HTMLImageElement) => img.decode())
+            await page.evaluate(async () => {
+              await document.fonts.ready
+              window.scrollTo(0, 0)
+            })
+            const measured = await page.evaluate(() => {
+              const text =
+                document.querySelector<HTMLElement>('.feature .text p')!
+              const heading = document.querySelector<HTMLElement>('h1')!
+              return {
+                width: innerWidth,
+                height: innerHeight,
+                scale: devicePixelRatio,
+                text: parseFloat(getComputedStyle(text).fontSize),
+                heading: parseFloat(getComputedStyle(heading).fontSize),
+                firstLine: Math.round(text.getBoundingClientRect().top),
+                lineHeight: parseFloat(getComputedStyle(text).lineHeight),
+                content: Math.round(
+                  document.querySelector('header.wrap')!.getBoundingClientRect()
+                    .width,
+                ),
+              }
+            })
+            const prefix = [
+              'firefox',
+              id,
+              language,
+              width + 'x' + height,
+              colorScheme,
+            ].join('-')
+            console.log(
+              'FIREFOX ' +
+                browser.version() +
+                ' ' +
+                prefix +
+                ' ' +
+                JSON.stringify(measured),
+            )
+            expect(measured.width).toBe(width)
+            expect(measured.height).toBe(height)
+            expect(measured.scale).toBe(1)
+            await expectNoHorizontalOverflow(page)
+            if (id === 'kompakt' && width === 1920) {
+              expect(measured.text).toBeCloseTo(22)
+              expect(measured.heading).toBeCloseTo(52)
+              expect(measured.firstLine + measured.lineHeight).toBeLessThan(
+                height,
+              )
+            }
+            if (width === 1920 || width === 390) {
+              await page.screenshot({
+                path: info.outputPath(prefix + '-start.png'),
+              })
+              await page
+                .locator('.feature')
+                .first()
+                .evaluate((el) => el.scrollIntoView({ block: 'start' }))
+              await page
+                .locator('.feature .zoom img')
+                .first()
+                .evaluate((img: HTMLImageElement) => img.decode())
+              await page.screenshot({
+                path: info.outputPath(prefix + '-funktion.png'),
+              })
+            }
+            if (id === 'kompakt' && (width === 320 || width === 2560)) {
+              for (const button of await page.locator('.shot .zoom').all()) {
+                await button.scrollIntoViewIfNeeded()
+                const thumb = await button.locator('img').boundingBox()
+                await button.click()
+                const dialog = page.getByRole('dialog')
+                await expect(dialog).toBeVisible()
+                const image = dialog.locator('img')
+                await image.evaluate((img: HTMLImageElement) => img.decode())
+                const enlarged = await image.boundingBox()
+                expect(
+                  enlarged!.width,
+                  (await button.getAttribute('commandfor')) ?? '',
+                ).toBeGreaterThan(thumb!.width)
+                await expect(dialog.getByRole('button')).toBeInViewport()
+                await page.keyboard.press('Escape')
+                await expect(dialog).toBeHidden()
+              }
+            }
           }
         }
       }
-    }
-  })
+    },
+  )
 }
 
 for (const { path, heading, codeLink } of [
