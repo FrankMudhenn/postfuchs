@@ -1,7 +1,7 @@
 // Issue #45: numbers of deleted contracts, cases and payments are never
 // handed out again, and the table rebuild that ensures this (migration 0010)
 // keeps every row, reference, index and trigger.
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -16,26 +16,9 @@ import {
   migrateDatabase,
   openDatabase,
 } from '../src/database.js'
+import { expectedMigrations } from './expected-migrations.js'
 import { tempEnvironment } from './fixtures.js'
-
-// Migrations 0000 to 0009: the state of a database before this change.
-const MIGRATIONS_BEFORE_REBUILD = 10
-
-function stageOldMigrations(dataDir: string, count: number) {
-  const folder = join(dataDir, `migrations-${count}`)
-  const entries = migrationJournal.entries.slice(0, count)
-  mkdirSync(join(folder, 'meta'), { recursive: true })
-  writeFileSync(
-    join(folder, 'meta', '_journal.json'),
-    JSON.stringify({ ...migrationJournal, entries }),
-  )
-  for (const { tag } of entries)
-    copyFileSync(
-      new URL(`../drizzle/${tag}.sql`, import.meta.url),
-      join(folder, `${tag}.sql`),
-    )
-  return folder
-}
+import { stageMigrations } from './stage-migrations.js'
 
 // Invented rows. Gaps in the numbers stand for entries deleted earlier.
 const OLD_ROWS = `
@@ -78,8 +61,7 @@ const OLD_ROWS = `
 `
 
 function createOldDatabase(dataDir: string, extraSql = '') {
-  const folder = stageOldMigrations(dataDir, MIGRATIONS_BEFORE_REBUILD)
-  mkdirSync(dataDir, { recursive: true })
+  const folder = stageMigrations(dataDir, 10, '0009_document_quality_warning')
   const old = new Database(join(dataDir, 'postfuchs.sqlite'))
   try {
     old.pragma('foreign_keys = ON')
@@ -313,7 +295,7 @@ describe('migration 0010 on a database with existing entries', () => {
     ])
     expect(
       rows(sqlite, 'SELECT count(*) AS count FROM __drizzle_migrations'),
-    ).toEqual([{ count: 49 }])
+    ).toEqual([{ count: expectedMigrations.count }])
     // The database is in use, so the counters continue 100 numbers above the
     // highest number in use (issue #45: numbers deleted before the update).
     // Letters and tags were never deleted before 0016 (#81), so their
@@ -685,7 +667,7 @@ describe('a migration that cannot finish', () => {
       sqlite.close()
     })
     sqlite.pragma('foreign_keys = ON')
-    const folder = stageOldMigrations(dataDir, MIGRATIONS_BEFORE_REBUILD + 1)
+    const folder = stageMigrations(dataDir, 11, '0010_never_reuse_ids')
     expect(
       failure(() => migrate(drizzle(sqlite), { migrationsFolder: folder }))
         .root,
@@ -720,24 +702,19 @@ describe('a migration that cannot finish', () => {
     createOldDatabase(dataDir)
     // An invented migration 0011 that relies on letter links being deleted
     // along with their contract; with enforcement off they are not.
-    const folder = stageOldMigrations(dataDir, MIGRATIONS_BEFORE_REBUILD + 1)
-    const journal = {
-      ...migrationJournal,
-      entries: [
-        ...migrationJournal.entries.slice(0, MIGRATIONS_BEFORE_REBUILD + 1),
-        {
-          idx: 11,
-          version: '6',
-          when: 1895000000000,
-          tag: '0011_invented_cascade',
-          breakpoints: true,
-        },
-      ],
-    }
-    writeFileSync(
-      join(folder, 'meta', '_journal.json'),
-      JSON.stringify(journal),
-    )
+    const folder = stageMigrations(dataDir, 11, '0010_never_reuse_ids')
+    const journalFile = join(folder, 'meta', '_journal.json')
+    const journal = JSON.parse(
+      readFileSync(journalFile, 'utf8'),
+    ) as typeof migrationJournal
+    journal.entries.push({
+      idx: 11,
+      version: '6',
+      when: 1895000000000,
+      tag: '0011_invented_cascade',
+      breakpoints: true,
+    })
+    writeFileSync(journalFile, JSON.stringify(journal))
     writeFileSync(
       join(folder, '0011_invented_cascade.sql'),
       'DELETE FROM contract WHERE id = 2;',
@@ -759,7 +736,7 @@ describe('a migration that cannot finish', () => {
     const dataDir = newDataDir()
     // Before the login migration (0004) usernames were not lowercased; two
     // that differ only in case make it fail.
-    const folder = stageOldMigrations(dataDir, 4)
+    const folder = stageMigrations(dataDir, 4, '0003_document_processing_error')
     const old = new Database(join(dataDir, 'postfuchs.sqlite'))
     try {
       migrate(drizzle(old), { migrationsFolder: folder })
@@ -862,16 +839,19 @@ describe('a new database', () => {
     const bookkeeping = (sqlite: Database.Database) =>
       rows(
         sqlite,
-        'SELECT hash, created_at FROM __drizzle_migrations ORDER BY created_at',
+        'SELECT hash, created_at FROM __drizzle_migrations ORDER BY rowid',
       )
-    expect(bookkeeping(ours)).toEqual(bookkeeping(theirs))
-    expect(bookkeeping(ours)).toHaveLength(49)
-    expect(migrationJournal.entries.at(-1)?.tag).toBe('0048_verlauf_ereignis')
+    const reference = bookkeeping(theirs)
+    expect(reference).toHaveLength(expectedMigrations.count)
+    expect(bookkeeping(ours)).toEqual(reference)
+    expect(migrationJournal.entries.at(-1)?.tag).toBe(
+      expectedMigrations.lastTag,
+    )
     // drizzle's migrator finds nothing left to do.
     migrate(drizzle(ours), {
       migrationsFolder: fileURLToPath(new URL('../drizzle/', import.meta.url)),
     })
-    expect(bookkeeping(ours)).toHaveLength(49)
+    expect(bookkeeping(ours)).toEqual(reference)
   })
 
   it('never hands out the number of a deleted entry again', () => {
@@ -913,7 +893,7 @@ describe('a new database', () => {
 
 it('adds reset tracking without changing existing passwords or sessions', () => {
   const dataDir = newDataDir()
-  const folder = stageOldMigrations(dataDir, 33)
+  const folder = stageMigrations(dataDir, 33, '0032_page_limit')
   const old = new Database(join(dataDir, 'postfuchs.sqlite'))
   try {
     old.pragma('foreign_keys = OFF')

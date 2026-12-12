@@ -1,10 +1,9 @@
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { expect, it, onTestFinished } from 'vitest'
-import migrationJournal from '../drizzle/meta/_journal.json' with { type: 'json' }
 import { migrateDatabase } from '../src/database.js'
 import { tempEnvironment } from './fixtures.js'
+import { stageMigrations } from './stage-migrations.js'
 
 it.each([
   {
@@ -19,19 +18,7 @@ it.each([
   'migration 0042 keeps a saved count of $keepDays days and adds the other tiers',
   ({ keepDays, expected }) => {
     const { POSTFUCHS_DATA_DIR: dataDir } = tempEnvironment()
-    const folder = join(dataDir, 'migrations-through-0041')
-    mkdirSync(join(folder, 'meta'), { recursive: true })
-    const entries = migrationJournal.entries.slice(0, 42)
-    expect(entries.at(-1)?.tag).toBe('0041_vorgang_kennung')
-    for (const { tag } of entries)
-      copyFileSync(
-        new URL(`../drizzle/${tag}.sql`, import.meta.url),
-        join(folder, `${tag}.sql`),
-      )
-    writeFileSync(
-      join(folder, 'meta', '_journal.json'),
-      JSON.stringify({ ...migrationJournal, entries }),
-    )
+    const folder = stageMigrations(dataDir, 42, '0041_vorgang_kennung')
 
     const sqlite = new Database(join(dataDir, 'postfuchs.sqlite'))
     onTestFinished(() => {

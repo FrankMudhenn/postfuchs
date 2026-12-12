@@ -1,10 +1,8 @@
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Writable } from 'node:stream'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { expect, it, onTestFinished } from 'vitest'
-import migrationJournal from '../drizzle/meta/_journal.json' with { type: 'json' }
 import {
   createAnalysisWorker,
   createExtractor,
@@ -20,22 +18,10 @@ import { apiError, fakeAnthropic, message } from './fake-anthropic.js'
 import { tempEnvironment } from './fixtures.js'
 import { letters } from './letters/letters.js'
 import { createTextPdf } from './letters/pdf.js'
+import { stageMigrations } from './stage-migrations.js'
 
 function createDatabaseAt0039(dataDir: string) {
-  const folder = join(dataDir, 'migrations-through-0039')
-  mkdirSync(join(folder, 'meta'), { recursive: true })
-  const entries = migrationJournal.entries.slice(0, 40)
-  expect(entries.at(-1)?.tag).toBe('0039_private_pending_skipped')
-  for (const { tag } of entries) {
-    copyFileSync(
-      new URL(`../drizzle/${tag}.sql`, import.meta.url),
-      join(folder, `${tag}.sql`),
-    )
-  }
-  writeFileSync(
-    join(folder, 'meta', '_journal.json'),
-    JSON.stringify({ ...migrationJournal, entries }),
-  )
+  const folder = stageMigrations(dataDir, 40, '0039_private_pending_skipped')
 
   const sqlite = new Database(join(dataDir, 'postfuchs.sqlite'))
   onTestFinished(() => {

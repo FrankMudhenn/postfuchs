@@ -19,6 +19,7 @@ import { describe, expect, it } from 'vitest'
 import migrationJournal from '../drizzle/meta/_journal.json' with { type: 'json' }
 import { loadConfig } from '../src/config.js'
 import { migrateDatabase, openDatabase } from '../src/database.js'
+import { expectedMigrations } from './expected-migrations.js'
 import { tempEnvironment } from './fixtures.js'
 
 // 0000 to 0026: 0026_crossed_reminder is the migration of the finding.
@@ -201,7 +202,7 @@ describe('opening a database', () => {
       sqlite.close()
     }
     openDatabase(dataDir).sqlite.close()
-    expect(recorded(file).count).toBe(49)
+    expect(recorded(file).count).toBe(expectedMigrations.count)
   })
 
   it('refuses a database of a newer version', () => {
@@ -228,7 +229,7 @@ describe('opening a database', () => {
     expect(recorded(file)).toEqual({ count: 26, crossedOpened: 0 })
     openDatabase(dataDir).sqlite.close()
     expect(recorded(file).crossedOpened).toBe(1)
-    expect(recorded(file).count).toBe(49)
+    expect(recorded(file).count).toBe(expectedMigrations.count)
   })
 })
 
@@ -258,8 +259,8 @@ describe('npm run migrationen:pruefen', () => {
     const before = sha256(file)
     const result = check(file)
     expect(result.status).toBe(0)
-    expect(result.stdout).toMatch(
-      /^Passt: 27 von 49 Migrationen dieser Fassung sind eingetragen, unverändert\. Beim nächsten Start spielt PostFuchs die übrigen 22 ein\.\n$/u,
+    expect(result.stdout).toBe(
+      `Passt: 27 von ${expectedMigrations.count} Migrationen dieser Fassung sind eingetragen, unverändert. Beim nächsten Start spielt PostFuchs die übrigen ${expectedMigrations.remainingAfter0026} ein.\n`,
     )
     expect(sha256(file)).toBe(before)
     expect(existsSync(`${file}-wal`)).toBe(false)
@@ -292,7 +293,7 @@ describe('npm run migrationen:pruefen', () => {
     }
     expect(result.stderr).toBe('')
     expect(result.stdout).toBe(
-      'Passt: Alle 49 Migrationen dieser Fassung sind eingetragen, unverändert.\n',
+      `Passt: Alle ${expectedMigrations.count} Migrationen dieser Fassung sind eingetragen, unverändert.\n`,
     )
     expect(result.status).toBe(0)
     expect(sha256(file)).toBe(before)

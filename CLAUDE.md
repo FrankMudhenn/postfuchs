@@ -41,7 +41,7 @@ Migrationen bekommen die nächste freie Nummer ohne Lücken. Kommt beim Einholen
 
 Ein tautologischer Test kann nicht fehlschlagen, weil der erwartete Wert aus derselben Quelle stammt wie der geprüfte Code. Solche Tests sind verboten:
 
-1. **Erwartungswerte stehen als feste Werte** aus dem Issue oder einer externen Referenz im Test, nie berechnet mit dem getesteten Code, dessen Konstanten oder einem Mock. Ersetzt eine Änderung einen wörtlichen Erwartungswert durch einen Funktionsaufruf oder Import, ist das ein Fehler.
+1. **Erwartungswerte sind unabhängig.** Verwende feste Werte aus dem Issue oder einer externen Referenz. Leite sie nie aus dem getesteten Code, seinen Konstanten, den geprüften Daten oder einem Mock ab. Mehrere Tests dürfen von Hand festgelegte Sollwerte aus einer gemeinsamen Testdatei verwenden. So steht der erwartete Migrationsstand in `apps/server/test/expected-migrations.ts`, unabhängig vom Migrationsjournal.
 2. **Nachgestellt (gemockt) werden nur Abhängigkeiten,** nie der Testgegenstand. Kein Test ohne Assertion. Browser-Tests mit nachgestelltem Server sind in Ordnung, solange sie das Verhalten der Oberfläche prüfen; wertlos sind sie, wenn sie nur den vorgegebenen Wert zurückprüfen.
 3. **Bruch-Probe:** Bei neuen Tests wird die geprüfte Stelle absichtlich gebrochen, um zu zeigen, dass der Test rot wird. Bei sicherheitskritischem Code ist das Pflicht. Eine Bruch-Probe hat immer eine feste Obergrenze: nie eine Endlosschleife und nie unbegrenzter Speicherverbrauch.
 4. **Ein roter Test wird nie grün gemacht,** indem die Erwartung an den Code angepasst wird.

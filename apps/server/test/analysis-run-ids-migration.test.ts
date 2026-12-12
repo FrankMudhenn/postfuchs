@@ -1,29 +1,16 @@
-// Issue #297: "Erneut versuchen" names the run of the hold, so migration 0044
+// Issue #297: "Erneut versuchen" names the run of the hold, so migration 0045
 // rebuilds "analysis_run" with numbers that are never handed out again, and
 // keeps every run, its reference and its indexes.
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { expect, it, onTestFinished } from 'vitest'
-import migrationJournal from '../drizzle/meta/_journal.json' with { type: 'json' }
 import { migrateDatabase } from '../src/database.js'
 import { tempEnvironment } from './fixtures.js'
+import { stageMigrations } from './stage-migrations.js'
 
-it('migration 0044 keeps the runs and never hands out a freed run number again', () => {
+it('migration 0045 keeps the runs and never hands out a freed run number again', () => {
   const { POSTFUCHS_DATA_DIR: dataDir } = tempEnvironment()
-  const folder = join(dataDir, 'migrations-through-0043')
-  mkdirSync(join(folder, 'meta'), { recursive: true })
-  const entries = migrationJournal.entries.slice(0, 44)
-  expect(entries.at(-1)?.tag).toBe('0043_sicherung_aufraeumen_grund')
-  for (const { tag } of entries)
-    copyFileSync(
-      new URL(`../drizzle/${tag}.sql`, import.meta.url),
-      join(folder, `${tag}.sql`),
-    )
-  writeFileSync(
-    join(folder, 'meta', '_journal.json'),
-    JSON.stringify({ ...migrationJournal, entries }),
-  )
+  const folder = stageMigrations(dataDir, 44, '0043_sicherung_aufraeumen_grund')
 
   const sqlite = new Database(join(dataDir, 'postfuchs.sqlite'))
   onTestFinished(() => {

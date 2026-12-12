@@ -2,36 +2,15 @@
 // numbers are never handed out again. Every row, every column (also those of
 // the sender directory, #19), every reference, index and trigger must
 // survive. All values here are invented.
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import migrationJournal from '../drizzle/meta/_journal.json' with { type: 'json' }
 import { loadConfig } from '../src/config.js'
 import { openDatabase } from '../src/database.js'
 import { tempEnvironment } from './fixtures.js'
-
-// Migrations 0000 to 0015: the state before the trash.
-const MIGRATIONS_BEFORE_TRASH = 16
-
-function stageOldMigrations(dataDir: string) {
-  const folder = join(dataDir, 'migrations-before-trash')
-  const entries = migrationJournal.entries.slice(0, MIGRATIONS_BEFORE_TRASH)
-  expect(entries.at(-1)?.tag).toBe('0015_sender_directory')
-  mkdirSync(join(folder, 'meta'), { recursive: true })
-  writeFileSync(
-    join(folder, 'meta', '_journal.json'),
-    JSON.stringify({ ...migrationJournal, entries }),
-  )
-  for (const { tag } of entries)
-    copyFileSync(
-      new URL(`../drizzle/${tag}.sql`, import.meta.url),
-      join(folder, `${tag}.sql`),
-    )
-  return folder
-}
+import { stageMigrations } from './stage-migrations.js'
 
 const OLD_ROWS = `
   INSERT INTO user_account (id, username, password_hash, display_name, created_at)
@@ -75,7 +54,7 @@ const OLD_ROWS = `
 
 function migrated() {
   const dataDir = loadConfig(tempEnvironment()).dataDir
-  const folder = stageOldMigrations(dataDir)
+  const folder = stageMigrations(dataDir, 16, '0015_sender_directory')
   const old = new Database(join(dataDir, 'postfuchs.sqlite'))
   old.pragma('foreign_keys = OFF')
   migrate(drizzle(old), { migrationsFolder: folder })
