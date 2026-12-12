@@ -40,13 +40,8 @@ async function search(page: Page, text: string) {
   await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe(text)
 }
 
-// Until the unfiltered list shows, the list of the previous filters can still
-// be on screen, and a count check could pass on it (issue #44).
-/**
- * The count of the whole filing on the filing test server: the letter from
- * basis.mjs, the 21 hand-made letters of ablage.mjs and 4,973 bulk letters
- * (5,000 minus the 27 reserved for altbestand.mjs, which this server skips).
- */
+// One letter from basis.mjs plus 4,973 bulk letters and 24 specific examples
+// from ablage.mjs, including the three retry letters (one per view).
 const allLetters = '4.998 Briefe'
 
 async function selectYear2025(page: Page) {
@@ -66,6 +61,7 @@ async function resetFilters(page: Page) {
   }
   const filters = await openFilingFilters(page)
   await filters.getByRole('button', { name: 'Filter zurücksetzen' }).click()
+  // Wait for the full list so a count check cannot pass on stale results (#44).
   await expect(
     page
       .getByRole('region', { name: 'Briefe' })
@@ -273,7 +269,7 @@ test('Liste, Suche und Filter liefern das Erwartete, auch kombiniert', async ({
   await expectNoHorizontalOverflow(page)
 })
 
-test('Die Liste bleibt mit 5.000 Briefen flüssig', async ({ page }) => {
+test('Die Liste bleibt mit 4.998 Briefen flüssig', async ({ page }) => {
   const started = Date.now()
   await page.goto('/ablage?ordner=alle')
   await expect(letters(page)).toHaveCount(50)

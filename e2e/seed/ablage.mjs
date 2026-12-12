@@ -6,7 +6,6 @@ import {
   normalizeSeedName,
   seedViews,
 } from '../support/seed-helpers.mjs'
-import { legacySeedLetterCount } from './altbestand.mjs'
 
 // Invented letters for the filing tests (issue #5). Everything here is made
 // up: names, texts, and the PDF in e2e/fixtures/.
@@ -42,8 +41,6 @@ export function viewLetter(view, attempt = 0) {
     caseTitle: `Vorgang ${suffix}`,
   }
 }
-
-export const bulkLetterCount = 5000
 
 const passwordHash =
   '$argon2id$v=19$m=65536,t=3,p=4$rp7jNQUS8TYmUGzPhsAKqA$wLRvIBV4lsobDKp6/FK0hdrexdw2OV1wh0HRbPRf96w'
@@ -271,10 +268,9 @@ export const ablage = {
 
       // Many letters, to keep the list fast with a realistic archive. They are
       // all older than the letters above and never use the type "bescheid".
-      // Reserve room for the separate Altbestand seed so the total stays fixed.
       const types = ['rechnung', 'info', 'werbung', 'vertrag']
-      const fillerCount = bulkLetterCount - legacySeedLetterCount
-      for (let index = 0; index < fillerCount; index += 1) {
+      const bulkLetterCount = 4_973
+      for (let index = 0; index < bulkLetterCount; index += 1) {
         const year = 2015 + (index % 8)
         const month = String((index % 12) + 1).padStart(2, '0')
         const day = String((index % 28) + 1).padStart(2, '0')
@@ -285,7 +281,7 @@ export const ablage = {
           summary: `Erfundener Massenbrief Nummer ${index + 1}`,
           ocrText: `Massenbrief ${index + 1} Thema${index % 50}`,
           tags: [`Massenthema ${(index % 10) + 1}`],
-          // Nobody opens these; 5,000 file copies would only slow down the start.
+          // Skip thousands of PDF copies for letters the tests never open.
           withPdf: false,
         })
       }

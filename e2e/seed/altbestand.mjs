@@ -7,7 +7,6 @@ import { fixturePath, seedViews } from '../support/seed-helpers.mjs'
 const pdf = fixturePath('erfundene-musterrechnung.pdf')
 
 const attempts = 3
-export const legacySeedLetterCount = seedViews.length * attempts * 3
 
 // The views share a database. Every view and retry gets its own letters.
 export function legacySender(view, attempt) {
