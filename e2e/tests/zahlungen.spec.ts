@@ -961,6 +961,7 @@ test.describe('Zahlungen ohne Netz', () => {
 
   test('Eine bezahlte Zahlung bleibt nach „Wieder öffnen“ ohne Netz erledigt', async ({
     network,
+    isMobile,
     page,
     senders,
   }) => {
@@ -969,7 +970,9 @@ test.describe('Zahlungen ohne Netz', () => {
     // Until the filtered list is shown, the list holds every view's copy of
     // this seed; wait for the one open payment and use its own entry (#250).
     await expect(payments(page)).toHaveCount(1)
-    await payments(page)
+    // The preview starts after the letter fetch. Going offline at the
+    // first enabled button can interrupt the image or PDF request.
+    const earlier = payments(page)
       .filter({
         has: page.getByRole('link', {
           name: `${senders.twice} zweite`,
@@ -977,7 +980,31 @@ test.describe('Zahlungen ohne Netz', () => {
         }),
       })
       .getByRole('link', { name: 'Frühere Zahlung' })
-      .click()
+    const [preview] = await Promise.all([
+      page.waitForResponse((response) =>
+        /^\/api\/documents\/\d+\/(?:pages\/1|pdf)$/u.test(
+          new URL(response.url()).pathname,
+        ),
+      ),
+      earlier.click().then(async () => {
+        if (isMobile) {
+          const firstPage = page.getByRole('img', {
+            name: 'Seite 1',
+            exact: true,
+          })
+          await firstPage.scrollIntoViewIfNeeded()
+          await expect
+            .poll(() =>
+              firstPage.evaluate(
+                (image: HTMLImageElement) => image.naturalWidth,
+              ),
+            )
+            .toBeGreaterThan(0)
+        }
+      }),
+    ])
+    expect(preview.ok()).toBe(true)
+    await preview.finished()
     const reopen = page.getByRole('button', { name: 'Wieder öffnen' })
     await expect(reopen).toBeEnabled()
     const path = new URL(page.url()).pathname

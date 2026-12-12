@@ -186,65 +186,71 @@ test('Abmelden entfernt auch im zweiten Tab die Konten und stoppt geschützte Ab
   }
 })
 
-test('Eine verspätete Abmeldung meldet die neue Anmeldung im anderen Tab nicht ab', async ({
-  page,
-  context,
-}) => {
-  await signIn(page, testAccounts.anmeldung)
-  await page.goto('/einstellungen/konten')
-  const accepted = deferred<number>()
-  const release = deferred<void>()
-  await page.route('**/api/auth/logout', async (route) => {
-    const response = await route.fetch()
-    accepted.resolve(response.status())
-    await release.promise
-    await route.fulfill({ response })
-  })
+test.describe('Abmeldung mit verzögerter Antwort', () => {
+  // The test must intercept the logout itself before the second tab signs in.
+  test.use({ serviceWorkers: 'block' })
 
-  let secondTab: Page | undefined
-  try {
-    await page.getByRole('button', { name: 'Abmelden' }).click()
-    expect(await accepted.promise).toBe(204)
-    secondTab = await context.newPage()
-    await signIn(secondTab, testAccounts.anmeldung)
-    await secondTab.goto('/einstellungen/konten')
-    const draft = secondTab.getByLabel('Anzeigename', { exact: true })
-    await draft.fill('Entwurf nach erneuter Anmeldung')
-
-    // The late answer makes every tab reload (#209). The new sign-in in the
-    // second tab must survive it.
-    const refresh = deferred<void>()
-    await secondTab.route('**/api/auth/session', async (route) => {
-      await refresh.promise
-      await route.continue()
+  test('Eine verspätete Abmeldung meldet die neue Anmeldung im anderen Tab nicht ab', async ({
+    page,
+    context,
+  }) => {
+    await signIn(page, testAccounts.anmeldung)
+    await page.goto('/einstellungen/konten')
+    await expect(page.getByLabel('Anzeigename', { exact: true })).toBeVisible()
+    const accepted = deferred<number>()
+    const release = deferred<void>()
+    await page.route('**/api/auth/logout', async (route) => {
+      const response = await route.fetch()
+      accepted.resolve(response.status())
+      await release.promise
+      await route.fulfill({ response })
     })
+
+    let secondTab: Page | undefined
     try {
-      const reloaded = secondTab.waitForEvent('load')
-      // An ended session reloads without asking, even with a draft open.
-      const dialogs: string[] = []
-      secondTab.on('dialog', async (dialog) => {
-        dialogs.push(dialog.type())
-        await dialog.accept()
+      await page.getByRole('button', { name: 'Abmelden' }).click()
+      expect(await accepted.promise).toBe(204)
+      secondTab = await context.newPage()
+      await signIn(secondTab, testAccounts.anmeldung)
+      await secondTab.goto('/einstellungen/konten')
+      const draft = secondTab.getByLabel('Anzeigename', { exact: true })
+      await draft.fill('Entwurf nach erneuter Anmeldung')
+
+      // The late answer makes every tab reload (#209). The new sign-in in the
+      // second tab must survive it.
+      const refresh = deferred<void>()
+      await secondTab.route('**/api/auth/session', async (route) => {
+        await refresh.promise
+        await route.continue()
       })
-      release.resolve()
-      await reloaded
-      expect(dialogs).toEqual([])
-      refresh.resolve()
-      await expect(
-        secondTab.getByRole('navigation', { name: 'Hauptnavigation' }),
-      ).toBeVisible()
-      await expect(
-        secondTab.getByLabel('Anzeigename', { exact: true }),
-      ).not.toHaveValue('Entwurf nach erneuter Anmeldung')
+      try {
+        const reloaded = secondTab.waitForEvent('load')
+        // An ended session reloads without asking, even with a draft open.
+        const dialogs: string[] = []
+        secondTab.on('dialog', async (dialog) => {
+          dialogs.push(dialog.type())
+          await dialog.accept()
+        })
+        release.resolve()
+        await reloaded
+        expect(dialogs).toEqual([])
+        refresh.resolve()
+        await expect(
+          secondTab.getByRole('navigation', { name: 'Hauptnavigation' }),
+        ).toBeVisible()
+        await expect(
+          secondTab.getByLabel('Anzeigename', { exact: true }),
+        ).not.toHaveValue('Entwurf nach erneuter Anmeldung')
+      } finally {
+        refresh.resolve()
+        await secondTab.unrouteAll({ behavior: 'ignoreErrors' })
+      }
     } finally {
-      refresh.resolve()
-      await secondTab.unrouteAll({ behavior: 'ignoreErrors' })
+      release.resolve()
+      await page.unrouteAll({ behavior: 'ignoreErrors' })
+      await secondTab?.close()
     }
-  } finally {
-    release.resolve()
-    await page.unrouteAll({ behavior: 'ignoreErrors' })
-    await secondTab?.close()
-  }
+  })
 })
 
 test('Die erste Aktion nach dem Anmelden geht mit dem neuen Schlüssel hinaus, auch wenn die Sitzung langsam lädt (#53)', async ({
