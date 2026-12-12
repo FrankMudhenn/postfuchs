@@ -148,13 +148,7 @@ export function LetterPage() {
       >
         <Link to={back.to} state={valid ? { letterId: id } : undefined}>
           <ArrowLeftIcon aria-hidden="true" />
-          {t(
-            back.to.startsWith('/vertraege/')
-              ? 'page.backToContract'
-              : back.to.startsWith('/absender/')
-                ? 'page.backToSender'
-                : 'page.backToArchive',
-          )}
+          {back.label}
         </Link>
       </Button>
       <FormError

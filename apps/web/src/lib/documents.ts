@@ -48,7 +48,7 @@ import { fetchDetail } from '@/lib/detail-query'
 import { formatLocale } from '@/lib/i18n'
 import { sendWhenOnline } from '@/lib/offline-write'
 import { serverErrorText } from '@/lib/server-texts'
-import german from '@/locales/de/letter.json'
+import type german from '@/locales/de/letter.json'
 
 const documentStatusKeys = {
   'zu-viele-seiten': 'tooManyPages',
@@ -60,14 +60,6 @@ const documentStatusKeys = {
   fehler: 'failed',
   fertig: 'ready',
 } as const satisfies Record<DocumentStatus, keyof typeof german.documentStatus>
-
-// The archive builds its filter options before i18n is started.
-export const statusLabels = Object.fromEntries(
-  Object.entries(documentStatusKeys).map(([status, key]) => [
-    status,
-    german.documentStatus[key],
-  ]),
-) as Record<DocumentStatus, string>
 
 export function documentStatusLabel(status: DocumentStatus) {
   return i18n.t(`letter:documentStatus.${documentStatusKeys[status]}`)
