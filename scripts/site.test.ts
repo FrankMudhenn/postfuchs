@@ -215,15 +215,25 @@ describe.each([
       const notice = lang === 'de' ? 'impressum' : 'legal-notice'
       expect(document.querySelector(`nav a[href="#${notice}"]`)).not.toBeNull()
       const contact = document.querySelector(`footer h2#${notice} + p a`)
-      expect(contact?.textContent).toMatch(/^[^\s@?]+@[^\s@?]+$/u)
+      const address = 'postfuchs@dev0.cloud'
+      expect(contact?.textContent).toBe(address)
       for (const anchor of document.querySelectorAll('a[href]')) {
         const href = normalizedUrl(anchor.getAttribute('href')!)
         if (anchor === contact) {
-          expect(href).toBe(`mailto:${anchor.textContent}`)
+          expect(href).toBe(`mailto:${address}`)
           continue
         }
         if (/^https:/iu.test(href)) continue
-        expect(scheme.test(href) || /^[\\/]/u.test(href), href).toBe(false)
+        if (href.startsWith('#')) {
+          if (href.length > 1)
+            expect(document.getElementById(href.slice(1)), href).not.toBeNull()
+        } else {
+          expectLocalFile(
+            href.endsWith('/') ? href + 'index.html' : href,
+            index,
+            'href',
+          )
+        }
       }
     })
 
