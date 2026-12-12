@@ -31,7 +31,7 @@ import {
 } from '../documents/active.js'
 import { letterStates } from '../documents/letter-state.js'
 import type { openDatabase } from '../database.js'
-import { listPayments } from '../payments/queries.js'
+import { openPaymentsForSender } from '../payments/queries.js'
 import { refile } from '../folders/filing.js'
 import { moveRules } from '../folders/manage.js'
 import {
@@ -495,19 +495,6 @@ function senderSpellings(sqlite: Sqlite, sender: SenderRow) {
 }
 
 /**
- * The sender's open payments with what is to pay now, worked out exactly as
- * on the to-do page (a confirmed remainder only while it still fits, #35).
- */
-function openPaymentsOf(sqlite: Sqlite, senderId: number, today: string) {
-  const { items, deferred } = listPayments(
-    sqlite,
-    { ansicht: 'offen', absender: senderId },
-    today,
-  )
-  return [...items, ...deferred]
-}
-
-/**
  * The sender's transfers (#93), newest first, each with the payments it
  * covers: those that went to the sender (see transferSenderSql), counted
  * here, and those covering a payment of the sender but counted at the
@@ -700,7 +687,7 @@ export function getSender(
     .pluck()
     .get(id)
   if (shown !== 1) return undefined
-  const open = openPaymentsOf(sqlite, id, today)
+  const open = openPaymentsForSender(sqlite, id, today)
   const documents = sqlite
     .prepare<[number], Omit<SenderDetail['documents'][number], 'letterState'>>(
       `SELECT d.id, d.letter_date AS letterDate, d.received_at AS receivedAt,
@@ -770,25 +757,11 @@ export function getSender(
          ORDER BY ended_on IS NOT NULL, title COLLATE NOCASE, id`,
       )
       .all(id),
-    // An open payment always has its letter (only "paid" outlives it, #81).
-    openPayments: open.flatMap((payment) =>
-      payment.documentId === null
-        ? []
-        : [
-            {
-              id: payment.id,
-              documentId: payment.documentId,
-              amountCents: payment.payableCents,
-              currency: payment.currency,
-              dueDate: payment.dueDate,
-              dunningLevel: payment.dunningLevel,
-            },
-          ],
-    ),
+    openPayments: open,
     history: paymentHistory(
       sqlite,
       id,
-      new Map(open.map((payment) => [payment.id, payment.payableCents])),
+      new Map(open.map((payment) => [payment.id, payment.amountCents])),
     ),
     onBehalfLetters: onBehalfLetters.map(
       ({ senderId, senderName, ...row }) => ({

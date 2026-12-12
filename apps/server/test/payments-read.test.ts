@@ -6,6 +6,8 @@ import {
   listPayments,
   settlePayments,
 } from '../src/payments/queries.js'
+import { updatePayment } from '../src/payments/manual.js'
+import { getSender } from '../src/senders/queries.js'
 import { tempEnvironment } from './fixtures.js'
 
 const today = '2026-11-22'
@@ -109,6 +111,77 @@ it('checks a hidden related payment afresh when settling, accepting the original
   expect(settle()).toBe('conflict')
   database.sqlite.exec('UPDATE payment SET amount_cents = 1000 WHERE id = 1')
   expect(settle()).toEqual({ settledAt: '2026-11-22 12:00:00.000' })
+})
+
+it('rejects a stale edit, a trashed letter and a missing payment separately', () => {
+  const database = household()
+  const edit = (id: number) =>
+    updatePayment(
+      database,
+      id,
+      {
+        stamp: third.stamp,
+        amountCents: 3100,
+        principalCents: null,
+        currency: 'EUR',
+        recipient: 'Testwerk',
+        iban: null,
+        referenceText: null,
+        dueDate: '2026-12-02',
+        invoiceNumber: 'RE-3',
+        confirmed: [],
+      },
+      today,
+      { accountId: 1, now: new Date('2026-11-22T12:00:00Z') },
+    )
+  database.sqlite.exec('UPDATE payment SET amount_cents = 1100 WHERE id = 1')
+  expect(edit(3)).toBe('changed')
+  expect(getPayment(database.sqlite, 3, today)?.amountCents).toBe(3000)
+  database.sqlite.exec('UPDATE payment SET amount_cents = 1000 WHERE id = 1')
+  expect(edit(3)).toBe('ok')
+  database.sqlite.exec(
+    `UPDATE document SET deleted_at = '2026-11-22 09:00:00' WHERE id IN (3, 4)`,
+  )
+  expect(edit(3)).toBe('letter-deleted')
+  // A paid payment stays visible even without its letter.
+  expect(edit(4)).toBe('letter-deleted')
+  expect(edit(99)).toBe('not-found')
+})
+
+it('lists deferred reminders after open bills and rechecks their balance across senders', () => {
+  const { sqlite } = household()
+  // The reminder inherits the sender of its case. Its paid bill came from
+  // a different sender and still counts towards the balance.
+  sqlite.exec(`
+    INSERT INTO sender (id, name, normalized_name) VALUES (2, 'Zweitwerk', 'zweitwerk');
+    UPDATE document SET sender_id = 2 WHERE id = 4;
+    UPDATE document SET sender_id = NULL WHERE id = 2;
+    UPDATE payment SET deferred_until = CASE id WHEN 2 THEN '2026-11-28' ELSE '2026-11-26' END,
+      deferred_at = '2026-11-21 08:00:00' WHERE id IN (2, 3);
+  `)
+  function check(balance: number) {
+    const list = listPayments(sqlite, { absender: 1 }, today)
+    expect(list.items).toMatchObject([{ id: 1, payableCents: 1000 }])
+    expect(list.deferred).toMatchObject([
+      { id: 3, payableCents: 3000 },
+      { id: 2, payableCents: balance },
+    ])
+    const sender = getSender(sqlite, 1, today)!
+    expect(sender.openPayments).toMatchObject([
+      { id: 1, amountCents: 1000 },
+      { id: 3, amountCents: 3000 },
+      { id: 2, amountCents: balance },
+    ])
+    expect(sender.history.entries).toMatchObject([
+      { paymentId: 3, amountCents: 3000 },
+      { paymentId: 2, amountCents: balance },
+      { paymentId: 1, amountCents: 1000 },
+    ])
+  }
+  check(2000)
+  sqlite.exec('UPDATE payment SET amount_cents = 9000 WHERE id = 4')
+  check(12000)
+  expect(getSender(sqlite, 2, today)?.openPayments).toEqual([])
 })
 
 it('keeps deferred payments in references and paid letters in transfer totals after deletion', () => {

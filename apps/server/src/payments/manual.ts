@@ -20,7 +20,11 @@ import {
   type PaymentHistory,
   type PaymentSnapshot,
 } from './history-text.js'
-import { currentPayments, getPayment, unknownRecipient } from './queries.js'
+import {
+  currentPayments,
+  paymentFieldState,
+  unknownRecipient,
+} from './queries.js'
 
 type Database = ReturnType<typeof openDatabase>
 type Transaction = Parameters<Parameters<Database['db']['transaction']>[0]>[0]
@@ -29,18 +33,11 @@ type PaymentRow = typeof payments.$inferSelect
 /** Who changed a payment by hand, and when: for the letter's history. */
 export type ByHand = { accountId: number; now: Date }
 
+type PaymentDetails = Omit<PaymentSnapshot, 'invoiceNumber'>
+
 /** A payment as the history describes it. */
 function snapshot(
-  row: Pick<
-    PaymentRow,
-    | 'amountCents'
-    | 'principalCents'
-    | 'currency'
-    | 'recipient'
-    | 'iban'
-    | 'referenceText'
-    | 'dueDate'
-  >,
+  row: PaymentDetails,
   invoiceNumber: string | null,
 ): PaymentSnapshot {
   return {
@@ -131,7 +128,7 @@ function withinLimits(field: PaymentUserField, input: PaymentUpdateParsed) {
  * Text the analysis read with spaces around it is the same text: the form
  * shows it trimmed.
  */
-function changedFields(row: PaymentRow, input: PaymentUpdateParsed) {
+function changedFields(row: PaymentDetails, input: PaymentUpdateParsed) {
   const values: {
     [field in PaymentUserField]: [boolean, Partial<PaymentRow>]
   } = {
@@ -299,7 +296,7 @@ export function createLetterPayment(
 
 /**
  * Corrects a payment (`PUT /api/payments/<id>`). Every field it changes, and
- * every field shown as uncertain, counts as set by the user from now on; the
+ * every uncertain field the user checks, counts as set by hand. The
  * analysis never changes it again. A settled payment keeps what it was
  * settled with: only the letter's invoice number can change, the rest only
  * after "Wieder öffnen" (this also keeps a transfer's sums as they are).
@@ -312,27 +309,24 @@ export function updatePayment(
   by: ByHand,
 ): 'ok' | 'not-found' | 'letter-deleted' | 'settled' | 'invalid' | 'changed' {
   return database.db.transaction((tx) => {
-    const row = tx
-      .select()
-      // trash-guard: the letter is checked against active letters below
-      .from(payments)
-      .where(eq(payments.id, id))
-      .get()
-    if (!row) return 'not-found'
-    const document =
-      row.documentId === null
-        ? undefined
-        : tx
-            .select()
-            .from(activeDocuments)
-            .where(eq(activeDocuments.id, row.documentId))
-            .get()
-    if (!document) return 'letter-deleted'
-    // The form shows what was stored when it opened; if a new analysis or
-    // another tab changed the payment, its letter or a hint shown with it
-    // since, saving would undo that unseen (#214).
-    const detail = getPayment(database.sqlite, id, today)
-    if (!detail || detail.stamp !== input.stamp) return 'changed'
+    const { current, stamps } = currentPayments(database.sqlite, [id], today)
+    const row = current[0]?.row
+    if (!row) {
+      const exists = tx
+        .select({ id: payments.id })
+        // trash-guard: distinguish a hidden payment from a missing one
+        .from(payments)
+        .where(eq(payments.id, id))
+        .get()
+      return exists ? 'letter-deleted' : 'not-found'
+    }
+    if (row.documentId === null) return 'letter-deleted'
+    // Check the whole dialog, including hints, before using that same row.
+    if (stamps.get(id) !== input.stamp) return 'changed'
+    const document = {
+      id: row.documentId,
+      invoiceNumber: row.letterInvoiceNumber,
+    }
     const invoiceChanged =
       shownText(document.invoiceNumber) !== shownText(input.invoiceNumber)
     if (
@@ -367,12 +361,12 @@ export function updatePayment(
     // An uncertain field counts as checked only when the user ticked it
     // ("geprüft") or changed it. The placeholder recipient of the analysis
     // is never confirmed as it is: it must not reach a GiroCode.
-    const shown = detail.uncertain
+    const { userFields, uncertain: shown } = paymentFieldState(row)
     const confirmed = paymentUserFields.filter(
       (field) =>
-        row.userFields.includes(field) ||
+        userFields.includes(field) ||
         changed.includes(field) ||
-        ((shown as string[]).includes(field) &&
+        (shown.includes(field) &&
           input.confirmed.includes(field) &&
           !(field === 'recipient' && row.recipient === unknownRecipient)),
     )
@@ -392,7 +386,7 @@ export function updatePayment(
         ? 'all'
         : confirmed.filter(
             (field) =>
-              !(shown as string[]).includes(field) ||
+              !shown.includes(field) ||
               changed.includes(field) ||
               input.confirmed.includes(field),
           ),
@@ -401,7 +395,7 @@ export function updatePayment(
     refreshCase(tx, row.caseId)
     // Ticked as checked ("geprüft") now, not changed and not before.
     const checked = confirmed.filter(
-      (field) => !row.userFields.includes(field) && !changed.includes(field),
+      (field) => !userFields.includes(field) && !changed.includes(field),
     )
     record(
       database,
