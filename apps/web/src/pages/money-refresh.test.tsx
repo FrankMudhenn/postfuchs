@@ -23,6 +23,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { paymentQuery } from '@/lib/payments'
+import { paymentDefaults, paymentDetailFields } from '@/test-fixtures/payments'
 import { taskDeferralFixture, taskFixture } from '@/test-fixtures/tasks'
 import { SaveNoticeProvider } from '@/components/save-notice'
 import { PaymentPage } from './payment'
@@ -40,6 +41,7 @@ afterEach(() => {
 const payee = { id: 3, name: 'Erfundene Auenwerke GmbH' }
 
 const payment: PaymentListItem = {
+  ...paymentDefaults(),
   stamp: 'stempel-1',
   id: 18,
   documentId: 7,
@@ -52,45 +54,22 @@ const payment: PaymentListItem = {
   iban: 'DE02120300000000202051',
   dueDate: '2026-12-16',
   dunningLevel: 0,
-  overdue: false,
-  occasion: null,
   letterDate: '2026-11-01',
   letterDateState: 'gelesen',
   receivedAt: '2026-11-02 08:00:00',
   sender: payee,
-  paidAt: null,
-  settledAt: null,
-  settledBy: null,
-  note: null,
-  letterDeletedAt: null,
-  letterInTrash: false,
-  reopenedAfter: null,
-  duplicates: [],
-  ibanWarning: null,
-  transfer: null,
-  possibleTransfers: [],
   claimOwnerId: payee.id,
   letterSenderId: payee.id,
-  paidInCase: null,
-  remainder: null,
-  relatedPaid: [],
-  caseUncertain: false,
-  sameFileOpen: [],
-  deferral: null,
 }
 
 const paymentDetail: PaymentDetail = {
   ...payment,
+  ...paymentDetailFields(),
   origin: 'ai',
-  userFields: [],
   letterInvoiceNumber: 'RE-AUE-26',
-  crossedHint: null,
-  crossedOpened: false,
   principalCents: null,
-  invalidIban: null,
   referenceText: 'RE-AUE-26',
   uncertain: [],
-  creditor: null,
 }
 
 const emptyList: PaymentListResponse = {

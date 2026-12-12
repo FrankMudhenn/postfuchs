@@ -370,66 +370,6 @@ it('benennt die Fotos nach dem Tag in der Zeitzone des Servers, nicht des Gerät
   }
 })
 
-it('keeps the date in the photo name free of slashes in an English region', async () => {
-  // en-GB shows 24/11/2026; the server keeps only the part after the last
-  // slash of a file name, so the letter would be called "2026".
-  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-24T10:00:00Z') })
-  const browserLanguages = vi
-    .spyOn(navigator, 'languages', 'get')
-    .mockReturnValue(['en-GB'])
-  onTestFinished(async () => {
-    browserLanguages.mockRestore()
-    vi.useRealTimers()
-    await setLanguage('de')
-    localStorage.clear()
-  })
-  await setLanguage('en')
-  const user = userEvent.setup()
-  const fetchMock = vi.fn<typeof fetch>(async () =>
-    Response.json(
-      { fileName: 'fotos.tar', source: 'scan', legacy: false },
-      { status: 202 },
-    ),
-  )
-  vi.stubGlobal('fetch', fetchMock)
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <PhotoUploadDialog
-        onClose={() => undefined}
-        initial={{
-          pages: [
-            {
-              id: '1',
-              file: new File([pngHead], 'erfunden.png'),
-              format: 'png',
-              rotation: 0,
-              url: 'blob:erfunden',
-            },
-          ],
-          problems: [],
-        }}
-        intake="scan"
-        legacyFolder={false}
-        onUploaded={() => undefined}
-      />
-    </QueryClientProvider>,
-  )
-  await user.click(
-    screen
-      .getAllByRole('button')
-      .find(
-        (button) =>
-          /1/.test(button.textContent ?? '') &&
-          /upload|hochladen/i.test(button.textContent ?? ''),
-      )!,
-  )
-  await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
-  const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers)
-  const name = decodeURIComponent(headers.get('x-file-name') ?? '')
-  expect(name).not.toContain('/')
-  expect(name).toMatch(/ 24-11-2026$/)
-})
-
 it('names uploaded photos in German whatever the interface language', async () => {
   // en-GB shows 24/11/2026; the server keeps only the part after the last
   // slash of a file name, so the letter would be called "2026".

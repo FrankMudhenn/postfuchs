@@ -17,6 +17,8 @@ import { setLanguage } from '@/lib/i18n'
 import { LetterPage } from '@/pages/letter'
 import { PaymentPage } from '@/pages/payment'
 import { SenderPage } from '@/pages/sender'
+import { documentDefaults } from '@/test-fixtures/documents'
+import { paymentDefaults, paymentDetailFields } from '@/test-fixtures/payments'
 
 afterEach(async () => {
   cleanup()
@@ -28,6 +30,7 @@ afterEach(async () => {
 const name = 'Firma <info@firma.example>'
 
 const letter: DocumentDetail = {
+  ...documentDefaults(),
   id: 7,
   analysisRevision: 0,
   letterDate: '2026-11-01',
@@ -38,40 +41,17 @@ const letter: DocumentDetail = {
   summary: null,
   originalFileName: 'musterrechnung.pdf',
   source: 'scan',
-  legacy: false,
   status: 'fertig',
   ocrStatus: 'complete',
   analysisStatus: 'complete',
-  processingError: null,
-  processingErrorCode: null,
-  qualityWarning: null,
-  analysisError: null,
-  analysisErrorDetails: null,
-  canRetry: false,
-  canFileWithoutAnalysis: false,
-  filedWithoutAnalysis: false,
   hasPdf: false,
   pageCount: 0,
-  heldPageCount: null,
-  userFields: [],
-  paymentDismissed: false,
-  crossedHint: null,
-  crossedOpened: false,
-  analysisCost: null,
-  analysisWaitsUntil: null,
-  letterState: null,
   sentToProvider: false,
-  tags: [],
-  folders: [],
-  removedFolders: [],
-  case: null,
-  contracts: [],
-  onBehalf: null,
-  payments: [],
-  tasks: [],
 }
 
 const payment: PaymentDetail = {
+  ...paymentDefaults(),
+  ...paymentDetailFields(),
   stamp: 'stempel-1',
   id: 18,
   status: 'offen',
@@ -81,44 +61,18 @@ const payment: PaymentDetail = {
   recipient: name,
   dueDate: null,
   dunningLevel: 0,
-  overdue: false,
-  occasion: null,
   documentId: 7,
   letterDate: '2026-11-01',
   letterDateState: 'gelesen',
   receivedAt: '2026-11-02 08:00:00',
   sender: { id: 3, name },
   caseId: 4,
-  paidAt: null,
-  settledAt: null,
-  settledBy: null,
-  note: null,
-  letterDeletedAt: null,
-  letterInTrash: false,
-  reopenedAfter: null,
-  duplicates: [],
-  ibanWarning: null,
-  transfer: null,
-  possibleTransfers: [],
-  claimOwnerId: null,
   letterSenderId: 3,
-  paidInCase: null,
-  remainder: null,
-  relatedPaid: [],
-  caseUncertain: false,
-  sameFileOpen: [],
-  deferral: null,
   origin: 'ai',
-  userFields: [],
-  letterInvoiceNumber: null,
-  crossedHint: null,
-  crossedOpened: false,
   principalCents: null,
   iban: 'DE89370400440532013000',
-  invalidIban: null,
   referenceText: null,
   uncertain: [],
-  creditor: null,
 }
 
 function mockApi(responses: Record<string, unknown>) {

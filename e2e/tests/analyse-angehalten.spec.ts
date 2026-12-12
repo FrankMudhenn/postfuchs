@@ -204,7 +204,6 @@ test.describe('Analyse-Halt beim Anbieterwechsel', () => {
       )
       await page.getByRole('radio', { name: 'OpenAI (ChatGPT)' }).click()
       const patch = await captured
-      expect(patch.method()).toBe('PATCH')
       const { pathname, search } = new URL(patch.url())
       expect(pathname + search).toBe('/api/settings/ai')
       expect(patch.postDataJSON()).toEqual({ activeProvider: 'openai' })

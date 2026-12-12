@@ -24,6 +24,7 @@ import userEvent from '@testing-library/user-event'
 import { setLanguage } from '@/lib/i18n'
 import { useState } from 'react'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
+import { documentDefaults } from '@/test-fixtures/documents'
 import {
   LetterAssignmentDialog,
   type LetterAssignmentTarget,
@@ -57,6 +58,7 @@ const letter: DocumentListItem = {
   folders: [],
 }
 const detail: DocumentDetail = {
+  ...documentDefaults(),
   id: 72,
   analysisRevision: 0,
   letterDate: null,
@@ -67,37 +69,12 @@ const detail: DocumentDetail = {
   summary: null,
   originalFileName: 'pegelbrief.pdf',
   source: 'scan',
-  legacy: false,
   status: 'fertig',
   ocrStatus: 'complete',
   analysisStatus: 'complete',
-  analysisCost: null,
-  analysisWaitsUntil: null,
-  letterState: null,
   sentToProvider: true,
-  processingError: null,
-  processingErrorCode: null,
-  qualityWarning: null,
-  analysisError: null,
-  analysisErrorDetails: null,
-  canRetry: false,
-  canFileWithoutAnalysis: false,
-  filedWithoutAnalysis: false,
   hasPdf: true,
   pageCount: 1,
-  heldPageCount: null,
-  userFields: [],
-  paymentDismissed: false,
-  crossedHint: null,
-  crossedOpened: false,
-  tags: [],
-  folders: [],
-  removedFolders: [],
-  case: null,
-  contracts: [],
-  onBehalf: null,
-  payments: [],
-  tasks: [],
 }
 const oldContract: DocumentDetail['contracts'][number] = {
   id: 41,
