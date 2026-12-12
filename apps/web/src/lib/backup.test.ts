@@ -36,6 +36,31 @@ it('shows an invalid backup timestamp as Invalid Date', () => {
   expect(formatDateTime('unreadable')).toBe('Invalid Date')
 })
 
+it.each([
+  [
+    'host-key-changed',
+    'Sicherung angehalten: NAS meldet einen anderen Schlüssel',
+  ],
+  [
+    'certificate-changed',
+    'Sicherung angehalten: Das NAS zeigt ein anderes Zertifikat',
+  ],
+] as const)('shows pending setup alongside %s', (kind, title) => {
+  const notice = backupNoticeText({
+    ...status,
+    enabled: false,
+    restorePending: true,
+    notice: { kind, lastSuccessAt: null },
+  })
+  expect(notice?.title).toBe(title)
+  expect(notice?.text).toContain(
+    'Nach dem Wiederherstellen ist die tägliche Sicherung ausgeschaltet.',
+  )
+  expect(notice?.text).toContain(
+    kind === 'host-key-changed' ? 'anderen Schlüssel' : 'Fingerabdruck',
+  )
+})
+
 it('explains why old stands stay and how to resume cleanup', () => {
   expect(
     backupNoticeText({

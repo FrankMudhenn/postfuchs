@@ -411,8 +411,7 @@ export function createBackupService(options: BackupServiceOptions) {
           .get()?.errorKind ?? null,
     )
     if (kind) return { kind, lastSuccessAt }
-    if (settings.restorePending) return { kind: 'after-restore', lastSuccessAt }
-    if (!settings.enabled) return null
+    if (settings.restorePending || !settings.enabled) return null
     const limit = settings.warnAfterDays * dayMs
     const at = now().getTime()
     if (success?.finishedAt) {
@@ -504,6 +503,7 @@ export function createBackupService(options: BackupServiceOptions) {
       lastRun: last ? toRun(last) : null,
       nextAttemptAt: running ? null : (next?.toISOString() ?? null),
       notice: notice(settings),
+      ...(settings.restorePending && { restorePending: true }),
       damagedCopies: damageStatus(settings),
     } as BackupStatus
   }

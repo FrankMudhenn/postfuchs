@@ -118,7 +118,7 @@ for (const { locale, title, link, daily } of [
         ...emptyBackup,
         folderAvailable: true,
         target: 'ordner',
-        notice: { kind: 'after-restore', lastSuccessAt: null },
+        restorePending: true,
       }
       await page.route('**/api/backup', (route) =>
         route.fulfill({ json: backup }),
@@ -126,7 +126,7 @@ for (const { locale, title, link, daily } of [
       await page.route('**/api/backup/settings', (route) => {
         expect(route.request().method()).toBe('PATCH')
         expect(route.request().postDataJSON()).toEqual({ enabled: true })
-        backup = { ...backup, enabled: true, notice: null }
+        backup = { ...backup, enabled: true, restorePending: undefined }
         return route.fulfill({ json: backup })
       })
       if (locale === 'de-DE') await signIn(page, testAccounts.speicher)

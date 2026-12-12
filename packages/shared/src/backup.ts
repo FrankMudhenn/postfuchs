@@ -364,7 +364,6 @@ export type BackupRun = z.infer<typeof backupRunSchema>
 
 /** Notices shown on every page while they apply. */
 const backupNoticeKinds = [
-  'after-restore',
   'too-old',
   'never',
   'prune-held',
@@ -404,6 +403,8 @@ const backupRemoteStatusSchema = z.strictObject({
 export type BackupRemoteStatus = z.infer<typeof backupRemoteStatusSchema>
 
 export const backupStatusSchema = z.strictObject({
+  /** Setup can be pending even while a changed key or certificate is reported. */
+  restorePending: z.literal(true).optional(),
   enabled: z.boolean(),
   target: backupTargetKindSchema.nullable(),
   /** Whether `POSTFUCHS_BACKUP_DIR` is set, so "ordner" can be chosen. */

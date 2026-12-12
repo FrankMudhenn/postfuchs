@@ -383,7 +383,7 @@ it('keeps the restore reminder after a rejected save and when the destination is
   const restored = {
     ...saved,
     smb: { ...saved.smb, passwordSet: false },
-    notice: { kind: 'after-restore', lastSuccessAt: null },
+    restorePending: true,
   }
   let attempts = 0
   const { user } = renderPage({

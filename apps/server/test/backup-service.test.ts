@@ -1780,7 +1780,7 @@ describe('restoring', () => {
       environment: { ...tempEnvironment(), POSTFUCHS_BACKUP_DIR: folder },
       listen: false,
     })
-    expect((await status(before)).notice).toBeNull()
+    expect((await status(before)).restorePending).toBeUndefined()
     const destination = { target: 'ordner', sftp: null, smb: null }
     const path = '/api/backup/settings'
     expect((await before.api.send('PUT', path, destination)).statusCode).toBe(
@@ -1792,7 +1792,7 @@ describe('restoring', () => {
     expect(
       (await before.api.send('PATCH', path, { enabled: false })).statusCode,
     ).toBe(200)
-    expect((await status(before)).notice).toBeNull()
+    expect((await status(before)).restorePending).toBeUndefined()
     expect((await runNow(before)).statusCode).toBe(202)
     await before.app.close()
 
@@ -1807,32 +1807,56 @@ describe('restoring', () => {
     expect(await status(restored)).toMatchObject({
       enabled: false,
       nextAttemptAt: null,
-      notice: { kind: 'after-restore' },
+      restorePending: true,
     })
     // The restored server has no mounted folder configured yet.
     const rejected = await restored.api.send('PATCH', path, { enabled: true })
     expect(rejected.statusCode).toBe(409)
     expect(rejected.json().code).toBe('backup-folder-missing')
-    expect((await status(restored)).notice?.kind).toBe('after-restore')
+    expect((await status(restored)).restorePending).toBe(true)
     await restored.app.close()
 
     const restarted = await backupApp({
       environment: { ...environment, POSTFUCHS_BACKUP_DIR: folder },
       listen: false,
     })
-    expect((await status(restarted)).notice?.kind).toBe('after-restore')
+    expect((await status(restarted)).restorePending).toBe(true)
     const saved = await restarted.api.send('PUT', path, destination)
     expect(saved.json()).toMatchObject({
       enabled: false,
-      notice: { kind: 'after-restore' },
+      restorePending: true,
     })
     const enabled = await restarted.api.send('PATCH', path, { enabled: true })
     expect(enabled.json()).toMatchObject({ enabled: true, notice: null })
+    expect(enabled.json().restorePending).toBeUndefined()
     const paused = await restarted.api.send('PATCH', path, { enabled: false })
     expect(paused.json()).toMatchObject({ enabled: false, notice: null })
     await restarted.app.close()
     const again = await backupApp({ environment, listen: false })
+    expect((await status(again)).restorePending).toBeUndefined()
     expect(await status(again)).toMatchObject({ enabled: false, notice: null })
+  })
+
+  it('returns both a changed server key and the pending setup after a restart', async () => {
+    const environment = tempEnvironment()
+    const context = await backupApp({ environment, listen: false })
+    await context.app.close()
+    const sqlite = new Database(
+      join(environment.POSTFUCHS_DATA_DIR, 'postfuchs.sqlite'),
+    )
+    try {
+      sqlite.exec(`INSERT INTO backup_settings
+        (id, updated_at, restore_pending, target, changed_host_key_fingerprint)
+        VALUES (1, '2026-11-23T03:00:00Z', 1, 'sftp', 'synthetic-fingerprint')`)
+    } finally {
+      sqlite.close()
+    }
+    const restarted = await backupApp({ environment, listen: false })
+    expect(await status(restarted)).toMatchObject({
+      enabled: false,
+      restorePending: true,
+      notice: { kind: 'host-key-changed' },
+    })
   })
 
   it('keeps the reminder if the switch is on before the NAS access is ready', async () => {
@@ -1854,7 +1878,7 @@ describe('restoring', () => {
     const enabled = await context.api.send('PATCH', path, { enabled: true })
     expect(enabled.json()).toMatchObject({
       enabled: true,
-      notice: { kind: 'after-restore' },
+      restorePending: true,
       webdav: { passwordSet: false, allowUnencrypted: false },
     })
     const settings = {
@@ -1873,13 +1897,14 @@ describe('restoring', () => {
     }
     const saved = await context.api.send('PUT', path, settings)
     expect(saved.json()).toMatchObject({
-      notice: { kind: 'after-restore' },
+      restorePending: true,
       webdav: { passwordSet: true, allowUnencrypted: false },
     })
     const secure = await context.api.send('PUT', path, {
       ...settings,
       webdav: { ...settings.webdav, port: 443, encryption: 'tls' },
     })
+    expect(secure.json().restorePending).toBeUndefined()
     expect(secure.json()).toMatchObject({
       enabled: true,
       notice: null,
