@@ -41,7 +41,6 @@ import {
   userAccounts,
 } from '../db/schema.js'
 import { activeDocuments } from '../documents/active.js'
-import { canProcessPages } from '../documents/page-limit.js'
 import type { KeyCrypto } from './key-crypto.js'
 
 /** Errors that a new key, provider or model may resolve. */
@@ -325,14 +324,6 @@ export function createAiSettings({
           ]),
         ),
       )
-    // Imported scans can go out as soon as text recognition finishes.
-    // Count them as due later without changing what the queue may send.
-    const awaitingText = and(
-      eq(activeDocuments.source, 'scan'),
-      eq(activeDocuments.analysisStatus, 'pending'),
-      inArray(activeDocuments.ocrStatus, ['pending', 'running']),
-      canProcessPages(activeDocuments),
-    )
     const letters = database
       .select({
         id: activeDocuments.id,
@@ -347,12 +338,7 @@ export function createAiSettings({
         )} AND ${affected(at)}`,
       })
       .from(activeDocuments)
-      .where(
-        and(
-          isNull(activeDocuments.analysisReleasedAt),
-          or(affected(), awaitingText),
-        ),
-      )
+      .where(and(isNull(activeDocuments.analysisReleasedAt), affected()))
       .orderBy(activeDocuments.id)
       .all()
     const stamp = createHash('sha256').update(

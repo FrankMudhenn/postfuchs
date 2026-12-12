@@ -15,6 +15,7 @@ import {
 import type { Config } from '../config.js'
 import { analysisRuns, documents } from '../db/schema.js'
 import type { activeDocuments } from '../documents/active.js'
+import { canProcessPages } from '../documents/page-limit.js'
 import { refile } from '../folders/filing.js'
 import { householdLanguage } from '../settings/household.js'
 import {
@@ -144,14 +145,22 @@ function due(now: Date, policy: AnalysisPolicy) {
   )
 }
 
-/** Without a deadline, include later retries in the settings preview. */
+/**
+ * Without a deadline the settings preview includes later retries and scans
+ * still awaiting OCR. A retry also waits for OCR when a scan is reprocessed.
+ */
 export function waitingForAnalysis(
   letter: typeof documents | typeof activeDocuments,
   at?: Date,
 ) {
   return and(
     eq(letter.source, 'scan'),
-    eq(letter.ocrStatus, 'complete'),
+    at
+      ? eq(letter.ocrStatus, 'complete')
+      : and(
+          inArray(letter.ocrStatus, ['pending', 'running', 'complete']),
+          canProcessPages(letter),
+        ),
     or(
       eq(letter.analysisStatus, 'pending'),
       and(

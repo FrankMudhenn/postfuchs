@@ -4,6 +4,7 @@ import { buildApp } from '../src/app.js'
 import { Secret } from '../src/config.js'
 import { analysisRuns } from '../src/db/schema.js'
 import { refile } from '../src/folders/filing.js'
+import { reprocessDocument } from '../src/ingestion/processor.js'
 import { analysisFixture, dummyKey } from './analysis-fixture.js'
 import { apiClient } from './api-client.js'
 import {
@@ -933,13 +934,13 @@ it('requires approval for newly eligible letters, using arrival and retry times'
   const f = await start()
   const due = f.seed(letters.info, { receivedAt, legacy: true })
   const later = f.seed(letters.info, { receivedAt: '2026-11-28 10:03:00' })
-  f.seed(letters.info, {
+  const retry = f.seed(letters.info, {
     receivedAt,
     analysisStatus: 'error',
     analysisErrorCode: 'rate_limit',
     analysisNextAttemptAt: '2026-11-28T10:06:00.000Z',
   })
-  f.seed(letters.info, {
+  const terminal = f.seed(letters.info, {
     receivedAt,
     analysisStatus: 'error',
     analysisErrorCode: 'receipt_unknown',
@@ -986,6 +987,17 @@ it('requires approval for newly eligible letters, using arrival and retry times'
   expect(f.getDocument(due.id)?.analysisStatus).toBe('complete')
   expect(f.getDocument(later.id)?.analysisStatus).toBe('pending')
   expect(f.fake.calls).toHaveLength(2)
+
+  // Reprocessing keeps the analysis errors. Only the scheduled retry can
+  // go out after OCR, even though both stored retry dates have passed.
+  for (const letter of [retry, terminal])
+    expect(reprocessDocument(f.db, letter.id, f.now())).toBe('queued')
+  f.setTime('2026-11-28T10:09:00.000Z')
+  const preview = await f.send('PATCH', policyPath, { automatic: false })
+  expect(preview.json().automaticRelease).toMatchObject({
+    dueNow: 1,
+    dueLater: 1,
+  })
 })
 
 it('rejects a stale confirmation even when a different letter gives the same count', async () => {
