@@ -986,18 +986,23 @@ test.describe('Zahlungen ohne Netz', () => {
       await firstPage.scrollIntoViewIfNeeded()
       await expect
         .poll(() =>
-          firstPage.evaluate((image: HTMLImageElement) => image.naturalWidth),
+          firstPage.evaluate(
+            (image: HTMLImageElement) =>
+              image.complete && image.naturalWidth > 0,
+          ),
         )
-        .toBeGreaterThan(0)
+        .toBe(true)
     } else {
       // Chromium hands the stream to its PDF viewer and may never signal
-      // response.finished() for that navigation.
+      // response.finished(). Buffer the real one-page PDF before the viewer
+      // gets the headers, so going offline cannot cut the download short.
+      const pdf = /\/api\/documents\/\d+\/pdf$/u
+      await page.route(pdf, async (route) => {
+        const response = await route.fetch()
+        await route.fulfill({ response, body: await response.body() })
+      })
       const [preview] = await Promise.all([
-        page.waitForResponse((response) =>
-          /^\/api\/documents\/\d+\/pdf$/u.test(
-            new URL(response.url()).pathname,
-          ),
-        ),
+        page.waitForResponse(pdf),
         earlier.click(),
       ])
       expect(preview.ok()).toBe(true)
@@ -1007,7 +1012,7 @@ test.describe('Zahlungen ohne Netz', () => {
     await expect(reopen).toBeEnabled()
     const path = new URL(page.url()).pathname
     const paymentUrl = `/api/payments/${path.split('/').at(-1)}`
-    // No mocked route: a resent request would reopen the real payment.
+    // No payment route is intercepted: a resend would reopen the real payment.
     let writes = 0
     page.on('request', (request) => {
       if (
