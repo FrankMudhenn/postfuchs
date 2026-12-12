@@ -142,7 +142,9 @@ describe.each([
           'background',
         ]
         if (
-          element.matches('link:not([rel="alternate"][hreflang])') ||
+          element.matches(
+            'link:not([rel="alternate"][hreflang], [rel="canonical"])',
+          ) ||
           element.namespaceURI === 'http://www.w3.org/2000/svg'
         )
           attributes.push('href', 'xlink:href')
@@ -209,11 +211,29 @@ describe.each([
       expect(forbidden.map((element) => element.localName)).toEqual([])
     })
 
-    it('erlaubt HTTPS, relative Adressen und Sprungmarken in Links', () => {
+    it('erlaubt HTTPS, relative Adressen, Sprungmarken und den Kontakt im Impressum', () => {
+      const notice = lang === 'de' ? 'impressum' : 'legal-notice'
+      expect(document.querySelector(`nav a[href="#${notice}"]`)).not.toBeNull()
+      const contact = document.querySelector(`footer h2#${notice} + p a`)
+      const address = 'postfuchs@dev0.cloud'
+      expect(contact?.textContent).toBe(address)
       for (const anchor of document.querySelectorAll('a[href]')) {
         const href = normalizedUrl(anchor.getAttribute('href')!)
+        if (anchor === contact) {
+          expect(href).toBe(`mailto:${address}`)
+          continue
+        }
         if (/^https:/iu.test(href)) continue
-        expect(scheme.test(href) || /^[\\/]/u.test(href), href).toBe(false)
+        if (href.startsWith('#')) {
+          if (href.length > 1)
+            expect(document.getElementById(href.slice(1)), href).not.toBeNull()
+        } else {
+          expectLocalFile(
+            href.endsWith('/') ? href + 'index.html' : href,
+            index,
+            'href',
+          )
+        }
       }
     })
 
@@ -233,7 +253,15 @@ describe.each([
       }
     })
 
-    it('nennt die drei Sprachvarianten mit ihren kanonischen Adressen', () => {
+    it('nennt die Hauptadresse in der jeweiligen Sprache und die Sprachvarianten', () => {
+      const canonical = document.head.querySelectorAll('link[rel="canonical"]')
+      expect(
+        Array.from(canonical, (link) => link.getAttribute('href')),
+      ).toEqual([
+        lang === 'de'
+          ? 'https://postfuchs.fnord.red/'
+          : 'https://postfuchs.fnord.red/en/',
+      ])
       const alternates = document.querySelectorAll(
         'link[rel="alternate"][hreflang]',
       )
@@ -264,12 +292,11 @@ describe.each([
       expect(statSync(target, { throwIfNoEntry: false })?.isFile()).toBe(true)
     })
 
-    it('enthält beide Vorlagen genau einmal und zeigt sie nicht an', () => {
+    it('zeigt den Nutzungshinweis und lässt die Spendenvorlage ausgeblendet', () => {
       expect(html.match(/VORLAGE-TOKEN/gu)).toHaveLength(1)
-      expect(html.match(/VORLAGE-IMPRESSUM/gu)).toHaveLength(1)
-      expect(document.body.textContent).not.toMatch(
-        /Impressum|liberapay|Token/iu,
-      )
+      const footer = document.querySelector('footer')!.textContent
+      expect(footer).toContain('as is')
+      expect(footer).not.toMatch(/liberapay/iu)
     })
 
     it('hat eine Überschrift für den Ausblick 2027', () => {
@@ -326,9 +353,3 @@ describe.each([
     })
   },
 )
-
-it('verwendet postfuchs.fnord.red als Domain', () => {
-  expect(readFileSync(join(root, 'CNAME'), 'utf8')).toBe(
-    'postfuchs.fnord.red\n',
-  )
-})

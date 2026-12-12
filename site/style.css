@@ -10,8 +10,6 @@
   --primary-fg: #fffdfa;
   --secondary: #f6eadb;
   --secondary-fg: #654529;
-  --gap-warn: #8a4b00;
-  --gap-bg: #fff4d6;
   --banner-bg: #fffdfa;
 }
 @media (prefers-color-scheme: dark) {
@@ -27,8 +25,6 @@
     --primary-fg: #282a36;
     --secondary: #44475a;
     --secondary-fg: #f8f8f2;
-    --gap-warn: #f1fa8c;
-    --gap-bg: #44475a;
     --banner-bg: #fffdfa;
   }
 }
@@ -313,14 +309,8 @@ footer {
     grid-template-columns: 1fr 1fr;
   }
 }
-.gap-note {
-  border: 2px dashed var(--gap-warn);
-  background: var(--gap-bg);
-  border-radius: 0.6rem;
-  padding: 0.75rem 1rem;
-}
-.gap-note strong {
-  color: var(--gap-warn);
+footer a {
+  overflow-wrap: anywhere;
 }
 .footer-mascot {
   width: 9rem;
