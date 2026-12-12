@@ -94,6 +94,11 @@ test.describe('Unterbrochene Verbindungen', () => {
     })
     await expect(giroCode).toBeVisible()
   })
+})
+
+test.describe('Unterbrochene Überweisung', () => {
+  // The first POST must reach the route that drops its response.
+  test.use({ serviceWorkers: 'block' })
 
   test('Nach verlorener Antwort trägt ein zweiter Klick dieselbe Überweisung nur einmal ein', async ({
     page,

@@ -980,31 +980,29 @@ test.describe('Zahlungen ohne Netz', () => {
         }),
       })
       .getByRole('link', { name: 'Frühere Zahlung' })
-    const [preview] = await Promise.all([
-      page.waitForResponse((response) =>
-        /^\/api\/documents\/\d+\/(?:pages\/1|pdf)$/u.test(
-          new URL(response.url()).pathname,
+    if (isMobile) {
+      await earlier.click()
+      const firstPage = page.getByRole('img', { name: 'Seite 1', exact: true })
+      await firstPage.scrollIntoViewIfNeeded()
+      await expect
+        .poll(() =>
+          firstPage.evaluate((image: HTMLImageElement) => image.naturalWidth),
+        )
+        .toBeGreaterThan(0)
+    } else {
+      // Chromium hands the stream to its PDF viewer and may never signal
+      // response.finished() for that navigation.
+      const [preview] = await Promise.all([
+        page.waitForResponse((response) =>
+          /^\/api\/documents\/\d+\/pdf$/u.test(
+            new URL(response.url()).pathname,
+          ),
         ),
-      ),
-      earlier.click().then(async () => {
-        if (isMobile) {
-          const firstPage = page.getByRole('img', {
-            name: 'Seite 1',
-            exact: true,
-          })
-          await firstPage.scrollIntoViewIfNeeded()
-          await expect
-            .poll(() =>
-              firstPage.evaluate(
-                (image: HTMLImageElement) => image.naturalWidth,
-              ),
-            )
-            .toBeGreaterThan(0)
-        }
-      }),
-    ])
-    expect(preview.ok()).toBe(true)
-    await preview.finished()
+        earlier.click(),
+      ])
+      expect(preview.ok()).toBe(true)
+      await expect(page.getByTitle(/^PDF: /u)).toBeVisible()
+    }
     const reopen = page.getByRole('button', { name: 'Wieder öffnen' })
     await expect(reopen).toBeEnabled()
     const path = new URL(page.url()).pathname
