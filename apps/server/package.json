@@ -23,7 +23,7 @@
     "@anthropic-ai/sdk": "^1.18.0",
     "@fastify/cookie": "^11.1.5",
     "@fastify/csrf-protection": "^8.0.2",
-    "@fastify/proxy-addr": "^5.1.3",
+    "@fastify/proxy-addr": "^6.0.0",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/session": "^11.2.1",
     "@fastify/static": "^11.0.0",
