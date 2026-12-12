@@ -1184,14 +1184,16 @@ it.each([
     toggleCount: 1,
     expected: [
       ['/api/documents/73/tags', 'POST', { tagId: 21 }],
-      ['/api/folders/file', 'POST', { documentIds: [73], folderIds: [11] }],
+      ['/api/folders/file', 'POST', { documentIds: [73, 74], folderIds: [11] }],
     ],
   },
   {
     toggleCount: 2,
     expected: [
       ['/api/documents/72/tags/21?ifKind=tag', 'DELETE', undefined],
+      ['/api/documents/74/tags/21?ifKind=tag', 'DELETE', undefined],
       ['/api/documents/72/folders/11', 'DELETE', undefined],
+      ['/api/documents/74/folders/11', 'DELETE', undefined],
     ],
   },
 ])(
@@ -1202,6 +1204,7 @@ it.each([
         letters: [
           { ...letter, tags: [power], folders: [flat] },
           { ...letter, id: 73, originalFileName: 'pegelliste.pdf' },
+          { ...letter, id: 74, originalFileName: 'stand.pdf', tags: [power] },
         ],
       },
       reply: (path, method) => {
@@ -1213,8 +1216,27 @@ it.each([
           path === '/api/documents/72/tags/21?ifKind=tag' &&
           method === 'DELETE'
         )
-          return Response.json(detail)
-        if (path === '/api/documents/72/folders/11' && method === 'DELETE')
+          return Response.json({
+            ...detail,
+            folders: [{ ...flat, filedBy: 'user', rule: null }],
+          })
+        // A filing rule puts #74 in the folder as the tag is removed.
+        if (
+          path === '/api/documents/74/tags/21?ifKind=tag' &&
+          method === 'DELETE'
+        )
+          return Response.json({
+            ...detail,
+            id: 74,
+            folders: [
+              {
+                ...flat,
+                filedBy: 'rule',
+                rule: { id: 15, label: 'Pegelwerk nach Wohnung' },
+              },
+            ],
+          })
+        if (path.endsWith('/folders/11') && method === 'DELETE')
           return new Response(null, { status: 204 })
       },
     })

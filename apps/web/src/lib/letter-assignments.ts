@@ -184,7 +184,12 @@ export async function saveLetterAssignments(
                 letter.id,
                 tag.id,
               )
-              updateLetter(letter.id, { tags: detail.tags }, tag.id)
+              // A rule can file this letter before the folder edits below.
+              updateLetter(
+                letter.id,
+                { tags: detail.tags, folders: detail.folders },
+                tag.id,
+              )
             },
             context,
           )
