@@ -1,0 +1,283 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:02.070
+Welcome to PostFuchs —
+
+00:00:02.070 --> 00:00:04.940
+your digital assistant
+for incoming paper mail,
+
+00:00:04.940 --> 00:00:07.392
+running right at home on your own server.
+
+00:00:09.637 --> 00:00:13.100
+Once you sign in,
+PostFuchs reads your scanned letters,
+
+00:00:13.100 --> 00:00:17.110
+files them neatly away,
+and answers the most important question:
+
+00:00:17.110 --> 00:00:22.077
+what do I need to pay, to whom,
+by when — and which letter says so?
+
+00:00:22.883 --> 00:00:26.010
+Right after signing in,
+you land on To do,
+
+00:00:26.010 --> 00:00:28.360
+where open totals, overdue bills,
+
+00:00:28.360 --> 00:00:31.635
+and urgent payment reminders
+sit right at the top.
+
+00:00:32.475 --> 00:00:37.120
+Alongside payments, PostFuchs also spots
+tasks inside your letters —
+
+00:00:37.120 --> 00:00:40.430
+like appointments, deadlines,
+or documents to submit —
+
+00:00:40.430 --> 00:00:42.697
+ready to add straight to your calendar.
+
+00:00:43.565 --> 00:00:47.620
+And anything that can wait
+is easy to defer until a chosen date,
+
+00:00:47.620 --> 00:00:50.860
+returning automatically
+before a deadline gets close.
+
+00:00:51.660 --> 00:00:54.390
+Open any payment to see the recipient,
+
+00:00:54.390 --> 00:00:59.000
+verified IBAN, amount,
+and payment reference ready to copy —
+
+00:00:59.000 --> 00:01:01.809
+with the original scanned letter
+right beside it.
+
+00:01:02.852 --> 00:01:07.010
+Scan the GiroCode with your banking app
+instead of typing details by hand.
+
+00:01:07.010 --> 00:01:09.350
+You always make the transfer yourself —
+
+00:01:09.350 --> 00:01:11.904
+PostFuchs has no access
+to your bank account.
+
+00:01:13.056 --> 00:01:16.520
+Related bills and reminders
+are grouped into a single case,
+
+00:01:16.520 --> 00:01:19.520
+protecting you from ever
+paying the same claim twice.
+
+00:01:20.320 --> 00:01:23.490
+In the Archive,
+nearly three thousand letters
+
+00:01:23.490 --> 00:01:27.287
+sit neatly organised on your shelf
+across colourful topic folders.
+
+00:01:28.034 --> 00:01:31.210
+Drop in new PDFs
+or phone photos at the top —
+
+00:01:31.210 --> 00:01:33.280
+and import older backlogs too,
+
+00:01:33.280 --> 00:01:36.736
+whose past bills are automatically
+treated as already settled.
+
+00:01:38.491 --> 00:01:41.770
+Because text recognition
+runs locally on your server,
+
+00:01:41.770 --> 00:01:46.339
+full-text search finds any word
+inside thousands of letters in an instant.
+
+00:01:47.850 --> 00:01:51.280
+And with the Basket,
+you can select several letters at once
+
+00:01:51.280 --> 00:01:53.805
+to file, analyse,
+or tidy them up together.
+
+00:01:54.605 --> 00:01:57.460
+Open a single letter to inspect the scan
+
+00:01:57.460 --> 00:02:01.230
+as an image, extracted text, or PDF
+
+00:02:01.230 --> 00:02:04.360
+right beside all details PostFuchs read —
+
+00:02:04.360 --> 00:02:06.612
+every field editable by hand.
+
+00:02:07.495 --> 00:02:10.450
+In the letter's History,
+record your own notes,
+
+00:02:10.450 --> 00:02:13.050
+phone calls, and follow-up reminders.
+
+00:02:13.050 --> 00:02:15.252
+Your notes never leave your server.
+
+00:02:16.273 --> 00:02:19.890
+And for sensitive mail,
+use the separate private inbox
+
+00:02:19.890 --> 00:02:21.560
+or click Make private
+
+00:02:21.560 --> 00:02:26.186
+so it stays strictly on your home network
+and never goes to an AI provider.
+
+00:02:26.986 --> 00:02:30.820
+Under Contracts,
+PostFuchs builds an automatic overview
+
+00:02:30.820 --> 00:02:33.130
+of your policies and subscriptions,
+
+00:02:33.130 --> 00:02:36.469
+complete with estimated
+annual costs by category.
+
+00:02:36.980 --> 00:02:40.250
+Open any contract
+to check its contract number,
+
+00:02:40.250 --> 00:02:42.681
+payment frequency, and regular premium.
+
+00:02:43.084 --> 00:02:47.210
+Important dates like
+renewal deadlines, notice periods,
+
+00:02:47.210 --> 00:02:50.942
+and every linked letter
+are all gathered in one place.
+
+00:02:51.742 --> 00:02:53.680
+The Senders page brings together
+
+00:02:53.680 --> 00:02:57.320
+every company, insurer,
+or authority that writes to you,
+
+00:02:57.320 --> 00:03:00.261
+along with contact details
+and customer references.
+
+00:03:00.992 --> 00:03:04.500
+Crucially, PostFuchs
+remembers known bank accounts
+
+00:03:04.500 --> 00:03:06.480
+and flags a clear warning
+
+00:03:06.480 --> 00:03:09.779
+whenever a letter introduces
+a new, unconfirmed IBAN.
+
+00:03:10.638 --> 00:03:13.680
+Further down, you can
+review every past case
+
+00:03:13.680 --> 00:03:17.379
+and see exactly how much
+you have paid that sender year by year.
+
+00:03:18.179 --> 00:03:21.830
+Deleted letters rest safely
+in the Bin for thirty days,
+
+00:03:21.830 --> 00:03:24.680
+so you can restore
+anything removed by mistake.
+
+00:03:25.944 --> 00:03:27.830
+Under AI provider settings,
+
+00:03:27.830 --> 00:03:31.950
+choose between Anthropic Claude
+and OpenAI ChatGPT
+
+00:03:31.950 --> 00:03:34.560
+with your own key, set a waiting window,
+
+00:03:34.560 --> 00:03:36.823
+and track estimated analysis costs.
+
+00:03:37.971 --> 00:03:43.120
+And under Scanner, PostFuchs includes
+its own encrypted SFTP receiver
+
+00:03:43.120 --> 00:03:47.774
+so your network scanner can deliver mail
+directly without extra server setup.
+
+00:03:48.574 --> 00:03:51.210
+Filing rules automatically
+route recurring mail
+
+00:03:51.210 --> 00:03:54.308
+from known senders straight
+into the right folder.
+
+00:03:55.134 --> 00:03:58.200
+Storage and backup runs
+incremental daily backups
+
+00:03:58.200 --> 00:04:01.433
+of your archive and database
+straight to your home NAS.
+
+00:04:02.334 --> 00:04:05.990
+You can also sync dated tasks
+to your calendar via CalDAV,
+
+00:04:05.990 --> 00:04:09.040
+manage shared household accounts
+in English or German,
+
+00:04:09.040 --> 00:04:11.707
+and check live System status at any time.
+
+00:04:12.506 --> 00:04:15.270
+On your phone too,
+PostFuchs adapts cleanly
+
+00:04:15.270 --> 00:04:19.240
+as a progressive web app
+you can add right to your home screen —
+
+00:04:19.240 --> 00:04:23.489
+at home or away via VPN,
+with no app store needed.
+
+00:04:25.037 --> 00:04:30.270
+PostFuchs is free open-source software
+under the AGPLv3 license —
+
+00:04:30.270 --> 00:04:34.442
+keeping your mail at home
+and finally effortless to stay on top of.

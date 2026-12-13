@@ -32,6 +32,7 @@
         <div class="header-links">
           <nav class="toc" aria-label="On this page">
             <ul>
+              <li><a href="#video">Video</a></li>
               <li><a href="#features">What it does</a></li>
               <li><a href="#at-home">Runs at home</a></li>
               <li><a href="#outlook">Looking ahead to 2027</a></li>
@@ -75,6 +76,39 @@
             alt="A fox wearing glasses sorts letters into a filing box, next to the PostFuchs name and app icon"
           />
         </div>
+      </div>
+
+      <div id="video" class="wrap">
+        <h2 id="video-heading">A tour of PostFuchs</h2>
+        <figure class="shot">
+          <video
+            aria-labelledby="video-heading"
+            aria-describedby="video-notice"
+            controls
+            playsinline
+            preload="none"
+            width="1920"
+            height="1080"
+            poster="../videos/postfuchs-vorstellung-en.webp"
+            src="../videos/postfuchs-vorstellung-en.mp4"
+          >
+            <track
+              kind="captions"
+              src="../videos/postfuchs-vorstellung-en.vtt"
+              srclang="en"
+              label="English"
+            />
+          </video>
+          <figcaption>
+            <strong id="video-notice"
+              >PostFuchs comes with no guarantee that it will work
+              correctly.</strong
+            >
+            <a href="../videos/postfuchs-vorstellung-en.mp4" download
+              >Download video (4:35, MP4, 46 MB)</a
+            >
+          </figcaption>
+        </figure>
       </div>
 
       <section id="features" aria-labelledby="features-heading">
@@ -770,9 +804,10 @@
             >.
           </p>
           <p>
-            This page sets no cookies, counts no visitors, loads no fonts,
-            scripts or other content from third-party servers and has nothing
-            embedded. The link only takes you to GitHub when you click it.
+            This page sets no cookies, counts no visitors and loads no fonts,
+            scripts or other content from third-party servers. The video and
+            captions are hosted alongside the page. The link only takes you to
+            GitHub when you click it.
           </p>
         </div>
       </div>

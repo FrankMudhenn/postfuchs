@@ -82,6 +82,8 @@ describe.each([
     switchHref: 'en/',
     switchLang: 'en',
     switchTarget: 'en/index.html',
+    videoPath: 'videos/postfuchs-vorstellung',
+    videoNotice: 'PostFuchs kommt ohne jede Funktionsgarantie.',
     outlookSection: '#ausblick',
     outlookHeading: 'Ausblick 2027',
     outlookTitles: [
@@ -100,6 +102,9 @@ describe.each([
     switchHref: '../',
     switchLang: 'de',
     switchTarget: 'index.html',
+    videoPath: '../videos/postfuchs-vorstellung-en',
+    videoNotice:
+      'PostFuchs comes with no guarantee that it will work correctly.',
     outlookSection: '#outlook',
     outlookHeading: 'Looking ahead to 2027',
     outlookTitles: [
@@ -120,6 +125,8 @@ describe.each([
     switchHref,
     switchLang,
     switchTarget,
+    videoPath,
+    videoNotice,
     outlookSection,
     outlookHeading,
     outlookTitles,
@@ -290,6 +297,23 @@ describe.each([
       )
       expect(target).toBe(join(root, switchTarget))
       expect(statSync(target, { throwIfNoEntry: false })?.isFile()).toBe(true)
+    })
+
+    it('zeigt den Rundgang mit Untertiteln und dem Hinweis direkt darunter', () => {
+      const video = document.querySelector('#video video')
+      expect(video?.getAttribute('src')).toBe(`${videoPath}.mp4`)
+      expect(video?.getAttribute('poster')).toBe(`${videoPath}.webp`)
+      expect(video?.hasAttribute('controls')).toBe(true)
+      expect(video?.hasAttribute('autoplay')).toBe(false)
+      expect(video?.getAttribute('preload')).toBe('none')
+      const track = video?.querySelector('track[kind="captions"]')
+      expect(track?.getAttribute('srclang')).toBe(lang)
+      expect(track?.getAttribute('src')).toBe(`${videoPath}.vtt`)
+      const caption = video?.nextElementSibling
+      expect(caption?.textContent.replace(/\s+/gu, ' ')).toContain(videoNotice)
+      expect(caption?.querySelector('a[download]')?.getAttribute('href')).toBe(
+        `${videoPath}.mp4`,
+      )
     })
 
     it('zeigt den Nutzungshinweis und lässt die Spendenvorlage ausgeblendet', () => {
