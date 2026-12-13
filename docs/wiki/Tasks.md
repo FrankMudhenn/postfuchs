@@ -33,7 +33,7 @@ The note appears on every letter in the same case. It belongs to the letter you 
 
 For automatic updates, open **Settings** → **Calendar**. Enter the connection details for your CalDAV calendar, select **Check connection**, choose a calendar and select **Save connection**. Review the **Task types** and turn on **Send tasks to the calendar**. Keep editing tasks in PostFuchs. Marking a task as done removes the calendar entry.
 
-The calendar service receives details including the title and date. [Private tasks](Private-letters.md) are excluded by default. See the [calendar setup guide in German](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/kalender-einrichten.md).
+The calendar service receives details including the title and date. [Private tasks](Private-letters.md) are excluded by default. If the connection check fails, make sure your account can add events to that calendar. Some providers require an app-specific password.
 
 ---
 

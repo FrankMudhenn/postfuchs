@@ -6,16 +6,16 @@ Zum Ausprobieren reichen dein Browser, der laufende PostFuchs und ein Blatt Papi
 
 ## PostFuchs öffnen
 
-Noch kein Server eingerichtet? Du brauchst einen Linux-Rechner im Heimnetz, Git und Docker mit Docker Compose. Folge der [Anleitung für Linux und Docker Compose](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/betrieb.md#einrichten-mit-docker). Zu Beginn brauchst du unter `postfuchs-daten/` die vier Ordner `scan`, `scan-privat`, `archiv` und `db`. Die Anleitung zeigt, wie du die Rechte für das Konto mit der Nummer 1000 setzt und PostFuchs startest.
+Läuft PostFuchs noch nicht? [Installiere es mit Docker](Installation-mit-Docker.md). Die Anleitung zeigt den Start mit dem fertigen Abbild und den Bau aus dem Quelltext.
 
 Sieh im Ordner `postfuchs` auf dem Server mit `docker compose ps` nach. Sobald beim Dienst `postfuchs` **healthy** steht, kannst du loslegen.
 
 - Am Server selbst öffnest du bei der Standardeinrichtung `http://localhost:3000`.
-- Am Handy oder einem zweiten Rechner brauchst du die [HTTPS-Adresse deines Servers](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/betrieb-hinter-proxy.md). `localhost` würde auf dieses Gerät zeigen. Bei einer Zertifikatswarnung kläre zuerst die Verbindung. Gib PostFuchs im Router nicht fürs Internet frei.
+- Am Handy oder einem zweiten Rechner brauchst du die [HTTPS-Adresse deines Servers](HTTPS-im-Heimnetz.md). `localhost` würde auf dieses Gerät zeigen. Bei einer Zertifikatswarnung kläre zuerst die Verbindung. Gib PostFuchs im Router nicht fürs Internet frei.
 
 ## Das erste Konto anlegen
 
-Lege das Konto an, bevor du die Adresse weitergibst. Zeigt die Seite schon **Bei PostFuchs anmelden**, nutze dein bestehendes Konto. Ist das bei einer ganz neuen Installation unerwartet, [prüfe die Einrichtung](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/betrieb.md#5-das-erste-konto-anlegen), bevor du Briefe hochlädst.
+Lege das Konto an, bevor du die Adresse weitergibst. Zeigt die Seite schon **Bei PostFuchs anmelden**, nutze dein bestehendes Konto. Hat bei einer frischen Installation noch niemand aus deinem Haushalt ein Konto angelegt, halte PostFuchs mit `docker compose stop` an. Kläre vor dem Weitermachen, wer den Einrichtungscode sehen konnte. Lass die vorhandenen Daten unverändert.
 
 1. Öffne auf dem Server im Ordner `postfuchs` mit `docker compose logs postfuchs` das Protokoll. Suche den letzten **PostFuchs-Einrichtungscode**. Jeder Neustart ohne Konto erzeugt einen neuen. Hast du selbst einen Code festgelegt, gilt deiner. Halte den Code und das Protokoll für dich.
 2. Fülle **Erstes Konto anlegen** aus. Wähle einen **Benutzernamen** mit 3 bis 32 Zeichen (A–Z, a–z, Ziffern, Punkt, Unterstrich oder Bindestrich) und ein **Passwort** mit mindestens 10 Zeichen. Wiederhole das Passwort. Der **Anzeigename** ist freiwillig.
@@ -32,7 +32,7 @@ Unter **Einstellungen** → **Darstellung** kannst du die **Sprache** für dein 
 
 ![In der Handyansicht von „Zu erledigen“ steht unter zwei offenen Zahlungen ein Termin mit der Schaltfläche „Erledigt“.](https://raw.githubusercontent.com/FrankMudhenn/postfuchs/main/site/bilder/fotos/handy.webp)
 
-Teste den Entwicklungsstand nur mit Musterbriefen. Warte für wichtige Unterlagen auf eine ausdrücklich freigegebene Version. Richte vor dem ersten echten Brief eine [Sicherung](Sicherung.md) ein und entscheide, [welche Briefe die KI lesen darf](KI-und-Kosten.md).
+Teste den Entwicklungsstand nur mit Musterbriefen. Verwende für wichtige Unterlagen eine [freigegebene Version](https://github.com/FrankMudhenn/postfuchs/releases/latest). Richte vor dem ersten echten Brief eine [Sicherung](Sicherung.md) ein und entscheide, [welche Briefe die KI lesen darf](KI-und-Kosten.md).
 
 ---
 

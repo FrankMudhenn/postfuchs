@@ -6,6 +6,8 @@
 
 | Deutsch | English |
 | --- | --- |
+| [PostFuchs mit Docker installieren](Installation-mit-Docker.md) | [Install PostFuchs with Docker](Installing-with-Docker.md) |
+| [HTTPS im Heimnetz einrichten](HTTPS-im-Heimnetz.md) | [Set up HTTPS at home](HTTPS-at-home.md) |
 | [Das erste Konto anlegen und einen Brief ausprobieren](Erste-Schritte.md) | [Create your first account and try a letter](Getting-started.md) |
 | [PDFs, Fotos und Scans einlesen](Briefe-und-Scanner.md) | [Upload PDFs, photos and scans](Letters-and-scanners.md) |
 | [Briefe suchen, zuordnen und zurückholen](Ablage.md) | [Find, file and recover letters](Archive.md) |

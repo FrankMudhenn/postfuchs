@@ -2,6 +2,8 @@
 
 **Deutsch**
 
+- [Installation](Installation-mit-Docker.md)
+- [HTTPS im Heimnetz](HTTPS-im-Heimnetz.md)
 - [Erste Schritte](Erste-Schritte.md)
 - [Scannen](Briefe-und-Scanner.md)
 - [Ablage](Ablage.md)
@@ -17,6 +19,8 @@
 
 **English**
 
+- [Installation](Installing-with-Docker.md)
+- [HTTPS at home](HTTPS-at-home.md)
 - [Getting started](Getting-started.md)
 - [Scanning](Letters-and-scanners.md)
 - [Archive](Archive.md)
