@@ -1,0 +1,179 @@
+name: PostFuchs 1.0.0 ausliefern
+on:
+  push:
+    branches: [auslieferung-v1.0.0]
+permissions: {}
+concurrency: postfuchs-auslieferung-v1.0.0
+env:
+  RELEASE_SHA: 'cf34e6cdfdbcafcc235e835dbfec8a0579c8943e'
+  IMAGE: ghcr.io/frankmudhenn/postfuchs:1.0.0
+jobs:
+  abbild:
+    if: github.repository == 'FrankMudhenn/postfuchs' && github.actor == 'FrankMudhenn' && github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v1.0.0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Freigegebenen Quellstand prüfen und für Linux amd64 bauen
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = '5a6b919aed4d8655db06d9bcb8db69f8fb2e6c8a'
+          test "$(node scripts/version.mjs)" = 1.0.0
+          docker build --pull --platform linux/amd64 --provenance=false \
+            --build-arg "POSTFUCHS_SOURCE_URL=https://github.com/FrankMudhenn/postfuchs/tree/$RELEASE_SHA" \
+            --label "org.opencontainers.image.revision=$RELEASE_SHA" \
+            --label org.opencontainers.image.version=1.0.0 --tag "$IMAGE" .
+          test "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$IMAGE")" = linux/amd64
+          test "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.source"}}' "$IMAGE")" = https://github.com/FrankMudhenn/postfuchs
+          test "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.licenses"}}' "$IMAGE")" = AGPL-3.0-or-later
+      - name: Werkzeuge, Update und leere Installation mit Neustart prüfen
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe() { docker run --rm --network none "$IMAGE" "$@"; }
+          probe ocrmypdf --version
+          probe pdftoppm -v
+          probe smbclient --version
+          probe sh -c 'command -v mkfifo'
+          probe python3 -I -c 'import PIL, img2pdf'
+          languages=$(probe tesseract --list-langs)
+          grep -qx deu <<< "$languages"
+          grep -qx eng <<< "$languages"
+          # The checkout is the release tag. The event belongs to this one-off workflow.
+          GITHUB_SHA="$RELEASE_SHA" bash scripts/check-image.sh
+      - name: Paketlisten und Lizenzpfade mit dem geprüften Inventar abgleichen
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/image-report"
+          test "$(sed -n '1p' source.txt)" = 1.0.0
+          test "$(sed -n '2p' source.txt)" = "https://github.com/FrankMudhenn/postfuchs/tree/$RELEASE_SHA"
+          test "$(sed -n '3p' source.txt)" = "$(docker image inspect -f '{{.Id}} {{.Os}}/{{.Architecture}}' "$IMAGE")"
+          test "$(sed -n '4p' source.txt)" = 'v26.15.0'
+          sha256sum --check <<'INVENTORY'
+          745fff753caa7506d88da5bd297a1974872ae1b10f5bdf3bd0f316236265bcb2  copyright-files.txt
+          1293cc26f39b518c7d7750500914d73fc1fec7240dead4dda80c041df6667a0e  debian.tsv
+          47a02786422e85300dd52414298a69a9b14ee3a43cbbad6d07c58d2e8645e0d9  npm.md
+          e633d9f7bdb01dd1e8fe617479a712a438721791247b795dc15302adb918ebaa  npm.tsv
+          INVENTORY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pruefung-1.0.0
+          path: ${{ runner.temp }}/image-report/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Nur das geprüfte Abbild unter der festen Versionsnummer übertragen
+        shell: bash
+        run: |
+          set -euo pipefail
+          if docker buildx imagetools inspect "$IMAGE" >/dev/null 2>&1; then
+            echo "Die Version ist schon vorhanden. Abbruch."
+            exit 1
+          fi
+          test "$(sed -n '3p' "$RUNNER_TEMP/image-report/source.txt")" = "$(docker image inspect -f '{{.Id}} {{.Os}}/{{.Architecture}}' "$IMAGE")"
+          docker push "$IMAGE" | tee "$RUNNER_TEMP/push.log"
+          digest=$(sed -nE 's/.*digest: (sha256:[0-9a-f]{64}) .*/\1/p' "$RUNNER_TEMP/push.log")
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "ghcr.io/frankmudhenn/postfuchs@$digest" | tee "$RUNNER_TEMP/image-report/registry.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: postfuchs-1.0.0-linux-amd64
+          path: ${{ runner.temp }}/image-report/
+          if-no-files-found: error
+          retention-days: 30
+  installation:
+    needs: abbild
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v1.0.0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: postfuchs-1.0.0-linux-amd64
+          path: ${{ runner.temp }}/freigabe
+      - name: Ohne Anmeldung über Version und Digest laden
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          export DOCKER_CONFIG
+          DOCKER_CONFIG=$(mktemp -d "$RUNNER_TEMP/anonymous.XXXXXXXX")
+          ref=$(cat "$RUNNER_TEMP/freigabe/registry.txt")
+          [[ "$ref" =~ ^ghcr\.io/frankmudhenn/postfuchs@sha256:[0-9a-f]{64}$ ]]
+          echo "$ref"
+          docker pull "$IMAGE"
+          docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE" | grep -Fx "$ref"
+          docker pull "$ref"
+          test "$(docker image inspect -f '{{.Id}}' "$ref")" = "$(docker image inspect -f '{{.Id}}' "$IMAGE")"
+          test "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$ref")" = linux/amd64
+          test "$(docker image inspect -f '{{.Id}} {{.Os}}/{{.Architecture}}' "$ref")" = "$(sed -n '3p' "$RUNNER_TEMP/freigabe/source.txt")"
+          test "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "$ref")" = 1.0.0
+          test "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$ref")" = "$RELEASE_SHA"
+          echo "POSTFUCHS_IMAGE=$ref" >> "$GITHUB_ENV"
+      - name: Frische Installation über den Digest und Anmeldung nach Neustart prüfen
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_url="https://github.com/FrankMudhenn/postfuchs/tree/$RELEASE_SHA"
+          work=$(mktemp -d "$RUNNER_TEMP/postfuchs.XXXXXXXX")
+          export PF_TEST_ID
+          PF_TEST_ID=$(openssl rand -hex 16)
+          cp docker-compose.yml compose.image.yml "$work/"
+          sudo install -d -o 1000 -g 1000 -m 700 "$work/postfuchs-daten/"{scan,scan-privat,archiv,db}
+          cat >"$work/probe.yml" <<'YAML'
+          services:
+            postfuchs:
+              ports: !reset []
+              env_file: !reset []
+              network_mode: none
+              restart: 'no'
+              environment:
+                POSTFUCHS_SETUP_CODE: ${PF_TEST_ID:?}
+          YAML
+          compose() {
+            docker compose --project-name "installation-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+              --env-file /dev/null -f "$work/docker-compose.yml" -f "$work/compose.image.yml" \
+              -f "$work/probe.yml" "$@"
+          }
+          trap 'compose down --timeout 15' EXIT
+          test "$(compose config --images)" = "$POSTFUCHS_IMAGE"
+          compose config --format json | jq -e '.services.postfuchs | .network_mode == "none" and (.ports | length) == 0 and .build == null' >/dev/null
+          compose up -d --no-build --pull never --wait --wait-timeout 120
+          verify() {
+            local container
+            container=$(compose ps -q postfuchs)
+            for i in {1..60}; do
+              if [[ $(docker inspect -f '{{.State.Health.Status}}' "$container") = healthy ]]; then break; fi
+              sleep 2
+            done
+            test "$(docker inspect -f '{{.State.Health.Status}}' "$container")" = healthy
+            test "$(docker inspect -f '{{.Config.Image}}' "$container")" = "$POSTFUCHS_IMAGE"
+            compose exec -T -e PF_TEST_ID="$PF_TEST_ID" postfuchs node --input-type=module - "$1" 1.0.0 "$source_url" <scripts/image-smoke.mjs
+            echo "PostFuchs 1.0.0 / healthy / $1 OK"
+          }
+          verify setup
+          compose restart postfuchs
+          verify verify
