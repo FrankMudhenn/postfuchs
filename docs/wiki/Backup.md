@@ -13,13 +13,13 @@ A NAS is a separate storage device on your home network. PostFuchs backs up the 
 3. Select **Save backup destination**, then **Check connection** under **Overview**. A successful test means PostFuchs could write and delete a small file there.
 4. Turn on **Daily backup** and choose the **Time**. Select **Back up now** for the first copy. Wait for the current time to appear under **Last successful backup**. Look for any reports of skipped files or damaged copies.
 
-Under **Retention and warnings**, choose how long to keep old snapshots and when to warn you about missed backups. Select **Save** there. [Other backup options](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/sicherung.md#fünf-wege-zum-nas) include SFTP, WebDAV, FTP and a network share mounted on the server. The detailed guide is in German.
+Under **Retention and warnings**, choose how long to keep old snapshots and when to warn you about missed backups. Select **Save** there. Other backup options include SFTP, WebDAV, FTP and a network share mounted on the server.
 
 ## Practise restoring into empty folders
 
 Occasionally test a restore on a second machine. Keep the test machine from writing to the same backup destination. Save your server configuration separately.
 
-1. On the new server, follow the [first three setup steps in German](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/betrieb.md#einrichten-mit-docker). Use the same or a newer version of PostFuchs. When building from source, run `docker compose build`. **Do not start PostFuchs yet.** The archive and database folders must be empty for the test.
+1. On the new server, [prepare the project and data folders](Installing-with-Docker.md). Use the same or a newer version of PostFuchs. For a source build, run `docker compose build`. For the prebuilt image, verify and configure the digest and run only `docker compose pull postfuchs`. **Do not start PostFuchs yet.** The archive and database folders must be empty for the test.
 2. List snapshots from the `postfuchs` folder. In this SMB example, substitute the NAS address, share and username. Add the subfolder to the path if you use one. Enter the password only when prompted.
 
    ```sh
@@ -30,11 +30,11 @@ Occasionally test a restore on a second machine. Keep the test machine from writ
 
 ## Restore on your existing server
 
-First stop PostFuchs with `docker compose stop` and preserve the current data separately. **Restoring over existing data loses changes since the snapshot**, including payments you marked as paid. Letters you deleted since the backup may reappear. Read [what happens to newer letters and the full restore instructions](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/sicherung.md#wiederherstellen) before overwriting anything. The German guide includes commands for other backup methods. Use the folder method for an SFTP backup.
+First stop PostFuchs with `docker compose stop` and preserve the current data separately. **Restoring over existing data loses changes since the snapshot**, including payments you marked as paid. Letters you deleted since the backup may reappear. Newer files may remain on disk, but the restored database cannot show them. Keep copies so you can import them again. Practise the restore into empty folders before replacing existing data. For an SFTP backup, use the folder method.
 
 ## After a successful restore
 
-Start the version built from source with `docker compose up -d`. Sign in with an account from the backup. Open a familiar letter and compare payments with your records.
+Start the version built from source with `docker compose up -d` or the verified image with `docker compose up -d --no-build --pull never`. Sign in with an account from the backup. Open a familiar letter and compare payments with your records.
 
 **Was this a practice run?** Stop the test copy now with `docker compose stop`. Keep it disconnected from your AI provider, calendar, scanner and scheduled backups.
 

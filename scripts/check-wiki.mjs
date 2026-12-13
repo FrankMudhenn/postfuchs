@@ -50,11 +50,13 @@ for (const row of pages.get('Home.md').split('\n')) {
     `Doppelter Eintrag in Home → ${row}`,
   )
   chapters.set(de, {
+    language: 'de',
     other: en,
     switchLabel: 'English',
     folder: 'site/bilder/fotos/',
   })
   chapters.set(en, {
+    language: 'en',
     other: de,
     switchLabel: 'Deutsch',
     folder: 'site/en/bilder/fotos/',
@@ -71,14 +73,49 @@ function checkSourceLink(address, name) {
   if (!address.href.startsWith(source) || !address.pathname.endsWith('.md'))
     return
   const path = decodeURI(address.href.slice(source.length).split(/[?#]/u)[0])
+  checkSection(readFileSync(join(root, path), 'utf8'), address, name)
+}
+
+function checkSection(doc, address, name) {
   const anchor = decodeURIComponent(address.hash.slice(1))
-  const doc = readFileSync(join(root, path), 'utf8')
   if (anchor) {
     const headings = [...doc.matchAll(/^#+ (.+)$/gmu)].map(([, heading]) =>
       heading.toLowerCase().replace(/[.:]/gu, '').replaceAll(' ', '-'),
     )
     assert(headings.includes(anchor), `Abschnitt fehlt in ${name} → ${address}`)
   }
+}
+
+// GitHub renders README.md on the project page. Both language versions link
+// straight to the published chapters, including individual setup steps.
+for (const [name, language, alternate] of [
+  ['README.md', 'de', 'README.en.md'],
+  ['README.en.md', 'en', 'README.md'],
+]) {
+  const readme = readFileSync(join(root, name), 'utf8')
+  let hasSwitch = false
+  let hasGuide = false
+  for (const [, image, , url] of readme.matchAll(linkPattern)) {
+    if (image) continue
+    if (url === alternate) hasSwitch = true
+    const address = new URL(url, source)
+    assert(
+      !address.href.startsWith(`${source}docs/`),
+      `Bitte in ${name} direkt ins Wiki verlinken → ${url}`,
+    )
+    if (!address.href.startsWith(`${repo}/wiki/`)) continue
+    hasGuide = true
+    const page = decodeURIComponent(address.pathname.split('/').at(-1)) + '.md'
+    assert(chapters.has(page), `Unbekanntes Wiki-Kapitel in ${name} → ${url}`)
+    assert.equal(
+      chapters.get(page).language,
+      language,
+      `Falsche Sprache in ${name} → ${url}`,
+    )
+    checkSection(pages.get(page), address, name)
+  }
+  assert(hasSwitch, `Sprachwechsel fehlt in ${name}`)
+  assert(hasGuide, `Handbuch fehlt in ${name}`)
 }
 
 // Resolve local image paths against the source page, including for the export.

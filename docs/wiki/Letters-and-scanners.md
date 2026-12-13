@@ -32,7 +32,7 @@ Allow a few seconds after the upload finishes. Open the letter in **Archive** an
 
 Can you see your letter with the **Private** label in **Archive**? If it is missing, check **Last connection attempt** and **Last file received** on the scanner account. For more detail, see **Last connection**.
 
-If your scanner saves to a folder, put PDFs directly in the watched scan folder. PostFuchs skips subfolders. The [scanner guide in German](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/scanner-einrichten.md) covers supported drives and a worked device example.
+If your scanner saves to a folder, put PDFs directly in the watched scan folder. PostFuchs skips subfolders. Use a separate scanner account with a different user ID from PostFuchs (1000). A network drive must keep file IDs stable and restrict the `.postfuchs-uebergabe` subfolder to PostFuchs. If the drive cannot guarantee both, use a local folder or SFTP.
 
 ---
 

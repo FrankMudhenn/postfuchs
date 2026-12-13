@@ -6,7 +6,7 @@ On the page where the problem occurs, open **Help** → **Detailed help**. Under
 
 ## I can’t get in
 
-- **The page won’t load.** Check that you are on your home network and using the right HTTPS address. On the server, run `docker compose ps` in the `postfuchs` folder to check the service. See the [startup guide in German](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/betrieb.md#4-starten).
+- **The page won’t load.** Check that you are on your home network and using the right HTTPS address. On the server, run `docker compose ps` in the `postfuchs` folder to check the service. Check the [Docker setup](Installing-with-Docker.md) and [HTTPS settings](HTTPS-at-home.md).
 - **The setup code fails.** After a restart without an account, only the latest generated code works. A code you set yourself takes precedence. [Create your first account](Getting-started.md).
 - **Sign-in fails.** Use your username. After too many failed attempts, wait up to 15 minutes before trying again.
 

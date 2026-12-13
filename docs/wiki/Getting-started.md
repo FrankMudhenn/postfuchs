@@ -6,16 +6,16 @@ You can try PostFuchs with a browser, a running server and a piece of paper. Wri
 
 ## Open PostFuchs
 
-For a first installation, you need a Linux machine on your home network, Git and Docker with Docker Compose. Start with the [installation steps in English](https://github.com/FrankMudhenn/postfuchs/blob/main/README.md#try-it-out). The four folders under `postfuchs-daten/` are `scan`, `scan-privat`, `archiv` and `db`. The [detailed server guide in German](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/betrieb.md#einrichten-mit-docker) shows how to give them to the account with ID 1000 and start PostFuchs.
+If PostFuchs is not running yet, [install it with Docker](Installing-with-Docker.md). The guide covers the prebuilt image and building from source.
 
 Run `docker compose ps` from the `postfuchs` folder on your server. Look for **healthy** next to the `postfuchs` service.
 
 - On the server itself, the default address is `http://localhost:3000`.
-- On a phone or another computer, open the server’s HTTPS address. On those devices `localhost` would point to the device itself. Resolve any certificate warning before continuing. Keep PostFuchs off the public internet. See the [HTTPS setup guide in German](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/betrieb-hinter-proxy.md).
+- On a phone or another computer, open the server’s HTTPS address. On those devices `localhost` would point to the device itself. Resolve any certificate warning before continuing. Keep PostFuchs off the public internet. [Set up HTTPS with a reverse proxy](HTTPS-at-home.md).
 
 ## Create the first account
 
-Do this before sharing the address. If you see **Sign in to PostFuchs**, use your existing account. If that screen comes as a surprise on a fresh installation, check [who set up the first account](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/betrieb.md#5-das-erste-konto-anlegen) before uploading anything. The setup guide is in German.
+Do this before sharing the address. If you see **Sign in to PostFuchs**, use your existing account. If you see it on a fresh installation and nobody in your household created an account, stop the service with `docker compose stop`. Check who had access to the setup code before proceeding. Keep the existing data intact.
 
 1. On the server, run `docker compose logs postfuchs` in the `postfuchs` folder. Find the last **PostFuchs-Einrichtungscode** in the log. Each restart before you create an account generates a new code. If you set a code yourself, use that one. Keep the code and the log private.
 2. Under **Create the first account**, choose a **Username** of 3 to 32 characters (A–Z, a–z, numbers, full stops, underscores or hyphens) and a **Password** of at least 10 characters. Repeat the password. The **Display name** is optional.
@@ -32,7 +32,7 @@ To change the language for your account, go to **Settings** → **Appearance** �
 
 ![The To do list on a phone shows two outstanding payments followed by an appointment with a Done button.](https://raw.githubusercontent.com/FrankMudhenn/postfuchs/main/site/en/bilder/fotos/handy.webp)
 
-Use sample letters while testing a development build. Wait for a release intended for everyday use before trusting it with important documents. Before adding real letters, [set up a backup](Backup.md) and decide [which letters AI can read](AI-and-costs.md).
+Use sample letters while testing a development build. Use a [stable release](https://github.com/FrankMudhenn/postfuchs/releases/latest) for important documents. Before adding real letters, [set up a backup](Backup.md) and decide [which letters AI can read](AI-and-costs.md).
 
 ---
 

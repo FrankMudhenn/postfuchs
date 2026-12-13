@@ -1,112 +1,93 @@
 <p align="center">
-  <img src="assets/branding/readme-banner.png" alt="PostFuchs: a fox wearing glasses sorts letters into a filing box" width="760">
+  <img src="assets/branding/readme-banner.png" alt="PostFuchs: ein Fuchs mit Brille sortiert Briefe in einen Ablagekasten" width="760">
 </p>
 
-[Deutsch](README.de.md) · **English**
+**Deutsch** · [English](README.en.md)
 
 # PostFuchs
 
-PostFuchs reads your scanned letters, tags them and files them away. It shows you what you need to pay, who to pay and by when. You can see the letter right alongside those details.
+PostFuchs liest deine gescannten Briefe, legt sie mit Schlagworten ab und zeigt dir, was du bezahlen musst, an wen und bis wann. Den passenden Brief siehst du gleich daneben.
 
-The [user guide](docs/wiki/Home.md) is available in English and German. For help translating the German installation instructions, see [Installation with AI help](#installation-with-ai-help).
+[Mit Docker installieren](https://github.com/FrankMudhenn/postfuchs/wiki/Installation-mit-Docker) · [Erste Schritte im Handbuch](https://github.com/FrankMudhenn/postfuchs/wiki/Erste-Schritte) · [Hilfe](https://github.com/FrankMudhenn/postfuchs/wiki/Hilfe)
 
-## What PostFuchs can do
+## Was PostFuchs kann
 
-- **Inbox.** Your network scanner sends scans straight to PostFuchs. You can set up its built-in SFTP receiver in PostFuchs. See the [scanner setup guide (in German)](docs/scanner-einrichten.md). You can also upload PDFs and photos from your phone in PostFuchs, or have a scanner save PDFs to a folder that PostFuchs watches. A separate inbox takes older documents without creating outstanding payments.
-- **Reading and understanding letters.** Text recognition runs on your own server. An AI provider then reads the sender, date, type, amounts, deadlines and contract details from the letter. You choose the AI provider (Anthropic or OpenAI) and enter your key in PostFuchs. PostFuchs flags anything it is unsure about, and you can correct everything by hand.
-- **Archive.** You can search all your letters. PostFuchs tags them and groups related letters together. A bill and its reminders go in the same group, whichever order you scan them in.
-- **Payments.** Find payments by deadline or letter date, with the recipient, IBAN and payment reference. If a GiroCode is available, you can scan it with your banking app. You can put payments aside for later or mark them as paid. If you settled several payments to the same recipient with one bank transfer, you can record them as a single payment. PostFuchs warns you about paying twice and suggests the remaining amount after a reminder.
-- **Tasks.** You can see tasks with dates and deadlines in your list of things to do. You can create your own tasks and add notes to a letter with a reminder to come back to it.
-- **Senders.** See who writes to you, with all their letters and your payment history. If a sender you know suddenly gives different bank details, PostFuchs warns you.
-- **Contracts and insurance.** See what you have, who it is with, what it costs and which letters go with it.
-- **Tidying up and backing up.** You can restore letters from the bin, see how much storage you are using and [back up to a NAS](docs/sicherung.md).
-- **On your phone.** Use PostFuchs on your home network as a web app you can install.
+- **Eingang.** [Richte deinen Netzwerk-Scanner ein](https://github.com/FrankMudhenn/postfuchs/wiki/Briefe-und-Scanner#direkt-vom-netzwerk-scanner), um Scans per SFTP an PostFuchs zu schicken. Du kannst auch PDFs und Handy-Fotos hochladen oder PDFs in einem überwachten Ordner ablegen. Ein eigener Eingang „Altbestand“ nimmt alte Unterlagen auf, ohne dass daraus offene Zahlungen entstehen.
+- **Lesen und verstehen.** Die Texterkennung läuft auf deinem Server. Für die [Auswertung mit KI](https://github.com/FrankMudhenn/postfuchs/wiki/KI-und-Kosten) wählst du Anthropic oder OpenAI. Die KI erfasst Absender, Datum, Art des Briefs, Beträge, Fristen und Vertragsdaten. Unsichere Angaben sind gekennzeichnet. Du kannst alles von Hand korrigieren.
+- **[Ablage](https://github.com/FrankMudhenn/postfuchs/wiki/Ablage).** Du kannst alle Briefe durchsuchen. PostFuchs vergibt Schlagworte und sortiert die Briefe nach Vorgängen. Rechnung und Mahnungen landen im selben Vorgang, egal in welcher Reihenfolge du scannst.
+- **[Zahlungen](https://github.com/FrankMudhenn/postfuchs/wiki/Zahlungen).** Du findest Zahlungen nach Frist oder Briefdatum, mit Empfänger, IBAN und Verwendungszweck. Ist ein GiroCode verfügbar, kannst du ihn mit der Banking-App einlesen. Du kannst Zahlungen zurückstellen oder als bezahlt markieren. Hast du mehrere Zahlungen an denselben Empfänger mit einer Überweisung beglichen, kannst du diese als Sammelzahlung eintragen. PostFuchs warnt vor doppeltem Bezahlen und schlägt nach einer Mahnung den Restbetrag vor.
+- **[Aufgaben](https://github.com/FrankMudhenn/postfuchs/wiki/Aufgaben).** Unter „Zu erledigen“ siehst du Termine und Fristen. Du kannst eigene Aufgaben anlegen und zu einem Brief Notizen mit Wiedervorlage erfassen.
+- **[Absender](https://github.com/FrankMudhenn/postfuchs/wiki/Absender-und-Vertraege).** Du siehst, wer dir schreibt, welche Briefe du bekommen hast und was du schon bezahlt hast. Nennt ein bekannter Absender plötzlich eine andere Bankverbindung, warnt PostFuchs.
+- **Verträge und Versicherungen.** Du siehst, welche Verträge du hast, was sie kosten und welche Briefe dazugehören.
+- **Aufräumen und sichern.** Du kannst Briefe aus dem Papierkorb zurückholen, den Speicherplatz prüfen und eine [Sicherung auf dem NAS einrichten](https://github.com/FrankMudhenn/postfuchs/wiki/Sicherung).
+- **Am Handy.** Du kannst PostFuchs im Heimnetz als Web-App installieren.
 
-## What happens to your letters
+## Was mit deinen Briefen passiert
 
-- PostFuchs runs in your home. Your letters, database and archive are stored on your server.
-- PostFuchs sends the contents of a letter to the AI provider you selected so it can analyse the letter. Anything you put in the `privat` inbox is never sent to a provider. For a letter you have already imported, choose “Make private”. Putting an exact copy of the original file in the private inbox also marks the existing letter as private. A new scan may create a separate letter. You cannot recall anything already sent to a provider.
-- PostFuchs never changes your originals and never transfers money itself.
+- PostFuchs läuft bei dir zu Hause. Briefe, Datenbank und Archiv liegen auf deinem Server.
+- Zur Auswertung geht der Inhalt eines Briefs an den KI-Anbieter, den du eingestellt hast. Was du in den Eingang „privat“ gibst, wird nie an einen Anbieter gesendet. Für einen bereits eingelesenen Brief nutze „Doch privat“. Eine unveränderte Kopie der Originaldatei im privaten Eingang macht den vorhandenen Brief ebenfalls privat. Ein neuer Scan kann als eigener Brief eingehen. Was schon beim Anbieter angekommen ist, lässt sich nicht zurückholen.
+- Originale werden nie verändert. PostFuchs überweist nie selbst Geld.
 
-Read more about [how PostFuchs works](docs/konzept.md).
+[Private Briefe](https://github.com/FrankMudhenn/postfuchs/wiki/Private-Briefe) bleiben für alle Konten im Haushalt sichtbar. Für getrennte Post brauchst du zwei Installationen.
 
-## Status
+## Versionen
 
-For important documents, use the latest stable version listed under [GitHub Releases](https://github.com/FrankMudhenn/postfuchs/releases). Until the first release is available, try PostFuchs with sample letters only.
+Für den Alltag nimm die [aktuelle Freigabe](https://github.com/FrankMudhenn/postfuchs/releases/latest). Auf `main` läuft die Entwicklung. Teste diesen Stand mit Musterbriefen.
 
-Open PostFuchs over HTTPS when entering your AI key from another device. Over HTTP, someone monitoring the connection can see your key. A reverse proxy encrypts the connection to your browser. [Run PostFuchs behind a reverse proxy](docs/betrieb-hinter-proxy.md)
+[Änderungen](CHANGELOG.md#deutsch) · [Fertiges Abbild mit Prüfsumme installieren](https://github.com/FrankMudhenn/postfuchs/wiki/Installation-mit-Docker#fertiges-abbild) · [PostFuchs aktualisieren](https://github.com/FrankMudhenn/postfuchs/wiki/Aktualisieren)
 
-## Versions
+## Ausblick 2027
 
-[Changelog](CHANGELOG.md) · [Installing a prebuilt image by digest](docs/versionen.md) (in German)
+Die Pläne für 2027 können sich noch ändern.
 
-`main` is the development branch. If a release lists a Docker image for your computer, you can install it using the published digest. The steps under “Try it out” cover building from source. [Update to a new version](docs/betrieb.md#auf-eine-neue-fassung-aktualisieren)
+- **Fragen an deine Briefe (geplant).** PostFuchs sucht für deine Frage zu Hause in deinen Briefen, schickt nur passende Ausschnitte an die KI und nennt in der Antwort den Brief, aus dem sie stammt.
+- **E-Mail hinein und hinaus (geplant).** Ohne eigenes Postfach soll PostFuchs Dokumente vom Handy über „Teilen“ und E-Mails über eine Thunderbird-Erweiterung annehmen und Briefantworten als Entwurf an dein Mailprogramm übergeben, aus dem du sie selbst abschickst.
+- **Getrennte Post in einer Instanz (angedacht, noch nicht begonnen).** Zwei Personen verwalten ihre Post im selben PostFuchs, ohne die des anderen zu sehen.
 
-## Looking ahead to 2027
+## Ausprobieren
 
-This is on the plan for 2027. These are intentions, not promises.
+Alle Konten in einem [Haushalt](https://github.com/FrankMudhenn/postfuchs/wiki/Haushalt) sehen dieselben Briefe, Zahlungen und Aufgaben. Zum Ausprobieren brauchst du weder Scanner noch KI-Schlüssel.
 
-- **Ask your letters (planned).** PostFuchs searches your letters at home for your question, sends only matching passages to the AI and names the letter the answer comes from.
-- **Email in and out (planned).** Without a mailbox of its own, PostFuchs is meant to accept documents shared from your phone and emails from a Thunderbird add-on, and hand replies to letters to your mail program as drafts for you to send yourself.
-- **Separate post in one instance (under consideration, work has not started).** Two people manage their post in the same PostFuchs without seeing each other's.
+1. [Installiere PostFuchs mit Docker](https://github.com/FrankMudhenn/postfuchs/wiki/Installation-mit-Docker). Die Anleitung zeigt, wie du die vier Datenordner einrichtest und ein fertiges Abbild verwendest oder selbst aus dem Quelltext baust.
+2. [Lege das erste Konto an](https://github.com/FrankMudhenn/postfuchs/wiki/Erste-Schritte#das-erste-konto-anlegen), bevor du die Adresse weitergibst. Wenn du dich von einem anderen Gerät aus anmeldest, [richte vorher HTTPS ein](https://github.com/FrankMudhenn/postfuchs/wiki/HTTPS-im-Heimnetz).
+3. [Probiere einen Musterbrief aus](https://github.com/FrankMudhenn/postfuchs/wiki/Erste-Schritte#einmal-den-ganzen-weg-ausprobieren). Richte vor dem ersten echten Brief eine [Sicherung](https://github.com/FrankMudhenn/postfuchs/wiki/Sicherung) ein.
 
-## Try it out
+### Installation mit KI-Hilfe
 
-One instance is one shared household: every account sees the same post, payments and tasks. If two of you want to keep your post separate, simply run two instances today – one each.
+Du kannst einem Assistenten die [Kurzfassung für die Installation](llms.txt) und den [Auftrag aus dem Handbuch](https://github.com/FrankMudhenn/postfuchs/wiki/Installation-mit-Docker#installation-mit-ki-hilfe) geben. Trage Passwörter und Schlüssel selbst ein. Auch der Einrichtungscode gehört in keinen Chat.
 
-1. Get the repository with `git clone https://github.com/FrankMudhenn/postfuchs.git` and go to the `postfuchs` folder. To use a release, check out its Git tag, for example `git checkout v1.0.0`.
-2. Copy `.env.example` to `.env`.
-3. Create the four folders under `postfuchs-daten/` and give ownership to the account with ID 1000.
-4. Start PostFuchs with `docker compose up -d --build`.
-5. Open <http://localhost:3000> and create the first account straight away with the setup code from `docker compose logs postfuchs`.
+## Entwicklung
 
-The [guide to running PostFuchs yourself](docs/betrieb.md) gives you every command and shows you how to check each step.
-
-### Installation with AI help
-
-The detailed installation instructions are in German. An AI assistant can translate them for you while it helps you set up PostFuchs step by step. Give it [`llms.en.txt`](llms.en.txt) and the repository address. The [guide to installation with AI help](docs/installation-mit-ki.md) has a prompt to copy and rules for the assistant. Always enter keys and passwords yourself and keep them out of the chat.
-
-Development, containers and CI use Node.js 26. The version for development is in `.nvmrc`.
+Für Entwicklung, Container und CI ist Node.js 26 vorgesehen. Die Version für die Entwicklung steht in `.nvmrc`.
 
 ```sh
 npm install
 npm run dev
 ```
 
-Afterwards, <http://localhost:5173> guides you through creating your first account when you first open it. Look for the setup code in the output of `npm run dev`.
+Danach führt <http://localhost:5173> beim ersten Mal durch das Anlegen des ersten Kontos. Den Einrichtungscode findest du in der Ausgabe von `npm run dev`.
 
-If you open PostFuchs from another device on your home network, set up HTTPS. [Set up HTTPS](docs/betrieb-hinter-proxy.md)
+## Lizenz
 
-## Licence
+PostFuchs steht unter der GNU Affero General Public License, Version 3 oder später (AGPL).
+Du darfst PostFuchs nutzen, weitergeben und verändern.
+Wenn du eine veränderte Fassung weitergibst oder anderen als Dienst im Netz anbietest, musst du ihnen auch den Quelltext unter derselben Lizenz anbieten.
 
-PostFuchs is licensed under the GNU Affero General Public License, version 3 or later (AGPL).
-You can use, share and change PostFuchs.
-If you share a modified version or offer it to others as an online service, you must also offer them the source code under the same licence.
+Copyright (C) 2026 FrankMudhenn. Den vollständigen Text findest du in [`LICENSE`](LICENSE). Das [Paketverzeichnis der aktuellen Freigabe](https://github.com/FrankMudhenn/postfuchs/releases/latest) enthält die Lizenzangaben der verwendeten Bausteine.
 
-Copyright (C) 2026 FrankMudhenn. Read the full text in [`LICENSE`](LICENSE). See also the [licences of the components PostFuchs uses](docs/lizenzen.md).
+## Spendier mir ein paar Token
 
-## Buy me a few tokens
+PostFuchs ist kostenlos und entsteht mit bezahlten KI-Werkzeugen. Wenn du magst, gib über Liberapay etwas dazu: [Spendier mir ein paar Token](https://liberapay.com/Frank).
 
-PostFuchs is free and built with paid AI tools. If you like, you can chip in through Liberapay. [Buy me a few tokens](https://liberapay.com/Frank).
+## Mehr dazu
 
-## Find out more
-
-- [User guide in English and German](docs/wiki/Home.md) with screenshots and step-by-step instructions
-
-### Further reading in German
-
-- [Run PostFuchs yourself](docs/betrieb.md) for setup, updates and home network security
-- [Installation with AI help](docs/installation-mit-ki.md)
-- [How PostFuchs works](docs/konzept.md) for the project's aims, workflow and privacy
-- [Architecture and software stack](docs/architektur.md)
-- [Run PostFuchs behind a reverse proxy](docs/betrieb-hinter-proxy.md)
-- [Set up your scanner](docs/scanner-einrichten.md)
-- [Set up your calendar](docs/kalender-einrichten.md)
-- [Back up and restore](docs/sicherung.md)
-- [Browser tests](docs/browser-tests.md)
-- [Commands and rules for contributors](CLAUDE.md)
-- [Report security vulnerabilities](SECURITY.md)
+- [Handbuch mit Bildern und Anleitungen](https://github.com/FrankMudhenn/postfuchs/wiki/Erste-Schritte)
+- [HTTPS mit einem Vorschalt-Dienst einrichten](https://github.com/FrankMudhenn/postfuchs/wiki/HTTPS-im-Heimnetz)
+- [Kalender einrichten](https://github.com/FrankMudhenn/postfuchs/wiki/Aufgaben#einen-termin-im-eigenen-kalender-sehen)
+- [Sicherung und Wiederherstellung](https://github.com/FrankMudhenn/postfuchs/wiki/Sicherung)
+- [Befehle und Regeln für die Mitarbeit](CLAUDE.md)
+- [Sicherheitslücken melden](SECURITY.md)
 
 <p align="center">
-  <img src="assets/branding/maskottchen.png" alt="The PostFuchs mascot" width="220">
+  <img src="assets/branding/maskottchen.png" alt="Das PostFuchs-Maskottchen" width="220">
 </p>

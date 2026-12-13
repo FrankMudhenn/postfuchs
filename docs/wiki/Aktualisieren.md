@@ -2,7 +2,7 @@
 
 # PostFuchs aktualisieren
 
-Unter **Einstellungen** → **Über PostFuchs** siehst du die installierte Version. Vergleiche sie mit den [Veröffentlichungen auf GitHub](https://github.com/FrankMudhenn/postfuchs/releases) und lies die [Änderungen](https://github.com/FrankMudhenn/postfuchs/blob/main/CHANGELOG.md). `main` ist der Entwicklungsstand.
+Unter **Einstellungen** → **Über PostFuchs** siehst du die installierte Version. Vergleiche sie mit den [Veröffentlichungen auf GitHub](https://github.com/FrankMudhenn/postfuchs/releases) und lies die [Änderungen](https://github.com/FrankMudhenn/postfuchs/blob/main/CHANGELOG.md#deutsch). `main` ist der Entwicklungsstand.
 
 Die folgenden Schritte gelten für Docker Compose mit einem selbst gebauten PostFuchs. Nutzt du ein fertiges Abbild mit Prüfsumme, folge der [Anleitung für das Abbild](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/versionen.md#update-und-rückkehr).
 
@@ -14,7 +14,7 @@ Die folgenden Schritte gelten für Docker Compose mit einem selbst gebauten Post
 
 ## Eine veröffentlichte Version übernehmen
 
-Führe die Befehle im Ordner `postfuchs` einzeln aus. Ersetze `VERSION` durch den vollständigen Versionsnamen der gewählten Veröffentlichung einschließlich des führenden `v`. Gibt es noch keine Veröffentlichung, bleib für den Testbetrieb bei der [Anleitung zum Entwicklungsstand](https://github.com/FrankMudhenn/postfuchs/blob/main/docs/betrieb.md#auf-eine-neue-fassung-aktualisieren).
+Führe die Befehle im Ordner `postfuchs` einzeln aus. Ersetze `VERSION` durch den vollständigen Versionsnamen der gewählten Veröffentlichung einschließlich des führenden `v`.
 
 ```sh
 git fetch --tags
