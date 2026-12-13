@@ -32,6 +32,7 @@
         <div class="header-links">
           <nav class="toc" aria-label="Auf dieser Seite">
             <ul>
+              <li><a href="#video">Video</a></li>
               <li><a href="#funktionen">Was er kann</a></li>
               <li><a href="#zu-hause">Bleibt bei dir</a></li>
               <li><a href="#ausblick">Ausblick 2027</a></li>
@@ -77,6 +78,38 @@
             alt="Ein Fuchs mit Brille sortiert Briefe in einen Ablagekasten, daneben der Schriftzug Postfuchs und das App-Symbol"
           />
         </div>
+      </div>
+
+      <div id="video" class="wrap">
+        <h2 id="video-titel">Rundgang durch PostFuchs</h2>
+        <figure class="shot">
+          <video
+            aria-labelledby="video-titel"
+            aria-describedby="video-hinweis"
+            controls
+            playsinline
+            preload="none"
+            width="1920"
+            height="1080"
+            poster="videos/postfuchs-vorstellung.webp"
+            src="videos/postfuchs-vorstellung.mp4"
+          >
+            <track
+              kind="captions"
+              src="videos/postfuchs-vorstellung.vtt"
+              srclang="de"
+              label="Deutsch"
+            />
+          </video>
+          <figcaption>
+            <strong id="video-hinweis"
+              >PostFuchs kommt ohne jede Funktionsgarantie.</strong
+            >
+            <a href="videos/postfuchs-vorstellung.mp4" download
+              >Video herunterladen (4:01 Min., MP4, 51 MB)</a
+            >
+          </figcaption>
+        </figure>
       </div>
 
       <section id="funktionen" aria-labelledby="funktionen-titel">
@@ -791,10 +824,11 @@
             >.
           </p>
           <p>
-            Die Seite selbst setzt keine Cookies, zählt keine Besucher, lädt
-            keine Schriften, Skripte oder anderen Inhalte von fremden Servern
-            und bettet nichts ein. Der Link zu GitHub führt erst beim Anklicken
-            zu diesem Dienst.
+            Die Seite selbst setzt keine Cookies, zählt keine Besucher und lädt
+            keine Schriften, Skripte oder anderen Inhalte von fremden Servern.
+            Das Video und die Untertitel liegen auf demselben Server wie die
+            Seite. Der Link zu GitHub führt erst beim Anklicken zu diesem
+            Dienst.
           </p>
         </div>
       </div>

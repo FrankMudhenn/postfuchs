@@ -10,6 +10,12 @@ PostFuchs reads your scanned letters, tags them and files them away. It shows yo
 
 [Install with Docker](https://github.com/FrankMudhenn/postfuchs/wiki/Installing-with-Docker) · [Get started with the user guide](https://github.com/FrankMudhenn/postfuchs/wiki/Getting-started) · [Troubleshooting](https://github.com/FrankMudhenn/postfuchs/wiki/Troubleshooting)
 
+[▶ Watch the video tour (4:35)](https://postfuchs.fnord.red/en/#video) · [MP4 (46 MB)](site/videos/postfuchs-vorstellung-en.mp4)
+
+[![Video tour of PostFuchs showing a sample bill alongside its payment details](site/videos/postfuchs-vorstellung-en.webp)](https://postfuchs.fnord.red/en/#video)
+
+**PostFuchs comes with no guarantee that it will work correctly.**
+
 ## What PostFuchs can do
 
 - **Inbox.** Your network scanner sends scans straight to PostFuchs. You can set up its built-in SFTP receiver in PostFuchs. See the [scanner setup guide](https://github.com/FrankMudhenn/postfuchs/wiki/Letters-and-scanners#send-scans-straight-to-postfuchs). You can also upload PDFs and photos from your phone in PostFuchs, or have a scanner save PDFs to a folder that PostFuchs watches. A separate inbox takes older documents without creating outstanding payments.

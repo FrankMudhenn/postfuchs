@@ -48,7 +48,8 @@ body {
   overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
 }
-img {
+img,
+video {
   max-width: 100%;
   height: auto;
   display: block;
@@ -244,7 +245,8 @@ section {
   background: transparent;
   cursor: zoom-in;
 }
-.shot button:focus-visible {
+.shot button:focus-visible,
+.shot video:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: -4px;
 }
@@ -333,6 +335,16 @@ html:has(dialog[open]) {
 .shot.phone {
   max-width: 20rem;
   justify-self: center;
+}
+#video {
+  margin-bottom: 2.5rem;
+  scroll-margin-top: 1rem;
+}
+#video figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
 }
 .cards {
   display: grid;

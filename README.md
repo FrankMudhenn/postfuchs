@@ -10,6 +10,12 @@ PostFuchs liest deine gescannten Briefe, legt sie mit Schlagworten ab und zeigt 
 
 [Mit Docker installieren](https://github.com/FrankMudhenn/postfuchs/wiki/Installation-mit-Docker) · [Erste Schritte im Handbuch](https://github.com/FrankMudhenn/postfuchs/wiki/Erste-Schritte) · [Hilfe](https://github.com/FrankMudhenn/postfuchs/wiki/Hilfe)
 
+[▶ Videorundgang ansehen (4:01 Min.)](https://postfuchs.fnord.red/#video) · [MP4 (51 MB)](site/videos/postfuchs-vorstellung.mp4)
+
+[![Videorundgang durch PostFuchs mit einer Beispielrechnung und den zugehörigen Zahlungsdaten](site/videos/postfuchs-vorstellung.webp)](https://postfuchs.fnord.red/#video)
+
+**PostFuchs kommt ohne jede Funktionsgarantie.**
+
 ## Was PostFuchs kann
 
 - **Eingang.** [Richte deinen Netzwerk-Scanner ein](https://github.com/FrankMudhenn/postfuchs/wiki/Briefe-und-Scanner#direkt-vom-netzwerk-scanner), um Scans per SFTP an PostFuchs zu schicken. Du kannst auch PDFs und Handy-Fotos hochladen oder PDFs in einem überwachten Ordner ablegen. Ein eigener Eingang „Altbestand“ nimmt alte Unterlagen auf, ohne dass daraus offene Zahlungen entstehen.
