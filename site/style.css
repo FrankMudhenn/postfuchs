@@ -43,8 +43,9 @@ body {
   font-family:
     ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
     'Segoe UI Symbol', 'Noto Color Emoji';
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  font-size: clamp(1.1875rem, 1rem + 0.375vw, 1.375rem);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
 }
 img {
@@ -74,11 +75,10 @@ a:focus-visible,
   z-index: 1;
 }
 .wrap {
-  width: min(100% - 2rem, 68rem);
-  margin-inline: auto;
+  margin-inline: clamp(1rem, 25% - 6rem, 100% / 6);
 }
 header.site-header {
-  padding-block: 1.5rem 1rem;
+  padding-block: 1.125rem 0.75rem;
 }
 .header-row {
   display: flex;
@@ -92,7 +92,7 @@ header.site-header {
   align-items: center;
   gap: 0.6rem;
   font-weight: 700;
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   color: var(--fg);
   text-decoration: none;
 }
@@ -106,6 +106,7 @@ header.site-header {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1.5rem;
+  font-size: clamp(1.125rem, 1rem + 0.2vw, 1.25rem);
 }
 nav.toc ul {
   display: flex;
@@ -124,38 +125,43 @@ nav.toc a,
   display: grid;
   gap: 2rem;
   align-items: center;
-  padding-block: 1.5rem 3rem;
+  padding-block: 1.5rem 2.5rem;
 }
-@media (min-width: 52rem) {
+@media (min-width: 72rem) {
   .hero {
-    grid-template-columns: 1.05fr 1fr;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: clamp(2rem, 4vw, 4rem);
   }
 }
 .banner {
+  width: min(100%, 37rem);
+  justify-self: center;
   background: var(--banner-bg);
   border: 1px solid var(--border);
   border-radius: 1.25rem;
   padding: 1rem;
 }
 h1 {
-  font-size: clamp(2.1rem, 5vw, 3rem);
+  font-size: clamp(2.15rem, 1.6rem + 1.6vw, 3.25rem);
   line-height: 1.15;
   margin: 0.5rem 0 1rem;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 h2 {
-  font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+  font-size: clamp(1.65rem, 1.25rem + 1vw, 2.25rem);
   line-height: 1.2;
   margin: 0 0 1rem;
 }
 h3 {
-  font-size: 1.25rem;
+  font-size: 1.25em;
   line-height: 1.3;
   margin: 0 0 0.5rem;
 }
 .lead {
-  font-size: 1.2rem;
-  margin: 0 0 1.5rem;
+  max-width: 62ch;
+  font-size: 1.0625em;
+  margin: 0 0 1.25rem;
 }
 .status-badge {
   display: inline-block;
@@ -164,7 +170,7 @@ h3 {
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 0.15rem 0.8rem;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 .buttons {
@@ -174,8 +180,9 @@ h3 {
 }
 .button {
   display: inline-block;
-  padding: 0.7rem 1.2rem;
+  padding: 0.55rem 1rem;
   border-radius: 0.6rem;
+  font-size: clamp(1.125rem, 1rem + 0.2vw, 1.25rem);
   font-weight: 600;
   text-decoration: none;
   border: 2px solid var(--primary);
@@ -189,26 +196,29 @@ h3 {
   background: transparent;
 }
 section {
-  padding-block: 3rem;
+  padding-block: 2.5rem;
   border-top: 1px solid var(--border);
   scroll-margin-top: 1rem;
 }
 .prose {
-  max-width: 44rem;
+  max-width: 68ch;
 }
 .features {
   display: grid;
   gap: 2.5rem;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
 }
 .feature {
   display: grid;
   gap: 1rem 2rem;
-  align-items: center;
+  align-items: start;
 }
-@media (min-width: 52rem) {
+.feature .text {
+  max-width: 68ch;
+}
+@media (min-width: 72rem) {
   .feature {
-    grid-template-columns: 1fr 1.3fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .feature:nth-child(even) .text {
     order: 2;
@@ -220,6 +230,7 @@ section {
 }
 .shot {
   margin: 0;
+  max-width: 72rem;
   background: var(--card);
   border: 1px solid var(--frame);
   border-radius: 0.9rem;
@@ -251,7 +262,7 @@ html:has(dialog[open]) {
   color: var(--fg);
   background: var(--card-head);
   box-shadow: 0 1rem 4rem #0004;
-  font-size: 0.95rem;
+  font-size: 0.95em;
 }
 .shot dialog::backdrop {
   background: rgb(10 20 32 / 45%);
@@ -299,9 +310,9 @@ html:has(dialog[open]) {
 }
 /* On short screens, scroll inside the photo instead of shrinking it
    below its preview. The single-column layout uses the full width. */
-@media (min-width: 52rem) {
+@media (min-width: 72rem) {
   .photo img {
-    max-height: max(42rem, var(--photo-height));
+    max-height: max(min(55vw, 82rem), var(--photo-height));
   }
   .phone .photo img {
     max-height: none;
@@ -315,7 +326,7 @@ html:has(dialog[open]) {
 .shot figcaption {
   background: var(--card-head);
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.9em;
   padding: 0.4rem 0.9rem;
   border-top: 1px solid var(--border);
 }
@@ -328,7 +339,7 @@ html:has(dialog[open]) {
   gap: 1rem;
   margin-top: 1.5rem;
 }
-@media (min-width: 46rem) {
+@media (min-width: 56rem) {
   .cards {
     grid-template-columns: 1fr 1fr;
   }
@@ -337,7 +348,7 @@ html:has(dialog[open]) {
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
 }
-@media (min-width: 60rem) {
+@media (min-width: 80rem) {
   .outlook-cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -357,11 +368,12 @@ html:has(dialog[open]) {
 }
 .private-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 1.25rem;
   align-items: center;
 }
 .private-row img {
-  width: 6rem;
+  width: clamp(4rem, 8vw, 6rem);
   flex: none;
 }
 ol.steps {
@@ -388,9 +400,12 @@ footer {
   display: grid;
   gap: 2rem;
 }
-@media (min-width: 52rem) {
+@media (min-width: 72rem) {
+  .install-columns,
   .footer-grid:has(> :nth-child(2)) {
-    grid-template-columns: 1fr 1fr;
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 footer a {
@@ -402,5 +417,5 @@ footer a {
 }
 .small-print {
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.95em;
 }

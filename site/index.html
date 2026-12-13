@@ -653,67 +653,73 @@
       <section id="installieren" aria-labelledby="installieren-titel">
         <div class="wrap">
           <h2 id="installieren-titel">Installieren in Kurzform</h2>
-          <p class="prose">
-            Du brauchst einen Rechner im Heimnetz, der immer läuft, mit Docker,
-            und einen KI-Schlüssel von Anthropic oder OpenAI.
-          </p>
-          <p class="prose">
-            Eine Instanz ist ein gemeinsamer Haushalt: Alle Konten sehen
-            dieselbe Post, dieselben Zahlungen und Aufgaben. Wer PostFuchs zu
-            zweit mit getrennter Post nutzen möchte, startet heute einfach zwei
-            Instanzen – jede Person ihre eigene.
-          </p>
-          <ol class="steps prose">
-            <li>
-              Hol das Projekt mit Git auf deinen Server. Gibt es unter
-              <a href="https://github.com/FrankMudhenn/postfuchs/releases"
-                >GitHub Releases</a
-              >
-              eine Freigabe, wechsle im Projektordner auf ihren Git-Tag, zum
-              Beispiel mit <code>git checkout v1.0.0</code>.
-            </li>
-            <li>
-              Kopiere <code>.env.example</code> nach <code>.env</code> und lege
-              die vier Datenordner an.
-            </li>
-            <li>
-              Gibt es ein passendes Abbild, folge der
-              <a
-                href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/versionen.md"
-                >Anleitung zur Installation mit Prüfsumme</a
-              >. Beim Selbstbau startest du mit
-              <code>docker compose up -d --build</code>.
-            </li>
-            <li>
-              Lege sofort das erste Konto an, richte HTTPS ein und trag den
-              KI-Schlüssel in der Oberfläche ein.
-            </li>
-          </ol>
-          <p class="prose">
-            Jeden Schritt genau erklärt:
-            <a
-              href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/betrieb.md"
-              >PostFuchs selbst betreiben</a
-            >.
-          </p>
-          <p class="prose">
-            PostFuchs kannst du auf Deutsch oder Englisch bedienen. Gib deinem
-            KI-Assistenten die
-            <a
-              href="https://github.com/FrankMudhenn/postfuchs/blob/main/llms.txt"
-              >deutsche Kurzfassung</a
-            >. Einen Auftrag zum Kopieren findest du unter
-            <a
-              href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/installation-mit-ki.md"
-              >Installation mit KI-Hilfe</a
-            >.
-          </p>
-          <p class="prose">
-            <span class="status-badge">Frühe Version</span><br />
-            Teste den Entwicklungsstand mit Musterbriefen. Für wichtige
-            Unterlagen nutze eine freigegebene Version und richte eine Sicherung
-            ein.
-          </p>
+          <div class="install-columns">
+            <div>
+              <p class="prose">
+                Du brauchst einen Rechner im Heimnetz, der immer läuft, mit
+                Docker, und einen KI-Schlüssel von Anthropic oder OpenAI.
+              </p>
+              <p class="prose">
+                Eine Instanz ist ein gemeinsamer Haushalt: Alle Konten sehen
+                dieselbe Post, dieselben Zahlungen und Aufgaben. Wer PostFuchs
+                zu zweit mit getrennter Post nutzen möchte, startet heute
+                einfach zwei Instanzen – jede Person ihre eigene.
+              </p>
+              <ol class="steps prose">
+                <li>
+                  Hol das Projekt mit Git auf deinen Server. Gibt es unter
+                  <a href="https://github.com/FrankMudhenn/postfuchs/releases"
+                    >GitHub Releases</a
+                  >
+                  eine Freigabe, wechsle im Projektordner auf ihren Git-Tag, zum
+                  Beispiel mit <code>git checkout v1.0.0</code>.
+                </li>
+                <li>
+                  Kopiere <code>.env.example</code> nach <code>.env</code> und
+                  lege die vier Datenordner an.
+                </li>
+                <li>
+                  Gibt es ein passendes Abbild, folge der
+                  <a
+                    href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/versionen.md"
+                    >Anleitung zur Installation mit Prüfsumme</a
+                  >. Beim Selbstbau startest du mit
+                  <code>docker compose up -d --build</code>.
+                </li>
+                <li>
+                  Lege sofort das erste Konto an, richte HTTPS ein und trag den
+                  KI-Schlüssel in der Oberfläche ein.
+                </li>
+              </ol>
+            </div>
+            <div>
+              <p class="prose">
+                Jeden Schritt genau erklärt:
+                <a
+                  href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/betrieb.md"
+                  >PostFuchs selbst betreiben</a
+                >.
+              </p>
+              <p class="prose">
+                PostFuchs kannst du auf Deutsch oder Englisch bedienen. Gib
+                deinem KI-Assistenten die
+                <a
+                  href="https://github.com/FrankMudhenn/postfuchs/blob/main/llms.txt"
+                  >deutsche Kurzfassung</a
+                >. Einen Auftrag zum Kopieren findest du unter
+                <a
+                  href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/installation-mit-ki.md"
+                  >Installation mit KI-Hilfe</a
+                >.
+              </p>
+              <p class="prose">
+                <span class="status-badge">Frühe Version</span><br />
+                Teste den Entwicklungsstand mit Musterbriefen. Für wichtige
+                Unterlagen nutze eine freigegebene Version und richte eine
+                Sicherung ein.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
     </main>

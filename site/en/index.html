@@ -636,66 +636,72 @@
       <section id="install" aria-labelledby="install-heading">
         <div class="wrap">
           <h2 id="install-heading">Installation at a glance</h2>
-          <p class="prose">
-            You need a computer on your home network that is always on and runs
-            Docker. You also need an AI key from Anthropic or OpenAI.
-          </p>
-          <p class="prose">
-            One instance is one shared household: every account sees the same
-            post, payments and tasks. If two of you want to keep your post
-            separate, simply run two instances today – one each.
-          </p>
-          <ol class="steps prose">
-            <li>
-              Clone the project onto your server with Git. If a stable version
-              is available under
-              <a href="https://github.com/FrankMudhenn/postfuchs/releases"
-                >GitHub Releases</a
-              >, check out its tag in the project folder, for example with
-              <code>git checkout v1.0.0</code>.
-            </li>
-            <li>
-              Copy <code>.env.example</code> to <code>.env</code> and create the
-              four data folders.
-            </li>
-            <li>
-              If the release lists an image for your computer, follow the
-              <a
-                href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/versionen.md"
-                >image installation guide (in German)</a
-              >. To build from source, run
-              <code>docker compose up -d --build</code>.
-            </li>
-            <li>
-              Create the first account straight away, set up HTTPS and enter the
-              AI key in PostFuchs.
-            </li>
-          </ol>
-          <p class="prose">
-            For a detailed explanation of every step, see
-            <a
-              href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/betrieb.md"
-              >Run PostFuchs yourself (in German)</a
-            >.
-          </p>
-          <p class="prose">
-            You can use PostFuchs in English or German. An AI assistant can
-            translate the detailed German guides as you go. Give it the
-            <a
-              href="https://github.com/FrankMudhenn/postfuchs/blob/main/llms.en.txt"
-              >English summary for assistants</a
-            >
-            and see
-            <a
-              href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/installation-mit-ki.md"
-              >Installation with AI help (in German)</a
-            >.
-          </p>
-          <p class="prose">
-            <span class="status-badge">Early version</span><br />
-            Use sample letters to test development builds. For important
-            documents, use a stable release and set up a backup.
-          </p>
+          <div class="install-columns">
+            <div>
+              <p class="prose">
+                You need a computer on your home network that is always on and
+                runs Docker. You also need an AI key from Anthropic or OpenAI.
+              </p>
+              <p class="prose">
+                One instance is one shared household: every account sees the
+                same post, payments and tasks. If two of you want to keep your
+                post separate, simply run two instances today – one each.
+              </p>
+              <ol class="steps prose">
+                <li>
+                  Clone the project onto your server with Git. If a stable
+                  version is available under
+                  <a href="https://github.com/FrankMudhenn/postfuchs/releases"
+                    >GitHub Releases</a
+                  >, check out its tag in the project folder, for example with
+                  <code>git checkout v1.0.0</code>.
+                </li>
+                <li>
+                  Copy <code>.env.example</code> to <code>.env</code> and create
+                  the four data folders.
+                </li>
+                <li>
+                  If the release lists an image for your computer, follow the
+                  <a
+                    href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/versionen.md"
+                    >image installation guide (in German)</a
+                  >. To build from source, run
+                  <code>docker compose up -d --build</code>.
+                </li>
+                <li>
+                  Create the first account straight away, set up HTTPS and enter
+                  the AI key in PostFuchs.
+                </li>
+              </ol>
+            </div>
+            <div>
+              <p class="prose">
+                For a detailed explanation of every step, see
+                <a
+                  href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/betrieb.md"
+                  >Run PostFuchs yourself (in German)</a
+                >.
+              </p>
+              <p class="prose">
+                You can use PostFuchs in English or German. An AI assistant can
+                translate the detailed German guides as you go. Give it the
+                <a
+                  href="https://github.com/FrankMudhenn/postfuchs/blob/main/llms.en.txt"
+                  >English summary for assistants</a
+                >
+                and see
+                <a
+                  href="https://github.com/FrankMudhenn/postfuchs/blob/main/docs/installation-mit-ki.md"
+                  >Installation with AI help (in German)</a
+                >.
+              </p>
+              <p class="prose">
+                <span class="status-badge">Early version</span><br />
+                Use sample letters to test development builds. For important
+                documents, use a stable release and set up a backup.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
     </main>
