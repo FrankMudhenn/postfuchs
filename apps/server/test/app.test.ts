@@ -44,7 +44,7 @@ it('reports the migrated database and key configuration without exposing private
   expect(status).toEqual({
     status: 'ok',
     // Fixed value from the root package.json; a version bump updates this test.
-    version: '1.0.0-dev.0',
+    version: '1.0.0',
     sourceUrl: 'https://github.com/FrankMudhenn/postfuchs',
     database: {
       ok: true,

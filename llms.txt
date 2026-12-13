@@ -23,7 +23,8 @@ Diese Datei ist die Kurzfassung für KI-Assistenten, die einer Person bei der In
 - Docker mit Compose, git. Prüfen: `docker compose version`, `git --version`, `docker info` (bei „permission denied“: `sudo` voranstellen).
 - KI-Schlüssel von Anthropic oder OpenAI (wird in der Oberfläche eingetragen, nicht in `.env`).
 - Optional: Scanner mit SFTP; NAS für die Sicherung (Pflicht vor wichtigen Briefen).
-- Es gibt noch kein fertiges Docker-Abbild: Quelltext holen und selbst bauen. Für den Betrieb die neueste Version von der Projektseite unter „Releases“ nehmen (`git checkout <Version>`); gibt es dort noch keine, den Entwicklungsstand von `git clone`.
+- Für den Betrieb die neueste freigegebene Version unter [GitHub Releases](https://github.com/FrankMudhenn/postfuchs/releases) wählen. Bis zur ersten Freigabe den Entwicklungsstand nur mit Musterbriefen testen.
+- Die Baubefehle unten gelten für den Selbstbau. Verwendet die Person ein fertiges Abbild oder wechselt sie darauf, für Installation, Update, Wiederherstellung und Rückkehr die [Anleitung für das Abbild](docs/versionen.md) befolgen. Nur die vollständige Abbildadresse mit der geprüften Prüfsumme aus der Freigabe verwenden.
 - Eine Instanz ist ein gemeinsamer Haushalt: Alle Konten sehen dieselbe Post, Zahlungen und Aufgaben; es gibt keine Trennung zwischen Konten. Wer getrennte Post will, betreibt je Person eine eigene Instanz: eigener Ordner (zweites `git clone` in einen anderen Ordner, eigenes `postfuchs-daten/`) und eigene Ports über `POSTFUCHS_WEB_PUBLISH` und `POSTFUCHS_SFTP_PUBLISH` in `.env`. Jede Instanz sichert in einen eigenen Ordner auf dem NAS, nie zwei in denselben (sonst räumt die eine die Sicherungen der anderen weg). Laufen beide im selben Browser, je Instanz einen eigenen Rechnernamen nehmen oder getrennte Browserprofile; derselbe Name mit anderem Port reicht nicht, denn dann meldet das Anmelden bei der einen von der anderen ab.
 
 ## Installation (Reihenfolge)

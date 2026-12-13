@@ -28,7 +28,7 @@ test('Die Startseite zeigt den Systemstatus ohne Fehler oder horizontalen Überl
   ])
   await expect(statusCard.getByRole('definition')).toHaveText([
     // Fixed value from the root package.json; a version bump updates this test.
-    '1.0.0-dev.0',
+    '1.0.0',
     'OK',
     'Verfügbar',
     'Nein',

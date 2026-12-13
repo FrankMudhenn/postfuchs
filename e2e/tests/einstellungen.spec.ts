@@ -42,7 +42,7 @@ test('Über PostFuchs zeigt Lizenztext, Quelltext und freiwillige Spende', async
   ).toBeVisible()
   const details = page.getByRole('complementary')
   await expect(
-    details.getByText('Version 1.0.0-dev.0', { exact: true }),
+    details.getByText('Version 1.0.0', { exact: true }),
   ).toBeVisible()
   await expect(
     details.getByRole('link', { name: /^Lizenztext \(AGPL-3\.0\)/u }),
