@@ -16,6 +16,7 @@ vi.mock('./shared-files', () => ({
 
 afterEach(() => {
   events.length = 0
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   vi.mocked(clearSharedFiles).mockClear()
@@ -42,13 +43,35 @@ it('discards shared files on sign-out before the page reloads', async () => {
     vi.fn<typeof fetch>(async () => new Response(null, { status: 204 })),
   )
   await apiFetch(client, '/api/auth/logout', { method: 'POST' })
-  // The sign-out waits for the clearing; ending the page starts it again.
-  expect(events).toEqual(['cleared', 'reloaded'])
+  await vi.waitFor(() => expect(events).toEqual(['cleared', 'reloaded']))
+  expect(clearSharedFiles).toHaveBeenCalledTimes(1)
 })
 
-it('discards shared files when the page ends for another reason', () => {
+it('discards shared files when the page ends for another reason', async () => {
   const client = signedInPage()
   endPage(client)
-  expect(clearSharedFiles).toHaveBeenCalledTimes(1)
+  expect(events).toEqual([])
+  await vi.waitFor(() => expect(events).toEqual(['cleared', 'reloaded']))
+})
+
+it('reloads after one second if discarding hangs', async () => {
+  vi.useFakeTimers()
+  vi.mocked(clearSharedFiles).mockImplementationOnce(
+    () => new Promise<void>(() => {}),
+  )
+  const client = signedInPage()
+  endPage(client)
+  await vi.advanceTimersByTimeAsync(999)
+  expect(events).toEqual([])
+  await vi.advanceTimersByTimeAsync(1)
   expect(events).toEqual(['reloaded'])
+})
+
+it('reloads at once if discarding fails', async () => {
+  vi.mocked(clearSharedFiles).mockImplementationOnce(async () => {
+    throw new Error('Speicher gesperrt')
+  })
+  const client = signedInPage()
+  endPage(client)
+  await vi.waitFor(() => expect(events).toEqual(['reloaded']))
 })

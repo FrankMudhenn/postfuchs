@@ -102,14 +102,21 @@ export function pageIsCurrent(client: QueryClient) {
  * out, and the browser reloads the page, which then asks the server who is
  * signed in. Called on every sign-out and account change, whatever the cause.
  */
+/** How long ending a page waits for shared files to be discarded. */
+export const sharedFilesWaitLimit = 1000
+
 export function endPage(client: QueryClient) {
   if (endedPages.has(client)) return
   endedPages.add(client)
   // The basket of the filing belongs to this account only (#291).
   clearFilingBasket()
   // Files shared with the app wait for whoever is signed in; a sign-out or
-  // another account discards them (see finishSignOut for the wait).
-  void clearSharedFiles().catch(() => undefined)
+  // another account discards them. The reload waits for that, but never
+  // longer than sharedFilesWaitLimit: the page ends in any case.
+  const cleared = Promise.race([
+    clearSharedFiles().catch(() => undefined),
+    new Promise((resolve) => setTimeout(resolve, sharedFilesWaitLimit)),
+  ])
   client.getMutationCache().clear()
   void client.cancelQueries()
   client.removeQueries({
@@ -126,7 +133,7 @@ export function endPage(client: QueryClient) {
   // but wait no longer than the usual limit if that answer never comes.
   const signingOut = pendingSignOuts.get(client)
   if (!signingOut) {
-    browserPage.reload()
+    void cleared.then(() => browserPage.reload())
     return
   }
   let reloaded = false
@@ -134,7 +141,7 @@ export function endPage(client: QueryClient) {
     if (reloaded) return
     reloaded = true
     clearTimeout(timer)
-    browserPage.reload()
+    void cleared.then(() => browserPage.reload())
   }
   const timer = setTimeout(reload, sessionWaitLimit)
   void signingOut.then(reload, reload)
@@ -232,11 +239,6 @@ async function finishSignOut(client: QueryClient, response: Response) {
   updateWatch.noteServerBuild(response.headers.get(buildHeader))
   if (response.status === 204) {
     notifySignOut.get(client)?.()
-    // Shared files are gone before the page reloads, at most a second later.
-    await Promise.race([
-      clearSharedFiles().catch(() => undefined),
-      new Promise((resolve) => setTimeout(resolve, 1000)),
-    ])
     endPage(client)
     return
   }
