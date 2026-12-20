@@ -66,14 +66,23 @@ export function questionWords(question: string): string[] {
 }
 
 /**
- * An FTS5 query in which any word may match, each as a prefix, in the
+ * An FTS5 query in which any word may match, as a prefix from three
+ * characters on (shorter ones as a whole word), in the
  * summary or the recognised text (not the file name). Every word is quoted;
  * quotes inside are doubled, although `questionWords` never yields any.
  */
 export function ftsQuery(words: readonly string[]) {
-  const terms = words.map((word) => `"${word.replaceAll('"', '""')}"*`)
+  const terms = words.map((word) => {
+    const quoted = `"${word.replaceAll('"', '""')}"`
+    // A prefix of one or two letters matches a large part of the index and
+    // blocks the server for a noticeable time: such words match whole.
+    return [...word].length >= minPrefixLength ? `${quoted}*` : quoted
+  })
   return `{summary ocr_text} : (${terms.join(' OR ')})`
 }
+
+/** Shorter search words only match as a whole word. */
+export const minPrefixLength = 3
 
 const highSurrogate = (code: number) => code >= 0xd800 && code <= 0xdbff
 const lowSurrogate = (code: number) => code >= 0xdc00 && code <= 0xdfff

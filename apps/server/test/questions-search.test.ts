@@ -203,6 +203,20 @@ describe('search words', () => {
     ])
   })
 
+  it('matches words of two characters only as a whole word', () => {
+    expect(ftsQuery(['kw', 'abc', 'strom'])).toBe(
+      '{summary ocr_text} : ("kw" OR "abc"* OR "strom"*)',
+    )
+    const database = questionDatabase()
+    const whole = seedLetter(database, { ocrText: 'Verbrauch in KW 48' })
+    seedLetter(database, { ocrText: 'Verbrauch 3500 KWh' })
+    expect(
+      searchLetters(database.sqlite, 'anthropic', 'KW').letters.map(
+        (letter) => letter.documentId,
+      ),
+    ).toEqual([whole])
+  })
+
   it('quotes every word as a prefix in an OR query over two columns', () => {
     expect(ftsQuery(['strom', 'zahlen'])).toBe(
       '{summary ocr_text} : ("strom"* OR "zahlen"*)',
