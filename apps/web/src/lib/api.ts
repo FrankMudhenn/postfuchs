@@ -17,6 +17,7 @@ import { useCallback, useState } from 'react'
 import type { z } from 'zod'
 import { setServerTimeZone } from '@/lib/calendar'
 import { clearFilingBasket } from './basket'
+import { clearSharedFiles } from './shared-files'
 import { buildHeader, updateWatch } from './app-update'
 import { offlineWriteMessage, sendWhenOnline } from './offline-write'
 import { serverErrorText } from './server-texts'
@@ -106,6 +107,9 @@ export function endPage(client: QueryClient) {
   endedPages.add(client)
   // The basket of the filing belongs to this account only (#291).
   clearFilingBasket()
+  // Files shared with the app wait for whoever is signed in; a sign-out or
+  // another account discards them (see finishSignOut for the wait).
+  void clearSharedFiles().catch(() => undefined)
   client.getMutationCache().clear()
   void client.cancelQueries()
   client.removeQueries({
@@ -228,6 +232,11 @@ async function finishSignOut(client: QueryClient, response: Response) {
   updateWatch.noteServerBuild(response.headers.get(buildHeader))
   if (response.status === 204) {
     notifySignOut.get(client)?.()
+    // Shared files are gone before the page reloads, at most a second later.
+    await Promise.race([
+      clearSharedFiles().catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, 1000)),
+    ])
     endPage(client)
     return
   }
