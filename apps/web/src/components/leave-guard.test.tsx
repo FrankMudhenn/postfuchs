@@ -113,7 +113,7 @@ it('only prevents unloading while dirty and works without a data router', () => 
   expect(cleanEvent.defaultPrevented).toBe(false)
 })
 
-it('does not ask when an ended session reloads the page', () => {
+it('does not ask when an ended session reloads the page', async () => {
   const reload = vi.spyOn(browserPage, 'reload').mockImplementation(() => {})
   const client = new QueryClient()
   render(
@@ -126,7 +126,8 @@ it('does not ask when an ended session reloads the page', () => {
   )
 
   endPage(client)
-  expect(reload).toHaveBeenCalledTimes(1)
+  // The reload first waits (briefly) for shared files to be discarded.
+  await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
   const event = new Event('beforeunload', { cancelable: true })
   window.dispatchEvent(event)
   expect(event.defaultPrevented).toBe(false)
