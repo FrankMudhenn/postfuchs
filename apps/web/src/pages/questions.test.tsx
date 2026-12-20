@@ -6,13 +6,7 @@ import {
   QueryClientProvider,
   useQuery,
 } from '@tanstack/react-query'
-import {
-  act,
-  cleanup,
-  render,
-  screen,
-  within,
-} from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Link, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
