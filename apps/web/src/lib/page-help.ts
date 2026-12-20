@@ -13,6 +13,7 @@ export const pageHelpKeys = {
   '/vertraege/:id': 'contract',
   '/absender': 'senders',
   '/absender/:id': 'sender',
+  '/fragen': 'questions',
   '/einstellungen': 'settings',
   '/einstellungen/ki': 'ai',
   '/einstellungen/scanner': 'scanner',

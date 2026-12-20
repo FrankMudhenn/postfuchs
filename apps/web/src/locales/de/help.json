@@ -742,6 +742,57 @@
         }
       }
     },
+    "questions": {
+      "title": "Fragen an deine Briefe",
+      "intro": "Hier fragst du in eigenen Worten nach dem, was in deinen Briefen steht. PostFuchs sucht zuerst selbst und schickt nur passende Ausschnitte an die KI.",
+      "actions": [
+        "Eine Frage eintippen und mit „Fragen“ oder der Eingabetaste abschicken.",
+        "Eine Beispiel-Frage anklicken: Sie steht dann im Feld, abgeschickt wird sie erst mit „Fragen“.",
+        "Mit „Abbrechen“ eine laufende Frage stoppen.",
+        "Unter „Aus diesen Briefen“ den Brief öffnen, auf den sich die Antwort stützt.",
+        "Bei einem Fehler mit „Noch einmal versuchen“ dieselbe Frage erneut stellen."
+      ],
+      "notes": [
+        "Fragen und Antworten werden nicht gespeichert. Verlässt du die Seite, sind sie weg.",
+        "Die KI kann sich irren. Maßgeblich ist immer der Brief selbst."
+      ],
+      "more": {
+        "sent": {
+          "heading": "Was an die KI geht und was nicht",
+          "body": [
+            "PostFuchs sucht deine Frage zuerst in deinen Briefen, bei dir zu Hause. Findet es nichts, geht nichts an die KI, und es kostet nichts.",
+            "Sonst schickt PostFuchs deine Frage und Ausschnitte aus höchstens 8 passenden Briefen an den KI-Anbieter, den du in den Einstellungen gewählt hast. Mit dabei sind nur Briefe, die dieser Anbieter schon ausgewertet hat."
+          ],
+          "list": [
+            "Briefe, die du als „Privat“ abgelegt hast, gehen nie mit.",
+            "Briefe im Papierkorb, deine Notizen und Zusammenfassungen, die du selbst geschrieben hast, gehen nie mit.",
+            "Wie viele passende Briefe draußen blieben, steht unter der Antwort, aber nicht, welche."
+          ],
+          "after": [
+            "Unter der Antwort kannst du aufklappen, welche Briefe an die KI gegangen sind."
+          ]
+        },
+        "cost": {
+          "heading": "Was eine Frage kostet",
+          "body": [
+            "Jede Frage, die an die KI geht, kostet beim Anbieter Geld. Unter der Antwort steht, was diese Frage ungefähr gekostet hat. Die Kosten zählen in der Kostenübersicht unter Einstellungen → KI mit.",
+            "Deshalb schickt eine Beispiel-Frage nichts von selbst ab. Mehr als 10 Fragen pro Minute nimmt PostFuchs nicht an."
+          ]
+        },
+        "stored": {
+          "heading": "Nichts wird gespeichert",
+          "body": [
+            "PostFuchs merkt sich weder deine Frage noch die Antwort, auch nicht im Browser. Gespeichert werden nur die Kosten. Nach dem Abmelden oder wenn du die Seite verlässt, sind Fragen und Antworten weg."
+          ]
+        },
+        "wrong": {
+          "heading": "Antworten können falsch sein",
+          "body": [
+            "Die KI fasst zusammen, was in den Ausschnitten steht, und kann sich dabei irren oder etwas übersehen. Prüfe wichtige Angaben wie Beträge, Fristen und Termine immer im verlinkten Brief. Der Brief ist maßgeblich, nicht die Antwort."
+          ]
+        }
+      }
+    },
     "settings": {
       "title": "Einstellungen",
       "intro": "Hier richtest du PostFuchs ein. Jede Karte führt zu einem Bereich.",

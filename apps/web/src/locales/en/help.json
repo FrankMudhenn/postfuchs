@@ -740,6 +740,57 @@
         }
       }
     },
+    "questions": {
+      "title": "Questions about your letters",
+      "intro": "Here you ask in your own words about what your letters say. PostFuchs searches on its own first and sends only matching excerpts to the AI.",
+      "actions": [
+        "Type a question and send it with “Ask” or the Enter key.",
+        "Click an example question: it goes into the field and is only sent when you click “Ask”.",
+        "Stop a question that is running with “Cancel”.",
+        "Under “From these letters”, open the letter the answer is based on.",
+        "If something goes wrong, ask the same question again with “Try again”."
+      ],
+      "notes": [
+        "Questions and answers are not saved. Once you leave the page, they are gone.",
+        "The AI can be wrong. The letter itself is always what counts."
+      ],
+      "more": {
+        "sent": {
+          "heading": "What is sent to the AI and what is not",
+          "body": [
+            "PostFuchs first searches your letters for your question, at your home. If it finds nothing, nothing is sent to the AI and it costs nothing.",
+            "Otherwise PostFuchs sends your question and excerpts from at most 8 matching letters to the AI provider you chose in the settings. Only letters this provider has already analysed are included."
+          ],
+          "list": [
+            "Letters you filed as “Private” are never included.",
+            "Letters in the bin, your notes and summaries you wrote yourself are never included.",
+            "Below the answer you see how many matching letters were left out, but not which ones."
+          ],
+          "after": [
+            "Below the answer you can expand which letters were sent to the AI."
+          ]
+        },
+        "cost": {
+          "heading": "What a question costs",
+          "body": [
+            "Every question that goes to the AI costs money with the provider. Below the answer you see roughly what this question cost. The costs are included in the cost overview under Settings → AI.",
+            "That is why an example question is never sent on its own. PostFuchs accepts at most 10 questions per minute."
+          ]
+        },
+        "stored": {
+          "heading": "Nothing is saved",
+          "body": [
+            "PostFuchs keeps neither your question nor the answer, not even in the browser. Only the cost is saved. Once you sign out or leave the page, questions and answers are gone."
+          ]
+        },
+        "wrong": {
+          "heading": "Answers can be wrong",
+          "body": [
+            "The AI sums up what the excerpts say and can get things wrong or miss something. Always check important details such as amounts, deadlines and dates in the linked letter. The letter counts, not the answer."
+          ]
+        }
+      }
+    },
     "settings": {
       "title": "Settings",
       "intro": "This is where you set up PostFuchs. Each card leads to one area.",
