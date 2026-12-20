@@ -34,7 +34,22 @@ export function registerQuestionRoutes(
       const body = questionRequestSchema.safeParse(request.body)
       // The fixed message never repeats the question.
       if (!body.success) return sendError(reply, 400, 'invalid-input')
-      const outcome = await askQuestion(options, body.data.question)
+      // A closed connection (the page's cancel button, a closed tab) stops
+      // the request to the provider.
+      const controller = new AbortController()
+      const giveUp = () => {
+        if (!reply.raw.writableFinished) controller.abort()
+      }
+      // The response's connection ended before the answer, or the request
+      // stream broke off (reset connection, an aborted test request).
+      reply.raw.on('close', giveUp)
+      request.raw.on('error', giveUp)
+      request.raw.on('aborted', giveUp)
+      const outcome = await askQuestion(
+        options,
+        body.data.question,
+        controller.signal,
+      )
       if (outcome.error)
         return sendError(reply, outcome.error.status, outcome.error.code)
       return reply.send(questionResponseSchema.parse(outcome.response))

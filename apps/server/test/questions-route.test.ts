@@ -2,6 +2,7 @@
 // sending. The providers are fakes behind the injected fetch; all letters
 // are invented.
 import { readdirSync, readFileSync } from 'node:fs'
+import { request as httpRequest } from 'node:http'
 import { join } from 'node:path'
 import { Writable } from 'node:stream'
 import { questionResponseSchema } from '@postfuchs/shared'
@@ -325,24 +326,36 @@ it('asks OpenAI without storing the response there, with its own letters', async
 })
 
 it.each([
-  [apiError(401, 'authentication_error'), 502, 'question-provider-auth'],
-  [apiError(529, 'overloaded_error'), 503, 'question-provider-busy'],
-  [apiError(429, 'rate_limit_error'), 503, 'question-provider-busy'],
-  [() => networkError(), 503, 'question-provider-unreachable'],
-  [apiError(404, 'not_found_error'), 502, 'question-model-unavailable'],
+  [apiError(401, 'authentication_error'), 502, 'question-provider-auth', false],
+  [apiError(529, 'overloaded_error'), 503, 'question-provider-busy', false],
+  [apiError(429, 'rate_limit_error'), 503, 'question-provider-busy', false],
+  [() => networkError(), 503, 'question-provider-unreachable', true],
+  [apiError(500, 'api_error'), 503, 'question-provider-unreachable', true],
+  [apiError(404, 'not_found_error'), 502, 'question-model-unavailable', false],
   [
     message(null, { stopReason: 'refusal', content: [] }),
     502,
     'question-provider-refused',
+    true,
   ],
   [
     message(null, { content: [{ type: 'text', text: 'kein JSON' }] }),
     502,
     'question-provider-failed',
+    false,
+  ],
+  [
+    () =>
+      new Response('{ abgeschnitten', {
+        headers: { 'content-type': 'application/json' },
+      }),
+    502,
+    'question-provider-failed',
+    true,
   ],
 ] as const)(
   'reports a failed request (%#) with its own code and keeps its cost',
-  async (reply, status, code) => {
+  async (reply, status, code, costUnknown) => {
     const { client, fake, database } = await startApp()
     await withKey(client)
     seedHousehold(database)
@@ -356,8 +369,62 @@ it.each([
     const runs = database.db.select().from(questionRuns).all()
     expect(runs).toHaveLength(1)
     expect(runs[0]?.outcome).toBe('error')
+    // Possibly billed without reported usage: unknown, never zero.
+    expect(runs[0]?.usagePartial).toBe(costUnknown)
+    const [month] = analysisCostOverview(database.sqlite, now()).months
+    expect(
+      month?.providers.find((entry) => entry.provider === 'anthropic')?.cost
+        .unknownRuns,
+    ).toBe(costUnknown ? 1 : 0)
   },
 )
+
+it('stops the request to the provider when the page closes the connection', async () => {
+  const { app, client, fake, database } = await startApp()
+  await withKey(client)
+  seedHousehold(database)
+  await app.listen({ host: '127.0.0.1', port: 0 })
+  const address = app.server.address()
+  if (address === null || typeof address === 'string')
+    throw new Error('Keine Adresse')
+  const body = JSON.stringify({ question: 'Abschlag Kupferhain?' })
+  const request = httpRequest({
+    host: '127.0.0.1',
+    port: address.port,
+    method: 'POST',
+    path: '/api/questions',
+    headers: {
+      ...client.requestHeaders(),
+      'content-type': 'application/json',
+      'content-length': String(Buffer.byteLength(body)),
+    },
+  })
+  request.on('error', () => undefined)
+  fake.replies.push(
+    (init) =>
+      new Promise<Response>((_resolve, reject) => {
+        // Without the abort, the request would end as a broken connection.
+        const giveUp = setTimeout(
+          () => reject(new TypeError('fetch failed')),
+          3000,
+        )
+        init?.signal?.addEventListener('abort', () => {
+          clearTimeout(giveUp)
+          reject(new DOMException('Abgebrochen', 'AbortError'))
+        })
+        // The page closes its connection while the provider works.
+        request.destroy()
+      }),
+  )
+  request.end(body)
+  await expect
+    .poll(() => database.db.select().from(questionRuns).all(), {
+      timeout: 5000,
+    })
+    .toMatchObject([
+      { outcome: 'error', errorCode: 'aborted', usagePartial: true },
+    ])
+})
 
 /** An answerer that records what it got; a dependency of the service. */
 function recordingAnswerer(sources: string[] = ['B1']) {

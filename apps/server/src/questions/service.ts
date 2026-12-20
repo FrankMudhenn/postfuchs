@@ -73,6 +73,8 @@ export function questionErrorOf(code: AnalysisErrorCode): {
 export async function askQuestion(
   options: QuestionOptions,
   question: string,
+  /** Aborted when the page gives up (closed connection). */
+  signal?: AbortSignal,
 ): Promise<QuestionOutcome> {
   const { database, aiSettings } = options
   const now = options.now ?? (() => new Date())
@@ -105,6 +107,9 @@ export async function askQuestion(
   if (letters.length === 0)
     return { response: { result: 'no-matches', excludedMatches } }
 
+  // The page is gone already: nothing goes out.
+  if (signal?.aborted)
+    return { error: { status: 503, code: 'question-provider-unreachable' } }
   const answerer = (options.answerer ?? createAnswerer)(provider, {
     apiKey: resolved.apiKey,
     model,
@@ -114,7 +119,7 @@ export async function askQuestion(
   const outcome = await answerer.answer(
     question,
     letters.map((letter) => letter.excerpt),
-    undefined,
+    signal,
     householdLanguage(database.db),
   )
   recordRun(options, {
@@ -156,6 +161,27 @@ export async function askQuestion(
   }
 }
 
+/**
+ * Failures where the provider declined before working on the request, or
+ * the request never left: nothing can have been billed. Any other failure
+ * without usage (timeout, broken connection, server error, an unreadable
+ * answer, an abort) may have cost something.
+ */
+const notBilled: readonly AnalysisErrorCode[] = [
+  'unreachable',
+  'overloaded',
+  'auth',
+  'billing',
+  'rate_limit',
+  'bad_request',
+  'request_format',
+  'model_unavailable',
+]
+
+function surelyNotBilled(code: AnalysisErrorCode) {
+  return notBilled.includes(code)
+}
+
 function recordRun(
   { database }: QuestionOptions,
   run: {
@@ -181,7 +207,11 @@ function recordRun(
       outputTokens: run.usage?.outputTokens ?? null,
       cacheCreationInputTokens: run.usage?.cacheCreationInputTokens ?? null,
       cacheReadInputTokens: run.usage?.cacheReadInputTokens ?? null,
-      usagePartial: run.usage?.usagePartial ?? false,
+      // Without reported usage the provider may still have billed the
+      // request (e.g. it was cut off): its cost is then unknown, not zero.
+      usagePartial:
+        run.usage?.usagePartial ??
+        (run.errorCode !== undefined && !surelyNotBilled(run.errorCode)),
     })
     .run()
 }
