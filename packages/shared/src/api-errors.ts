@@ -171,6 +171,16 @@ export const apiErrorCodes = [
   'analysis-release-changed',
   'analysis-hold-changed',
   'analysis-hold-not-released',
+  // Questions about the letters
+  'question-ai-key-missing',
+  'question-held',
+  'question-provider-auth',
+  'question-provider-billing',
+  'question-provider-busy',
+  'question-provider-unreachable',
+  'question-provider-refused',
+  'question-model-unavailable',
+  'question-provider-failed',
   // Backup
   'backup-host-invalid',
   'backup-username-invalid',
