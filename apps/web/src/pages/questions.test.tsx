@@ -543,6 +543,26 @@ it('sends with the Enter key', async () => {
   expect(fetchMock).toHaveBeenCalledTimes(1)
 })
 
+it('moves the focus to the answer after sending with the Enter key', async () => {
+  renderPage(respond(answer))
+  await userEvent
+    .setup()
+    .type(
+      screen.getByRole('textbox', { name: 'Was möchtest du wissen?' }),
+      'Wann muss ich zahlen?{Enter}',
+    )
+  const card = questionCard('Wann muss ich zahlen?')
+  await card.findByText(
+    'Die Rechnung der Stadtwerke Musterstadt ist bis zum 15.12.2026 fällig.',
+  )
+  expect(
+    card.getByRole('heading', {
+      level: 2,
+      name: 'Deine Frage: Wann muss ich zahlen?',
+    }),
+  ).toHaveFocus()
+})
+
 it('locks the button while a question runs and cancels it', async () => {
   let signal: AbortSignal | undefined
   const fetchMock = vi.fn<typeof fetch>(

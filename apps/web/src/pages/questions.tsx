@@ -163,7 +163,7 @@ export function QuestionsPage() {
                   : 'entry.noMatches',
               ),
         )
-        moveFocus(entryId)
+        moveFocus(entryId, text)
       },
       (error: unknown) => {
         // Cancelled: the card already says so.
@@ -177,7 +177,7 @@ export function QuestionsPage() {
           code: error instanceof ApiError ? error.code : undefined,
           mayHaveCost: mayHaveCost(error),
         })
-        moveFocus(entryId)
+        moveFocus(entryId, text)
       },
     )
     return true
@@ -190,10 +190,12 @@ export function QuestionsPage() {
   }
 
   // Someone typing the next question keeps the focus; the live region
-  // tells of the answer instead.
-  function moveFocus(entryId: number) {
+  // tells of the answer instead. The question just sent, still in the
+  // field after pressing Enter, is not a new one.
+  function moveFocus(entryId: number, sent: string) {
     const field = input.current
-    if (document.activeElement === field && field?.value.trim()) return
+    const typed = field?.value.trim()
+    if (document.activeElement === field && typed && typed !== sent) return
     setFocusEntry(entryId)
   }
 
