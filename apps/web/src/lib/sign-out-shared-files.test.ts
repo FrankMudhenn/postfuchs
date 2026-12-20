@@ -11,6 +11,7 @@ vi.mock('./shared-files', () => ({
   clearSharedFiles: vi.fn(async () => {
     await new Promise((resolve) => setTimeout(resolve, 10))
     events.push('cleared')
+    return true
   }),
 }))
 
@@ -57,7 +58,7 @@ it('discards shared files when the page ends for another reason', async () => {
 it('reloads after one second if discarding hangs', async () => {
   vi.useFakeTimers()
   vi.mocked(clearSharedFiles).mockImplementationOnce(
-    () => new Promise<void>(() => {}),
+    () => new Promise<boolean>(() => {}),
   )
   const client = signedInPage()
   endPage(client)

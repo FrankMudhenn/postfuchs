@@ -22,12 +22,26 @@
   const maxFileBytes = 50 * 1024 * 1024
   const maxTotalBytes = 100 * 1024 * 1024
   const maxNameLength = 200
+  // Names of refused files shown on the page; more are refused silently.
+  const maxSkipped = 50
 
-  /** A name for display only; control characters removed, length capped. */
+  // One share at a time: a second one waits until the first is stored
+  // completely, so the cache never mixes the list of one with the files of
+  // another. The later share wins.
+  let queue = Promise.resolve()
+
+  /**
+   * A name for display only: control characters and invisible or
+   * direction-changing format characters removed (they could make an .exe
+   * name look like a PDF), length capped.
+   */
   function cleanName(name) {
     const clean = String(name)
-      // eslint-disable-next-line no-control-regex
-      .replace(/[\u0000-\u001f\u007f]/gu, '')
+      .replace(
+        // eslint-disable-next-line no-control-regex
+        /[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/gu,
+        '',
+      )
       .trim()
       .slice(0, maxNameLength)
     return clean || 'datei'
@@ -44,14 +58,16 @@
     const files = []
     const skipped = []
     let total = 0
+    const skip = (name, reason) => {
+      if (skipped.length < maxSkipped) skipped.push({ name, reason })
+    }
     for (const entry of form.getAll('files')) {
       if (typeof entry === 'string') continue
       const name = cleanName(entry.name)
-      if (entry.size === 0) skipped.push({ name, reason: 'empty' })
-      else if (entry.size > maxFileBytes)
-        skipped.push({ name, reason: 'too-large' })
+      if (entry.size === 0) skip(name, 'empty')
+      else if (entry.size > maxFileBytes) skip(name, 'too-large')
       else if (files.length >= maxFiles || total + entry.size > maxTotalBytes)
-        skipped.push({ name, reason: 'too-many' })
+        skip(name, 'too-many')
       else {
         const key = `${filePath}${files.length}`
         await cache.put(
@@ -80,6 +96,8 @@
       new Response(
         JSON.stringify({
           version: 1,
+          // Tells the page whether the share it shows is still the one here.
+          id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`,
           sharedAt: new Date().toISOString(),
           ...share,
         }),
@@ -88,7 +106,17 @@
     )
   }
 
-  async function receive(request) {
+  function receive(request) {
+    const done = queue.then(() => storeOrMark(request))
+    queue = done
+    // 303: the browser opens the page with GET, so reloading it does not
+    // send the files again.
+    return done.then(() =>
+      Response.redirect(new URL(sharePath, self.location.origin).href, 303),
+    )
+  }
+
+  async function storeOrMark(request) {
     try {
       await store(await request.formData())
     } catch {
@@ -105,9 +133,6 @@
         // Without storage the page shows that nothing is waiting.
       }
     }
-    // 303: the browser opens the page with GET, so reloading it does not
-    // send the files again.
-    return Response.redirect(new URL(sharePath, self.location.origin).href, 303)
   }
 
   self.addEventListener('fetch', (event) => {

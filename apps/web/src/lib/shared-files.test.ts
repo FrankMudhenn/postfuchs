@@ -6,6 +6,7 @@ import {
   clearSharedFiles,
   readSharedFiles,
   removeSharedFiles,
+  sharedFilesId,
 } from './shared-files'
 
 const origin = 'https://postfuchs.example'
@@ -232,13 +233,82 @@ it('forgets uploaded files and empties the cache when none is left', async () =>
   form.append('files', pdf('a.pdf'))
   form.append('files', pdf('b.pdf'))
   await share(form)
-  await removeSharedFiles(['/teilen/datei/0'])
+  const id = (await readSharedFiles())?.id ?? ''
+  expect(await removeSharedFiles(id, ['/teilen/datei/0'])).toBe(true)
   expect((await readSharedFiles())?.files.map(({ file }) => file.name)).toEqual(
     ['b.pdf'],
   )
-  await removeSharedFiles(['/teilen/datei/1'])
+  expect(await removeSharedFiles(id, ['/teilen/datei/1'])).toBe(true)
   expect(await readSharedFiles()).toBeNull()
   expect(storage.caches.size).toBe(0)
+})
+
+it('leaves a newer share alone when removing or discarding an older one', async () => {
+  const first = new FormData()
+  first.append('files', pdf('alt.pdf', '%PDF-1.4 alt'))
+  await share(first)
+  const oldId = (await readSharedFiles())?.id ?? ''
+  const second = new FormData()
+  second.append('files', pdf('neu.pdf', '%PDF-1.4 neu'))
+  await share(second)
+  const newId = await sharedFilesId()
+  expect(newId).not.toBe(oldId)
+
+  expect(await removeSharedFiles(oldId, ['/teilen/datei/0'])).toBe(false)
+  expect(await clearSharedFiles(oldId)).toBe(false)
+  const left = await readSharedFiles()
+  expect(left?.id).toBe(newId)
+  expect(left?.files.map(({ file }) => file.name)).toEqual(['neu.pdf'])
+  expect(await left?.files[0]?.file.text()).toBe('%PDF-1.4 neu')
+
+  // A sign-out discards whatever waits.
+  expect(await clearSharedFiles()).toBe(true)
+  expect(storage.caches.size).toBe(0)
+})
+
+it('stores two shares sent at once one after the other, the later wins', async () => {
+  const first = new FormData()
+  first.append('files', pdf('a-1.pdf', '%PDF-1.4 a-1'))
+  first.append('files', pdf('a-2.pdf', '%PDF-1.4 a-2'))
+  const second = new FormData()
+  second.append('files', pdf('b-1.pdf', '%PDF-1.4 b-1'))
+  const answers = await Promise.all([share(first), share(second)])
+  expect(answers.map((answer) => answer?.status)).toEqual([303, 303])
+  const shared = await readSharedFiles()
+  expect(shared?.files.map(({ file }) => file.name)).toEqual(['b-1.pdf'])
+  expect(await shared?.files[0]?.file.text()).toBe('%PDF-1.4 b-1')
+  const cache = await storage.open('postfuchs-geteilt')
+  expect([...cache.entries.keys()].sort()).toEqual([
+    `${origin}/teilen/datei/0`,
+    `${origin}/teilen/geteilt.json`,
+  ])
+})
+
+it('names at most 50 refused files, so the share stays readable', async () => {
+  const form = new FormData()
+  for (let index = 1; index <= 1001; index += 1)
+    form.append('files', new File([], `leer-${index}.pdf`))
+  form.append('files', pdf('echt.pdf'))
+  await share(form)
+  const shared = await readSharedFiles()
+  expect(shared?.files.map(({ file }) => file.name)).toEqual(['echt.pdf'])
+  expect(shared?.skipped).toHaveLength(50)
+  expect(shared?.skipped.at(-1)).toEqual({
+    name: 'leer-50.pdf',
+    reason: 'empty',
+  })
+})
+
+it('removes invisible and direction-changing characters from names', async () => {
+  const form = new FormData()
+  form.append(
+    'files',
+    pdf('\uFEFFRech\u200Bnung\u202Efdp\u2066.exe\u200F\u202A\u2069.pdf'),
+  )
+  await share(form)
+  expect((await readSharedFiles())?.files[0]?.file.name).toBe(
+    'Rechnungfdp.exe.pdf',
+  )
 })
 
 it('discards everything on clearing', async () => {
@@ -253,5 +323,7 @@ it('discards everything on clearing', async () => {
 it('shows nothing without Cache Storage', async () => {
   vi.stubGlobal('caches', undefined)
   expect(await readSharedFiles()).toBeNull()
-  await expect(clearSharedFiles()).resolves.toBeUndefined()
+  // Nothing waits, so nothing newer can be lost.
+  await expect(clearSharedFiles()).resolves.toBe(true)
+  expect(await sharedFilesId()).toBeNull()
 })
