@@ -228,7 +228,7 @@ describe('search words', () => {
     ).not.toThrow()
   })
 
-  it('treats FTS5 operators typed by the user as words', () => {
+  it('treats FTS5 syntax typed by the user as words', () => {
     const database = questionDatabase()
     const id = seedLetter(database, { ocrText: 'NEAR Kupferhain' })
     seedLetter(database, { ocrText: 'Gartenzaun' })
