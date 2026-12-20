@@ -748,8 +748,8 @@
       "actions": [
         "Eine Frage eintippen und mit „Fragen“ oder der Eingabetaste abschicken.",
         "Eine Beispiel-Frage anklicken: Sie steht dann im Feld, abgeschickt wird sie erst mit „Fragen“.",
-        "Mit „Abbrechen“ eine laufende Frage stoppen.",
-        "Unter „Aus diesen Briefen“ den Brief öffnen, auf den sich die Antwort stützt.",
+        "Mit „Abbrechen“ eine laufende Frage stoppen. Sie kann trotzdem schon etwas gekostet haben.",
+        "Unter „Aus diesen Briefen“ den Brief öffnen, auf den sich die Antwort stützt. Er öffnet sich in einem neuen Tab, die Antwort hier bleibt stehen.",
         "Bei einem Fehler mit „Noch einmal versuchen“ dieselbe Frage erneut stellen."
       ],
       "notes": [
@@ -761,22 +761,23 @@
           "heading": "Was an die KI geht und was nicht",
           "body": [
             "PostFuchs sucht deine Frage zuerst in deinen Briefen, bei dir zu Hause. Findet es nichts, geht nichts an die KI, und es kostet nichts.",
-            "Sonst schickt PostFuchs deine Frage und Ausschnitte aus höchstens 8 passenden Briefen an den KI-Anbieter, den du in den Einstellungen gewählt hast. Mit dabei sind nur Briefe, die dieser Anbieter schon ausgewertet hat."
+            "Sonst schickt PostFuchs deine Frage und Ausschnitte aus höchstens 8 passenden Briefen an den KI-Anbieter, den du in den Einstellungen gewählt hast. Mit dabei sind nur Briefe, die dieser Anbieter schon ausgewertet hat. Passen mehr Briefe, gehen nur die am besten passenden mit, und nur so viel Text, wie in eine Frage passt."
           ],
           "list": [
             "Briefe, die du als „Privat“ abgelegt hast, gehen nie mit.",
             "Briefe im Papierkorb, deine Notizen und Zusammenfassungen, die du selbst geschrieben hast, gehen nie mit.",
-            "Wie viele passende Briefe draußen blieben, steht unter der Antwort, aber nicht, welche."
+            "Unter der Antwort steht, wie viele passende Briefe nicht mitgehen durften, weil sie privat sind oder von diesem Anbieter noch nicht ausgewertet wurden, aber nicht, welche. Passende Briefe, die nur wegen der Grenze von 8 Briefen draußen blieben, sind dabei nicht mitgezählt."
           ],
           "after": [
-            "Unter der Antwort kannst du aufklappen, welche Briefe an die KI gegangen sind."
+            "Unter der Antwort kannst du aufklappen, welche Briefe an die KI gegangen sind. Von ihnen gingen Betreff, Zusammenfassung und Textausschnitte mit. Absender und Datum gingen nur so mit, wie sie im Brief stehen, nicht mit deinen eigenen Änderungen."
           ]
         },
         "cost": {
           "heading": "Was eine Frage kostet",
           "body": [
             "Jede Frage, die an die KI geht, kostet beim Anbieter Geld. Unter der Antwort steht, was diese Frage ungefähr gekostet hat. Die Kosten zählen in der Kostenübersicht unter Einstellungen → KI mit.",
-            "Deshalb schickt eine Beispiel-Frage nichts von selbst ab. Mehr als 10 Fragen pro Minute nimmt PostFuchs nicht an."
+            "Brichst du eine Frage ab oder scheitert sie beim Anbieter, kann sie trotzdem etwas gekostet haben. In der Kostenübersicht steht sie dann mit unbekannten Kosten.",
+            "Deshalb schickt eine Beispiel-Frage nichts von selbst ab. PostFuchs nimmt höchstens 10 Fragen pro Minute je Konto an und höchstens 60 Fragen pro Stunde für alle Konten zusammen, auch Fragen, zu denen nichts gefunden wurde."
           ]
         },
         "stored": {

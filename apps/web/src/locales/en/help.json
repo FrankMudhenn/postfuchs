@@ -746,8 +746,8 @@
       "actions": [
         "Type a question and send it with “Ask” or the Enter key.",
         "Click an example question: it goes into the field and is only sent when you click “Ask”.",
-        "Stop a question that is running with “Cancel”.",
-        "Under “From these letters”, open the letter the answer is based on.",
+        "Stop a question that is running with “Cancel”. It may still have cost something.",
+        "Under “From these letters”, open the letter the answer is based on. It opens in a new tab, and the answer here stays.",
         "If something goes wrong, ask the same question again with “Try again”."
       ],
       "notes": [
@@ -759,22 +759,23 @@
           "heading": "What is sent to the AI and what is not",
           "body": [
             "PostFuchs first searches your letters for your question, at your home. If it finds nothing, nothing is sent to the AI and it costs nothing.",
-            "Otherwise PostFuchs sends your question and excerpts from at most 8 matching letters to the AI provider you chose in the settings. Only letters this provider has already analysed are included."
+            "Otherwise PostFuchs sends your question and excerpts from at most 8 matching letters to the AI provider you chose in the settings. Only letters this provider has already analysed are included. If more letters match, only the best matches go, and only as much text as fits into one question."
           ],
           "list": [
             "Letters you filed as “Private” are never included.",
             "Letters in the bin, your notes and summaries you wrote yourself are never included.",
-            "Below the answer you see how many matching letters were left out, but not which ones."
+            "Below the answer you see how many matching letters could not be included because they are private or have not been analysed by this provider yet, but not which ones. Matching letters left out only because of the limit of 8 letters are not counted."
           ],
           "after": [
-            "Below the answer you can expand which letters were sent to the AI."
+            "Below the answer you can expand which letters were sent to the AI. Their subject, summary and text excerpts were sent. Sender and date were sent only as written in the letter, not with your own changes."
           ]
         },
         "cost": {
           "heading": "What a question costs",
           "body": [
             "Every question that goes to the AI costs money with the provider. Below the answer you see roughly what this question cost. The costs are included in the cost overview under Settings → AI.",
-            "That is why an example question is never sent on its own. PostFuchs accepts at most 10 questions per minute."
+            "If you cancel a question or it fails at the provider, it may still have cost something. The cost overview then lists it with an unknown cost.",
+            "That is why an example question is never sent on its own. PostFuchs accepts at most 10 questions per minute per account and at most 60 questions per hour for all accounts together, including questions that found nothing."
           ]
         },
         "stored": {
