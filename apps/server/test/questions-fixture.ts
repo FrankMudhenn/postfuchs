@@ -15,6 +15,11 @@ export interface InventedLetter {
   summary?: string
   subject?: string
   senderName?: string
+  /** What the analysis read; by default the sender's name. */
+  senderNameRead?: string | null
+  letterDateFromArrival?: boolean
+  /** The letter waits for its analysis after this failure. */
+  waitsAfter?: AnalysisErrorCode
   letterDate?: string
   source?: 'scan' | 'privat'
   deletedAt?: string
@@ -53,7 +58,18 @@ export function seedLetter(database: Database, letter: InventedLetter) {
       subject: letter.subject ?? null,
       letterDate: letter.letterDate ?? null,
       senderId,
-      analysisStatus: letter.source === 'privat' ? 'skipped' : 'complete',
+      senderNameRead:
+        letter.senderNameRead === undefined
+          ? (letter.senderName ?? null)
+          : letter.senderNameRead,
+      letterDateFromArrival: letter.letterDateFromArrival ?? false,
+      analysisStatus:
+        letter.source === 'privat'
+          ? 'skipped'
+          : letter.waitsAfter
+            ? 'error'
+            : 'complete',
+      analysisErrorCode: letter.waitsAfter ?? null,
       deletedAt: letter.deletedAt ?? null,
       userFields: letter.userFields ?? [],
     })

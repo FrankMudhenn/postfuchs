@@ -236,7 +236,7 @@ export const keyCheckTimeoutMs = 15 * 1000
 export const maxOutputTokens = 16000
 /** A question waits in the page: it gets less time than a letter. */
 export const questionTimeoutMs = 2 * 60 * 1000
-export const questionMaxOutputTokens = 8000
+export const questionMaxOutputTokens = 2000
 
 /** A provider's models that can analyse letters, or why it could not say. */
 export type ModelListOutcome =

@@ -66,14 +66,23 @@ export function questionWords(question: string): string[] {
 }
 
 /**
- * An FTS5 query in which any word may match, each as a prefix, in the
+ * An FTS5 query in which any word may match, as a prefix from three
+ * characters on (shorter ones as a whole word), in the
  * summary or the recognised text (not the file name). Every word is quoted;
  * quotes inside are doubled, although `questionWords` never yields any.
  */
 export function ftsQuery(words: readonly string[]) {
-  const terms = words.map((word) => `"${word.replaceAll('"', '""')}"*`)
+  const terms = words.map((word) => {
+    const quoted = `"${word.replaceAll('"', '""')}"`
+    // A prefix of one or two letters matches a large part of the index and
+    // blocks the server for a noticeable time: such words match whole.
+    return [...word].length >= minPrefixLength ? `${quoted}*` : quoted
+  })
   return `{summary ocr_text} : (${terms.join(' OR ')})`
 }
+
+/** Shorter search words only match as a whole word. */
+export const minPrefixLength = 3
 
 const highSurrogate = (code: number) => code >= 0xd800 && code <= 0xdbff
 const lowSurrogate = (code: number) => code >= 0xdc00 && code <= 0xdfff
@@ -161,6 +170,16 @@ type Row = {
   letterDate: string | null
   ocrText: string | null
   senderName: string | null
+  /** What goes to the provider: only what the analysis read from it. */
+  readSender: string | null
+  readSummary: string | null
+  readLetterDate: string | null
+}
+
+/** Whether the household set this field of the letter by hand. */
+function setByHand(field: 'summary' | 'letter_date') {
+  return `(NOT json_valid(d.user_fields) OR EXISTS (
+    SELECT 1 FROM json_each(d.user_fields) f WHERE f.value = '${field}'))`
 }
 
 function excerptSize(excerpt: LetterExcerpt) {
@@ -200,12 +219,19 @@ export function searchLetters(
   const rows = sqlite
     .prepare<{ match: string; provider: AiProvider; limit: number }, Row>(
       `SELECT d.id, d.subject, d.letter_date AS letterDate,
-         d.ocr_text AS ocrText, s.name AS senderName,
-         -- A summary the household wrote itself is its own text, like a
-         -- note: it never goes along.
-         CASE WHEN json_valid(d.user_fields) AND NOT EXISTS (
-             SELECT 1 FROM json_each(d.user_fields) f WHERE f.value = 'summary')
-           THEN d.summary END AS summary
+         d.ocr_text AS ocrText, s.name AS senderName, d.summary,
+         -- Sent along is only what the analysis read from this very letter.
+         -- The sender's name in the directory may have been typed, renamed
+         -- or merged with another sender (also one of a private letter), so
+         -- it stays here; a summary or a date set by hand is the household's
+         -- own text, like a note; a date taken from the arrival day was
+         -- never read from the letter.
+         d.sender_name_read AS readSender,
+         CASE WHEN NOT ${setByHand('summary')} THEN d.summary END
+           AS readSummary,
+         CASE WHEN NOT ${setByHand('letter_date')}
+             AND coalesce(d.letter_date_from_arrival, 0) = 0
+           THEN d.letter_date END AS readLetterDate
        FROM ${matches} m
        JOIN ${eligibleDocument} d ON d.id = m.id
        LEFT JOIN sender s ON s.id = d.sender_id
@@ -219,10 +245,10 @@ export function searchLetters(
   for (const row of rows) {
     const excerpt: LetterExcerpt = {
       label: `B${letters.length + 1}`,
-      senderName: cut(row.senderName ?? '', questionLimits.maxSenderChars),
-      letterDate: row.letterDate ?? '',
+      senderName: cut(row.readSender ?? '', questionLimits.maxSenderChars),
+      letterDate: row.readLetterDate ?? '',
       subject: cut(row.subject ?? '', questionLimits.maxSubjectChars),
-      summary: cut(row.summary ?? '', questionLimits.maxSummaryChars),
+      summary: cut(row.readSummary ?? '', questionLimits.maxSummaryChars),
       text: '',
     }
     const room = Math.min(

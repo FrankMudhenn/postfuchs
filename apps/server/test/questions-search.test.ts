@@ -117,6 +117,25 @@ describe('rule: which letters may go to the provider', () => {
     ).toBe(0)
   })
 
+  it('does not count a discarded run that had failed', () => {
+    const database = questionDatabase()
+    const id = seedLetter(database, {
+      ocrText: 'Rechnung Zirbelquelle.',
+      runs: [
+        {
+          provider: 'anthropic',
+          outcome: 'discarded',
+          errorCode: 'request_interrupted',
+        },
+      ],
+    })
+    expect(eligibleIds(database.sqlite, 'anthropic', [id]).size).toBe(0)
+    expect(
+      searchLetters(database.sqlite, 'anthropic', 'Zirbelquelle')
+        .excludedMatches,
+    ).toBe(1)
+  })
+
   it('counts a finished analysis that was discarded afterwards', () => {
     const database = questionDatabase()
     const id = seedLetter(database, {
@@ -203,6 +222,20 @@ describe('search words', () => {
     ])
   })
 
+  it('matches words of two characters only as a whole word', () => {
+    expect(ftsQuery(['kw', 'abc', 'strom'])).toBe(
+      '{summary ocr_text} : ("kw" OR "abc"* OR "strom"*)',
+    )
+    const database = questionDatabase()
+    const whole = seedLetter(database, { ocrText: 'Verbrauch in KW 48' })
+    seedLetter(database, { ocrText: 'Verbrauch 3500 KWh' })
+    expect(
+      searchLetters(database.sqlite, 'anthropic', 'KW').letters.map(
+        (letter) => letter.documentId,
+      ),
+    ).toEqual([whole])
+  })
+
   it('quotes every word as a prefix in an OR query over two columns', () => {
     expect(ftsQuery(['strom', 'zahlen'])).toBe(
       '{summary ocr_text} : ("strom"* OR "zahlen"*)',
@@ -228,7 +261,7 @@ describe('search words', () => {
     ).not.toThrow()
   })
 
-  it('treats FTS5 operators typed by the user as words', () => {
+  it('treats FTS5 syntax typed by the user as words', () => {
     const database = questionDatabase()
     const id = seedLetter(database, { ocrText: 'NEAR Kupferhain' })
     seedLetter(database, { ocrText: 'Gartenzaun' })
