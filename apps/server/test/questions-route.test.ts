@@ -12,6 +12,7 @@ import { markPrivate } from '../src/analysis/release.js'
 import { buildApp } from '../src/app.js'
 import { loadConfig } from '../src/config.js'
 import { questionRuns } from '../src/db/schema.js'
+import { createInstanceLimit } from '../src/questions/limit.js'
 import { askQuestion } from '../src/questions/service.js'
 import { Secret } from '../src/config.js'
 import { apiClient } from './api-client.js'
@@ -226,6 +227,7 @@ it('sends only excerpts of allowed letters and keeps only the cost', async () =>
   ])
     expect(body).not.toContain(secret)
   expect(body).not.toContain('documentId')
+  expect(call?.body).toMatchObject({ max_tokens: 2000 })
   // The excerpts are data; the answer comes in the household's language.
   const system = (call?.body as { system: string }).system
   expect(system).toContain(
@@ -315,7 +317,7 @@ it('asks OpenAI without storing the response there, with its own letters', async
   })
   const [call] = fake.calls
   expect(call?.url).toBe('https://api.openai.com/v1/responses')
-  expect(call?.body).toMatchObject({ store: false })
+  expect(call?.body).toMatchObject({ store: false, max_output_tokens: 2000 })
   const body = JSON.stringify(call?.body)
   expect(body).toContain('Silberdistel')
   for (const secret of ['Moorlilie', 'Schlehdorn', 'Wacholderhang', 'Wasser'])
@@ -549,4 +551,45 @@ it('sends only the sender and date the analysis read from the letter itself', as
   expect(shown.get(handDate)?.letterDate).toBe('2026-05-17')
   expect(shown.get(arrivalDate)?.letterDate).toBe('2026-04-09')
   expect(shown.get(readDate)?.letterDate).toBe('2026-03-02')
+})
+
+it('lets the whole instance send 60 questions per hour', () => {
+  let time = Date.parse('2026-11-25T10:00:00.000Z')
+  const limit = createInstanceLimit(() => new Date(time))
+  for (let index = 0; index < 60; index += 1) {
+    expect(limit.take()).toBe(true)
+    time += 1000
+  }
+  // 10:01:00: the 61st within the hour is refused, and does not count.
+  expect(limit.take()).toBe(false)
+  time = Date.parse('2026-11-25T10:59:59.999Z')
+  expect(limit.take()).toBe(false)
+  // 11:00:00: the first question (10:00:00) leaves the hour.
+  time = Date.parse('2026-11-25T11:00:00.000Z')
+  expect(limit.take()).toBe(true)
+  expect(limit.take()).toBe(false)
+  // 11:00:01: the second one leaves too.
+  time = Date.parse('2026-11-25T11:00:01.000Z')
+  expect(limit.take()).toBe(true)
+})
+
+it('refuses a question over the instance limit before searching or sending', async () => {
+  const database = questionDatabase()
+  seedLetter(database, { ocrText: 'Abschlag Kupferhain' })
+  const { seen, answerer } = recordingAnswerer()
+  const limit = createInstanceLimit(now, 1)
+  const options = {
+    database,
+    aiSettings: { resolve: resolvedAnthropic, hold: () => undefined },
+    answerer,
+    now,
+    limit,
+  }
+  expect(
+    (await askQuestion(options, 'Abschlag Kupferhain')).response,
+  ).toMatchObject({ result: 'answer' })
+  expect(await askQuestion(options, 'Abschlag Kupferhain')).toEqual({
+    error: { status: 429, code: 'rate-limited' },
+  })
+  expect(seen).toHaveLength(1)
 })

@@ -18,6 +18,7 @@ import { questionRuns } from '../db/schema.js'
 import type { AiSettingsStore } from '../settings/ai-settings.js'
 import { householdLanguage } from '../settings/household.js'
 import { eligibleIds } from './eligible.js'
+import type { InstanceLimit } from './limit.js'
 import { searchLetters } from './search.js'
 
 export interface QuestionOptions {
@@ -26,6 +27,8 @@ export interface QuestionOptions {
   fetch?: ProviderFetch
   now?: () => Date
   answerer?: (provider: AiProvider, options: ProviderOptions) => Answerer
+  /** The limit for the whole instance (questions/limit.ts). */
+  limit?: InstanceLimit
   /** Tests only: runs between the search and the check before sending. */
   beforeSend?: () => void
 }
@@ -80,6 +83,9 @@ export async function askQuestion(
   // delivery), nothing goes to the provider.
   if (aiSettings.hold() !== undefined)
     return { error: { status: 409, code: 'question-held' } }
+  // Before the search and the request: each question may cost money.
+  if (options.limit && !options.limit.take())
+    return { error: { status: 429, code: 'rate-limited' } }
 
   const { provider, model } = resolved
   const found = searchLetters(database.sqlite, provider, question)

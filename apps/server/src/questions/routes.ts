@@ -4,13 +4,20 @@ import {
 } from '@postfuchs/shared'
 import type { FastifyInstance } from 'fastify'
 import { sendError } from '../api-errors.js'
+import { createInstanceLimit } from './limit.js'
 import { askQuestion, type QuestionOptions } from './service.js'
 
 /** "Fragen an deine Briefe": one question, one answer, nothing kept. */
 export function registerQuestionRoutes(
   app: FastifyInstance,
-  options: QuestionOptions,
+  questionOptions: QuestionOptions,
 ) {
+  const options: QuestionOptions = {
+    ...questionOptions,
+    limit:
+      questionOptions.limit ??
+      createInstanceLimit(questionOptions.now ?? (() => new Date())),
+  }
   app.post(
     '/api/questions',
     {
