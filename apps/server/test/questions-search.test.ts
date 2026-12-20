@@ -117,6 +117,25 @@ describe('rule: which letters may go to the provider', () => {
     ).toBe(0)
   })
 
+  it('does not count a discarded run that had failed', () => {
+    const database = questionDatabase()
+    const id = seedLetter(database, {
+      ocrText: 'Rechnung Zirbelquelle.',
+      runs: [
+        {
+          provider: 'anthropic',
+          outcome: 'discarded',
+          errorCode: 'request_interrupted',
+        },
+      ],
+    })
+    expect(eligibleIds(database.sqlite, 'anthropic', [id]).size).toBe(0)
+    expect(
+      searchLetters(database.sqlite, 'anthropic', 'Zirbelquelle')
+        .excludedMatches,
+    ).toBe(1)
+  })
+
   it('counts a finished analysis that was discarded afterwards', () => {
     const database = questionDatabase()
     const id = seedLetter(database, {

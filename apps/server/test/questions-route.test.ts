@@ -457,6 +457,26 @@ const resolvedAnthropic = () => ({
   apiKey: new Secret(anthropicKey),
 })
 
+it('sends nothing while a stored exhausted balance holds the analysis', async () => {
+  const { client, fake, database } = await startApp()
+  await withKey(client)
+  seedHousehold(database)
+  // The provider's latest answer about the balance: exhausted. The letter
+  // still waits for its analysis, so the hold stands.
+  seedLetter(database, {
+    ocrText: 'Kupferhain Brief mit leerem Guthaben',
+    runs: [{ provider: 'anthropic', outcome: 'error', errorCode: 'billing' }],
+    waitsAfter: 'billing',
+  })
+  const response = await client.send('POST', '/api/questions', {
+    question: 'Abschlag Kupferhain?',
+  })
+  expect(response.statusCode).toBe(409)
+  expect(response.json()).toMatchObject({ code: 'question-held' })
+  expect(fake.calls).toHaveLength(0)
+  expect(database.db.select().from(questionRuns).all()).toEqual([])
+})
+
 it('sends nothing while the analysis is held', async () => {
   const database = questionDatabase()
   seedLetter(database, { ocrText: 'Abschlag Kupferhain' })
