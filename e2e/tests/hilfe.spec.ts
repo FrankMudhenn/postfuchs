@@ -73,6 +73,7 @@ test.describe('Hilfe nach der Anmeldung', () => {
     ['/papierkorb', 'Papierkorb'],
     ['/vertraege', 'Verträge und Versicherungen'],
     ['/absender', 'Absender'],
+    ['/fragen', 'Fragen an deine Briefe'],
     ['/einstellungen', 'Einstellungen'],
     ['/einstellungen/ki', 'KI-Anbieter'],
     ['/einstellungen/scanner', 'Scanner'],

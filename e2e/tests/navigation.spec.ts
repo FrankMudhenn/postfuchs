@@ -13,7 +13,7 @@ test('Die Hauptnavigation öffnet die Ablage und markiert sie als aktuelle Seite
     exact: true,
   })
   await expect(banner.getByRole('navigation')).toHaveCount(1)
-  await expect(navigation.getByRole('link')).toHaveCount(4)
+  await expect(navigation.getByRole('link')).toHaveCount(5)
   for (const name of ['Status', 'Konten', 'Scanner', 'Speicher']) {
     await expect(banner.getByRole('link', { name, exact: true })).toHaveCount(0)
   }
@@ -47,8 +47,8 @@ test('Bei 360 Pixeln passt die Kopfzeile und scrollt mit der Ablage weg', async 
   ).toBeVisible()
   await expect(banner).toBeInViewport()
   for (const control of [
-    ...['Zu erledigen', 'Ablage', 'Verträge', 'Absender'].map((name) =>
-      navigation.getByRole('link', { name, exact: true }),
+    ...['Zu erledigen', 'Ablage', 'Verträge', 'Absender', 'Fragen'].map(
+      (name) => navigation.getByRole('link', { name, exact: true }),
     ),
     banner.getByRole('link', {
       name: /^Einstellungen(?:, \d+ Hinweise?)?$/u,
