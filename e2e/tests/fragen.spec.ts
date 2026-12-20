@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test'
-import { testAccounts } from '../seed/konten.mjs'
+import { testAccounts, testPassword } from '../seed/konten.mjs'
 import { expect, test } from '../support/fixtures'
 import { expectNoHorizontalOverflow, signIn } from '../support/session'
 
@@ -69,7 +69,9 @@ async function fakeQuestions(
   return requests
 }
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, locale }) => {
+  // The English tests sign in on the English page themselves.
+  if (locale?.startsWith('en')) return
   await signIn(page, testAccounts.startseite)
 })
 
@@ -202,9 +204,13 @@ test.describe('mit nachgestellter Antwort des Servers', () => {
         name: 'Deine Frage: Bis wann kann ich den Handyvertrag kündigen?',
       }),
     ).toBeFocused()
-    await expect(
-      card.getByRole('link', { name: 'Erfundene Jahresabrechnung' }).first(),
-    ).toHaveAttribute('href', '/ablage/12')
+    const letterLink = card
+      .getByRole('link', {
+        name: 'Erfundene Jahresabrechnung (öffnet in einem neuen Tab)',
+      })
+      .first()
+    await expect(letterLink).toHaveAttribute('href', '/ablage/12')
+    await expect(letterLink).toHaveAttribute('target', '_blank')
     await expect(
       card.getByText(/^Kosten dieser Frage: 0,02\s\$$/u),
     ).toBeVisible()
@@ -246,7 +252,13 @@ test.describe('mit nachgestellter Antwort des Servers', () => {
       await expect(askButton(page)).toBeDisabled()
       await card.getByRole('button', { name: 'Abbrechen', exact: true }).click()
     })
-    await expect(card).toHaveCount(0)
+    // The card stays and says the question may still have cost something.
+    await expect(card.getByText('Abgebrochen.', { exact: true })).toBeVisible()
+    await expect(
+      card.getByText(
+        'Die Frage kann trotzdem etwas gekostet haben. In der Kostenübersicht steht sie dann mit unbekannten Kosten.',
+      ),
+    ).toBeVisible()
     await expect(askButton(page)).toBeEnabled()
     await expect(field(page)).toHaveValue('Wann kommt die Abrechnung?')
   })
@@ -293,5 +305,62 @@ test.describe('mit nachgestellter Antwort des Servers', () => {
       { question: 'Wann kommt die Abrechnung?' },
       { question: 'Wann kommt die Abrechnung?' },
     ])
+  })
+})
+
+test('Bei 1024 Pixeln läuft die Kopfzeile nicht über, Konto und „Abmelden“ sind erreichbar', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Prüft die Ansicht am Rechner.')
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await page.goto('/fragen')
+  const banner = page.getByRole('banner')
+  await expect(navigation(page).getByRole('link')).toHaveCount(5)
+  for (const control of [
+    banner.getByText(testAccounts.startseite, { exact: true }),
+    banner.getByRole('button', { name: 'Abmelden', exact: true }),
+  ]) {
+    await expect(control).toBeVisible()
+    const bounds = await control.boundingBox()
+    if (!bounds) throw new Error('Bedienelement der Kopfzeile ist unsichtbar.')
+    expect(bounds.x).toBeGreaterThanOrEqual(0)
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(1024)
+  }
+  await expectNoHorizontalOverflow(page)
+})
+
+test.describe('auf Englisch', () => {
+  test.use({ locale: 'en-GB' })
+
+  test('Bei 320 Pixeln und größerer Schrift läuft die englische Kopfzeile nicht über', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'Prüft die schmale Handy-Ansicht.')
+    await page.setViewportSize({ width: 320, height: 640 })
+    await page.goto('/anmelden')
+    await page.getByLabel('Username').fill(testAccounts.startseite)
+    await page.getByLabel('Password', { exact: true }).fill(testPassword)
+    await page.getByRole('button', { name: 'Sign in' }).click()
+    const nav = page.getByRole('banner').getByRole('navigation', {
+      name: 'Main navigation',
+      exact: true,
+    })
+    await expect(nav.getByRole('link')).toHaveCount(5)
+    await page.goto('/fragen')
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Questions about your letters',
+      }),
+    ).toBeVisible()
+    await expectNoHorizontalOverflow(page)
+    // Larger text: labels may be cut short, the page must not scroll sideways.
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '24px'
+    })
+    await expect(nav.getByRole('link', { name: 'Questions' })).toBeVisible()
+    await expectNoHorizontalOverflow(page)
   })
 })
