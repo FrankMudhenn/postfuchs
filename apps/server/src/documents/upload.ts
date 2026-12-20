@@ -152,13 +152,18 @@ export function uploadFileName(
   } catch {
     name = ''
   }
-  const characters = Array.from(
-    (name.split(/[/\\]/u).pop() ?? '')
-      .normalize('NFC')
-      .replace(new RegExp(`\\.${extension}$`, 'iu'), '')
-      .replace(/[^\p{L}\p{N} ._()-]/gu, '_')
-      .replace(/^[\s.~_-]+|[\s.]+$/gu, ''),
-  ).slice(0, 100)
+  // Every step below is linear in the length of the name. The trailing
+  // characters are removed by an index loop: the regular expression
+  // /[\s.]+$/ takes quadratic time on long runs of spaces (#83).
+  let cleaned = (name.split(/[/\\]/u).pop() ?? '')
+    .normalize('NFC')
+    .replace(new RegExp(`\\.${extension}$`, 'iu'), '')
+    .replace(/[^\p{L}\p{N} ._()-]/gu, '_')
+    .replace(/^[\s.~_-]+/u, '')
+  let end = cleaned.length
+  while (end > 0 && /[\s.]/u.test(cleaned.charAt(end - 1))) end--
+  cleaned = cleaned.slice(0, end)
+  const characters = Array.from(cleaned).slice(0, 100)
   // File systems and network shares allow 255 bytes per name.
   while (Buffer.byteLength(characters.join('')) > 200) characters.pop()
   const stem = characters.join('').trim()
