@@ -138,16 +138,18 @@ export function ProtectedLayout({
             className="order-last w-full md:order-none md:mr-auto md:w-auto"
           >
             {/* Five sections fit a 320 px phone: each takes the width of its
-                label plus an even share of the rest, and no label wraps. */}
+                label plus an even share of the rest. Should the labels not
+                fit (another language, larger text), they are cut short
+                rather than letting the page scroll sideways. */}
             <ul className="flex justify-between md:items-center md:justify-start md:gap-1">
               {sections.map(({ to, labelKey, icon: Icon }) => (
-                <li key={to} className="flex-auto md:flex-none">
+                <li key={to} className="min-w-0 flex-auto md:flex-none">
                   <NavLink
                     to={to}
                     className="flex flex-col items-center gap-0.5 rounded-md px-0.5 py-1.5 text-xs whitespace-nowrap text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:font-semibold aria-[current=page]:text-primary md:flex-row md:gap-2 md:px-3 md:text-sm md:text-foreground md:aria-[current=page]:bg-secondary md:aria-[current=page]:text-foreground"
                   >
                     <Icon className="size-5 md:size-4" aria-hidden="true" />
-                    <span>{t(labelKey)}</span>
+                    <span className="max-w-full truncate">{t(labelKey)}</span>
                   </NavLink>
                 </li>
               ))}
