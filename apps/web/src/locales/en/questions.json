@@ -1,0 +1,40 @@
+{
+  "title": "Questions about your letters",
+  "intro": "PostFuchs searches at your home first. Only matching excerpts from letters the AI has already analysed are sent to it. Private letters and your notes stay out.",
+  "form": {
+    "label": "What would you like to know?",
+    "placeholder": "e.g. When does my electricity contract end?",
+    "submit": "Ask",
+    "submitting": "Asking …",
+    "notStored": "Questions and answers are not saved.",
+    "length": "{{count}} of {{max}} characters",
+    "examplesLabel": "Or try one of these questions:",
+    "examples": [
+      "When did my car insurance last go up?",
+      "How much have I paid the electricity company this year?",
+      "By when can I cancel my mobile phone contract?"
+    ]
+  },
+  "entry": {
+    "yourQuestion": "Your question:",
+    "pending": "Searching your letters and asking the AI …",
+    "cancel": "Cancel",
+    "sources": "From these letters",
+    "noSources": "The letters sent to the AI did not say anything that fits.",
+    "noSubject": "No subject",
+    "unknownSender": "Unknown sender",
+    "usedLetters_one": "Sent to the AI: 1 letter",
+    "usedLetters_other": "Sent to the AI: {{count}} letters",
+    "provider": "Provider: {{provider}}, model: {{model}}",
+    "cost": "Cost of this question: {{amount}}",
+    "costUnknown": "Cost of this question: unknown",
+    "excluded_one": "1 more matching letter was left out because it is private or has not been analysed by this provider yet.",
+    "excluded_other": "{{count}} more matching letters were left out because they are private or have not been analysed by this provider yet.",
+    "noMatches": "I found nothing about this in your letters. Nothing was sent to the AI.",
+    "noAllowedMatches": "I found nothing about this in your letters that may be sent to the AI. Nothing was sent to the AI.",
+    "excludedOnly_one": "1 matching letter was left out because it is private or has not been analysed by this provider yet.",
+    "excludedOnly_other": "{{count}} matching letters were left out because they are private or have not been analysed by this provider yet.",
+    "retry": "Try again",
+    "toSettings": "Go to the AI settings"
+  }
+}

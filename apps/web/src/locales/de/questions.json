@@ -1,0 +1,40 @@
+{
+  "title": "Fragen an deine Briefe",
+  "intro": "PostFuchs sucht zuerst bei dir zu Hause. An die KI gehen nur passende Ausschnitte aus Briefen, die sie schon ausgewertet hat. Private Briefe und deine Notizen bleiben draußen.",
+  "form": {
+    "label": "Was möchtest du wissen?",
+    "placeholder": "z. B. Wann läuft mein Stromvertrag aus?",
+    "submit": "Fragen",
+    "submitting": "Die Frage läuft …",
+    "notStored": "Fragen und Antworten werden nicht gespeichert.",
+    "length": "{{count}} von {{max}} Zeichen",
+    "examplesLabel": "Oder probiere eine dieser Fragen:",
+    "examples": [
+      "Wann wurde meine Kfz-Versicherung zuletzt teurer?",
+      "Was habe ich dieses Jahr an den Stromanbieter gezahlt?",
+      "Bis wann kann ich den Handyvertrag kündigen?"
+    ]
+  },
+  "entry": {
+    "yourQuestion": "Deine Frage:",
+    "pending": "Ich suche in deinen Briefen und frage die KI …",
+    "cancel": "Abbrechen",
+    "sources": "Aus diesen Briefen",
+    "noSources": "In den Briefen, die an die KI gingen, stand dazu nichts Passendes.",
+    "noSubject": "Ohne Betreff",
+    "unknownSender": "Absender unbekannt",
+    "usedLetters_one": "An die KI gegangen: 1 Brief",
+    "usedLetters_other": "An die KI gegangen: {{count}} Briefe",
+    "provider": "Anbieter: {{provider}}, Modell: {{model}}",
+    "cost": "Kosten dieser Frage: {{amount}}",
+    "costUnknown": "Kosten dieser Frage: unbekannt",
+    "excluded_one": "1 weiterer passender Brief wurde nicht einbezogen, weil er privat ist oder von diesem Anbieter noch nicht ausgewertet wurde.",
+    "excluded_other": "{{count}} weitere passende Briefe wurden nicht einbezogen, weil sie privat sind oder von diesem Anbieter noch nicht ausgewertet wurden.",
+    "noMatches": "In deinen Briefen habe ich dazu nichts gefunden. Es wurde nichts an die KI geschickt.",
+    "noAllowedMatches": "In deinen Briefen habe ich dazu nichts gefunden, das an die KI gehen darf. Es wurde nichts an die KI geschickt.",
+    "excludedOnly_one": "1 passender Brief wurde nicht einbezogen, weil er privat ist oder von diesem Anbieter noch nicht ausgewertet wurde.",
+    "excludedOnly_other": "{{count}} passende Briefe wurden nicht einbezogen, weil sie privat sind oder von diesem Anbieter noch nicht ausgewertet wurden.",
+    "retry": "Noch einmal versuchen",
+    "toSettings": "Zu den KI-Einstellungen"
+  }
+}

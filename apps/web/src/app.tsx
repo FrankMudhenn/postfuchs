@@ -24,6 +24,7 @@ import { FilingRulesPage } from '@/pages/filing-rules'
 import { LetterPage } from '@/pages/letter'
 import { PaymentPage } from '@/pages/payment'
 import { PaymentsPage } from '@/pages/payments'
+import { QuestionsPage } from '@/pages/questions'
 import { ScannerPage } from '@/pages/scanner'
 import { SenderPage } from '@/pages/sender'
 import { SendersPage } from '@/pages/senders'
@@ -171,6 +172,7 @@ function AppRoutes() {
           <Route path="/vertraege/:id" element={<ContractPage />} />
           <Route path="/absender" element={<SendersPage />} />
           <Route path="/absender/:id" element={<SenderPage />} />
+          <Route path="/fragen" element={<QuestionsPage />} />
           <Route path="/einstellungen">
             <Route index element={<SettingsOverviewPage />} />
             <Route element={<SettingsSectionLayout />}>
