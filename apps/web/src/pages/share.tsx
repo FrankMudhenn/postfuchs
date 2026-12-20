@@ -7,7 +7,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import i18n from 'i18next'
 import { CameraIcon, UploadIcon } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { FormError } from '@/components/auth-form'
@@ -27,6 +27,7 @@ import {
   clearSharedFiles,
   readSharedFiles,
   removeSharedFiles,
+  sharedFilesId,
   type SharedFile,
   type SharedFiles,
 } from '@/lib/shared-files'
@@ -76,43 +77,67 @@ export function SharePage() {
   const [problem, setProblem] = useState<string | null>(null)
   const [photos, setPhotos] = useState<{
     initial: PhotoSelection
-    keys: string[]
+    shareId: string
+    files: ShownFile[]
     intake: Intake
     accountId: number | null
   } | null>(null)
+  // Photos are being checked for the dialog; every button waits meanwhile.
+  const [preparingPhotos, setPreparingPhotos] = useState(false)
+  // Counts loads and leaving the page: a result for an older state is dropped.
+  const run = useRef(0)
 
-  useEffect(() => {
-    let current = true
-    void (async () => {
-      const shared = await readSharedFiles().catch(() => null)
-      const files = await Promise.all(
-        (shared?.files ?? []).map(async (item) => ({
-          ...item,
-          kind: await sharedKind(item.file),
-        })),
-      )
-      if (current) setShare({ state: 'ready', share: shared, files })
-    })()
-    return () => {
-      current = false
-    }
+  const load = useCallback(async () => {
+    const mine = (run.current += 1)
+    const shared = await readSharedFiles().catch(() => null)
+    const files = await Promise.all(
+      (shared?.files ?? []).map(async (item) => ({
+        ...item,
+        kind: await sharedKind(item.file),
+      })),
+    )
+    if (run.current === mine) setShare({ state: 'ready', share: shared, files })
   }, [])
 
+  useEffect(() => {
+    void load()
+    return () => {
+      run.current += 1
+    }
+  }, [load])
+
+  const shown = share.state === 'ready' ? share.share : null
   const files = share.state === 'ready' ? share.files : []
   const pdfs = files.filter(({ kind }) => kind === 'pdf')
   const photoFiles = files.filter(({ kind }) => kind === 'photo')
   const others = files.filter(({ kind }) => kind === 'other')
 
-  /** Drops uploaded files from the page and the cache. */
-  async function forget(keys: string[]) {
-    await removeSharedFiles(keys).catch(() => undefined)
-    setShare((shown) => {
-      if (shown.state !== 'ready') return shown
-      const left = shown.files.filter(({ key }) => !keys.includes(key))
+  /** Another share replaced the one shown: show the new one instead. */
+  function replaced() {
+    setProblem(null)
+    setNotice(t('share.changed'))
+    void load()
+  }
+
+  /** Whether the share shown is still the one waiting in the cache. */
+  async function stillShown(id: string) {
+    return (await sharedFilesId().catch(() => null)) === id
+  }
+
+  /**
+   * Drops uploaded files of the share `id` from the cache and the page.
+   * Returns false if another share has arrived meanwhile.
+   */
+  async function forget(id: string, keys: string[]) {
+    if (!(await removeSharedFiles(id, keys).catch(() => true))) return false
+    setShare((current) => {
+      if (current.state !== 'ready' || current.share?.id !== id) return current
+      const left = current.files.filter(({ key }) => !keys.includes(key))
       if (!left.some(({ kind }) => kind !== 'other'))
-        void clearSharedFiles().catch(() => undefined)
-      return { ...shown, files: left }
+        void clearSharedFiles(id).catch(() => undefined)
+      return { ...current, files: left }
     })
+    return true
   }
 
   function currentAccountId() {
@@ -122,10 +147,12 @@ export function SharePage() {
   const upload = useMutation({
     networkMode: 'always',
     mutationFn: async (batch: {
+      shareId: string
       files: ShownFile[]
       intake: Intake
       accountId: number | null
     }) => {
+      if (!(await stillShown(batch.shareId))) return null
       const byFile = new Map(
         batch.files.map((item) => [asPdf(item.file), item.key]),
       )
@@ -134,49 +161,92 @@ export function SharePage() {
         intake: batch.intake,
         accountId: batch.accountId,
       })
-      await forget(result.sent.map((file) => byFile.get(file) ?? ''))
-      return result
+      const forgotten = await forget(
+        batch.shareId,
+        result.sent.map((file) => byFile.get(file) ?? ''),
+      )
+      return { ...result, replaced: !forgotten }
     },
-    onSuccess: ({ uploaded, problem }) => {
+    onSuccess: (result) => {
+      if (!result || result.replaced) replaced()
+      if (!result) return
+      const { uploaded, problem } = result
       if (problem) {
         setProblem(problem)
         void client.invalidateQueries({ queryKey: ingestionKey })
       }
       if (uploaded > 0)
         setNotice(
-          i18n.t('inbox:pdf.uploaded', {
-            count: uploaded,
-            locale: formatLocale(),
-          }),
+          [
+            i18n.t('inbox:pdf.uploaded', {
+              count: uploaded,
+              locale: formatLocale(),
+            }),
+            result.replaced ? t('share.changed') : '',
+          ]
+            .filter(Boolean)
+            .join(' '),
         )
     },
     onError: (error) => setProblem(errorMessage(error)),
   })
 
   function uploadPdfs() {
+    if (!shown) return
     setNotice('')
     setProblem(null)
     const chosen = pdfs.map((item) => ({ ...item, file: asPdf(item.file) }))
     const refused = pdfSelectionProblem(chosen.map(({ file }) => file))
     if (refused) setProblem(refused)
-    else upload.mutate({ files: chosen, intake, accountId: currentAccountId() })
+    else
+      upload.mutate({
+        shareId: shown.id,
+        files: chosen,
+        intake,
+        accountId: currentAccountId(),
+      })
   }
 
   async function openPhotos() {
+    if (!shown || preparingPhotos) return
     setNotice('')
     setProblem(null)
+    setPreparingPhotos(true)
+    const mine = run.current
     const accountId = currentAccountId()
-    const initial = await photoPages(photoFiles.map(({ file }) => file))
-    setPhotos({
-      initial,
-      keys: photoFiles.map(({ key }) => key),
-      intake,
-      accountId,
-    })
+    const chosen = photoFiles
+    const target = intake
+    try {
+      if (!(await stillShown(shown.id))) {
+        if (run.current === mine) replaced()
+        return
+      }
+      const initial = await photoPages(chosen.map(({ file }) => file))
+      if (run.current !== mine) {
+        // The page was left or shows another state now.
+        for (const page of initial.pages) URL.revokeObjectURL(page.url)
+        return
+      }
+      setPhotos({
+        initial,
+        shareId: shown.id,
+        files: chosen,
+        intake: target,
+        accountId,
+      })
+    } finally {
+      if (run.current === mine) setPreparingPhotos(false)
+    }
   }
 
   async function discard() {
-    await clearSharedFiles().catch(() => undefined)
+    if (!shown) return
+    const done = await clearSharedFiles(shown.id).catch(() => true)
+    if (!done) {
+      replaced()
+      return
+    }
+    run.current += 1
     setShare({ state: 'ready', share: null, files: [] })
     setProblem(null)
     setNotice(t('share.discarded'))
@@ -189,7 +259,7 @@ export function SharePage() {
       </main>
     )
 
-  const shared = share.share
+  const shared = shown
   const skipped = shared?.skipped ?? []
   const tooLarge = skipped.filter(({ reason }) => reason === 'too-large')
   const tooMany = skipped.filter(({ reason }) => reason === 'too-many')
@@ -197,7 +267,7 @@ export function SharePage() {
   const names = (list: { name: string }[]) =>
     list.map(({ name }) => name).join(', ')
   const waiting = pdfs.length + photoFiles.length > 0
-  const busy = upload.isPending || photos !== null
+  const busy = upload.isPending || photos !== null || preparingPhotos
 
   return (
     <main className="mx-auto grid w-full max-w-page min-w-0 gap-4 px-4 py-5">
@@ -282,7 +352,11 @@ export function SharePage() {
             </Button>
           )}
           {photoFiles.length > 0 && (
-            <Button disabled={busy} onClick={() => void openPhotos()}>
+            <Button
+              busy={preparingPhotos}
+              disabled={busy}
+              onClick={() => void openPhotos()}
+            >
               <CameraIcon aria-hidden="true" />
               {t('share.uploadPhotos', {
                 count: photoFiles.length,
@@ -290,6 +364,10 @@ export function SharePage() {
               })}
             </Button>
           )}
+        </div>
+      )}
+      {shared && (
+        <p>
           <Button
             variant="outline"
             disabled={busy}
@@ -297,7 +375,7 @@ export function SharePage() {
           >
             {t('share.discard')}
           </Button>
-        </div>
+        </p>
       )}
       {photos && (
         <PhotoUploadDialog
@@ -307,14 +385,22 @@ export function SharePage() {
           accountId={photos.accountId}
           legacyFolder={legacyFolder}
           onUploadError={setProblem}
-          onUploaded={(count) => {
-            void forget(photos.keys)
-            setNotice(
-              i18n.t('inbox:photos.uploaded', {
-                count,
-                locale: formatLocale(),
-              }),
-            )
+          onUploaded={(count, sent) => {
+            // Only the photos that went out; ones removed in the dialog stay.
+            const keys = photos.files
+              .filter(({ file }) => sent.includes(file))
+              .map(({ key }) => key)
+            const uploaded = i18n.t('inbox:photos.uploaded', {
+              count,
+              locale: formatLocale(),
+            })
+            setNotice(uploaded)
+            void forget(photos.shareId, keys).then((forgotten) => {
+              if (!forgotten) {
+                setNotice(`${uploaded} ${t('share.changed')}`)
+                void load()
+              }
+            })
           }}
         />
       )}

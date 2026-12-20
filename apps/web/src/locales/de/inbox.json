@@ -235,6 +235,7 @@
     "uploadPhotos_other": "{{count, number(useGrouping: false)}} Fotos als Brief hochladen …",
     "discard": "Verwerfen",
     "discarded": "Die geteilten Dateien wurden verworfen.",
-    "toFiling": "Zur Ablage"
+    "toFiling": "Zur Ablage",
+    "changed": "Inzwischen wurde etwas Neues geteilt. Hier steht jetzt das Neue."
   }
 }

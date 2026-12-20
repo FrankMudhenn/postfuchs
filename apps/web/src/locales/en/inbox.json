@@ -235,6 +235,7 @@
     "uploadPhotos_other": "Upload {{count, number(useGrouping: false)}} photos as a letter …",
     "discard": "Discard",
     "discarded": "The shared files were discarded.",
-    "toFiling": "Go to the archive"
+    "toFiling": "Go to the archive",
+    "changed": "Something new was shared in the meantime. It is shown here now."
   }
 }
