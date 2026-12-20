@@ -201,7 +201,7 @@
   "costs": {
     "title": "Estimated analysis costs",
     "loading": "Loading costs …",
-    "hint": "We estimate costs from the tokens used and our price list (as of {{date}}). Amounts are in US dollars, as billed by the provider, with no currency conversion. See your provider’s bill for the actual charges.",
+    "hint": "We estimate costs from the tokens used and our price list (as of {{date}}). Amounts are in US dollars, as billed by the provider, with no currency conversion. Questions about your letters are included. See your provider’s bill for the actual charges.",
     "empty": "No analyses yet.",
     "month": "Month",
     "below": "under {{amount}}",

@@ -201,7 +201,7 @@
   "costs": {
     "title": "Geschätzte Kosten der Analyse",
     "loading": "Kosten werden geladen …",
-    "hint": "Schätzung aus den verbrauchten Tokens und unserer Preisliste (Stand {{date}}), in US-Dollar wie beim Anbieter, ohne Umrechnung. Maßgeblich ist die Abrechnung des Anbieters.",
+    "hint": "Schätzung aus den verbrauchten Tokens und unserer Preisliste (Stand {{date}}), in US-Dollar wie beim Anbieter, ohne Umrechnung. Fragen an deine Briefe sind mitgezählt. Maßgeblich ist die Abrechnung des Anbieters.",
     "empty": "Noch keine Analysen.",
     "month": "Monat",
     "below": "unter {{amount}}",

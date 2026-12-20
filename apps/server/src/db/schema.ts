@@ -807,6 +807,30 @@ export const deletedAnalysisRuns = sqliteTable(
   (table) => [index('deleted_analysis_run_month_idx').on(table.month)],
 )
 
+// A question about the letters that went to a provider: only what it cost.
+// Never the question, the answer or which letters went along.
+export const questionRuns = sqliteTable(
+  'question_run',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    startedAt: text('started_at').notNull(),
+    finishedAt: text('finished_at').notNull(),
+    outcome: text('outcome', { enum: ['complete', 'error'] }).notNull(),
+    errorCode: text('error_code').$type<AnalysisErrorCode>(),
+    provider: text('provider', { enum: aiProviders }).notNull(),
+    model: text('model'),
+    requestedModel: text('requested_model').notNull(),
+    inputTokens: integer('input_tokens'),
+    outputTokens: integer('output_tokens'),
+    cacheCreationInputTokens: integer('cache_creation_input_tokens'),
+    cacheReadInputTokens: integer('cache_read_input_tokens'),
+    usagePartial: integer('usage_partial', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+  },
+  (table) => [index('question_run_started_idx').on(table.startedAt)],
+)
+
 // One row (id 1) for the whole instance: the household shares one provider.
 export const aiSettings = sqliteTable(
   'ai_settings',

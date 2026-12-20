@@ -57,6 +57,42 @@ export interface Extractor {
   ): Promise<ExtractionOutcome>
 }
 
+/** An excerpt of one letter, as it goes along with a question. */
+export interface LetterExcerpt {
+  /** A neutral label (B1, B2, …), never the letter's number in PostFuchs. */
+  label: string
+  senderName: string
+  letterDate: string
+  subject: string
+  summary: string
+  text: string
+}
+
+/** The provider's answer: its text and the labels of the letters it used. */
+export interface QuestionAnswer {
+  answer: string
+  sources: string[]
+}
+
+export type AnswerOutcome =
+  | { result: QuestionAnswer; usage: Usage; errorCode?: never }
+  | { result?: never; usage?: Usage; errorCode: AnalysisErrorCode }
+
+/**
+ * The second capability of a provider: answer a question from excerpts of
+ * letters. Which letters may go along is decided before (questions/).
+ */
+export interface Answerer {
+  readonly provider: AiProvider
+  readonly model: string
+  answer(
+    question: string,
+    excerpts: readonly LetterExcerpt[],
+    signal?: AbortSignal,
+    language?: HouseholdLanguage,
+  ): Promise<AnswerOutcome>
+}
+
 export type ProviderFetch = (
   input: string | URL | Request,
   init?: RequestInit,
@@ -198,6 +234,9 @@ export const providerMaxRetries = 0
 export const analysisTimeoutMs = 5 * 60 * 1000
 export const keyCheckTimeoutMs = 15 * 1000
 export const maxOutputTokens = 16000
+/** A question waits in the page: it gets less time than a letter. */
+export const questionTimeoutMs = 2 * 60 * 1000
+export const questionMaxOutputTokens = 8000
 
 /** A provider's models that can analyse letters, or why it could not say. */
 export type ModelListOutcome =

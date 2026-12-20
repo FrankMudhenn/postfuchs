@@ -7,6 +7,11 @@ import { rejectedRequestCode } from '../rejected-request.js'
 import { extractionWireSchema, fromWire } from '../extraction-schema.js'
 import { systemPrompt, userPrompt } from '../prompt.js'
 import {
+  answerSystemPrompt,
+  answerUserPrompt,
+  answerWireSchema,
+} from '../answer-prompt.js'
+import {
   analysisTimeoutMs,
   keyCheckTimeoutMs,
   maxOutputTokens,
@@ -18,6 +23,10 @@ import {
   neverConnected,
   uncertainHttpError,
   type Extractor,
+  type Answerer,
+  type AnswerOutcome,
+  questionMaxOutputTokens,
+  questionTimeoutMs,
   keyCheckOutcome,
   type KeyCheckOutcome,
   maxScannedModels,
@@ -116,6 +125,45 @@ function createClient(
   })
 }
 
+/** Usage of an answer, and whether it is partial (see #38). */
+function messageUsage(response: BetaMessage, model: string) {
+  const serviceTier = response.usage?.service_tier
+  const iterations = response.usage?.iterations ?? []
+  const malformedIterations =
+    !Array.isArray(iterations) ||
+    iterations.some((iteration) => typeof iteration?.type !== 'string')
+  const input = tokenCount(response.usage?.input_tokens)
+  const output = tokenCount(response.usage?.output_tokens)
+  const cacheWrite = tokenCount(
+    response.usage?.cache_creation_input_tokens ?? 0,
+  )
+  const cacheRead = tokenCount(response.usage?.cache_read_input_tokens ?? 0)
+  const responseModel = aiModelSchema.safeParse(response.model)
+  const usage: Usage = {
+    model: responseModel.data ?? model,
+    stopReason:
+      response.stop_reason && stopReasons.has(response.stop_reason)
+        ? response.stop_reason
+        : null,
+    inputTokens: input ?? 0,
+    outputTokens: output ?? 0,
+    cacheCreationInputTokens: cacheWrite ?? 0,
+    cacheReadInputTokens: cacheRead ?? 0,
+    usagePartial:
+      !responseModel.success ||
+      input === undefined ||
+      output === undefined ||
+      cacheWrite === undefined ||
+      cacheRead === undefined ||
+      malformedIterations ||
+      iterations.length > 1 ||
+      iterations.some((iteration) => iteration.type === 'fallback_message') ||
+      response.stop_reason === 'refusal' ||
+      (serviceTier != null && serviceTier !== 'standard'),
+  }
+  return { usage, malformedIterations }
+}
+
 export function createAnthropicExtractor(options: ProviderOptions): Extractor {
   const { model } = options
   const client = createClient(options, analysisTimeoutMs)
@@ -162,44 +210,9 @@ export function createAnthropicExtractor(options: ProviderOptions): Extractor {
         if (response === undefined)
           return { errorCode: 'invalid_output', retry: false }
 
-        const serviceTier = response.usage?.service_tier
-        const iterations = response.usage?.iterations ?? []
-        const malformedIterations =
-          !Array.isArray(iterations) ||
-          iterations.some((iteration) => typeof iteration?.type !== 'string')
-        const input = tokenCount(response.usage?.input_tokens)
-        const output = tokenCount(response.usage?.output_tokens)
-        const cacheWrite = tokenCount(
-          response.usage?.cache_creation_input_tokens ?? 0,
-        )
-        const cacheRead = tokenCount(
-          response.usage?.cache_read_input_tokens ?? 0,
-        )
-        const responseModel = aiModelSchema.safeParse(response.model)
-        usage = {
-          model: responseModel.data ?? model,
-          stopReason:
-            response.stop_reason && stopReasons.has(response.stop_reason)
-              ? response.stop_reason
-              : null,
-          inputTokens: input ?? 0,
-          outputTokens: output ?? 0,
-          cacheCreationInputTokens: cacheWrite ?? 0,
-          cacheReadInputTokens: cacheRead ?? 0,
-          usagePartial:
-            !responseModel.success ||
-            input === undefined ||
-            output === undefined ||
-            cacheWrite === undefined ||
-            cacheRead === undefined ||
-            malformedIterations ||
-            iterations.length > 1 ||
-            iterations.some(
-              (iteration) => iteration.type === 'fallback_message',
-            ) ||
-            response.stop_reason === 'refusal' ||
-            (serviceTier != null && serviceTier !== 'standard'),
-        }
+        const read = messageUsage(response, model)
+        usage = read.usage
+        const { malformedIterations } = read
         if (malformedIterations) return { errorCode: 'invalid_output', usage }
 
         const content = response.content
@@ -243,6 +256,90 @@ export function createAnthropicExtractor(options: ProviderOptions): Extractor {
       } catch (error) {
         if (received)
           return { errorCode: 'invalid_output', usage, retry: false }
+        return { errorCode: apiErrorCode(error) }
+      }
+    },
+  }
+}
+
+/** Answers questions from letter excerpts (see questions/). */
+export function createAnthropicAnswerer(options: ProviderOptions): Answerer {
+  const { model } = options
+  const client = createClient(options, questionTimeoutMs)
+  const format = betaZodOutputFormat(answerWireSchema)
+
+  return {
+    provider: 'anthropic',
+    model,
+    async answer(question, excerpts, signal, language = 'de') {
+      let received = false
+      let usage: AnswerOutcome['usage']
+      try {
+        const raw = await client.beta.messages
+          .create(
+            {
+              model,
+              max_tokens: questionMaxOutputTokens,
+              betas: ['server-side-fallback-2026-07-01'],
+              fallbacks: 'default',
+              output_config: { effort: 'medium', format },
+              system: answerSystemPrompt(language),
+              messages: [
+                {
+                  role: 'user',
+                  content: [
+                    {
+                      type: 'text',
+                      text: answerUserPrompt(question, excerpts),
+                    },
+                  ],
+                },
+              ],
+            },
+            { signal },
+          )
+          .asResponse()
+        received = true
+        const response = await readAnalysisResponse<BetaMessage>(raw)
+        if (response === undefined) return { errorCode: 'invalid_output' }
+        const read = messageUsage(response, model)
+        usage = read.usage
+        if (read.malformedIterations)
+          return { errorCode: 'invalid_output', usage }
+        const content = response.content
+        if (
+          !Array.isArray(content) ||
+          content.some((block) => typeof block?.type !== 'string')
+        )
+          return { errorCode: 'invalid_output', usage }
+        let lastFallback = -1
+        for (const [index, block] of content.entries()) {
+          if (block.type === 'fallback') lastFallback = index
+        }
+        if (lastFallback >= 0) usage.usagePartial = true
+        if (
+          response.stop_reason === 'refusal' ||
+          response.stop_reason === 'max_tokens'
+        )
+          return { errorCode: response.stop_reason, usage }
+        const blocks = content
+          .slice(lastFallback + 1)
+          .filter((block) => block.type === 'text')
+        if (
+          blocks.length === 0 ||
+          blocks.some((block) => typeof block.text !== 'string')
+        )
+          return { errorCode: 'invalid_output', usage }
+        try {
+          return {
+            result: format.parse(blocks.map((block) => block.text).join('')),
+            usage,
+          }
+        } catch {
+          return { errorCode: 'invalid_output', usage }
+        }
+      } catch (error) {
+        if (received) return { errorCode: 'invalid_output', usage }
         return { errorCode: apiErrorCode(error) }
       }
     },

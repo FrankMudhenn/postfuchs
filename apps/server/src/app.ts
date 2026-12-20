@@ -38,6 +38,7 @@ import {
 } from './documents/large-pages.js'
 import { renderPage } from './ingestion/tools.js'
 import { registerNoteRoutes } from './notes/routes.js'
+import { registerQuestionRoutes } from './questions/routes.js'
 import { startPlannerStatistics } from './planner-statistics.js'
 import { registerTaskRoutes } from './tasks/routes.js'
 import { registerPaymentRoutes } from './payments/routes.js'
@@ -623,6 +624,15 @@ export function buildApp(
     }),
   )
   app.after(() => registerHouseholdRoutes(app, database))
+  // Questions about the letters; the rate limit needs the plugin first.
+  app.after(() =>
+    registerQuestionRoutes(app, {
+      database,
+      aiSettings,
+      fetch: providerFetch,
+      now: options.now,
+    }),
+  )
   guardLettersInTrash(app, database)
   // Larger page images for zooming the preview (#146).
   const largePages = createLargePages({
