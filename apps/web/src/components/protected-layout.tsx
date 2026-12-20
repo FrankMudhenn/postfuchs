@@ -5,6 +5,7 @@ import {
   BuildingIcon,
   FileSignatureIcon,
   ListTodoIcon,
+  MessageCircleQuestionMarkIcon,
   SettingsIcon,
   UserIcon,
 } from 'lucide-react'
@@ -54,6 +55,11 @@ const sections = [
     icon: FileSignatureIcon,
   },
   { to: '/absender', labelKey: 'navigation.senders', icon: BuildingIcon },
+  {
+    to: '/fragen',
+    labelKey: 'navigation.questions',
+    icon: MessageCircleQuestionMarkIcon,
+  },
 ] as const
 
 export function UnencryptedConnectionNotice({
@@ -131,15 +137,17 @@ export function ProtectedLayout({
             aria-label={t('navigation.label')}
             className="order-last w-full md:order-none md:mr-auto md:w-auto"
           >
-            <ul className="grid grid-cols-4 md:flex md:items-center md:gap-1">
+            {/* Five sections fit a 320 px phone: each takes the width of its
+                label plus an even share of the rest, and no label wraps. */}
+            <ul className="flex justify-between md:items-center md:justify-start md:gap-1">
               {sections.map(({ to, labelKey, icon: Icon }) => (
-                <li key={to} className="min-w-0">
+                <li key={to} className="flex-auto md:flex-none">
                   <NavLink
                     to={to}
-                    className="flex flex-col items-center gap-0.5 rounded-md px-1 py-1.5 text-xs text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:font-semibold aria-[current=page]:text-primary md:flex-row md:gap-2 md:px-3 md:text-sm md:text-foreground md:aria-[current=page]:bg-secondary md:aria-[current=page]:text-foreground"
+                    className="flex flex-col items-center gap-0.5 rounded-md px-0.5 py-1.5 text-xs whitespace-nowrap text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:font-semibold aria-[current=page]:text-primary md:flex-row md:gap-2 md:px-3 md:text-sm md:text-foreground md:aria-[current=page]:bg-secondary md:aria-[current=page]:text-foreground"
                   >
                     <Icon className="size-5 md:size-4" aria-hidden="true" />
-                    <span className="max-w-full truncate">{t(labelKey)}</span>
+                    <span>{t(labelKey)}</span>
                   </NavLink>
                 </li>
               ))}

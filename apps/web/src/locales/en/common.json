@@ -30,6 +30,7 @@
     "archive": "Archive",
     "contracts": "Contracts",
     "senders": "Senders",
+    "questions": "Questions",
     "settings": "Settings",
     "settingsNotices_one": "1 notice",
     "settingsNotices_other": "{{count, number}} notices",

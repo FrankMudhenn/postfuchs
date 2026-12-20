@@ -3207,7 +3207,7 @@ describe('signed-in header (#129)', () => {
     }
   })
 
-  it('shows exactly the four section links and puts settings and logout outside the navigation', async () => {
+  it('shows exactly the five section links and puts settings and logout outside the navigation', async () => {
     const { queryClient } = renderApp('/', respondWithSession(loggedIn))
     await screen.findByRole('heading', { name: 'Zu erledigen', level: 1 })
     const banner = within(screen.getByRole('banner'))
@@ -3216,12 +3216,13 @@ describe('signed-in header (#129)', () => {
     )
     expect(banner.getAllByRole('navigation')).toHaveLength(1)
     expect(screen.queryByRole('navigation', { name: 'Bereiche' })).toBeNull()
-    expect(navigation.getAllByRole('link')).toHaveLength(4)
+    expect(navigation.getAllByRole('link')).toHaveLength(5)
     for (const [name, href] of [
       ['Zu erledigen', '/zu-erledigen'],
       ['Ablage', '/ablage'],
       ['Verträge', '/vertraege'],
       ['Absender', '/absender'],
+      ['Fragen', '/fragen'],
     ]) {
       expect(navigation.getByRole('link', { name })).toHaveAttribute(
         'href',
