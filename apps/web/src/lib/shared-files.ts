@@ -54,6 +54,42 @@ function cacheStorage(): CacheStorage | undefined {
   return typeof caches === 'undefined' ? undefined : caches
 }
 
+// When a sign-in ended (ms since 1970): shares from before then are
+// discarded before the page shows anything, even if the clearing started at
+// that moment was cut short by the reload.
+const endedKey = 'postfuchs-geteilt-ende'
+
+function endedAt() {
+  try {
+    const value = Number(localStorage.getItem(endedKey))
+    return Number.isFinite(value) && value > 0 ? value : null
+  } catch {
+    return null
+  }
+}
+
+function forgetEnd() {
+  try {
+    localStorage.removeItem(endedKey)
+  } catch {
+    // Storage blocked: the clearing started at the end is all there is.
+  }
+}
+
+/**
+ * Called when a sign-in ends (sign-out, another account, expired session).
+ * Synchronous and quick, so the end of the page is never held up: it notes
+ * the moment and starts discarding without waiting.
+ */
+export function discardSharedFilesOnEnd() {
+  try {
+    localStorage.setItem(endedKey, String(Date.now()))
+  } catch {
+    // Storage blocked: only the clearing below remains.
+  }
+  void clearSharedFiles().catch(() => undefined)
+}
+
 /** The files waiting from the last share, or null if nothing waits. */
 export async function readSharedFiles(): Promise<SharedFiles | null> {
   const storage = cacheStorage()
@@ -64,6 +100,15 @@ export async function readSharedFiles(): Promise<SharedFiles | null> {
   const parsed = metaSchema.safeParse(await answer.json().catch(() => null))
   if (!parsed.success) return null
   const meta = parsed.data
+  const ended = endedAt()
+  if (ended !== null) {
+    forgetEnd()
+    // Shared before a sign-in ended: never shown afterwards.
+    if (Date.parse(meta.sharedAt) <= ended) {
+      await storage.delete(sharedFilesCache)
+      return null
+    }
+  }
   const files: SharedFile[] = []
   for (const { key, name, type } of meta.files) {
     const stored = await cache.match(key)

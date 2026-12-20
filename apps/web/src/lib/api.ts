@@ -17,7 +17,7 @@ import { useCallback, useState } from 'react'
 import type { z } from 'zod'
 import { setServerTimeZone } from '@/lib/calendar'
 import { clearFilingBasket } from './basket'
-import { clearSharedFiles } from './shared-files'
+import { discardSharedFilesOnEnd } from './shared-files'
 import { buildHeader, updateWatch } from './app-update'
 import { offlineWriteMessage, sendWhenOnline } from './offline-write'
 import { serverErrorText } from './server-texts'
@@ -102,21 +102,16 @@ export function pageIsCurrent(client: QueryClient) {
  * out, and the browser reloads the page, which then asks the server who is
  * signed in. Called on every sign-out and account change, whatever the cause.
  */
-/** How long ending a page waits for shared files to be discarded. */
-export const sharedFilesWaitLimit = 1000
-
 export function endPage(client: QueryClient) {
   if (endedPages.has(client)) return
   endedPages.add(client)
   // The basket of the filing belongs to this account only (#291).
   clearFilingBasket()
   // Files shared with the app wait for whoever is signed in; a sign-out or
-  // another account discards them. The reload waits for that, but never
-  // longer than sharedFilesWaitLimit: the page ends in any case.
-  const cleared = Promise.race([
-    clearSharedFiles().catch(() => undefined),
-    new Promise((resolve) => setTimeout(resolve, sharedFilesWaitLimit)),
-  ])
+  // another account discards them. Marked at once, so the page for shared
+  // files never shows them after this, even if the reload below cuts the
+  // clearing short; nothing here waits for it.
+  discardSharedFilesOnEnd()
   client.getMutationCache().clear()
   void client.cancelQueries()
   client.removeQueries({
@@ -133,7 +128,7 @@ export function endPage(client: QueryClient) {
   // but wait no longer than the usual limit if that answer never comes.
   const signingOut = pendingSignOuts.get(client)
   if (!signingOut) {
-    void cleared.then(() => browserPage.reload())
+    browserPage.reload()
     return
   }
   let reloaded = false
@@ -141,7 +136,7 @@ export function endPage(client: QueryClient) {
     if (reloaded) return
     reloaded = true
     clearTimeout(timer)
-    void cleared.then(() => browserPage.reload())
+    browserPage.reload()
   }
   const timer = setTimeout(reload, sessionWaitLimit)
   void signingOut.then(reload, reload)

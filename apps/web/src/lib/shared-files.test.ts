@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import script from '../../public/share-target.js?raw'
 import {
   clearSharedFiles,
+  discardSharedFilesOnEnd,
   readSharedFiles,
   removeSharedFiles,
   sharedFilesId,
@@ -77,6 +78,13 @@ beforeEach(() => {
   storage = new MemoryCacheStorage()
   handlers = []
   vi.stubGlobal('caches', storage)
+  // The browser's local storage, a dependency of the page side.
+  const saved = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => saved.get(key) ?? null,
+    setItem: (key: string, value: string) => saved.set(key, value),
+    removeItem: (key: string) => saved.delete(key),
+  })
   const worker = {
     caches: storage,
     location: new URL(`${origin}/sw.js`),
@@ -88,6 +96,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
@@ -326,4 +335,38 @@ it('shows nothing without Cache Storage', async () => {
   // Nothing waits, so nothing newer can be lost.
   await expect(clearSharedFiles()).resolves.toBe(true)
   expect(await sharedFilesId()).toBeNull()
+})
+
+it('never shows a share from before a sign-in ended, even if clearing was cut short', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-20T10:00:00Z'))
+  const form = new FormData()
+  form.append('files', pdf('alt.pdf'))
+  await share(form)
+  vi.setSystemTime(new Date('2026-12-20T10:05:00Z'))
+  // The reload after the end stops the clearing before it is done.
+  vi.spyOn(storage, 'delete').mockResolvedValueOnce(false)
+  discardSharedFilesOnEnd()
+  expect(storage.caches.size).toBe(1)
+
+  expect(await readSharedFiles()).toBeNull()
+  expect(storage.caches.size).toBe(0)
+  expect(localStorage.getItem('postfuchs-geteilt-ende')).toBeNull()
+})
+
+it('shows a share made after a sign-in ended', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-20T10:00:00Z'))
+  discardSharedFilesOnEnd()
+  vi.setSystemTime(new Date('2026-12-20T10:00:01Z'))
+  const form = new FormData()
+  form.append('files', pdf('neu.pdf'))
+  await share(form)
+
+  expect((await readSharedFiles())?.files.map(({ file }) => file.name)).toEqual(
+    ['neu.pdf'],
+  )
+  expect(localStorage.getItem('postfuchs-geteilt-ende')).toBeNull()
+  // Read again: still there.
+  expect((await readSharedFiles())?.files).toHaveLength(1)
 })
