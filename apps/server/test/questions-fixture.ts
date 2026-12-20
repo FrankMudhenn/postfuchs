@@ -15,6 +15,9 @@ export interface InventedLetter {
   summary?: string
   subject?: string
   senderName?: string
+  /** What the analysis read; by default the sender's name. */
+  senderNameRead?: string | null
+  letterDateFromArrival?: boolean
   letterDate?: string
   source?: 'scan' | 'privat'
   deletedAt?: string
@@ -53,6 +56,11 @@ export function seedLetter(database: Database, letter: InventedLetter) {
       subject: letter.subject ?? null,
       letterDate: letter.letterDate ?? null,
       senderId,
+      senderNameRead:
+        letter.senderNameRead === undefined
+          ? (letter.senderName ?? null)
+          : letter.senderNameRead,
+      letterDateFromArrival: letter.letterDateFromArrival ?? false,
       analysisStatus: letter.source === 'privat' ? 'skipped' : 'complete',
       deletedAt: letter.deletedAt ?? null,
       userFields: letter.userFields ?? [],

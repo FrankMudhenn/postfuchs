@@ -463,3 +463,90 @@ it('sends nothing when every letter found went to the trash meanwhile', async ()
   })
   expect(seen).toEqual([])
 })
+
+it('sends only the sender and date the analysis read from the letter itself', async () => {
+  const { client, fake, database } = await startApp()
+  await withKey(client)
+  const { sqlite } = database
+  // Typed by hand: the analysis read no sender at all.
+  const typed = seedLetter(database, {
+    ocrText: 'Kupferhain Brief eins',
+    senderName: 'Getippt Tante Erna',
+    senderNameRead: null,
+  })
+  // Renamed in the directory after the analysis read it.
+  const renamed = seedLetter(database, {
+    ocrText: 'Kupferhain Brief zwei',
+    senderName: 'Stadtwerke Gelesen',
+  })
+  sqlite
+    .prepare("UPDATE sender SET name = 'Umbenannt Spitzname' WHERE name = ?")
+    .run('Stadtwerke Gelesen')
+  // Merged into a sender first made for a private letter.
+  seedLetter(database, {
+    source: 'privat',
+    ocrText: 'Privatbrief Arztpraxis',
+    senderName: 'Praxis Dr. Verborgen',
+  })
+  const merged = seedLetter(database, {
+    ocrText: 'Kupferhain Brief drei',
+    senderName: 'Praxis Dr. Verborgen',
+    senderNameRead: 'Gemeinschaftspraxis Lesart',
+  })
+  // Belongs to its sender by an alias; the main name came from elsewhere.
+  const aliased = seedLetter(database, {
+    ocrText: 'Kupferhain Brief vier',
+    senderName: 'Versorger Hauptname',
+    senderNameRead: 'Versorger Nebenname',
+  })
+  // Dates set by hand or taken from the arrival day.
+  const handDate = seedLetter(database, {
+    ocrText: 'Kupferhain Brief fünf',
+    letterDate: '2026-05-17',
+    userFields: ['letter_date'],
+  })
+  const arrivalDate = seedLetter(database, {
+    ocrText: 'Kupferhain Brief sechs',
+    letterDate: '2026-04-09',
+    letterDateFromArrival: true,
+  })
+  const readDate = seedLetter(database, {
+    ocrText: 'Kupferhain Brief sieben',
+    letterDate: '2026-03-02',
+  })
+  fake.replies.push(claudeAnswer('Erfundene Antwort.', []))
+  const response = await client.send('POST', '/api/questions', {
+    question: 'Kupferhain Brief',
+  })
+  expect(response.statusCode).toBe(200)
+  const body = JSON.stringify(fake.calls[0]?.body)
+  for (const hidden of [
+    'Getippt Tante Erna',
+    'Umbenannt Spitzname',
+    'Praxis Dr. Verborgen',
+    'Versorger Hauptname',
+    '2026-05-17',
+    '2026-04-09',
+  ])
+    expect(body).not.toContain(hidden)
+  for (const read of [
+    'Stadtwerke Gelesen',
+    'Gemeinschaftspraxis Lesart',
+    'Versorger Nebenname',
+    '2026-03-02',
+  ])
+    expect(body).toContain(read)
+  // The page still shows the names and dates as kept in PostFuchs.
+  const data = questionResponseSchema.parse(response.json())
+  if (data.result !== 'answer') throw new Error('Antwort erwartet')
+  const shown = new Map(
+    data.usedLetters.map((letter) => [letter.documentId, letter]),
+  )
+  expect(shown.get(typed)?.senderName).toBe('Getippt Tante Erna')
+  expect(shown.get(renamed)?.senderName).toBe('Umbenannt Spitzname')
+  expect(shown.get(merged)?.senderName).toBe('Praxis Dr. Verborgen')
+  expect(shown.get(aliased)?.senderName).toBe('Versorger Hauptname')
+  expect(shown.get(handDate)?.letterDate).toBe('2026-05-17')
+  expect(shown.get(arrivalDate)?.letterDate).toBe('2026-04-09')
+  expect(shown.get(readDate)?.letterDate).toBe('2026-03-02')
+})

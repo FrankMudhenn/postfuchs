@@ -161,6 +161,16 @@ type Row = {
   letterDate: string | null
   ocrText: string | null
   senderName: string | null
+  /** What goes to the provider: only what the analysis read from it. */
+  readSender: string | null
+  readSummary: string | null
+  readLetterDate: string | null
+}
+
+/** Whether the household set this field of the letter by hand. */
+function setByHand(field: 'summary' | 'letter_date') {
+  return `(NOT json_valid(d.user_fields) OR EXISTS (
+    SELECT 1 FROM json_each(d.user_fields) f WHERE f.value = '${field}'))`
 }
 
 function excerptSize(excerpt: LetterExcerpt) {
@@ -200,12 +210,19 @@ export function searchLetters(
   const rows = sqlite
     .prepare<{ match: string; provider: AiProvider; limit: number }, Row>(
       `SELECT d.id, d.subject, d.letter_date AS letterDate,
-         d.ocr_text AS ocrText, s.name AS senderName,
-         -- A summary the household wrote itself is its own text, like a
-         -- note: it never goes along.
-         CASE WHEN json_valid(d.user_fields) AND NOT EXISTS (
-             SELECT 1 FROM json_each(d.user_fields) f WHERE f.value = 'summary')
-           THEN d.summary END AS summary
+         d.ocr_text AS ocrText, s.name AS senderName, d.summary,
+         -- Sent along is only what the analysis read from this very letter.
+         -- The sender's name in the directory may have been typed, renamed
+         -- or merged with another sender (also one of a private letter), so
+         -- it stays here; a summary or a date set by hand is the household's
+         -- own text, like a note; a date taken from the arrival day was
+         -- never read from the letter.
+         d.sender_name_read AS readSender,
+         CASE WHEN NOT ${setByHand('summary')} THEN d.summary END
+           AS readSummary,
+         CASE WHEN NOT ${setByHand('letter_date')}
+             AND coalesce(d.letter_date_from_arrival, 0) = 0
+           THEN d.letter_date END AS readLetterDate
        FROM ${matches} m
        JOIN ${eligibleDocument} d ON d.id = m.id
        LEFT JOIN sender s ON s.id = d.sender_id
@@ -219,10 +236,10 @@ export function searchLetters(
   for (const row of rows) {
     const excerpt: LetterExcerpt = {
       label: `B${letters.length + 1}`,
-      senderName: cut(row.senderName ?? '', questionLimits.maxSenderChars),
-      letterDate: row.letterDate ?? '',
+      senderName: cut(row.readSender ?? '', questionLimits.maxSenderChars),
+      letterDate: row.readLetterDate ?? '',
       subject: cut(row.subject ?? '', questionLimits.maxSubjectChars),
-      summary: cut(row.summary ?? '', questionLimits.maxSummaryChars),
+      summary: cut(row.readSummary ?? '', questionLimits.maxSummaryChars),
       text: '',
     }
     const room = Math.min(
