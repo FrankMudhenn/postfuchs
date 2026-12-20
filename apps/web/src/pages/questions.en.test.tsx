@@ -77,7 +77,7 @@ it('shows the page in English', () => {
   ).toBeVisible()
   expect(
     screen.getByText(
-      'PostFuchs searches at your home first. Only matching excerpts from letters the AI has already analysed are sent to it. Private letters and your notes stay out.',
+      'PostFuchs searches at your home first. Only your question and matching excerpts from letters the AI has already analysed are sent to it. Private letters and your notes stay out.',
     ),
   ).toBeVisible()
   expect(
@@ -105,7 +105,9 @@ it('shows an answer with its letters, cost and excluded matches', async () => {
       .parentElement!,
   )
   expect(
-    sources.getByRole('link', { name: 'Annual electricity bill 2026' }),
+    sources.getByRole('link', {
+      name: 'Annual electricity bill 2026 (opens in a new tab)',
+    }),
   ).toHaveAttribute('href', '/ablage/12')
   expect(sources.getByText('20/11/2026')).toBeVisible()
   expect(sources.queryByText('Instalment plan')).toBeNull()
@@ -119,6 +121,11 @@ it('shows an answer with its letters, cost and excluded matches', async () => {
     card.getByText('Provider: OpenAI (ChatGPT), model: gpt-example'),
   ).toBeInTheDocument()
   expect(card.getByText('Cost of this question: US$0.02')).toBeVisible()
+  expect(
+    card.getByText(
+      'The subject, summary and text excerpts of these letters went to the AI. Sender and date only as written in the letter – not your own changes.',
+    ),
+  ).toBeInTheDocument()
 })
 
 it('shows an answer without sources, one excluded letter and unknown cost', async () => {
@@ -237,7 +244,7 @@ it.each([
   [
     429,
     'rate-limited',
-    'Too many attempts. Wait a few minutes, then try again.',
+    'Too many questions have been asked just now. Try again later – this can take up to an hour.',
     false,
   ],
 ])('shows %i %s in English', async (status, code, text, settingsLink) => {
@@ -248,4 +255,50 @@ it.each([
     card.queryAllByRole('link', { name: 'Go to the AI settings' }),
   ).toHaveLength(settingsLink ? 1 : 0)
   expect(card.getByRole('button', { name: 'Try again' })).toBeEnabled()
+})
+
+it('says in English that nothing was sent when offline', async () => {
+  const { onlineManager } = await import('@tanstack/react-query')
+  const fetchMock = renderPage(answer)
+  onlineManager.setOnline(false)
+  try {
+    const card = await ask('When does the bill come?')
+    expect(await card.findByRole('alert')).toHaveTextContent(
+      'You are offline. Nothing was sent.',
+    )
+  } finally {
+    onlineManager.setOnline(true)
+  }
+  expect(fetchMock).not.toHaveBeenCalled()
+})
+
+it('marks a cancelled question in English and says it may have cost something', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>(
+      (_, init) =>
+        new Promise<Response>((_resolve, reject) =>
+          init?.signal?.addEventListener('abort', () =>
+            reject(new DOMException('Cancelled', 'AbortError')),
+          ),
+        ),
+    ),
+  )
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <QuestionsPage />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  const card = await ask('When does the bill come?')
+  await userEvent.setup().click(card.getByRole('button', { name: 'Cancel' }))
+  expect(
+    card.getByText('Cancelled.', { ignore: 'script, style, [aria-live]' }),
+  ).toBeVisible()
+  expect(
+    card.getByText(
+      'The question may still have cost something. The cost overview then lists it with an unknown cost.',
+    ),
+  ).toBeVisible()
 })

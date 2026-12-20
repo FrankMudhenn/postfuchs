@@ -8,6 +8,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { ExternalLink } from '@/components/external-link'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -17,6 +18,7 @@ import { providerNames } from '@/lib/ai-settings'
 import { formatMicroUsd } from '@/lib/analysis-cost'
 import { ApiError, apiFetch, errorMessage, parseResponse } from '@/lib/api'
 import { formatDate } from '@/lib/documents'
+import { offlineWriteMessage } from '@/lib/offline-write'
 
 const questionsPath = '/api/questions'
 
@@ -28,11 +30,35 @@ const settingsErrors = new Set([
   'question-model-unavailable',
 ])
 
+// Provider errors after which the provider may have billed the question.
+const costlyErrors = new Set([
+  'question-provider-unreachable',
+  'question-provider-refused',
+  'question-provider-failed',
+])
+
 type Entry = { id: number; question: string } & (
   | { state: 'pending' }
   | { state: 'done'; response: QuestionResponse }
-  | { state: 'failed'; message: string; code: string | undefined }
+  | { state: 'cancelled' }
+  | {
+      state: 'failed'
+      message: string
+      code: string | undefined
+      mayHaveCost: boolean
+    }
 )
+
+/**
+ * Whether the question may have reached the provider and cost something.
+ * Not for errors where certainly nothing went out (no key, held, too many
+ * questions, offline, invalid input) or the provider refused before work.
+ */
+function mayHaveCost(error: unknown) {
+  if (!(error instanceof ApiError)) return true
+  if (error.code !== undefined) return costlyErrors.has(error.code)
+  return error.status >= 500
+}
 
 /**
  * "Fragen an deine Briefe": questions and answers live only in this page's
@@ -46,6 +72,8 @@ export function QuestionsPage() {
   const [question, setQuestion] = useState('')
   const [entries, setEntries] = useState<Entry[]>([])
   const [focusEntry, setFocusEntry] = useState<number | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [announcement, setAnnouncement] = useState('')
   const nextId = useRef(1)
   const running = useRef<AbortController | null>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -77,63 +105,130 @@ export function QuestionsPage() {
   // A question still running when the page is left is cancelled.
   useEffect(() => () => running.current?.abort(), [])
 
-  const busy = ask.isPending
+  // A page kept in the browser's back-forward cache keeps nothing either.
+  useEffect(() => {
+    function forget() {
+      running.current?.abort()
+      running.current = null
+      setBusy(false)
+      setEntries([])
+      setQuestion('')
+      setAnnouncement('')
+    }
+    window.addEventListener('pagehide', forget)
+    return () => window.removeEventListener('pagehide', forget)
+  }, [])
 
-  async function send(raw: string) {
+  function update(entryId: number, entry: Entry) {
+    setEntries((current) =>
+      current.map((item) => (item.id === entryId ? entry : item)),
+    )
+  }
+
+  /** Sends `raw`; false if nothing was sent (empty, or a question runs). */
+  function send(raw: string, { focusCard = false } = {}) {
     const text = raw.trim()
     if (!text) {
       input.current?.focus()
-      return
+      return false
     }
-    if (running.current) return
+    if (running.current) return false
     const controller = new AbortController()
     running.current = controller
+    setBusy(true)
     const entryId = nextId.current++
     setEntries((current) => [
       { id: entryId, question: text, state: 'pending' },
       ...current,
     ])
-    const settle = (entry: Entry | null) =>
-      setEntries((current) =>
-        entry === null
-          ? current.filter((item) => item.id !== entryId)
-          : current.map((item) => (item.id === entryId ? entry : item)),
-      )
-    try {
-      const response = await ask.mutateAsync({
-        text,
-        signal: controller.signal,
-      })
-      settle({ id: entryId, question: text, state: 'done', response })
-      setQuestion((current) => (current.trim() === text ? '' : current))
-      setFocusEntry(entryId)
-    } catch (error) {
-      if (controller.signal.aborted) {
-        settle(null)
-        input.current?.focus()
-      } else {
-        settle({
+    // E.g. after "Noch einmal versuchen": the focus moves with the question.
+    if (focusCard) setFocusEntry(entryId)
+    void ask.mutateAsync({ text, signal: controller.signal }).then(
+      (response) => {
+        if (controller.signal.aborted) return
+        finish(controller)
+        update(entryId, {
+          id: entryId,
+          question: text,
+          state: 'done',
+          response,
+        })
+        setQuestion((current) => (current.trim() === text ? '' : current))
+        setAnnouncement(
+          response.result === 'answer'
+            ? response.answer
+            : t(
+                response.excludedMatches > 0
+                  ? 'entry.noAllowedMatches'
+                  : 'entry.noMatches',
+              ),
+        )
+        moveFocus(entryId)
+      },
+      (error: unknown) => {
+        // Cancelled: the card already says so.
+        if (controller.signal.aborted) return
+        finish(controller)
+        update(entryId, {
           id: entryId,
           question: text,
           state: 'failed',
-          message: errorMessage(error),
+          message: failureText(error),
           code: error instanceof ApiError ? error.code : undefined,
+          mayHaveCost: mayHaveCost(error),
         })
-        setFocusEntry(entryId)
-      }
-    } finally {
-      if (running.current === controller) running.current = null
-    }
+        moveFocus(entryId)
+      },
+    )
+    return true
+  }
+
+  function finish(controller: AbortController) {
+    if (running.current !== controller) return
+    running.current = null
+    setBusy(false)
+  }
+
+  // Someone typing the next question keeps the focus; the live region
+  // tells of the answer instead.
+  function moveFocus(entryId: number) {
+    const field = input.current
+    if (document.activeElement === field && field?.value.trim()) return
+    setFocusEntry(entryId)
+  }
+
+  function failureText(error: unknown) {
+    if (error instanceof ApiError && error.code === 'rate-limited')
+      return t('entry.rateLimited')
+    if (
+      error instanceof ApiError &&
+      error.status === 0 &&
+      error.message === offlineWriteMessage()
+    )
+      return t('entry.offline')
+    return errorMessage(error)
+  }
+
+  function cancel(entryId: number, text: string) {
+    const controller = running.current
+    if (!controller) return
+    controller.abort()
+    // Released at once, so the next question can go out right away.
+    finish(controller)
+    update(entryId, { id: entryId, question: text, state: 'cancelled' })
+    setAnnouncement(t('entry.cancelled'))
+    input.current?.focus()
   }
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    void send(question)
+    send(question)
   }
 
   function retry(entry: Entry) {
-    setEntries((current) => current.filter((item) => item.id !== entry.id))
-    void send(entry.question)
+    // The failed card goes only once the question is really sent again.
+    if (send(entry.question, { focusCard: true }))
+      setEntries((current) => current.filter((item) => item.id !== entry.id))
   }
 
   const examples = t('form.examples', { returnObjects: true })
@@ -157,6 +252,7 @@ export function QuestionsPage() {
                 value={question}
                 maxLength={maxQuestionLength}
                 placeholder={t('form.placeholder')}
+                autoComplete="off"
                 aria-describedby={`${id}-hint ${id}-length`}
                 onChange={(event) => setQuestion(event.target.value)}
               />
@@ -210,6 +306,9 @@ export function QuestionsPage() {
           </form>
         </CardContent>
       </Card>
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
       {entries.length > 0 && (
         <div className="grid min-w-0 gap-4">
           {entries.map((entry) => (
@@ -217,7 +316,7 @@ export function QuestionsPage() {
               key={entry.id}
               entry={entry}
               focus={focusEntry === entry.id}
-              onCancel={() => running.current?.abort()}
+              onCancel={() => cancel(entry.id, entry.question)}
               onRetry={() => retry(entry)}
               retryDisabled={busy}
             />
@@ -283,6 +382,30 @@ function EntryCard({
               )}
             </AlertDescription>
           </Alert>
+          {entry.mayHaveCost && (
+            <p className="text-sm text-muted-foreground">
+              {t('entry.mayHaveCost')}
+            </p>
+          )}
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={retryDisabled}
+              onClick={onRetry}
+            >
+              {t('entry.retry')}
+            </Button>
+          </div>
+        </>
+      )}
+      {entry.state === 'cancelled' && (
+        <>
+          <p>{t('entry.cancelled')}</p>
+          <p className="text-sm text-muted-foreground">
+            {t('entry.mayHaveCost')}
+          </p>
           <div>
             <Button
               type="button"
@@ -343,6 +466,7 @@ function Result({ response }: { response: QuestionResponse }) {
         </summary>
         <div className="mt-2 grid gap-2">
           <LetterList letters={response.usedLetters} />
+          <p>{t('entry.sentDetails')}</p>
           <p>
             {t('entry.provider', {
               provider: providerNames[response.provider],
@@ -369,12 +493,13 @@ function LetterList({ letters }: { letters: QuestionLetter[] }) {
           key={letter.documentId}
           className="flex min-w-0 flex-wrap gap-x-2 rounded-md border border-border px-3 py-2"
         >
-          <Link
-            to={`/ablage/${letter.documentId}`}
+          {/* A new tab keeps this page, and with it the answer. */}
+          <ExternalLink
+            href={`/ablage/${letter.documentId}`}
             className="font-medium break-words text-foreground underline"
           >
             {letter.subject ?? t('entry.noSubject')}
-          </Link>
+          </ExternalLink>
           <span className="break-words text-muted-foreground">
             {letter.senderName ?? t('entry.unknownSender')}
           </span>

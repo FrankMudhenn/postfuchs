@@ -1,6 +1,6 @@
 {
   "title": "Questions about your letters",
-  "intro": "PostFuchs searches at your home first. Only matching excerpts from letters the AI has already analysed are sent to it. Private letters and your notes stay out.",
+  "intro": "PostFuchs searches at your home first. Only your question and matching excerpts from letters the AI has already analysed are sent to it. Private letters and your notes stay out.",
   "form": {
     "label": "What would you like to know?",
     "placeholder": "e.g. When does my electricity contract end?",
@@ -35,6 +35,11 @@
     "excludedOnly_one": "1 matching letter was left out because it is private or has not been analysed by this provider yet.",
     "excludedOnly_other": "{{count}} matching letters were left out because they are private or have not been analysed by this provider yet.",
     "retry": "Try again",
-    "toSettings": "Go to the AI settings"
+    "toSettings": "Go to the AI settings",
+    "cancelled": "Cancelled.",
+    "mayHaveCost": "The question may still have cost something. The cost overview then lists it with an unknown cost.",
+    "rateLimited": "Too many questions have been asked just now. Try again later – this can take up to an hour.",
+    "offline": "You are offline. Nothing was sent.",
+    "sentDetails": "The subject, summary and text excerpts of these letters went to the AI. Sender and date only as written in the letter – not your own changes."
   }
 }

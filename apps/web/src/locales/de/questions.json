@@ -1,6 +1,6 @@
 {
   "title": "Fragen an deine Briefe",
-  "intro": "PostFuchs sucht zuerst bei dir zu Hause. An die KI gehen nur passende Ausschnitte aus Briefen, die sie schon ausgewertet hat. Private Briefe und deine Notizen bleiben draußen.",
+  "intro": "PostFuchs sucht zuerst bei dir zu Hause. An die KI gehen nur deine Frage und passende Ausschnitte aus Briefen, die sie schon ausgewertet hat. Private Briefe und deine Notizen bleiben draußen.",
   "form": {
     "label": "Was möchtest du wissen?",
     "placeholder": "z. B. Wann läuft mein Stromvertrag aus?",
@@ -35,6 +35,11 @@
     "excludedOnly_one": "1 passender Brief wurde nicht einbezogen, weil er privat ist oder von diesem Anbieter noch nicht ausgewertet wurde.",
     "excludedOnly_other": "{{count}} passende Briefe wurden nicht einbezogen, weil sie privat sind oder von diesem Anbieter noch nicht ausgewertet wurden.",
     "retry": "Noch einmal versuchen",
-    "toSettings": "Zu den KI-Einstellungen"
+    "toSettings": "Zu den KI-Einstellungen",
+    "cancelled": "Abgebrochen.",
+    "mayHaveCost": "Die Frage kann trotzdem etwas gekostet haben. In der Kostenübersicht steht sie dann mit unbekannten Kosten.",
+    "rateLimited": "Gerade sind zu viele Fragen gestellt worden. Versuch es später noch einmal – das kann bis zu einer Stunde dauern.",
+    "offline": "Keine Verbindung. Es wurde nichts gesendet.",
+    "sentDetails": "An die KI gingen Betreff, Zusammenfassung und Textausschnitte dieser Briefe. Absender und Datum nur so, wie sie im Brief stehen – nicht deine eigenen Änderungen."
   }
 }

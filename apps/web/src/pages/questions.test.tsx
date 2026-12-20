@@ -7,10 +7,10 @@ import {
   useQuery,
 } from '@tanstack/react-query'
 import {
+  act,
   cleanup,
   render,
   screen,
-  waitFor,
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -60,7 +60,15 @@ function Shell() {
   })
   return (
     <Routes>
-      <Route path="/anmelden" element={<p>Anmeldeseite</p>} />
+      <Route
+        path="/anmelden"
+        element={
+          <>
+            <p>Anmeldeseite</p>
+            <Link to="/fragen">Wieder zu den Fragen</Link>
+          </>
+        }
+      />
       <Route element={<RequireAuth session={data!} />}>
         <Route
           path="/fragen"
@@ -110,6 +118,12 @@ async function ask(text: string) {
   return user
 }
 
+const costHint =
+  'Die Frage kann trotzdem etwas gekostet haben. In der Kostenübersicht steht sie dann mit unbekannten Kosten.'
+
+// The live region repeats the answer for screen readers.
+const liveRegion = 'script, style, [aria-live]'
+
 function questionCard(question: string) {
   return within(
     screen.getByRole('region', { name: `Deine Frage: ${question}` }),
@@ -136,7 +150,7 @@ it('shows the introduction, the hint and the page heading', () => {
   ).toBeVisible()
   expect(
     screen.getByText(
-      'PostFuchs sucht zuerst bei dir zu Hause. An die KI gehen nur passende Ausschnitte aus Briefen, die sie schon ausgewertet hat. Private Briefe und deine Notizen bleiben draußen.',
+      'PostFuchs sucht zuerst bei dir zu Hause. An die KI gehen nur deine Frage und passende Ausschnitte aus Briefen, die sie schon ausgewertet hat. Private Briefe und deine Notizen bleiben draußen.',
     ),
   ).toBeVisible()
   expect(
@@ -174,8 +188,21 @@ it('sends the trimmed question and shows the answer with its letters, cost and e
       .parentElement!,
   )
   expect(
-    sources.getByRole('link', { name: 'Jahresabrechnung Strom 2026' }),
+    sources.getByRole('link', {
+      name: 'Jahresabrechnung Strom 2026 (öffnet in einem neuen Tab)',
+    }),
   ).toHaveAttribute('href', '/ablage/12')
+  // A new tab keeps this page and its answer.
+  expect(
+    sources.getByRole('link', {
+      name: 'Jahresabrechnung Strom 2026 (öffnet in einem neuen Tab)',
+    }),
+  ).toHaveAttribute('target', '_blank')
+  expect(
+    sources.getByRole('link', {
+      name: 'Jahresabrechnung Strom 2026 (öffnet in einem neuen Tab)',
+    }),
+  ).toHaveAttribute('rel', 'noopener noreferrer')
   expect(sources.getByText('Stadtwerke Musterstadt')).toBeVisible()
   expect(sources.getByText('20.11.2026')).toBeVisible()
   expect(sources.queryByText('Abschlagsplan')).toBeNull()
@@ -201,10 +228,16 @@ it('sends the trimmed question and shows the answer with its letters, cost and e
   const used = card.getByText('An die KI gegangen: 2 Briefe')
   expect(used.closest('details')).not.toHaveAttribute('open')
   await userEvent.setup().click(used)
-  expect(card.getByRole('link', { name: 'Abschlagsplan' })).toHaveAttribute(
-    'href',
-    '/ablage/7',
-  )
+  expect(
+    card.getByText(
+      'An die KI gingen Betreff, Zusammenfassung und Textausschnitte dieser Briefe. Absender und Datum nur so, wie sie im Brief stehen – nicht deine eigenen Änderungen.',
+    ),
+  ).toBeVisible()
+  expect(
+    card.getByRole('link', {
+      name: 'Abschlagsplan (öffnet in einem neuen Tab)',
+    }),
+  ).toHaveAttribute('href', '/ablage/7')
   expect(card.getByText('03.02.2026')).toBeVisible()
   expect(
     card.getByText('Anbieter: Anthropic (Claude), Modell: claude-opus-5-5'),
@@ -338,7 +371,7 @@ describe('errors', () => {
     [
       429,
       'rate-limited',
-      'Zu viele Versuche. Bitte warte einige Minuten und versuche es dann erneut.',
+      'Gerade sind zu viele Fragen gestellt worden. Versuch es später noch einmal – das kann bis zu einer Stunde dauern.',
       false,
     ],
     [400, 'invalid-input', 'Bitte überprüfe deine Eingaben.', false],
@@ -367,6 +400,56 @@ describe('errors', () => {
     ).toHaveValue('Wann kommt die Abrechnung?')
   })
 
+  it.each([
+    [409, 'question-ai-key-missing', false],
+    [409, 'question-held', false],
+    [429, 'rate-limited', false],
+    [400, 'invalid-input', false],
+    [502, 'question-provider-auth', false],
+    [502, 'question-provider-billing', false],
+    [503, 'question-provider-busy', false],
+    [502, 'question-model-unavailable', false],
+    [503, 'question-provider-unreachable', true],
+    [502, 'question-provider-refused', true],
+    [502, 'question-provider-failed', true],
+    [500, undefined, true],
+  ])(
+    'after %i %s says whether the question may have cost something: %s',
+    async (status, code, costly) => {
+      renderPage(respond({ code, message: 'Server-Satz' }, status))
+      await ask('Wann kommt die Abrechnung?')
+      const card = questionCard('Wann kommt die Abrechnung?')
+      await card.findByRole('alert')
+      expect(card.queryAllByText(costHint)).toHaveLength(costly ? 1 : 0)
+    },
+  )
+
+  it.each([
+    ['an unknown result', { result: 'vielleicht', excludedMatches: 0 }],
+    [
+      'a letter ID as text',
+      {
+        ...answer,
+        sources: [{ ...strom, documentId: '12' }],
+        usedLetters: [{ ...strom, documentId: '12' }],
+      },
+    ],
+  ])(
+    'shows an error for an answer with %s, without a link',
+    async (_, body) => {
+      renderPage(respond(body))
+      await ask('Wann kommt die Abrechnung?')
+      const card = questionCard('Wann kommt die Abrechnung?')
+      expect(await card.findByRole('alert')).toHaveTextContent(
+        'Die Anfrage konnte nicht verarbeitet werden.',
+      )
+      expect(card.queryByRole('link')).toBeNull()
+      expect(card.queryByText(/Musterstadt/u)).toBeNull()
+      // The server did answer: the provider may have been asked.
+      expect(card.getByText(costHint)).toBeVisible()
+    },
+  )
+
   it('says so when offline and sends nothing', async () => {
     const fetchMock = respond(answer)
     renderPage(fetchMock)
@@ -374,10 +457,9 @@ describe('errors', () => {
     await ask('Wann kommt die Abrechnung?')
     expect(
       await questionCard('Wann kommt die Abrechnung?').findByRole('alert'),
-    ).toHaveTextContent(
-      'Keine Verbindung. Es wurde nichts gespeichert. Versuch es noch einmal, wenn du wieder online bist.',
-    )
+    ).toHaveTextContent('Keine Verbindung. Es wurde nichts gesendet.')
     expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.queryByText(costHint)).toBeNull()
   })
 
   it('asks the same question again with “Noch einmal versuchen”', async () => {
@@ -400,6 +482,7 @@ describe('errors', () => {
     expect(
       await screen.findByText(
         'Die Rechnung der Stadtwerke Musterstadt ist bis zum 15.12.2026 fällig.',
+        { ignore: liveRegion },
       ),
     ).toBeVisible()
     expect(fetchMock).toHaveBeenCalledTimes(2)
@@ -460,6 +543,7 @@ it('sends with the Enter key', async () => {
   expect(
     await screen.findByText(
       'Die Rechnung der Stadtwerke Musterstadt ist bis zum 15.12.2026 fällig.',
+      { ignore: liveRegion },
     ),
   ).toBeVisible()
   expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -495,13 +579,10 @@ it('locks the button while a question runs and cancels it', async () => {
 
   await user.click(card.getByRole('button', { name: 'Abbrechen' }))
   expect(signal?.aborted).toBe(true)
-  await waitFor(() =>
-    expect(
-      screen.queryByRole('region', {
-        name: 'Deine Frage: Wann kommt die Abrechnung?',
-      }),
-    ).toBeNull(),
-  )
+  // The card stays, says so and that it may have cost something.
+  expect(card.getByText('Abgebrochen.', { ignore: liveRegion })).toBeVisible()
+  expect(card.getByText(costHint)).toBeVisible()
+  expect(card.queryByRole('status')).toBeNull()
   expect(screen.getByRole('button', { name: 'Fragen' })).toBeEnabled()
   expect(screen.queryByRole('alert')).toBeNull()
   expect(
@@ -528,6 +609,7 @@ it('keeps nothing once the page is left and opened again', async () => {
   const user = await ask('Wann muss ich die Stromrechnung bezahlen?')
   await screen.findByText(
     'Die Rechnung der Stadtwerke Musterstadt ist bis zum 15.12.2026 fällig.',
+    { ignore: liveRegion },
   )
   await user.click(screen.getByRole('link', { name: 'Woanders hin' }))
   await user.click(screen.getByRole('link', { name: 'Zurück zu den Fragen' }))
@@ -548,11 +630,25 @@ it('keeps nothing after signing out', async () => {
   await ask('Wann muss ich die Stromrechnung bezahlen?')
   await screen.findByText(
     'Die Rechnung der Stadtwerke Musterstadt ist bis zum 15.12.2026 fällig.',
+    { ignore: liveRegion },
   )
   endPage(client)
   expect(await screen.findByText('Anmeldeseite')).toBeVisible()
   expect(screen.queryByText(/Stadtwerke Musterstadt/u)).toBeNull()
   expect(client.getMutationCache().getAll()).toEqual([])
+  // Signed in again: the page starts empty.
+  act(() => client.setQueryData(sessionKey, session))
+  await userEvent
+    .setup()
+    .click(screen.getByRole('link', { name: 'Wieder zu den Fragen' }))
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'Fragen an deine Briefe' }),
+  ).toBeVisible()
+  expect(screen.queryByRole('region', { name: /^Deine Frage/u })).toBeNull()
+  expect(screen.queryByText(/Stadtwerke Musterstadt/u)).toBeNull()
+  expect(
+    screen.getByRole('textbox', { name: 'Was möchtest du wissen?' }),
+  ).toHaveValue('')
 })
 
 it('cancels a running question when the page is left', async () => {
@@ -570,4 +666,126 @@ it('cancels a running question when the page is left', async () => {
   const user = await ask('Wann kommt die Abrechnung?')
   await user.click(screen.getByRole('link', { name: 'Woanders hin' }))
   expect(signal?.aborted).toBe(true)
+})
+
+/** A fetch whose answers the test hands out one by one. */
+function heldFetch() {
+  const pending: {
+    resolve: (response: Response) => void
+    signal: AbortSignal | undefined
+  }[] = []
+  const fetchMock = vi.fn<typeof fetch>(
+    (_, init) =>
+      new Promise<Response>((resolve, reject) => {
+        const signal = init?.signal ?? undefined
+        pending.push({ resolve, signal })
+        signal?.addEventListener('abort', () =>
+          reject(new DOMException('Abgebrochen', 'AbortError')),
+        )
+      }),
+  )
+  return { fetchMock, pending }
+}
+
+it('moves the focus to the question sent again with “Noch einmal versuchen”', async () => {
+  const { fetchMock, pending } = heldFetch()
+  renderPage(fetchMock)
+  const user = await ask('Wann kommt die Abrechnung?')
+  pending[0]!.resolve(
+    Response.json({ code: 'question-provider-busy' }, { status: 503 }),
+  )
+  const card = questionCard('Wann kommt die Abrechnung?')
+  await card.findByRole('alert')
+  await user.click(card.getByRole('button', { name: 'Noch einmal versuchen' }))
+  const again = questionCard('Wann kommt die Abrechnung?')
+  expect(again.getByRole('status')).toBeVisible()
+  expect(
+    again.getByRole('heading', {
+      level: 2,
+      name: 'Deine Frage: Wann kommt die Abrechnung?',
+    }),
+  ).toHaveFocus()
+})
+
+it('leaves the focus in the field when an answer arrives while typing', async () => {
+  const { fetchMock, pending } = heldFetch()
+  renderPage(fetchMock)
+  const user = await ask('Wann muss ich zahlen?')
+  const field = screen.getByRole('textbox', { name: 'Was möchtest du wissen?' })
+  await user.clear(field)
+  await user.type(field, 'Nächste Frage')
+  act(() => pending[0]!.resolve(Response.json(answer)))
+  const live = await screen.findByText(
+    'Die Rechnung der Stadtwerke Musterstadt ist bis zum 15.12.2026 fällig.',
+    { selector: '[aria-live="polite"]' },
+  )
+  expect(live).toBeInTheDocument()
+  await questionCard('Wann muss ich zahlen?').findByText(
+    'Die Rechnung der Stadtwerke Musterstadt ist bis zum 15.12.2026 fällig.',
+  )
+  expect(field).toHaveFocus()
+  expect(field).toHaveValue('Nächste Frage')
+})
+
+it('sends a new question right after “Abbrechen”', async () => {
+  const { fetchMock, pending } = heldFetch()
+  renderPage(fetchMock)
+  const user = await ask('Wann kommt die Abrechnung?')
+  await user.click(
+    questionCard('Wann kommt die Abrechnung?').getByRole('button', {
+      name: 'Abbrechen',
+    }),
+  )
+  expect(pending[0]!.signal?.aborted).toBe(true)
+  await user.keyboard('{Enter}')
+  expect(fetchMock).toHaveBeenCalledTimes(2)
+  expect(
+    screen.getAllByRole('region', {
+      name: 'Deine Frage: Wann kommt die Abrechnung?',
+    }),
+  ).toHaveLength(2)
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Ich suche in deinen Briefen und frage die KI …',
+  )
+  expect(screen.getByRole('button', { name: 'Fragen' })).toBeDisabled()
+})
+
+it('keeps “Noch einmal versuchen” locked and the failed card while another question runs', async () => {
+  const { fetchMock, pending } = heldFetch()
+  renderPage(fetchMock)
+  const user = await ask('Wann kommt die Abrechnung?')
+  pending[0]!.resolve(
+    Response.json({ code: 'question-provider-busy' }, { status: 503 }),
+  )
+  const failed = questionCard('Wann kommt die Abrechnung?')
+  await failed.findByRole('alert')
+  const field = screen.getByRole('textbox', { name: 'Was möchtest du wissen?' })
+  await user.clear(field)
+  await user.type(field, 'Was kostet der Strom?{Enter}')
+  const retry = failed.getByRole('button', { name: 'Noch einmal versuchen' })
+  expect(retry).toBeDisabled()
+  await user.click(retry)
+  expect(fetchMock).toHaveBeenCalledTimes(2)
+  expect(failed.getByRole('alert')).toBeVisible()
+})
+
+it('switches off the browser’s autocomplete for the question', () => {
+  renderPage(respond(answer))
+  expect(
+    screen.getByRole('textbox', { name: 'Was möchtest du wissen?' }),
+  ).toHaveAttribute('autocomplete', 'off')
+})
+
+it('forgets questions and answers when the browser hides the page', async () => {
+  renderPage(respond(answer))
+  await ask('Wann muss ich die Stromrechnung bezahlen?')
+  await screen.findByText(
+    'Die Rechnung der Stadtwerke Musterstadt ist bis zum 15.12.2026 fällig.',
+    { ignore: liveRegion },
+  )
+  act(() => {
+    window.dispatchEvent(new Event('pagehide'))
+  })
+  expect(screen.queryByRole('region', { name: /^Deine Frage/u })).toBeNull()
+  expect(screen.queryByText(/Stadtwerke Musterstadt/u)).toBeNull()
 })
