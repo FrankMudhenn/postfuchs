@@ -336,6 +336,7 @@
             "Briefe vom Scanner kommen von selbst hierher. Andere Briefe fügst du mit „PDF hochladen“ hinzu; du kannst mehrere PDFs auf einmal wählen, jede wird ein eigener Brief. Eine Datei darf höchstens 50 MB groß sein.",
             "Ist auch nur eine Datei zu groß oder keine PDF, lädt PostFuchs keine Datei dieser Auswahl hoch. Nimm die falsche heraus und versuch es noch einmal.",
             "Ein neuer Brief erscheint nicht sofort, sondern nach ein paar Sekunden. Bist du offline, wird nichts hochgeladen; lade die Dateien später noch einmal hoch.",
+            "Vom Handy geht es auch mit „Teilen“, zum Beispiel für den Anhang einer E-Mail: Ist PostFuchs unter Android mit Chrome als App installiert, steht PostFuchs in der Liste zum Teilen. Die Dateien warten dann auf der Seite „Geteilte Dateien“, bis du sie dort hochlädst. Auf dem iPhone geht das leider nicht, weil Safari es nicht anbietet.",
             "Mit „Fotos hochladen“ machst du aus Handyfotos einen Brief. Das Fenster dafür hat eine eigene Hilfe."
           ]
         },
@@ -1183,6 +1184,30 @@
           "heading": "Spenden",
           "body": [
             "PostFuchs ist kostenlos. Wenn du magst, kannst du über Liberapay etwas geben. Das ist freiwillig und schaltet nichts frei."
+          ]
+        }
+      }
+    },
+    "share": {
+      "title": "Geteilte Dateien",
+      "intro": "Hier landen PDFs und Fotos, die du am Handy mit „Teilen“ an PostFuchs geschickt hast, zum Beispiel den Anhang einer E-Mail. Hochgeladen wird erst, wenn du es hier anklickst.",
+      "actions": [
+        "Bei „Ablegen als“ wählen, ob die Dateien normal, privat oder als Altbestand abgelegt werden.",
+        "PDFs mit „PDF hochladen“ hochladen; jede wird ein eigener Brief.",
+        "Fotos mit „Foto als Brief hochladen …“ zu einem Brief machen. Das Fenster dafür hat eine eigene Hilfe.",
+        "Mit „Verwerfen“ alles löschen, was du nicht hochladen willst."
+      ],
+      "notes": [
+        "Was du als „Privat“ ablegst, geht nie an einen KI-Anbieter.",
+        "Teilen geht nur, wenn PostFuchs unter Android mit Chrome als App installiert ist. Auf dem iPhone bietet Safari das leider nicht an."
+      ],
+      "more": {
+        "origin": {
+          "heading": "Woher die Dateien kommen",
+          "body": [
+            "Oben steht, wann die Dateien ankamen. Auch eine fremde Webseite könnte Dateien an diese Seite schicken. Lade deshalb nur hoch, was du selbst geteilt hast, und verwirf alles andere.",
+            "Es wartet immer nur das zuletzt Geteilte; teilst du etwas Neues, ersetzt es das alte. Beim Abmelden verwirft PostFuchs die geteilten Dateien.",
+            "Auf einmal nimmt PostFuchs höchstens 20 Dateien mit zusammen 100 MB an, jede höchstens 50 MB. Geteilten Text und Links speichert PostFuchs nicht."
           ]
         }
       }

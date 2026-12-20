@@ -211,5 +211,30 @@
     "uploadOffline_other": "You are offline, so these files were not uploaded: {{files}}. Upload them again when you reconnect.",
     "uploaded_one": "The PDF was uploaded and will appear in the archive shortly.",
     "uploaded_other": "{{count, number(useGrouping: false)}} PDFs were uploaded and will appear in the archive shortly."
+  },
+  "share": {
+    "title": "Shared files",
+    "loading": "Loading shared files …",
+    "origin": "These files arrived on {{time}} via “Share”. Only upload them if you shared them yourself. Otherwise discard them.",
+    "filesHeading": "Files",
+    "kinds": {
+      "pdf": "PDF",
+      "photo": "Photo",
+      "other": "not accepted"
+    },
+    "othersRefused": "PostFuchs only accepts PDFs and photos. Other files are not uploaded.",
+    "tooLarge": "Too large and not taken: {{files}}. Each file may be at most 50 MB.",
+    "tooMany": "Not taken because there were too many files at once: {{files}}. At most 20 files with 100 MB in total go at once.",
+    "empty": "Empty and not taken: {{files}}.",
+    "textOnly": "PostFuchs only accepts PDFs and photos. Shared text and links are not saved.",
+    "nothing": "Nothing is waiting right now. Share a bill or a letter as a PDF or photo from another app with PostFuchs.",
+    "failed": "Sharing did not work. Please try again.",
+    "uploadPdfs_one": "Upload PDF",
+    "uploadPdfs_other": "Upload {{count, number(useGrouping: false)}} PDFs",
+    "uploadPhotos_one": "Upload photo as a letter …",
+    "uploadPhotos_other": "Upload {{count, number(useGrouping: false)}} photos as a letter …",
+    "discard": "Discard",
+    "discarded": "The shared files were discarded.",
+    "toFiling": "Go to the archive"
   }
 }
