@@ -35,6 +35,33 @@ test('Das App-Manifest und die App-Symbole sind verfügbar', async ({
     display: 'standalone',
     icons: expect.any(Array),
   })
+  // Android "Share": a POST of PDFs and photos to the page for shared files.
+  expect(manifest.share_target).toEqual({
+    action: '/teilen',
+    method: 'POST',
+    enctype: 'multipart/form-data',
+    params: {
+      title: 'title',
+      text: 'text',
+      url: 'url',
+      files: [
+        {
+          name: 'files',
+          accept: [
+            'application/pdf',
+            '.pdf',
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            '.jpg',
+            '.jpeg',
+            '.png',
+            '.webp',
+          ],
+        },
+      ],
+    },
+  })
 
   const icons: ManifestIcon[] = manifest.icons
   const regularSizes = icons
