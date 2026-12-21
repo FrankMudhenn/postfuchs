@@ -5,7 +5,7 @@
     "Zuerst geht nur deine Frage an die KI, zusammen mit dem heutigen Datum. Sie schlägt Suchwörter und einen Zeitraum vor.",
     "Damit sucht PostFuchs bei dir zu Hause. Dann gehen Ausschnitte aus passenden Briefen an die KI, die sie schon ausgewertet hat. Private Briefe und deine Notizen bleiben draußen."
   ],
-  "introSum": "Fragst du nach einer Summe, rechnet PostFuchs selbst. Dann geht kein Brief und keine Zahlung an die KI.",
+  "introSum": "Erkennt die KI im ersten Schritt eine Frage nach einer Summe, rechnet PostFuchs selbst. Dann geht kein Brief und keine Zahlung an die KI. Erkennt sie sie nicht, beantwortet PostFuchs die Frage wie jede andere aus Briefausschnitten – die KI rechnet dabei keine Summe und sagt das. An jeder Antwort steht, was an die KI ging.",
   "form": {
     "label": "Was möchtest du wissen?",
     "placeholder": "z. B. Wann läuft mein Stromvertrag aus?",
@@ -46,7 +46,10 @@
     "hiddenLettersSum_other": "{{count}} Briefe aus der Zahlungsliste sind nicht mehr verfügbar (im Papierkorb oder privat). Die Liste ist deshalb kürzer; die Summe stammt vom Zeitpunkt der Frage.",
     "privateNever": "Private Briefe und ihre Zahlungen sind in keiner dieser Antworten berücksichtigt.",
     "recentHeading": "Gerade gefragt",
-    "recentHint": "Diese Fragen stehen nicht im Verlauf. Verlässt du die Seite, sind sie weg."
+    "recentHint": "Diese Fragen stehen nicht im Verlauf. Verlässt du die Seite, sind sie weg.",
+    "deleteNamed": "Aus dem Verlauf löschen: {{question}}",
+    "deleteNamedCut": "Aus dem Verlauf löschen: {{question}}…",
+    "deleteAllWait": "Geht erst, wenn die laufende Frage fertig ist."
   },
   "entry": {
     "yourQuestion": "Deine Frage:",
@@ -70,7 +73,7 @@
     "retry": "Noch einmal versuchen",
     "toSettings": "Zu den KI-Einstellungen",
     "cancelled": "Abgebrochen.",
-    "mayHaveCost": "Die Frage kann trotzdem etwas gekostet haben. In der Kostenübersicht steht sie dann mit unbekannten Kosten.",
+    "mayHaveCost": "Die Frage kann trotzdem etwas gekostet haben. Das steht dann in der Kostenübersicht.",
     "rateLimited": "Gerade sind zu viele Fragen gestellt worden. Versuch es später noch einmal – das kann bis zu einer Stunde dauern.",
     "offline": "Keine Verbindung. Es wurde nichts gesendet.",
     "sentDetails": "An die KI gingen Betreff, Zusammenfassung und Textausschnitte dieser Briefe. Absender und Datum nur so, wie sie im Brief stehen – nicht deine eigenen Änderungen.",
@@ -119,7 +122,6 @@
     "allSenders": "Absender: alle",
     "senders": "Absender: {{names}}",
     "severalSenders": "Mehrere Absender passen zu „{{hint}}“. Alle sind einbezogen.",
-    "noSender": "Keinen Absender gefunden, der zu „{{hint}}“ passt.",
     "recipientMatched": "Auch Zahlungen, deren Empfänger zu „{{hint}}“ passt, sind einbezogen.",
     "payments": "Zahlungen in der Summe",
     "morePayments_one": "und 1 weitere",
@@ -127,7 +129,7 @@
     "dateKind": {
       "paid": "bezahlt am {{date}}",
       "due": "fällig am {{date}}",
-      "letter": "Brief vom {{date}}"
+      "letter": "Brief vom {{date}} (Briefdatum, sonst Eingangstag)"
     },
     "open": "offen",
     "privateExcluded_one": "1 passende Zahlung aus einem privaten Brief ist nicht dabei.",
@@ -144,12 +146,11 @@
     "unclearExample": "Zum Beispiel: „Wie viel habe ich 2026 an die Stadtwerke Musterstadt bezahlt?“",
     "noAmounts": "Deshalb hat PostFuchs nichts gerechnet und zeigt keinen Betrag.",
     "basis": {
-      "sender": "Gerechnet wurde nach Absender.",
+      "sender": "Gerechnet wurde nach dem Absender „{{hint}}“ (Name, andere Schreibweisen oder Empfänger der Zahlung).",
       "words": "Gerechnet wurde mit Zahlungen aus Briefen, die zu diesen Wörtern passen: {{words}}",
-      "sender-and-words": "Gerechnet wurde nach Absender und mit Zahlungen aus Briefen, die zu diesen Wörtern passen: {{words}}",
+      "sender-and-words": "Gerechnet wurde nach dem Absender „{{hint}}“ und mit Zahlungen aus Briefen, die zu diesen Wörtern passen: {{words}}",
       "all": "Gerechnet wurde mit allen Zahlungen im Zeitraum."
     },
-    "noWordMatch": "Zu diesen Wörtern passt keine gespeicherte Zahlung: {{words}}. Vielleicht steht es in deinen Briefen mit anderen Worten – frag dann anders.",
     "paidTotals": "Bezahlt",
     "openTotals": "Noch offen",
     "nothing": "nichts",
@@ -158,6 +159,15 @@
     "transfersWithoutLetter_other": "{{count}} Überweisungen ohne Brief sind nicht mitgezählt.",
     "transfersDifferent_one": "Bei 1 Überweisung weicht der Betrag von den Zahlungen ab. Gerechnet wurde mit den Beträgen der Zahlungen.",
     "transfersDifferent_other": "Bei {{count}} Überweisungen weicht der Betrag von den Zahlungen ab. Gerechnet wurde mit den Beträgen der Zahlungen.",
-    "announceApart": "Vom Server berechnet: bezahlt {{paid}}, noch offen {{open}}"
+    "announceApart": "Vom Server berechnet: bezahlt {{paid}}, noch offen {{open}}",
+    "noSenderInSelection": "Zu „{{hint}}“ passt kein Absender aus deinem Absender-Verzeichnis und kein Empfänger einer Zahlung in dieser Auswahl.",
+    "noneFor": "Keine gespeicherte Zahlung passt zu dieser Auswahl: {{parts}}.",
+    "emptyPart": {
+      "sender": "zu „{{hint}}“",
+      "words": "zu den Wörtern {{words}}",
+      "period": "im Zeitraum {{period}}",
+      "paid": "nur bezahlte",
+      "open": "nur offene"
+    }
   }
 }

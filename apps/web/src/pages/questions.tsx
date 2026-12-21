@@ -56,11 +56,15 @@ const settingsErrors = new Set([
   'question-model-unavailable',
 ])
 
-// Provider errors after which the provider may have billed the question.
-const costlyErrors = new Set([
-  'question-provider-unreachable',
-  'question-provider-refused',
-  'question-provider-failed',
+// Errors after which certainly nothing went to the provider. Every other
+// error may come from the second step, after the first one was billed.
+const freeErrors = new Set([
+  'question-ai-key-missing',
+  'question-held',
+  'rate-limited',
+  'invalid-input',
+  'csrf-invalid',
+  'sign-in-required',
 ])
 
 /** A question asked on this page; finished ones are also in the history. */
@@ -83,14 +87,20 @@ type Shown =
 
 /**
  * Whether the question may have reached the provider and cost something.
- * Not for errors where certainly nothing went out (no key, held, too many
- * questions, offline, invalid input) or the provider refused before work.
+ * Only errors where certainly nothing went out (no key, held, too many
+ * questions, offline, invalid input) are free: a refused key, used-up
+ * credit, a busy provider or a missing model can also come from the second
+ * step, when the first one has already cost something.
  */
-function mayHaveCost(error: unknown) {
+function mayHaveCost(error: unknown, offline: boolean) {
+  if (offline) return false
   if (!(error instanceof ApiError)) return true
-  if (error.code !== undefined) return costlyErrors.has(error.code)
+  if (error.code !== undefined) return !freeErrors.has(error.code)
   return error.status >= 500
 }
+
+/** Longest part of the question in a button's name. */
+const maxNamedQuestion = 60
 
 /**
  * "Fragen an deine Briefe". Each account has its own history on the
@@ -119,12 +129,15 @@ export function QuestionsPage() {
   const running = useRef<AbortController | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const historyHeading = useRef<HTMLHeadingElement>(null)
+  const focusHistoryOnClose = useRef(false)
 
   const history = useInfiniteQuery({
     queryKey: questionHistoryKey,
     queryFn: ({ pageParam, signal }) =>
       fetchHistoryPage(client, pageParam, signal),
     initialPageParam: undefined as number | undefined,
+    // The cursor is the last entry of a page. A page the server sent empty
+    // although more follow has none: paging cannot go on from there.
     getNextPageParam: (last) =>
       last.hasMore ? last.entries.at(-1)?.id : undefined,
     enabled: !hidden,
@@ -174,9 +187,11 @@ export function QuestionsPage() {
       )
       setRemoved(new Set())
       setDeleteErrors(new Map())
+      // The button that opened the dialog is gone: the focus goes to the
+      // heading of the history once the dialog has closed.
+      focusHistoryOnClose.current = true
       setConfirmAll(false)
       setAnnouncement(t('history.deletedAll'))
-      historyHeading.current?.focus()
     },
   })
 
@@ -259,7 +274,7 @@ export function QuestionsPage() {
           state: 'failed',
           message: failureText(error),
           code: error instanceof ApiError ? error.code : undefined,
-          mayHaveCost: mayHaveCost(error),
+          mayHaveCost: mayHaveCost(error, isOffline(error)),
         })
         moveFocus(entryId, text)
       },
@@ -279,19 +294,26 @@ export function QuestionsPage() {
   function moveFocus(entryId: number, sent: string) {
     const field = input.current
     const typed = field?.value.trim()
-    if (document.activeElement === field && typed && typed !== sent) return
+    if (document.activeElement === field && typed && typed !== sent) {
+      // Not later either, e.g. when the card moves into the history.
+      setFocusEntry((current) => (current === entryId ? null : current))
+      return
+    }
     setFocusEntry(entryId)
+  }
+
+  function isOffline(error: unknown) {
+    return (
+      error instanceof ApiError &&
+      error.status === 0 &&
+      error.message === offlineWriteMessage()
+    )
   }
 
   function failureText(error: unknown) {
     if (error instanceof ApiError && error.code === 'rate-limited')
       return t('entry.rateLimited')
-    if (
-      error instanceof ApiError &&
-      error.status === 0 &&
-      error.message === offlineWriteMessage()
-    )
-      return t('entry.offline')
+    if (isOffline(error)) return t('entry.offline')
     return errorMessage(error)
   }
 
@@ -362,7 +384,8 @@ export function QuestionsPage() {
     entry.state === 'done' && entry.answered.historyId !== null
   // Asked here but not in the history: running, cancelled, failed, unsaved.
   const recent = entries.filter((entry) => !saved(entry))
-  // The history holds only what was really saved, newest first.
+  // The history holds only what was really saved, newest first: history ids
+  // grow with time, so fresh and loaded entries sort by them.
   const shown: Shown[] = [
     ...entries
       .filter(
@@ -380,8 +403,34 @@ export function QuestionsPage() {
         key: `h${entry.id}`,
         answered: answeredFromHistory(entry),
       })),
-  ]
-  const deletable = shown.length > 0
+  ].sort((a, b) => historyIdOf(b) - historyIdOf(a))
+  const moreOnServer = !hidden && history.hasNextPage
+  // Something is in the history: shown here, or older ones on the server.
+  const deletable = shown.length > 0 || moreOnServer
+  const loadedShown = shown.filter((item) => item.kind === 'history').length
+
+  // All loaded entries deleted here while older ones exist: fetch them
+  // instead of calling the history empty.
+  useEffect(() => {
+    if (
+      loadedShown === 0 &&
+      history.isSuccess &&
+      history.hasNextPage &&
+      !history.isFetchingNextPage &&
+      !hidden
+    )
+      void history.fetchNextPage()
+  }, [loadedShown, history, hidden])
+
+  function historyIdOf(item: Shown) {
+    return (
+      (item.kind === 'entry'
+        ? item.entry.state === 'done'
+          ? item.entry.answered.historyId
+          : null
+        : item.answered.historyId) ?? 0
+    )
+  }
 
   function entryCard(entry: Entry) {
     return (
@@ -525,60 +574,83 @@ export function QuestionsPage() {
           <p className="max-w-prose text-sm text-muted-foreground">
             {t('history.privateNever')}
           </p>
-          {deletable && (
-            <Dialog
-              open={confirmAll}
-              onOpenChange={(open) => {
-                if (deleteAll.isPending) return
-                if (open) deleteAll.reset()
-                setConfirmAll(open)
-              }}
-            >
-              <div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-auto min-h-8 whitespace-normal"
-                  onClick={() => {
-                    deleteAll.reset()
-                    setConfirmAll(true)
-                  }}
-                >
-                  {t('history.deleteAll')}
-                </Button>
-              </div>
-              <DialogContent closeDisabled={deleteAll.isPending}>
-                <DialogTitle>{t('history.deleteAllTitle')}</DialogTitle>
-                <DialogDescription>
-                  {t('history.deleteAllDescription')}
-                </DialogDescription>
-                {deleteAll.isError && (
-                  <FormError message={errorMessage(deleteAll.error)} />
-                )}
-                <div className="flex flex-wrap gap-2">
-                  <DialogClose asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={deleteAll.isPending}
-                    >
-                      {t('common:actions.cancel')}
-                    </Button>
-                  </DialogClose>
+          {/* Stays mounted while it closes, also once nothing is left. */}
+          <Dialog
+            open={confirmAll}
+            onOpenChange={(open) => {
+              if (deleteAll.isPending) return
+              if (open) deleteAll.reset()
+              setConfirmAll(open)
+            }}
+          >
+            {deletable && (
+              <div className="grid gap-1">
+                <div>
                   <Button
                     type="button"
-                    variant="destructive"
-                    busy={deleteAll.isPending}
-                    busyLabel={t('history.deletingAll')}
-                    onClick={() => deleteAll.mutate()}
+                    variant="outline"
+                    size="sm"
+                    className="h-auto min-h-8 whitespace-normal"
+                    // A question still running would be saved after the
+                    // history was deleted.
+                    disabled={busy}
+                    aria-describedby={busy ? `${id}-wait` : undefined}
+                    onClick={() => {
+                      deleteAll.reset()
+                      setConfirmAll(true)
+                    }}
                   >
-                    {t('history.deleteAllConfirm')}
+                    {t('history.deleteAll')}
                   </Button>
                 </div>
-              </DialogContent>
-            </Dialog>
-          )}
+                {busy && (
+                  <p
+                    id={`${id}-wait`}
+                    className="text-sm text-muted-foreground"
+                  >
+                    {t('history.deleteAllWait')}
+                  </p>
+                )}
+              </div>
+            )}
+            <DialogContent
+              closeDisabled={deleteAll.isPending}
+              onCloseAutoFocus={(event) => {
+                if (!focusHistoryOnClose.current) return
+                focusHistoryOnClose.current = false
+                event.preventDefault()
+                historyHeading.current?.focus()
+              }}
+            >
+              <DialogTitle>{t('history.deleteAllTitle')}</DialogTitle>
+              <DialogDescription>
+                {t('history.deleteAllDescription')}
+              </DialogDescription>
+              {deleteAll.isError && (
+                <FormError message={errorMessage(deleteAll.error)} />
+              )}
+              <div className="flex flex-wrap gap-2">
+                <DialogClose asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={deleteAll.isPending}
+                  >
+                    {t('common:actions.cancel')}
+                  </Button>
+                </DialogClose>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  busy={deleteAll.isPending}
+                  busyLabel={t('history.deletingAll')}
+                  onClick={() => deleteAll.mutate()}
+                >
+                  {t('history.deleteAllConfirm')}
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
         {shown.length > 0 && (
           <div className="grid min-w-0 gap-4">
@@ -594,6 +666,7 @@ export function QuestionsPage() {
                   <AnsweredBody data={item.answered} />
                   <DeleteControl
                     historyId={item.answered.historyId}
+                    question={item.answered.question}
                     onDelete={remove}
                     error={
                       item.answered.historyId === null
@@ -628,9 +701,14 @@ export function QuestionsPage() {
             </AlertDescription>
           </Alert>
         )}
-        {!hidden && history.isSuccess && shown.length === 0 && (
-          <p className="text-sm text-muted-foreground">{t('history.empty')}</p>
-        )}
+        {!hidden &&
+          history.isSuccess &&
+          shown.length === 0 &&
+          !moreOnServer && (
+            <p className="text-sm text-muted-foreground">
+              {t('history.empty')}
+            </p>
+          )}
         {!hidden && history.hasNextPage && (
           <div>
             <Button
@@ -694,10 +772,12 @@ function QuestionCard({
 
 function DeleteControl({
   historyId,
+  question,
   onDelete,
   error,
 }: {
   historyId: number | null
+  question: string
   onDelete: (historyId: number) => void
   error: string | undefined
 }) {
@@ -715,6 +795,14 @@ function DeleteControl({
           type="button"
           variant="outline"
           size="sm"
+          // The question tells the buttons apart; plain text, shortened.
+          aria-label={
+            question.length > maxNamedQuestion
+              ? t('history.deleteNamedCut', {
+                  question: question.slice(0, maxNamedQuestion - 1),
+                })
+              : t('history.deleteNamed', { question })
+          }
           onClick={() => onDelete(historyId)}
         >
           {t('history.delete')}
@@ -808,6 +896,7 @@ function EntryCard({
           <AnsweredBody data={entry.answered} />
           <DeleteControl
             historyId={entry.answered.historyId}
+            question={entry.question}
             onDelete={onDelete}
             error={deleteError}
           />

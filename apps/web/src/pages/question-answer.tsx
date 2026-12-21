@@ -82,7 +82,10 @@ export function AnsweredBody({ data }: { data: AnsweredQuestion }) {
             : t('history.hiddenLetters', { count: data.hiddenLetters })}
         </p>
       )}
-      {data.search !== null && <SearchDetails search={data.search} />}
+      {/* A sum does not use the search; its card says what counted. */}
+      {data.search !== null && outcome.result !== 'sum' && (
+        <SearchDetails search={data.search} />
+      )}
       <div className="grid gap-1 text-sm text-muted-foreground">
         <p>
           {data.cost.microUsd === null
@@ -298,9 +301,30 @@ function TotalsGroup({
   )
 }
 
+/**
+ * No payment fits: names only what limited the sum (sender, words, period,
+ * status), as any of them can be the reason.
+ */
+function EmptySum({ sum }: { sum: Sum }) {
+  const { t } = useTranslation('questions')
+  const period = periodText(sum.period)
+  const parts = [
+    sum.senderHint !== null &&
+      t('sum.emptyPart.sender', { hint: sum.senderHint }),
+    (sum.basis === 'words' || sum.basis === 'sender-and-words') &&
+      sum.words.length > 0 &&
+      t('sum.emptyPart.words', { words: sum.words.join(', ') }),
+    period !== null && t('sum.emptyPart.period', { period }),
+    sum.status === 'paid' && t('sum.emptyPart.paid'),
+    sum.status === 'open' && t('sum.emptyPart.open'),
+  ].filter((part) => part !== false)
+  return parts.length > 0
+    ? t('sum.noneFor', { parts: parts.join(', ') })
+    : t('sum.none')
+}
+
 function SumTotals({ sum }: { sum: Sum }) {
   const { t } = useTranslation('questions')
-  const byWords = sum.basis === 'words' || sum.basis === 'sender-and-words'
   const empty =
     sum.status === 'all'
       ? sum.paidTotals.length === 0 && sum.openTotals.length === 0
@@ -310,9 +334,7 @@ function SumTotals({ sum }: { sum: Sum }) {
       <p className="text-sm">{t(`sum.status.${sum.status}`)}</p>
       {empty ? (
         <p className="font-medium break-words">
-          {byWords && sum.words.length > 0
-            ? t('sum.noWordMatch', { words: sum.words.join(', ') })
-            : t('sum.none')}
+          <EmptySum sum={sum} />
         </p>
       ) : sum.status === 'all' ? (
         <TotalsApart sum={sum} />
@@ -334,7 +356,12 @@ function SumBasis({ sum }: { sum: Sum }) {
   return (
     <div className="grid gap-1 text-sm break-words">
       {sum.basis !== 'none' && (
-        <p>{t(`sum.basis.${sum.basis}`, { words: sum.words.join(', ') })}</p>
+        <p>
+          {t(`sum.basis.${sum.basis}`, {
+            words: sum.words.join(', '),
+            hint: sum.senderHint ?? '',
+          })}
+        </p>
       )}
       <p>{period === null ? t('sum.noPeriod') : t('sum.period', { period })}</p>
       {hint === null ? (
@@ -351,7 +378,10 @@ function SumBasis({ sum }: { sum: Sum }) {
           {sum.senders.length > 1 && <p>{t('sum.severalSenders', { hint })}</p>}
           {sum.recipientMatched && <p>{t('sum.recipientMatched', { hint })}</p>}
           {sum.senders.length === 0 && !sum.recipientMatched && (
-            <p className="font-medium">{t('sum.noSender', { hint })}</p>
+            // The hint fits someone, only not in this period or state.
+            <p className="font-medium">
+              {t('sum.noSenderInSelection', { hint })}
+            </p>
           )}
         </>
       )}

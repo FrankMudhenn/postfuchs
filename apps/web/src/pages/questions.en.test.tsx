@@ -121,7 +121,7 @@ it('shows the page in English', async () => {
   ])
   expect(
     screen.getByText(
-      'If you ask for a total, PostFuchs works it out itself. Then no letter and no payment goes to the AI.',
+      'If the AI recognises a question about a total in the first step, PostFuchs works it out itself. Then no letter and no payment goes to the AI. If it does not, PostFuchs answers the question like any other from letter excerpts – the AI does not add anything up and says so. Every answer shows what went to the AI.',
     ),
   ).toBeVisible()
   expect(
@@ -357,7 +357,7 @@ it('marks a cancelled question in English and says it may have cost something', 
   ).toBeVisible()
   expect(
     card.getByText(
-      'The question may still have cost something. The cost overview then lists it with an unknown cost.',
+      'The question may still have cost something. The cost overview then shows it.',
     ),
   ).toBeVisible()
 })
@@ -543,7 +543,9 @@ it('shows the history in English and asks before deleting all of it', async () =
     ),
   ).toBeVisible()
   expect(
-    card.getByRole('button', { name: 'Delete from history' }),
+    card.getByRole('button', {
+      name: 'Delete from history: How much did I pay?',
+    }),
   ).toBeVisible()
   expect(screen.getByRole('button', { name: 'Show older' })).toBeVisible()
   await userEvent
@@ -605,7 +607,7 @@ it('shows paid and open apart, the basis and transfer notes in English', async (
   ).toBeVisible()
   expect(
     box.getByText(
-      'Worked out by sender and with payments from letters that match these words: electricity',
+      'Worked out by the sender “Utilities” and with payments from letters that match these words: electricity',
     ),
   ).toBeVisible()
   expect(

@@ -5,7 +5,7 @@
     "First only your question goes to the AI, together with today's date. It suggests search words and a period.",
     "PostFuchs searches with them at your home. Then excerpts from matching letters the AI has already analysed go to the AI. Private letters and your notes stay out."
   ],
-  "introSum": "If you ask for a total, PostFuchs works it out itself. Then no letter and no payment goes to the AI.",
+  "introSum": "If the AI recognises a question about a total in the first step, PostFuchs works it out itself. Then no letter and no payment goes to the AI. If it does not, PostFuchs answers the question like any other from letter excerpts – the AI does not add anything up and says so. Every answer shows what went to the AI.",
   "form": {
     "label": "What would you like to know?",
     "placeholder": "e.g. When does my electricity contract end?",
@@ -46,7 +46,10 @@
     "hiddenLettersSum_other": "{{count}} letters from the list of payments are no longer available (in the bin or private). The list is shorter because of it; the total is from the time of the question.",
     "privateNever": "Private letters and their payments are not included in any of these answers.",
     "recentHeading": "Just asked",
-    "recentHint": "These questions are not in the history. Once you leave the page, they are gone."
+    "recentHint": "These questions are not in the history. Once you leave the page, they are gone.",
+    "deleteNamed": "Delete from history: {{question}}",
+    "deleteNamedCut": "Delete from history: {{question}}…",
+    "deleteAllWait": "Possible once the running question has finished."
   },
   "entry": {
     "yourQuestion": "Your question:",
@@ -70,7 +73,7 @@
     "retry": "Try again",
     "toSettings": "Go to the AI settings",
     "cancelled": "Cancelled.",
-    "mayHaveCost": "The question may still have cost something. The cost overview then lists it with an unknown cost.",
+    "mayHaveCost": "The question may still have cost something. The cost overview then shows it.",
     "rateLimited": "Too many questions have been asked just now. Try again later – this can take up to an hour.",
     "offline": "You are offline. Nothing was sent.",
     "sentDetails": "The subject, summary and text excerpts of these letters went to the AI. Sender and date only as written in the letter – not your own changes.",
@@ -119,7 +122,6 @@
     "allSenders": "Senders: all",
     "senders": "Senders: {{names}}",
     "severalSenders": "Several senders match “{{hint}}”. All of them are included.",
-    "noSender": "No sender found that matches “{{hint}}”.",
     "recipientMatched": "Payments whose recipient matches “{{hint}}” are included as well.",
     "payments": "Payments in the total",
     "morePayments_one": "and 1 more",
@@ -127,7 +129,7 @@
     "dateKind": {
       "paid": "paid on {{date}}",
       "due": "due on {{date}}",
-      "letter": "letter of {{date}}"
+      "letter": "letter of {{date}} (letter date, otherwise day received)"
     },
     "open": "open",
     "privateExcluded_one": "1 matching payment from a private letter is not included.",
@@ -144,12 +146,11 @@
     "unclearExample": "For example: “How much did I pay Example Utilities in 2026?”",
     "noAmounts": "So PostFuchs did not work anything out and shows no amount.",
     "basis": {
-      "sender": "Worked out by sender.",
+      "sender": "Worked out by the sender “{{hint}}” (name, other spellings or recipient of the payment).",
       "words": "Worked out with payments from letters that match these words: {{words}}",
-      "sender-and-words": "Worked out by sender and with payments from letters that match these words: {{words}}",
+      "sender-and-words": "Worked out by the sender “{{hint}}” and with payments from letters that match these words: {{words}}",
       "all": "Worked out with all payments in the period."
     },
-    "noWordMatch": "No saved payment matches these words: {{words}}. Your letters may put it differently – then ask in other words.",
     "paidTotals": "Paid",
     "openTotals": "Still open",
     "nothing": "nothing",
@@ -158,6 +159,15 @@
     "transfersWithoutLetter_other": "{{count}} transfers without a letter are not counted.",
     "transfersDifferent_one": "For 1 transfer the amount differs from the payments. The total uses the amounts of the payments.",
     "transfersDifferent_other": "For {{count}} transfers the amount differs from the payments. The total uses the amounts of the payments.",
-    "announceApart": "Worked out by the server: paid {{paid}}, still open {{open}}"
+    "announceApart": "Worked out by the server: paid {{paid}}, still open {{open}}",
+    "noSenderInSelection": "No sender from your sender list and no recipient of a payment in this selection matches “{{hint}}”.",
+    "noneFor": "No saved payment fits this selection: {{parts}}.",
+    "emptyPart": {
+      "sender": "for “{{hint}}”",
+      "words": "for the words {{words}}",
+      "period": "in the period {{period}}",
+      "paid": "paid only",
+      "open": "open only"
+    }
   }
 }
