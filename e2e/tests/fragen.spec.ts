@@ -320,7 +320,7 @@ test.describe('mit nachgestellter Antwort des Servers', () => {
     await expect(card.locator('b, strong')).toHaveCount(0)
     await expect(
       card.getByRole('heading', {
-        level: 2,
+        level: 3,
         name: 'Deine Frage: Bis wann kann ich den Handyvertrag kündigen?',
       }),
     ).toBeFocused()
