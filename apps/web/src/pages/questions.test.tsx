@@ -1556,6 +1556,10 @@ it('keeps nothing in the page after signing out', async () => {
   await screen.findByText(answer.answer, { ignore: liveRegion })
   await screen.findByText('Der Abschlagsplan kam im Februar.')
   act(() => endPage(client))
+  // Gone at once, not only once the unused query is collected later.
+  expect(client.getQueryCache().findAll({ queryKey: ['questions'] })).toEqual(
+    [],
+  )
   expect(await screen.findByText('Anmeldeseite')).toBeVisible()
   expect(screen.queryByText(/Stadtwerke Musterstadt/u)).toBeNull()
   expect(screen.queryByText(/Abschlagsplan/u)).toBeNull()
