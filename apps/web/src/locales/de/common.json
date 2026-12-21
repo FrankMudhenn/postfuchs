@@ -30,6 +30,7 @@
     "archive": "Ablage",
     "contracts": "Verträge",
     "senders": "Absender",
+    "questions": "Fragen",
     "settings": "Einstellungen",
     "settingsNotices_one": "1 Hinweis",
     "settingsNotices_other": "{{count, number}} Hinweise",

@@ -25,6 +25,7 @@ const pages = [
     title: 'Verträge und Versicherungen',
     pending: /^Verträge werden geladen …$/u,
   },
+  { path: '/fragen', title: 'Fragen an deine Briefe' },
   { path: '/einstellungen', title: 'Einstellungen' },
   {
     path: '/einstellungen/kalender',

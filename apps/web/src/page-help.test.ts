@@ -49,6 +49,13 @@ const pages = [
   ['/vertraege/:id', '/vertraege/9', 'contract', 'Ein Vertrag', 'A contract'],
   ['/absender', '/absender', 'senders', 'Absender', 'Senders'],
   ['/absender/:id', '/absender/3', 'sender', 'Ein Absender', 'A sender'],
+  [
+    '/fragen',
+    '/fragen',
+    'questions',
+    'Fragen an deine Briefe',
+    'Questions about your letters',
+  ],
   ['/einstellungen', '/einstellungen', 'settings', 'Einstellungen', 'Settings'],
   [
     '/einstellungen/ki',

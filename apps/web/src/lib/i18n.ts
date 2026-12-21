@@ -68,6 +68,7 @@ declare module 'i18next' {
       inbox: typeof import('../locales/de/inbox.json')
       trash: typeof trash
       senders: typeof senders
+      questions: typeof import('../locales/de/questions.json')
       help: HelpResources
     }
     strictKeyChecks: true
