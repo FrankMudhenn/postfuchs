@@ -16,6 +16,7 @@ import {
   questionCostSchema,
   questionSumSenderSchema,
   questionSumTotalSchema,
+  sumBases,
   type QuestionHistoryEntry,
   type QuestionHistoryList,
   type QuestionLetter,
@@ -58,6 +59,13 @@ const storedSumSchema = z.strictObject({
   morePayments: z.int().nonnegative(),
   privatePaymentsExcluded: z.int().nonnegative(),
   legacyPaymentsExcluded: z.int().nonnegative(),
+  basis: z.enum(sumBases),
+  words: z.array(z.string()),
+  unclear: z.array(z.enum(['sender', 'period'])),
+  paidTotals: z.array(questionSumTotalSchema),
+  openTotals: z.array(questionSumTotalSchema),
+  transfersWithoutLetterNotCounted: z.int().nonnegative(),
+  transfersWithDifferentAmount: z.int().nonnegative(),
 })
 
 /** The stored JSON of an entry; checked when written and when read. */
@@ -98,11 +106,24 @@ export function saveHistory(
     letters: readonly number[]
   },
   max: number = maxHistoryEntries,
-): number {
+): number | null {
   const stored = storedOutcomeSchema.parse(entry.stored)
   const { sqlite } = database
+  const letters = [...new Set(entry.letters)]
   return sqlite
     .transaction(() => {
+      // The question may have taken minutes: in the meantime the account
+      // may be gone, and a letter named may have become private or gone to
+      // the trash (or been deleted for good). Then nothing is kept: the
+      // clean-up of those steps has already run and would miss this entry.
+      const accountActive = sqlite
+        .prepare<[number], number>(
+          'SELECT 1 FROM user_account WHERE id = ? AND deleted_at IS NULL',
+        )
+        .pluck()
+        .get(entry.accountId)
+      if (accountActive !== 1) return null
+      if (shownLetters(sqlite, letters).size !== letters.length) return null
       const id = Number(
         sqlite
           .prepare(
@@ -121,7 +142,7 @@ export function saveHistory(
           `INSERT OR IGNORE INTO question_history_document (history_id, document_id)
            SELECT ?, value FROM json_each(?)`,
         )
-        .run(id, JSON.stringify([...new Set(entry.letters)]))
+        .run(id, JSON.stringify(letters))
       sqlite
         .prepare(
           `DELETE FROM question_history WHERE account_id = @account

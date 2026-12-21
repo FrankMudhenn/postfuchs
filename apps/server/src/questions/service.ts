@@ -28,14 +28,14 @@ import {
   noCriteria,
   searchInfo,
 } from './criteria.js'
-import { saveHistory } from './history.js'
+import { saveHistory, shownLetters } from './history.js'
 import {
   privateLettersExist,
   questionWords,
   searchLetters,
   searchPrivateLetters,
 } from './search.js'
-import { sumPayments } from './sum.js'
+import { contentWords, sumPayments } from './sum.js'
 
 export interface QuestionOptions {
   database: Database
@@ -170,6 +170,9 @@ export async function askQuestion(
     if (outcome.errorCode !== undefined) {
       if (signal?.aborted || stopsAtCriteria.includes(outcome.errorCode))
         return { error: questionErrorOf(outcome.errorCode) }
+      // Cut off at the output limit: shown apart, as it may need a change.
+      if (outcome.errorCode === 'max_tokens')
+        criteria = { ...noCriteria, fallback: 'truncated' }
     } else criteria = cleanCriteria(outcome.result, ownWords)
   }
   if (signal?.aborted)
@@ -186,6 +189,11 @@ export async function askQuestion(
       senderHint: criteria.senderHint,
       senders,
       period: criteria.period,
+      words: contentWords(question, [
+        ...(criteria.senderHint === null ? [] : [criteria.senderHint]),
+        ...senders.map((sender) => sender.name),
+      ]),
+      rejected: criteria.rejected,
     })
     const cost = totalCost(costs)
     const historyId = save(options, accountId, {
@@ -310,7 +318,12 @@ export async function askQuestion(
     if (letter && !sources.includes(letter)) sources.push(letter)
   }
   const cost = totalCost(costs)
-  const usedLetters = letters.map((letter) => letter.letter)
+  const sentIds = letters.map((letter) => letter.documentId)
+  // A letter that became private, went to the trash or was deleted while
+  // the provider worked is no longer named (the entry is not kept either:
+  // saveHistory checks the same).
+  const stillShown = shownLetters(sqlite, sentIds)
+  const named = (letter: QuestionLetter) => stillShown.has(letter.documentId)
   const historyId = save(options, accountId, {
     askedAt,
     question,
@@ -323,18 +336,18 @@ export async function askQuestion(
         result: 'answer',
         answer: outcome.result.answer,
         sourceIds: sources.map((letter) => letter.documentId),
-        usedIds: usedLetters.map((letter) => letter.documentId),
+        usedIds: sentIds,
         excludedMatches,
       },
     },
-    letters: usedLetters.map((letter) => letter.documentId),
+    letters: sentIds,
   })
   return {
     response: {
       result: 'answer',
       answer: outcome.result.answer,
-      sources,
-      usedLetters,
+      sources: sources.filter(named),
+      usedLetters: letters.map((letter) => letter.letter).filter(named),
       excludedMatches,
       provider,
       model: outcome.usage.model,

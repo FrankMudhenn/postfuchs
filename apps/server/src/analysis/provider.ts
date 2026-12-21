@@ -253,7 +253,8 @@ export const questionTimeoutMs = 2 * 60 * 1000
 export const questionMaxOutputTokens = 2000
 /** The first step of a question: short, so a fault costs little time. */
 export const criteriaTimeoutMs = 20 * 1000
-export const criteriaMaxOutputTokens = 600
+// Room for models that think before answering; a cut-off answer falls back.
+export const criteriaMaxOutputTokens = 1200
 
 /** A provider's models that can analyse letters, or why it could not say. */
 export type ModelListOutcome =

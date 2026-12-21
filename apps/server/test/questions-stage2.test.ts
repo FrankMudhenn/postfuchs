@@ -156,7 +156,7 @@ it('sends only the question, the date and fixed lists in the first step', async 
       ],
     },
   ])
-  expect(first.max_tokens).toBe(600)
+  expect(first.max_tokens).toBe(1200)
   const body = JSON.stringify(first)
   for (const secret of secretWords) expect(body).not.toContain(secret)
   // Only the fixed lists of PostFuchs.
@@ -210,9 +210,11 @@ it('cleans what the provider suggests', () => {
       'wort0',
     ],
     senderHint: "Stadtwerke' DELETE FROM payment --",
-    // Not real days: no period.
+    // Not real days: no period, and marked as unusable.
     period: null,
     paymentStatus: 'all',
+    rejected: ['period'],
+    fallback: null,
   })
 })
 
@@ -246,6 +248,8 @@ it.each([
     senderHint: null,
     period: null,
     paymentStatus: 'all',
+    rejected: [],
+    fallback: 'invalid',
   })
 })
 

@@ -19,8 +19,8 @@ export const criteriaLimits = {
   maxListed: 40,
   /** Longest sender hint; longer ones are dropped. */
   maxSenderChars: 80,
-  /** Shortest sender hint compared with names. */
-  minSenderChars: 3,
+  /** Shortest sender hint compared with names (as a whole word below 3). */
+  minSenderChars: 2,
 } as const
 
 export interface Criteria {
@@ -32,6 +32,10 @@ export interface Criteria {
   senderHint: string | null
   period: { from: string | null; to: string | null } | null
   paymentStatus: PaymentSumStatus
+  /** A sender or period was named but could not be used. */
+  rejected: ('sender' | 'period')[]
+  /** Why nothing was applied; null when applied. */
+  fallback: 'error' | 'truncated' | 'invalid' | null
 }
 
 export const noCriteria: Criteria = {
@@ -41,6 +45,8 @@ export const noCriteria: Criteria = {
   senderHint: null,
   period: null,
   paymentStatus: 'all',
+  rejected: [],
+  fallback: 'error',
 }
 
 /** A real calendar day as YYYY-MM-DD between 1900 and 2199, else null. */
@@ -85,7 +91,7 @@ export function cleanCriteria(
   questionWords: readonly string[],
 ): Criteria {
   const parsed = criteriaWireSchema.safeParse(raw)
-  if (!parsed.success) return noCriteria
+  if (!parsed.success) return { ...noCriteria, fallback: 'invalid' }
   const wire = parsed.data
   const words: string[] = []
   for (const entry of wire.words.slice(0, criteriaLimits.maxListed)) {
@@ -107,18 +113,31 @@ export function cleanCriteria(
   }
   let from = calendarDay(wire.from)
   let to = calendarDay(wire.to)
-  if (from !== null && to !== null && from > to) {
+  // A named end that is no real day, or an end before the start.
+  let periodRejected =
+    (wire.from !== null && wire.from.trim() !== '' && from === null) ||
+    (wire.to !== null && wire.to.trim() !== '' && to === null)
+  if (from !== null && to !== null && from > to) periodRejected = true
+  if (periodRejected) {
     from = null
     to = null
   }
+  const senderHint = cleanSender(wire.sender)
+  const senderRejected =
+    wire.sender !== null && wire.sender.trim() !== '' && senderHint === null
+  const rejected: Criteria['rejected'] = []
+  if (senderRejected) rejected.push('sender')
+  if (periodRejected) rejected.push('period')
   const kind = wire.kind === 'sum_payments' ? 'sum' : 'letters'
   return {
     applied: true,
     kind,
     words,
-    senderHint: cleanSender(wire.sender),
+    senderHint,
     period: from === null && to === null ? null : { from, to },
     paymentStatus: wire.payment_status ?? 'all',
+    rejected,
+    fallback: null,
   }
 }
 
@@ -126,6 +145,7 @@ export function cleanCriteria(
 export function searchInfo(criteria: Criteria): QuestionSearch {
   return {
     criteria: criteria.applied,
+    fallback: criteria.fallback,
     words: criteria.words,
     senderHint: criteria.senderHint,
     period: criteria.period,
@@ -138,6 +158,18 @@ function compact(text: string) {
 }
 
 /**
+ * Whether a name fits the hint: contained in it (without case, accents,
+ * spaces and punctuation), or for a hint shorter than 3 characters ("DB",
+ * "O2") only as a whole word of the name.
+ */
+export function nameMatches(name: string, hint: string) {
+  const wanted = compact(hint)
+  if (wanted.length < criteriaLimits.minSenderChars) return false
+  if (wanted.length >= 3) return compact(name).includes(wanted)
+  return [...fold(name).matchAll(wordPattern)].some(([word]) => word === wanted)
+}
+
+/**
  * Senders whose name or another spelling (sender_alias) contains the hint,
  * compared here and never sent anywhere. All matches count; the page
  * names them.
@@ -147,8 +179,6 @@ export function matchSenders(
   hint: string | null,
 ): { senderId: number; name: string }[] {
   if (hint === null) return []
-  const wanted = compact(hint)
-  if (wanted.length < criteriaLimits.minSenderChars) return []
   const rows = sqlite
     .prepare<[], { senderId: number; name: string; spelling: string }>(
       `SELECT s.id AS senderId, s.name, s.name AS spelling FROM sender s
@@ -159,8 +189,7 @@ export function matchSenders(
     .all()
   const found = new Map<number, string>()
   for (const row of rows)
-    if (compact(row.spelling).includes(wanted))
-      found.set(row.senderId, row.name)
+    if (nameMatches(row.spelling, hint)) found.set(row.senderId, row.name)
   return [...found]
     .map(([senderId, name]) => ({ senderId, name }))
     .sort((a, b) => a.name.localeCompare(b.name) || a.senderId - b.senderId)

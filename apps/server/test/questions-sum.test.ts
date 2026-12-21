@@ -273,6 +273,8 @@ it('sums what was paid to a sender in a year, without counting a collective tran
   const database = questionDatabase()
   const ids = seedHousehold(database)
   const sum = sumPayments(database.sqlite, {
+    words: [],
+    rejected: [],
     status: 'paid',
     senderHint: 'Stadtwerke',
     senders: [senderOf(database, works)],
@@ -313,6 +315,8 @@ it('sums what is open, by its due date, and never a replaced invoice', () => {
   const database = questionDatabase()
   const ids = seedHousehold(database)
   const sum = sumPayments(database.sqlite, {
+    words: [],
+    rejected: [],
     status: 'open',
     senderHint: null,
     senders: [],
@@ -329,20 +333,27 @@ it('sums what is open, by its due date, and never a replaced invoice', () => {
   ])
 })
 
-it('sums paid and open together for "all", over all senders', () => {
+it('gives paid and open apart for "all", over all senders, never one total', () => {
   const database = questionDatabase()
   seedHousehold(database)
   const sum = sumPayments(database.sqlite, {
+    words: [],
+    rejected: [],
     status: 'all',
     senderHint: null,
     senders: [],
     period: year2026,
   })
-  expect(sum.totals).toEqual([
+  expect(sum.totals).toEqual([])
+  expect(sum.paidTotals).toEqual([
     { currency: 'CHF', amountCents: 2000, count: 1 },
-    // 10000 as above + 4000 open + 10000 and 4321 of the insurer.
-    { currency: 'EUR', amountCents: 28321, count: 8 },
+    // 10000 as above + 10000 and 4321 of the insurer.
+    { currency: 'EUR', amountCents: 24321, count: 7 },
   ])
+  expect(sum.openTotals).toEqual([
+    { currency: 'EUR', amountCents: 4000, count: 1 },
+  ])
+  expect(sum.basis).toBe('all')
   expect(sum.privatePaymentsExcluded).toBe(1)
 })
 
@@ -350,18 +361,26 @@ it('says honestly when no sender matched, and matches a recipient by its name', 
   const database = questionDatabase()
   seedHousehold(database)
   const none = sumPayments(database.sqlite, {
+    words: [],
+    rejected: [],
     status: 'paid',
     senderHint: 'Gaswerk',
     senders: [],
     period: null,
   })
+  // Nothing of the household fits: no sum at all, but "unclear".
   expect(none).toMatchObject({
     totals: [],
+    paidTotals: [],
     paymentCount: 0,
     senders: [],
     recipientMatched: false,
+    basis: 'none',
+    unclear: ['sender'],
   })
   const byRecipient = sumPayments(database.sqlite, {
+    words: [],
+    rejected: [],
     status: 'paid',
     senderHint: 'Gartenzwerg',
     senders: [],
@@ -386,6 +405,8 @@ it('lists at most 50 payments but sums all of them', () => {
     })
   }
   const sum = sumPayments(database.sqlite, {
+    words: [],
+    rejected: [],
     status: 'paid',
     senderHint: null,
     senders: [],
