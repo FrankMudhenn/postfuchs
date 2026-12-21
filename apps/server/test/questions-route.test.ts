@@ -390,7 +390,7 @@ it('asks OpenAI without storing the response there, with its own letters', async
   expect(fake.calls).toHaveLength(2)
   expect(fake.calls[0]?.body).toMatchObject({
     store: false,
-    max_output_tokens: 600,
+    max_output_tokens: 1200,
   })
   const [, call] = fake.calls
   expect(call?.url).toBe('https://api.openai.com/v1/responses')

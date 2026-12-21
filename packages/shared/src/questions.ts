@@ -74,6 +74,13 @@ export type PaymentSumStatus = z.infer<typeof paymentSumStatusSchema>
  */
 export const questionSearchSchema = z.strictObject({
   criteria: z.boolean(),
+  /**
+   * Why the first step's suggestions were not used (`criteria: false`):
+   * `error` (the request failed), `truncated` (the answer was cut off at
+   * the output limit), `invalid` (an answer of the wrong form); null when
+   * they were used.
+   */
+  fallback: z.enum(['error', 'truncated', 'invalid']).nullable(),
   words: z.array(z.string()),
   senderHint: z.string().nullable(),
   period: periodSchema,
@@ -132,6 +139,20 @@ export const questionSumSenderSchema = z.strictObject({
   name: z.string(),
 })
 
+/**
+ * What a sum was narrowed by: the matched senders, the letters matching
+ * the content words of the question, both, or nothing but the period and
+ * status (`all`, only when the question names neither a sender nor a
+ * subject). `none`: nothing was summed (see `unclear`).
+ */
+export const sumBases = [
+  'sender',
+  'words',
+  'sender-and-words',
+  'all',
+  'none',
+] as const
+
 /** The sum as the server worked it out; also kept in the history. */
 const sumFields = {
   status: paymentSumStatusSchema,
@@ -155,6 +176,33 @@ const sumFields = {
   privatePaymentsExcluded: z.int().nonnegative(),
   /** Matching payments of "Altbestand" letters (count as settled), left out. */
   legacyPaymentsExcluded: z.int().nonnegative(),
+  // Added after a0cf350 ("Stufe 2 – Nachtrag"):
+  basis: z.enum(sumBases),
+  /** The content words payments were matched by (their letters' text). */
+  words: z.array(z.string()),
+  /**
+   * The provider named a sender or a period PostFuchs could not use (no
+   * sender matched, the hint was unusable, the dates were invalid). Then
+   * nothing is summed (`basis: 'none'`, no totals): ask more precisely.
+   */
+  unclear: z.array(z.enum(['sender', 'period'])),
+  /**
+   * Paid and open apart: for `status: 'all'` `totals` stays empty, because
+   * a paid invoice and an open reminder of the same claim must never add
+   * up. For `paid` or `open` the other list is empty.
+   */
+  paidTotals: z.array(questionSumTotalSchema),
+  openTotals: z.array(questionSumTotalSchema),
+  /**
+   * Bank transfers that cover no payment (entered without a letter) in the
+   * period, of the matched sender if there is one: not in the sum.
+   */
+  transfersWithoutLetterNotCounted: z.int().nonnegative(),
+  /**
+   * Transfers paying payments of this sum whose amount differs from what
+   * the payments add up to: the sum uses the payments' amounts.
+   */
+  transfersWithDifferentAmount: z.int().nonnegative(),
 }
 
 export const questionResponseSchema = z.discriminatedUnion('result', [
