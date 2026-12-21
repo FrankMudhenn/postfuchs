@@ -5,7 +5,6 @@ import {
   documentStatuses,
   intakeSchema,
   maxTrashBatch,
-  maxUploadBytes,
   senderIdParamsSchema,
   type AnalyzeDocumentsResult,
   type AnalyzeSkipReason,
@@ -79,7 +78,7 @@ import {
   SearchCombobox,
   type SearchChoice,
 } from '@/components/ui/search-combobox'
-import { ApiError, errorMessage, sessionKey } from '@/lib/api'
+import { errorMessage, sessionKey } from '@/lib/api'
 import { useFilingBasket } from '@/lib/basket'
 import {
   allLettersTitle,
@@ -93,6 +92,7 @@ import { updateWatch } from '@/lib/app-update'
 import { formatLocale } from '@/lib/i18n'
 import { ingestionKey, ingestionOptions } from '@/lib/ingestion'
 import { sendWhenOnline } from '@/lib/offline-write'
+import { pdfSelectionProblem, sendPdfBatch } from '@/lib/pdf-upload'
 import {
   analyzeDocuments,
   analysisRequestIds,
@@ -113,8 +113,6 @@ import {
   rememberFilingPageSize,
   documentStatusLabel,
   uploadKey,
-  uploadPdf,
-  AccountChangedError,
   type AnalysisLetters,
   type FilingPageSize,
 } from '@/lib/documents'
@@ -513,46 +511,11 @@ export function FilingPage() {
     mutationKey: pdfUploadKey,
     // The target and account chosen with the files apply to the whole batch.
     // If the connection is offline, the remaining files are left unsent.
-    mutationFn: async ({
-      files,
-      intake,
-      accountId,
-    }: {
+    mutationFn: (batch: {
       files: File[]
       intake: Intake
       accountId: number | null
-    }) => {
-      let uploaded = 0
-      const failed: string[] = []
-      let offlineProblem = ''
-      for (const [index, file] of files.entries()) {
-        try {
-          await sendWhenOnline(() => uploadPdf(client, file, intake, accountId))
-          uploaded += 1
-        } catch (error) {
-          // Only a check before sending proves that nothing went out.
-          if (error instanceof ApiError && error.status === 0) {
-            const unsent = files.slice(index).map(({ name }) => name)
-            offlineProblem = i18n.t('inbox:pdf.uploadOffline', {
-              count: unsent.length,
-              files: unsent.join(', '),
-            })
-            break
-          }
-          failed.push(`${file.name}: ${errorMessage(error)}`)
-          if (error instanceof AccountChangedError) break
-        }
-      }
-      const problem = [
-        failed.length > 0
-          ? i18n.t('inbox:pdf.uploadFailed', { files: failed.join('; ') })
-          : '',
-        offlineProblem,
-      ]
-        .filter(Boolean)
-        .join(' ')
-      return { uploaded, problem }
-    },
+    }) => sendPdfBatch(client, batch),
     onSuccess: ({ uploaded, problem }) => {
       if (problem) {
         appendUploadProblem(problem)
@@ -606,17 +569,7 @@ export function FilingPage() {
     const chosen = [...(files ?? [])]
     if (chosen.length === 0) return
     startUploadBatch()
-    // Checked before sending: a rejected large upload often ends as a broken
-    // connection, and the server's message would not arrive.
-    const problem = chosen.some((file) => file.size > maxUploadBytes)
-      ? t('inbox:pdf.sizeLimit')
-      : chosen.some(
-            (file) =>
-              file.type !== 'application/pdf' &&
-              !file.name.toLowerCase().endsWith('.pdf'),
-          )
-        ? t('inbox:pdf.onlyPdf')
-        : null
+    const problem = pdfSelectionProblem(chosen)
     if (problem) appendUploadProblem(problem)
     else upload.mutate({ files: chosen, intake, accountId })
   }

@@ -97,5 +97,9 @@ export default defineConfig(
     files: ['apps/web/public/theme.js'],
     languageOptions: { globals: globals.browser },
   },
+  {
+    files: ['apps/web/public/share-target.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
   ...i18nConfig(),
 )
