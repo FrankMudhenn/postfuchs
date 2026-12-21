@@ -1786,6 +1786,24 @@ describe('receiving an upload', () => {
     )
   })
 
+  it('cleans extremely long names in linear time (#83)', () => {
+    const slow: string[] = []
+    const cases: [string, string][] = [
+      [`a${' '.repeat(200000)}b.pdf`, 'a-abcd1234.pdf'],
+      [`a${' '.repeat(200000)}`, 'a-abcd1234.pdf'],
+      [`${'.'.repeat(200000)}.pdf`, 'Hochgeladen-abcd1234.pdf'],
+      [`${'.'.repeat(200000)}x`, 'x-abcd1234.pdf'],
+      [`a${'. '.repeat(100000)}`, 'a-abcd1234.pdf'],
+    ]
+    for (const [raw, expected] of cases) {
+      const start = performance.now()
+      const name = uploadFileName(encodeURIComponent(raw), 'abcd1234')
+      if (performance.now() - start > 200) slow.push(raw.slice(0, 5))
+      expect(name).toBe(expected)
+    }
+    expect(slow).toEqual([])
+  })
+
   it('removes partial files that an interrupted upload left behind', async () => {
     const { POSTFUCHS_SCAN_DIR: directory } = tempEnvironment()
     const stale = join(directory, '.postfuchs-upload-0123456789abcdef.part')

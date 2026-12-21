@@ -38,6 +38,7 @@ const pages = [
   ['/ablage', '/ablage', 'filing', 'Ablage', 'Archive'],
   ['/ablage/:id', '/ablage/7', 'letter', 'Ein Brief', 'A letter'],
   ['/papierkorb', '/papierkorb', 'trash', 'Papierkorb', 'Bin'],
+  ['/teilen', '/teilen', 'share', 'Geteilte Dateien', 'Shared files'],
   [
     '/vertraege',
     '/vertraege',

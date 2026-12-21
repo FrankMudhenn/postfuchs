@@ -79,6 +79,35 @@ export default defineConfig(({ command }) => ({
         lang: 'de',
         start_url: '/',
         display: 'standalone',
+        // Android "Share" (Web Share Target): the service worker takes this
+        // POST in public/share-target.js and keeps the files for /teilen,
+        // where nothing is uploaded without a click. Safari ignores it.
+        share_target: {
+          action: '/teilen',
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          params: {
+            title: 'title',
+            text: 'text',
+            url: 'url',
+            files: [
+              {
+                name: 'files',
+                accept: [
+                  'application/pdf',
+                  '.pdf',
+                  'image/jpeg',
+                  'image/png',
+                  'image/webp',
+                  '.jpg',
+                  '.jpeg',
+                  '.png',
+                  '.webp',
+                ],
+              },
+            ],
+          },
+        },
         theme_color: '#fff8ef',
         background_color: '#fff8ef',
         icons: [
@@ -97,6 +126,8 @@ export default defineConfig(({ command }) => ({
         // own registration, which is off (see injectRegister above).
         skipWaiting: true,
         clientsClaim: true,
+        // Runs before Workbox's routes and only takes the POST of a share.
+        importScripts: ['/share-target.js'],
         globPatterns: [
           'index.html',
           'theme.js',
@@ -113,7 +144,9 @@ export default defineConfig(({ command }) => ({
           'assets/{nothing-to-pay,no-letters,page-not-found,backup-ok,private-letter}-*.webp',
         ],
         navigateFallback: '/index.html',
-        navigateFallbackAllowlist: [/^\/(?:\?.*)?$/],
+        // The page for shared files also opens without a connection, so a
+        // share from outside the home network does not end on an error page.
+        navigateFallbackAllowlist: [/^\/(?:\?.*)?$/, /^\/teilen(?:\?.*)?$/],
         navigateFallbackDenylist: [/^\/api(?:[/?]|$)/, /\.pdf(?:\?|$)/i],
         runtimeCaching: [],
       },

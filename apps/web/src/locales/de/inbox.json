@@ -211,5 +211,31 @@
     "uploadOffline_other": "Nicht hochgeladen (keine Verbindung): {{files}}. Lade die Dateien noch einmal hoch, wenn du wieder online bist.",
     "uploaded_one": "Das PDF wurde hochgeladen und erscheint in Kürze in der Ablage.",
     "uploaded_other": "{{count, number(useGrouping: false)}} PDFs wurden hochgeladen und erscheinen in Kürze in der Ablage."
+  },
+  "share": {
+    "title": "Geteilte Dateien",
+    "loading": "Geteilte Dateien werden geladen …",
+    "origin": "Diese Dateien kamen am {{time}} über „Teilen“ an. Lade sie nur hoch, wenn du sie selbst geteilt hast. Sonst verwirf sie.",
+    "filesHeading": "Dateien",
+    "kinds": {
+      "pdf": "PDF",
+      "photo": "Foto",
+      "other": "wird nicht angenommen"
+    },
+    "othersRefused": "PostFuchs nimmt nur PDFs und Fotos an. Andere Dateien lädt PostFuchs nicht hoch.",
+    "tooLarge": "Zu groß und nicht übernommen: {{files}}. Erlaubt sind höchstens 50 MB je Datei.",
+    "tooMany": "Nicht übernommen, weil es zu viele Dateien auf einmal waren: {{files}}. Auf einmal gehen höchstens 20 Dateien mit zusammen 100 MB.",
+    "empty": "Leer und nicht übernommen: {{files}}.",
+    "textOnly": "PostFuchs nimmt nur PDFs und Fotos an. Geteilten Text und Links speichert PostFuchs nicht.",
+    "nothing": "Gerade wartet nichts. Teile eine Rechnung oder einen Brief als PDF oder Foto aus einer anderen App mit PostFuchs.",
+    "failed": "Das Teilen hat nicht geklappt. Versuch es noch einmal.",
+    "uploadPdfs_one": "PDF hochladen",
+    "uploadPdfs_other": "{{count, number(useGrouping: false)}} PDFs hochladen",
+    "uploadPhotos_one": "Foto als Brief hochladen …",
+    "uploadPhotos_other": "{{count, number(useGrouping: false)}} Fotos als Brief hochladen …",
+    "discard": "Verwerfen",
+    "discarded": "Die geteilten Dateien wurden verworfen.",
+    "toFiling": "Zur Ablage",
+    "changed": "Inzwischen wurde etwas Neues geteilt. Hier steht jetzt das Neue."
   }
 }
