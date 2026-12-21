@@ -32,7 +32,14 @@ const answer = {
   privateLettersExist: false,
   saved: true,
   historyId: 4,
-  search: { criteria: true, words: [], senderHint: null, period: null },
+  search: {
+    criteria: true,
+    fallback: null,
+    fallback: null,
+    words: [],
+    senderHint: null,
+    period: null,
+  },
 }
 
 function noMatches(excludedMatches: number) {
@@ -125,7 +132,7 @@ it('shows the page in English', async () => {
   )
   expect(
     await screen.findByText(
-      'No questions yet. Your questions and answers will appear here.',
+      'The history is empty. Answered questions will appear here.',
     ),
   ).toBeVisible()
   expect(
@@ -358,7 +365,7 @@ it('marks a cancelled question in English and says it may have cost something', 
 
 const sumFields = {
   result: 'sum',
-  status: 'all',
+  status: 'paid',
   senderHint: 'Utilities',
   senders: [
     { senderId: 3, name: 'Example Utilities' },
@@ -386,6 +393,13 @@ const sumFields = {
   morePayments: 2,
   privatePaymentsExcluded: 1,
   legacyPaymentsExcluded: 3,
+  basis: 'sender',
+  words: [],
+  unclear: [],
+  paidTotals: [],
+  openTotals: [],
+  transfersWithoutLetterNotCounted: 0,
+  transfersWithDifferentAmount: 0,
 }
 
 it('shows a sum in English with both currencies, its notes and the private hint', async () => {
@@ -408,7 +422,7 @@ it('shows a sum in English with both currencies, its notes and the private hint'
       'PostFuchs did the sum at your home, not the AI. Only what is saved in PostFuchs as a payment counts. Only your question went to the AI, no letter and no payment.',
     ),
   ).toBeVisible()
-  expect(box.getByText('Total of paid and open payments')).toBeVisible()
+  expect(box.getByText('Total of paid payments')).toBeVisible()
   expect(box.getAllByText('€444.00')).toHaveLength(2)
   expect(box.getByText('from 1 payment')).toBeVisible()
   expect(box.getByText('£120.50')).toBeVisible()
@@ -457,6 +471,7 @@ it('lists private matches and how it searched in English', async () => {
     privateLettersExist: true,
     search: {
       criteria: false,
+      fallback: 'truncated',
       words: ['instalment'],
       senderHint: 'Example',
       period: { from: null, to: '2026-06-30' },
@@ -482,7 +497,7 @@ it('lists private matches and how it searched in English', async () => {
   await userEvent.setup().click(card.getByText('How it searched'))
   expect(
     card.getByText(
-      'The AI did not suggest anything for the search. PostFuchs searched only with the words of your question.',
+      "The AI's answer with the search words was cut off. So PostFuchs searched only with the words of your question.",
     ),
   ).toBeVisible()
   expect(
@@ -520,7 +535,7 @@ it('shows the history in English and asks before deleting all of it', async () =
   expect(card.getByText('Senders: all')).toBeVisible()
   expect(
     card.getByText(
-      '1 letter is no longer available (in the bin or private); the total is from the time of the question.',
+      '1 letter from the list of payments is no longer available (in the bin or private). The list is shorter because of it; the total is from the time of the question.',
     ),
   ).toBeVisible()
   expect(
@@ -554,4 +569,81 @@ it('says in English when an answer could not be saved', async () => {
   expect(
     await card.findByText('This answer could not be saved in the history.'),
   ).toBeVisible()
+})
+
+it('shows paid and open apart, the basis and transfer notes in English', async () => {
+  renderPage({
+    ...answer,
+    ...sumFields,
+    answer: undefined,
+    sources: undefined,
+    usedLetters: undefined,
+    excludedMatches: undefined,
+    privateMatches: undefined,
+    status: 'all',
+    basis: 'sender-and-words',
+    words: ['electricity'],
+    totals: [],
+    paidTotals: [{ currency: 'EUR', amountCents: 10000, count: 1 }],
+    openTotals: [{ currency: 'EUR', amountCents: 11000, count: 1 }],
+    transfersWithoutLetterNotCounted: 2,
+    transfersWithDifferentAmount: 1,
+  })
+  const card = await ask('What about electricity?')
+  const box = within(
+    await card.findByRole('region', { name: 'Worked out by the server' }),
+  )
+  expect(
+    within(box.getByRole('group', { name: 'Paid' })).getByText('€100.00'),
+  ).toBeVisible()
+  expect(
+    within(box.getByRole('group', { name: 'Still open' })).getByText('€110.00'),
+  ).toBeVisible()
+  expect(
+    box.getByText(
+      'Paid and open are never added up: an open reminder can be the same claim as a paid invoice.',
+    ),
+  ).toBeVisible()
+  expect(
+    box.getByText(
+      'Worked out by sender and with payments from letters that match these words: electricity',
+    ),
+  ).toBeVisible()
+  expect(
+    box.getByText('2 transfers without a letter are not counted.'),
+  ).toBeVisible()
+  expect(
+    box.getByText(
+      'For 1 transfer the amount differs from the payments. The total uses the amounts of the payments.',
+    ),
+  ).toBeVisible()
+})
+
+it('shows no amounts for an unclear period in English', async () => {
+  renderPage({
+    ...answer,
+    ...sumFields,
+    answer: undefined,
+    sources: undefined,
+    usedLetters: undefined,
+    excludedMatches: undefined,
+    privateMatches: undefined,
+    basis: 'none',
+    unclear: ['period'],
+  })
+  const card = await ask('What did I pay last Smarch?')
+  const box = within(
+    await card.findByRole('region', { name: 'Worked out by the server' }),
+  )
+  expect(
+    box.getByText(
+      'I did not understand the period. Please ask more precisely.',
+    ),
+  ).toBeVisible()
+  expect(
+    box.getByText(
+      'For example: “How much did I pay Example Utilities in 2026?”',
+    ),
+  ).toBeVisible()
+  expect(box.queryByText(/€/u)).toBeNull()
 })

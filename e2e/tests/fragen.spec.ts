@@ -32,7 +32,13 @@ const answer = {
   privateLettersExist: false,
   saved: true,
   historyId: 41,
-  search: { criteria: true, words: [], senderHint: null, period: null },
+  search: {
+    criteria: true,
+    fallback: null,
+    words: [],
+    senderHint: null,
+    period: null,
+  },
 }
 
 const payment = {
@@ -76,6 +82,16 @@ const sum = {
   morePayments: 11,
   privatePaymentsExcluded: 1,
   legacyPaymentsExcluded: 0,
+  basis: 'sender',
+  words: [],
+  unclear: [],
+  paidTotals: [
+    { currency: 'EUR', amountCents: 987654321, count: 12 },
+    { currency: 'CHF', amountCents: 12050, count: 1 },
+  ],
+  openTotals: [],
+  transfersWithoutLetterNotCounted: 0,
+  transfersWithDifferentAmount: 0,
   provider: 'anthropic',
   model: 'claude-opus-5-5',
   cost: { currency: 'USD', microUsd: 2100 },
@@ -84,6 +100,7 @@ const sum = {
   historyId: 42,
   search: {
     criteria: true,
+    fallback: null,
     words: [],
     senderHint: 'Stadtwerke',
     period: { from: '2026-01-01', to: '2026-12-31' },
@@ -205,7 +222,7 @@ test('Die Navigation hat fünf Bereiche, „Fragen“ öffnet die Seite', async 
   // The real, empty history of the test account.
   await expect(
     page.getByText(
-      'Noch keine Fragen. Deine Fragen und Antworten erscheinen hier.',
+      'Der Verlauf ist leer. Beantwortete Fragen erscheinen hier.',
     ),
   ).toBeVisible()
   await expect(
@@ -526,7 +543,7 @@ test.describe('mit nachgestellter Antwort des Servers', () => {
       .click()
     await expect(
       page.getByText(
-        'Noch keine Fragen. Deine Fragen und Antworten erscheinen hier.',
+        'Der Verlauf ist leer. Beantwortete Fragen erscheinen hier.',
       ),
     ).toBeVisible()
     expect(requests.filter((line) => line.startsWith('DELETE'))).toEqual([

@@ -11,6 +11,7 @@ import { formatMicroUsd } from '@/lib/analysis-cost'
 import { formatDate } from '@/lib/documents'
 import { formatAmount } from '@/lib/payments'
 import {
+  unclearText,
   periodText,
   type AnsweredQuestion,
   type QuestionOutcome,
@@ -167,7 +168,9 @@ function SearchDetails({ search }: { search: QuestionSearch }) {
     <details className="text-sm text-muted-foreground">
       <summary className="cursor-pointer">{t('search.summary')}</summary>
       <div className="mt-2 grid gap-1 break-words">
-        {!search.criteria && <p>{t('search.noCriteria')}</p>}
+        {!search.criteria && (
+          <p>{t(`search.fallback.${search.fallback ?? 'unknown'}`)}</p>
+        )}
         <p>
           {search.words.length > 0
             ? t('search.words', { words: search.words.join(', ') })
@@ -189,13 +192,15 @@ function SearchDetails({ search }: { search: QuestionSearch }) {
 }
 
 /**
- * The sum as the server worked it out, in parts that can grow on their
- * own: the totals, what the sum is based on (period and senders), the
- * payments listed, and the notes on what was left out.
+ * The sum as the server worked it out, in parts: the totals, what the sum
+ * is based on (basis, period, senders), the payments listed and the notes
+ * on what was left out. A sum PostFuchs could not work out (`unclear`)
+ * shows no amount at all.
  */
 function SumOutcome({ sum }: { sum: Sum }) {
   const { t } = useTranslation('questions')
   const headingId = useId()
+  const unclear = unclearText(sum.unclear)
   return (
     <section
       aria-labelledby={headingId}
@@ -205,37 +210,114 @@ function SumOutcome({ sum }: { sum: Sum }) {
         {t('sum.heading')}
       </h4>
       <p className="text-sm text-muted-foreground">{t('sum.byPostFuchs')}</p>
-      <SumTotals sum={sum} />
-      <SumBasis sum={sum} />
-      <SumPayments sum={sum} />
-      <SumNotes sum={sum} />
+      {unclear !== null ? (
+        <SumUnclear sum={sum} text={unclear} />
+      ) : (
+        <>
+          <SumTotals sum={sum} />
+          <SumBasis sum={sum} />
+          <SumPayments sum={sum} />
+          <SumNotes sum={sum} />
+        </>
+      )}
     </section>
+  )
+}
+
+function SumUnclear({ sum, text }: { sum: Sum; text: string }) {
+  const { t } = useTranslation('questions')
+  return (
+    <div className="grid gap-1 break-words">
+      <p className="font-medium">{text}</p>
+      {sum.unclear.includes('sender') && sum.senderHint !== null && (
+        <p className="text-sm">
+          {t('sum.unclearHint', { hint: sum.senderHint })}
+        </p>
+      )}
+      <p className="text-sm">{t('sum.noAmounts')}</p>
+      <p className="text-sm text-muted-foreground">{t('sum.unclearExample')}</p>
+    </div>
+  )
+}
+
+function TotalList({ totals }: { totals: Sum['totals'] }) {
+  const { t } = useTranslation('questions')
+  return (
+    <ul className="grid gap-1">
+      {totals.map((total) => (
+        <li
+          key={total.currency}
+          className="flex min-w-0 flex-wrap items-baseline gap-x-2"
+        >
+          <span className="text-xl font-semibold tabular-nums">
+            {formatAmount(total.amountCents, total.currency)}
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {t('sum.totalCount', { count: total.count })}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Paid and open: never added up, also not per currency. */
+function TotalsApart({ sum }: { sum: Sum }) {
+  const { t } = useTranslation('questions')
+  return (
+    <>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <TotalsGroup label={t('sum.paidTotals')} totals={sum.paidTotals} />
+        <TotalsGroup label={t('sum.openTotals')} totals={sum.openTotals} />
+      </div>
+      <p className="text-sm text-muted-foreground">{t('sum.notAdded')}</p>
+    </>
+  )
+}
+
+function TotalsGroup({
+  label,
+  totals,
+}: {
+  label: string
+  totals: Sum['totals']
+}) {
+  const { t } = useTranslation('questions')
+  const id = useId()
+  return (
+    <div role="group" aria-labelledby={id} className="grid min-w-0 gap-1">
+      <p id={id} className="text-sm font-semibold">
+        {label}
+      </p>
+      {totals.length > 0 ? (
+        <TotalList totals={totals} />
+      ) : (
+        <p className="text-xl font-semibold">{t('sum.nothing')}</p>
+      )}
+    </div>
   )
 }
 
 function SumTotals({ sum }: { sum: Sum }) {
   const { t } = useTranslation('questions')
+  const byWords = sum.basis === 'words' || sum.basis === 'sender-and-words'
+  const empty =
+    sum.status === 'all'
+      ? sum.paidTotals.length === 0 && sum.openTotals.length === 0
+      : sum.totals.length === 0
   return (
     <>
       <p className="text-sm">{t(`sum.status.${sum.status}`)}</p>
-      {sum.totals.length > 0 ? (
-        <ul className="grid gap-1">
-          {sum.totals.map((total) => (
-            <li
-              key={total.currency}
-              className="flex min-w-0 flex-wrap items-baseline gap-x-2"
-            >
-              <span className="text-xl font-semibold tabular-nums">
-                {formatAmount(total.amountCents, total.currency)}
-              </span>
-              <span className="text-sm text-muted-foreground">
-                {t('sum.totalCount', { count: total.count })}
-              </span>
-            </li>
-          ))}
-        </ul>
+      {empty ? (
+        <p className="font-medium break-words">
+          {byWords && sum.words.length > 0
+            ? t('sum.noWordMatch', { words: sum.words.join(', ') })
+            : t('sum.none')}
+        </p>
+      ) : sum.status === 'all' ? (
+        <TotalsApart sum={sum} />
       ) : (
-        <p className="font-medium">{t('sum.none')}</p>
+        <TotalList totals={sum.totals} />
       )}
       <p className="text-sm">
         {t('sum.paymentCount', { count: sum.paymentCount })}
@@ -244,13 +326,16 @@ function SumTotals({ sum }: { sum: Sum }) {
   )
 }
 
-/** Period and senders; names and the hint are shown as plain text. */
+/** Basis, period and senders; words, names and the hint as plain text. */
 function SumBasis({ sum }: { sum: Sum }) {
   const { t } = useTranslation('questions')
   const period = periodText(sum.period)
   const hint = sum.senderHint
   return (
     <div className="grid gap-1 text-sm break-words">
+      {sum.basis !== 'none' && (
+        <p>{t(`sum.basis.${sum.basis}`, { words: sum.words.join(', ') })}</p>
+      )}
       <p>{period === null ? t('sum.noPeriod') : t('sum.period', { period })}</p>
       {hint === null ? (
         <p>{t('sum.allSenders')}</p>
@@ -300,18 +385,25 @@ function SumPayments({ sum }: { sum: Sum }) {
 /** What matched but is not in the sum. */
 function SumNotes({ sum }: { sum: Sum }) {
   const { t } = useTranslation('questions')
+  const notes = [
+    sum.privatePaymentsExcluded > 0 &&
+      t('sum.privateExcluded', { count: sum.privatePaymentsExcluded }),
+    sum.legacyPaymentsExcluded > 0 &&
+      t('sum.legacyExcluded', { count: sum.legacyPaymentsExcluded }),
+    sum.transfersWithoutLetterNotCounted > 0 &&
+      t('sum.transfersWithoutLetter', {
+        count: sum.transfersWithoutLetterNotCounted,
+      }),
+    sum.transfersWithDifferentAmount > 0 &&
+      t('sum.transfersDifferent', { count: sum.transfersWithDifferentAmount }),
+  ].filter((note) => note !== false)
   return (
     <>
-      {sum.privatePaymentsExcluded > 0 && (
-        <p className="text-sm text-muted-foreground">
-          {t('sum.privateExcluded', { count: sum.privatePaymentsExcluded })}
+      {notes.map((note) => (
+        <p key={note} className="text-sm text-muted-foreground">
+          {note}
         </p>
-      )}
-      {sum.legacyPaymentsExcluded > 0 && (
-        <p className="text-sm text-muted-foreground">
-          {t('sum.legacyExcluded', { count: sum.legacyPaymentsExcluded })}
-        </p>
-      )}
+      ))}
     </>
   )
 }

@@ -27,7 +27,7 @@
     "loading": "Loading the history …",
     "loadFailed": "The history could not be loaded.",
     "reload": "Load again",
-    "empty": "No questions yet. Your questions and answers will appear here.",
+    "empty": "The history is empty. Answered questions will appear here.",
     "more": "Show older",
     "loadingMore": "Loading older ones …",
     "delete": "Delete from history",
@@ -42,8 +42,11 @@
     "notSaved": "This answer could not be saved in the history.",
     "hiddenLetters_one": "1 letter is no longer available (in the bin or private).",
     "hiddenLetters_other": "{{count}} letters are no longer available (in the bin or private).",
-    "hiddenLettersSum_one": "1 letter is no longer available (in the bin or private); the total is from the time of the question.",
-    "hiddenLettersSum_other": "{{count}} letters are no longer available (in the bin or private); the total is from the time of the question."
+    "hiddenLettersSum_one": "1 letter from the list of payments is no longer available (in the bin or private). The list is shorter because of it; the total is from the time of the question.",
+    "hiddenLettersSum_other": "{{count}} letters from the list of payments are no longer available (in the bin or private). The list is shorter because of it; the total is from the time of the question.",
+    "privateNever": "Private letters and their payments are not included in any of these answers.",
+    "recentHeading": "Just asked",
+    "recentHint": "These questions are not in the history. Once you leave the page, they are gone."
   },
   "entry": {
     "yourQuestion": "Your question:",
@@ -85,13 +88,18 @@
   },
   "search": {
     "summary": "How it searched",
-    "noCriteria": "The AI did not suggest anything for the search. PostFuchs searched only with the words of your question.",
     "words": "Search words from the AI, in addition to the words of your question: {{words}}",
     "noWords": "No extra search words – only the words of your question.",
     "period": "Period: {{period}}",
     "noPeriod": "Period: none, all letters",
     "sender": "Sender hint: {{hint}}",
-    "noSender": "Sender hint: none"
+    "noSender": "Sender hint: none",
+    "fallback": {
+      "error": "Asking the AI for search words failed. So PostFuchs searched only with the words of your question.",
+      "truncated": "The AI's answer with the search words was cut off. So PostFuchs searched only with the words of your question.",
+      "invalid": "The AI sent the search words in a form that could not be used. So PostFuchs searched only with the words of your question.",
+      "unknown": "The AI did not send usable search words. So PostFuchs searched only with the words of your question."
+    }
   },
   "sum": {
     "heading": "Worked out by the server",
@@ -126,6 +134,30 @@
     "privateExcluded_other": "{{count}} matching payments from private letters are not included.",
     "legacyExcluded_one": "1 matching payment from old letters is not counted because it counts as settled.",
     "legacyExcluded_other": "{{count}} matching payments from old letters are not counted because they count as settled.",
-    "announce": "Worked out by the server: {{amounts}}"
+    "announce": "Worked out by the server: {{amounts}}",
+    "unclear": {
+      "sender": "I did not understand the sender. Please ask more precisely.",
+      "period": "I did not understand the period. Please ask more precisely.",
+      "both": "I did not understand the sender and the period. Please ask more precisely."
+    },
+    "unclearHint": "The AI recognised “{{hint}}” as the sender. No sender in PostFuchs matches it.",
+    "unclearExample": "For example: “How much did I pay Example Utilities in 2026?”",
+    "noAmounts": "So PostFuchs did not work anything out and shows no amount.",
+    "basis": {
+      "sender": "Worked out by sender.",
+      "words": "Worked out with payments from letters that match these words: {{words}}",
+      "sender-and-words": "Worked out by sender and with payments from letters that match these words: {{words}}",
+      "all": "Worked out with all payments in the period."
+    },
+    "noWordMatch": "No saved payment matches these words: {{words}}. Your letters may put it differently – then ask in other words.",
+    "paidTotals": "Paid",
+    "openTotals": "Still open",
+    "nothing": "nothing",
+    "notAdded": "Paid and open are never added up: an open reminder can be the same claim as a paid invoice.",
+    "transfersWithoutLetter_one": "1 transfer without a letter is not counted.",
+    "transfersWithoutLetter_other": "{{count}} transfers without a letter are not counted.",
+    "transfersDifferent_one": "For 1 transfer the amount differs from the payments. The total uses the amounts of the payments.",
+    "transfersDifferent_other": "For {{count}} transfers the amount differs from the payments. The total uses the amounts of the payments.",
+    "announceApart": "Worked out by the server: paid {{paid}}, still open {{open}}"
   }
 }

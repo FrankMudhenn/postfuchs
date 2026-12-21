@@ -27,7 +27,7 @@
     "loading": "Der Verlauf wird geladen …",
     "loadFailed": "Der Verlauf konnte nicht geladen werden.",
     "reload": "Erneut laden",
-    "empty": "Noch keine Fragen. Deine Fragen und Antworten erscheinen hier.",
+    "empty": "Der Verlauf ist leer. Beantwortete Fragen erscheinen hier.",
     "more": "Ältere anzeigen",
     "loadingMore": "Ältere werden geladen …",
     "delete": "Aus dem Verlauf löschen",
@@ -42,8 +42,11 @@
     "notSaved": "Diese Antwort konnte nicht im Verlauf gespeichert werden.",
     "hiddenLetters_one": "1 Brief ist nicht mehr verfügbar (im Papierkorb oder privat).",
     "hiddenLetters_other": "{{count}} Briefe sind nicht mehr verfügbar (im Papierkorb oder privat).",
-    "hiddenLettersSum_one": "1 Brief ist nicht mehr verfügbar (im Papierkorb oder privat); die Summe stammt vom Zeitpunkt der Frage.",
-    "hiddenLettersSum_other": "{{count}} Briefe sind nicht mehr verfügbar (im Papierkorb oder privat); die Summe stammt vom Zeitpunkt der Frage."
+    "hiddenLettersSum_one": "1 Brief aus der Zahlungsliste ist nicht mehr verfügbar (im Papierkorb oder privat). Die Liste ist deshalb kürzer; die Summe stammt vom Zeitpunkt der Frage.",
+    "hiddenLettersSum_other": "{{count}} Briefe aus der Zahlungsliste sind nicht mehr verfügbar (im Papierkorb oder privat). Die Liste ist deshalb kürzer; die Summe stammt vom Zeitpunkt der Frage.",
+    "privateNever": "Private Briefe und ihre Zahlungen sind in keiner dieser Antworten berücksichtigt.",
+    "recentHeading": "Gerade gefragt",
+    "recentHint": "Diese Fragen stehen nicht im Verlauf. Verlässt du die Seite, sind sie weg."
   },
   "entry": {
     "yourQuestion": "Deine Frage:",
@@ -85,13 +88,18 @@
   },
   "search": {
     "summary": "So wurde gesucht",
-    "noCriteria": "Die KI hat keine Suchvorschläge geliefert. PostFuchs hat nur mit den Wörtern deiner Frage gesucht.",
     "words": "Suchwörter der KI, zusätzlich zu den Wörtern deiner Frage: {{words}}",
     "noWords": "Keine zusätzlichen Suchwörter – nur die Wörter deiner Frage.",
     "period": "Zeitraum: {{period}}",
     "noPeriod": "Zeitraum: keiner, alle Briefe",
     "sender": "Absender-Hinweis: {{hint}}",
-    "noSender": "Absender-Hinweis: keiner"
+    "noSender": "Absender-Hinweis: keiner",
+    "fallback": {
+      "error": "Die Anfrage nach Suchwörtern bei der KI ist gescheitert. PostFuchs hat deshalb nur mit den Wörtern deiner Frage gesucht.",
+      "truncated": "Die Antwort der KI mit den Suchwörtern war abgeschnitten. PostFuchs hat deshalb nur mit den Wörtern deiner Frage gesucht.",
+      "invalid": "Die KI hat die Suchwörter in unbrauchbarer Form geliefert. PostFuchs hat deshalb nur mit den Wörtern deiner Frage gesucht.",
+      "unknown": "Die KI hat keine brauchbaren Suchwörter geliefert. PostFuchs hat deshalb nur mit den Wörtern deiner Frage gesucht."
+    }
   },
   "sum": {
     "heading": "Vom Server berechnet",
@@ -126,6 +134,30 @@
     "privateExcluded_other": "{{count}} passende Zahlungen aus privaten Briefen sind nicht dabei.",
     "legacyExcluded_one": "1 passende Zahlung aus dem Altbestand ist nicht gezählt, weil sie als erledigt gilt.",
     "legacyExcluded_other": "{{count}} passende Zahlungen aus dem Altbestand sind nicht gezählt, weil sie als erledigt gelten.",
-    "announce": "Vom Server berechnet: {{amounts}}"
+    "announce": "Vom Server berechnet: {{amounts}}",
+    "unclear": {
+      "sender": "Das habe ich nicht verstanden: den Absender. Frag bitte genauer.",
+      "period": "Das habe ich nicht verstanden: den Zeitraum. Frag bitte genauer.",
+      "both": "Das habe ich nicht verstanden: den Absender und den Zeitraum. Frag bitte genauer."
+    },
+    "unclearHint": "Als Absender hat die KI „{{hint}}“ erkannt. Dazu passt kein Absender in PostFuchs.",
+    "unclearExample": "Zum Beispiel: „Wie viel habe ich 2026 an die Stadtwerke Musterstadt bezahlt?“",
+    "noAmounts": "Deshalb hat PostFuchs nichts gerechnet und zeigt keinen Betrag.",
+    "basis": {
+      "sender": "Gerechnet wurde nach Absender.",
+      "words": "Gerechnet wurde mit Zahlungen aus Briefen, die zu diesen Wörtern passen: {{words}}",
+      "sender-and-words": "Gerechnet wurde nach Absender und mit Zahlungen aus Briefen, die zu diesen Wörtern passen: {{words}}",
+      "all": "Gerechnet wurde mit allen Zahlungen im Zeitraum."
+    },
+    "noWordMatch": "Zu diesen Wörtern passt keine gespeicherte Zahlung: {{words}}. Vielleicht steht es in deinen Briefen mit anderen Worten – frag dann anders.",
+    "paidTotals": "Bezahlt",
+    "openTotals": "Noch offen",
+    "nothing": "nichts",
+    "notAdded": "Bezahlt und offen werden nie zusammengezählt: Eine offene Mahnung kann dieselbe Forderung sein wie eine bezahlte Rechnung.",
+    "transfersWithoutLetter_one": "1 Überweisung ohne Brief ist nicht mitgezählt.",
+    "transfersWithoutLetter_other": "{{count}} Überweisungen ohne Brief sind nicht mitgezählt.",
+    "transfersDifferent_one": "Bei 1 Überweisung weicht der Betrag von den Zahlungen ab. Gerechnet wurde mit den Beträgen der Zahlungen.",
+    "transfersDifferent_other": "Bei {{count}} Überweisungen weicht der Betrag von den Zahlungen ab. Gerechnet wurde mit den Beträgen der Zahlungen.",
+    "announceApart": "Vom Server berechnet: bezahlt {{paid}}, noch offen {{open}}"
   }
 }

@@ -358,12 +358,17 @@ export function QuestionsPage() {
         : [],
     ),
   )
+  const saved = (entry: Entry) =>
+    entry.state === 'done' && entry.answered.historyId !== null
+  // Asked here but not in the history: running, cancelled, failed, unsaved.
+  const recent = entries.filter((entry) => !saved(entry))
+  // The history holds only what was really saved, newest first.
   const shown: Shown[] = [
     ...entries
       .filter(
         (entry) =>
-          entry.state !== 'done' ||
-          entry.answered.historyId === null ||
+          entry.state === 'done' &&
+          entry.answered.historyId !== null &&
           !removed.has(entry.answered.historyId),
       )
       .map((entry): Shown => ({ kind: 'entry', key: `e${entry.id}`, entry })),
@@ -376,11 +381,26 @@ export function QuestionsPage() {
         answered: answeredFromHistory(entry),
       })),
   ]
-  const deletable = shown.some((item) =>
-    item.kind === 'history'
-      ? true
-      : item.entry.state === 'done' && item.entry.answered.historyId !== null,
-  )
+  const deletable = shown.length > 0
+
+  function entryCard(entry: Entry) {
+    return (
+      <EntryCard
+        key={`e${entry.id}`}
+        entry={entry}
+        focus={focusEntry === entry.id}
+        onCancel={() => cancel(entry.id, entry.question)}
+        onRetry={() => retry(entry)}
+        retryDisabled={busy}
+        onDelete={remove}
+        deleteError={
+          entry.state === 'done' && entry.answered.historyId !== null
+            ? deleteErrors.get(entry.answered.historyId)
+            : undefined
+        }
+      />
+    )
+  }
 
   return (
     <main className="mx-auto grid w-full max-w-page min-w-0 gap-5 px-4 py-6">
@@ -473,6 +493,22 @@ export function QuestionsPage() {
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
+      {recent.length > 0 && (
+        <section
+          aria-labelledby={`${id}-recent`}
+          className="grid min-w-0 gap-4"
+        >
+          <div className="grid gap-2">
+            <h2 id={`${id}-recent`} className="text-xl font-semibold">
+              {t('history.recentHeading')}
+            </h2>
+            <p className="max-w-prose text-sm text-muted-foreground">
+              {t('history.recentHint')}
+            </p>
+          </div>
+          <div className="grid min-w-0 gap-4">{recent.map(entryCard)}</div>
+        </section>
+      )}
       <section aria-labelledby={`${id}-history`} className="grid min-w-0 gap-4">
         <div className="grid gap-2">
           <h2
@@ -485,6 +521,9 @@ export function QuestionsPage() {
           </h2>
           <p className="max-w-prose text-sm text-muted-foreground">
             {t('history.hint')}
+          </p>
+          <p className="max-w-prose text-sm text-muted-foreground">
+            {t('history.privateNever')}
           </p>
           {deletable && (
             <Dialog
@@ -545,21 +584,7 @@ export function QuestionsPage() {
           <div className="grid min-w-0 gap-4">
             {shown.map((item) =>
               item.kind === 'entry' ? (
-                <EntryCard
-                  key={item.key}
-                  entry={item.entry}
-                  focus={focusEntry === item.entry.id}
-                  onCancel={() => cancel(item.entry.id, item.entry.question)}
-                  onRetry={() => retry(item.entry)}
-                  retryDisabled={busy}
-                  onDelete={remove}
-                  deleteError={
-                    item.entry.state === 'done' &&
-                    item.entry.answered.historyId !== null
-                      ? deleteErrors.get(item.entry.answered.historyId)
-                      : undefined
-                  }
-                />
+                entryCard(item.entry)
               ) : (
                 <QuestionCard
                   key={item.key}

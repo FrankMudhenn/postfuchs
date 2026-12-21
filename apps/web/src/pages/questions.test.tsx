@@ -41,7 +41,13 @@ const kontoauszug = {
   letterDate: '2026-11-30',
 }
 
-const search = { criteria: true, words: [], senderHint: null, period: null }
+const search = {
+  criteria: true,
+  fallback: null,
+  words: [],
+  senderHint: null,
+  period: null,
+}
 
 const answer = {
   result: 'answer',
@@ -93,7 +99,7 @@ const payment = {
 
 const sumFields = {
   result: 'sum',
-  status: 'all',
+  status: 'paid',
   senderHint: 'Stadtwerke',
   senders: [{ senderId: 3, name: 'Stadtwerke Musterstadt' }],
   recipientMatched: false,
@@ -131,6 +137,13 @@ const sumFields = {
   morePayments: 10,
   privatePaymentsExcluded: 1,
   legacyPaymentsExcluded: 2,
+  basis: 'sender',
+  words: [],
+  unclear: [],
+  paidTotals: [],
+  openTotals: [],
+  transfersWithoutLetterNotCounted: 0,
+  transfersWithDifferentAmount: 0,
 }
 
 const sum = {
@@ -143,6 +156,7 @@ const sum = {
   historyId: 5,
   search: {
     criteria: true,
+    fallback: null,
     words: [],
     senderHint: 'Stadtwerke',
     period: { from: '2026-01-01', to: '2026-12-31' },
@@ -350,7 +364,7 @@ it('shows the introduction in two steps, the hints and the headings', async () =
   ).toBeVisible()
   expect(
     screen.getByText(
-      'Noch keine Fragen. Deine Fragen und Antworten erscheinen hier.',
+      'Der Verlauf ist leer. Beantwortete Fragen erscheinen hier.',
     ),
   ).toBeVisible()
   // Nothing to delete yet.
@@ -561,6 +575,7 @@ describe('how it searched', () => {
         ...answer,
         search: {
           criteria: true,
+          fallback: null,
           words: ['<b>abschlag</b>', '**wasser**'],
           senderHint: '<i>Stadtwerke</i>',
           period: { from: '2026-01-01', to: '2026-06-30' },
@@ -610,14 +625,17 @@ describe('how it searched', () => {
 
   it('says when only the words of the question were searched', async () => {
     renderPage(
-      respond({ ...noMatches(0), search: { ...search, criteria: false } }),
+      respond({
+        ...noMatches(0),
+        search: { ...search, criteria: false, fallback: 'error' },
+      }),
     )
     await ask('Was steht im Mietvertrag?')
     const card = questionCard('Was steht im Mietvertrag?')
     await userEvent.setup().click(await card.findByText('So wurde gesucht'))
     expect(
       card.getByText(
-        'Die KI hat keine Suchvorschläge geliefert. PostFuchs hat nur mit den Wörtern deiner Frage gesucht.',
+        'Die Anfrage nach Suchwörtern bei der KI ist gescheitert. PostFuchs hat deshalb nur mit den Wörtern deiner Frage gesucht.',
       ),
     ).toBeVisible()
     expect(
@@ -646,9 +664,7 @@ describe('sums', () => {
         'Gerechnet hat PostFuchs bei dir zu Hause, nicht die KI. Es zählt nur, was in PostFuchs als Zahlung gespeichert ist. An die KI ging nur deine Frage, kein Brief und keine Zahlung.',
       ),
     ).toBeVisible()
-    expect(
-      box.getByText('Summe der bezahlten und offenen Zahlungen'),
-    ).toBeVisible()
+    expect(box.getByText('Summe der bezahlten Zahlungen')).toBeVisible()
     expect(box.getByText(/^444,00\s€$/u)).toBeVisible()
     expect(box.getByText('aus 12 Zahlungen')).toBeVisible()
     expect(box.getAllByText(/^120,50\sCHF$/u)).toHaveLength(2)
@@ -868,7 +884,7 @@ describe('history', () => {
     expect(sumCard.getByText(/^444,00\s€$/u)).toBeVisible()
     expect(
       sumCard.getByText(
-        '2 Briefe sind nicht mehr verfügbar (im Papierkorb oder privat); die Summe stammt vom Zeitpunkt der Frage.',
+        '2 Briefe aus der Zahlungsliste sind nicht mehr verfügbar (im Papierkorb oder privat). Die Liste ist deshalb kürzer; die Summe stammt vom Zeitpunkt der Frage.',
       ),
     ).toBeVisible()
     expect(sumCard.getByText(/^Kosten dieser Frage: 0,02\s\$$/u)).toBeVisible()
@@ -1083,7 +1099,7 @@ describe('history', () => {
     await user.click(screen.getByRole('button', { name: 'Alles löschen' }))
     expect(
       await screen.findByText(
-        'Noch keine Fragen. Deine Fragen und Antworten erscheinen hier.',
+        'Der Verlauf ist leer. Beantwortete Fragen erscheinen hier.',
       ),
     ).toBeVisible()
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -1702,4 +1718,334 @@ it('forgets questions, answers and the history when the browser hides the page, 
     await screen.findByText('Der Abschlagsplan kam im Februar.'),
   ).toBeVisible()
   expect(log.filter((line) => line.startsWith('GET'))).toHaveLength(2)
+})
+
+describe('sums after the addendum', () => {
+  const apart = {
+    ...sum,
+    status: 'all',
+    period: null,
+    totals: [],
+    paidTotals: [{ currency: 'EUR', amountCents: 10000, count: 1 }],
+    openTotals: [{ currency: 'EUR', amountCents: 11000, count: 1 }],
+    paymentCount: 2,
+    payments: [payment],
+    morePayments: 0,
+    privatePaymentsExcluded: 0,
+    legacyPaymentsExcluded: 0,
+  }
+
+  it('shows paid and open apart and never adds them up', async () => {
+    renderPage(respond(apart))
+    await ask('Was habe ich mit den Stadtwerken?')
+    const box = within(
+      await screen.findByRole('region', { name: 'Vom Server berechnet' }),
+    )
+    expect(
+      box.getByText('Summe der bezahlten und offenen Zahlungen'),
+    ).toBeVisible()
+    const paid = within(box.getByRole('group', { name: 'Bezahlt' }))
+    expect(paid.getByText(/^100,00\s€$/u)).toBeVisible()
+    expect(paid.getByText('aus 1 Zahlung')).toBeVisible()
+    const open = within(box.getByRole('group', { name: 'Noch offen' }))
+    expect(open.getByText(/^110,00\s€$/u)).toBeVisible()
+    expect(
+      box.getByText(
+        'Bezahlt und offen werden nie zusammengezählt: Eine offene Mahnung kann dieselbe Forderung sein wie eine bezahlte Rechnung.',
+      ),
+    ).toBeVisible()
+    expect(box.queryByText(/210,00/u)).toBeNull()
+    expect(box.getByText('Gerechnet wurde nach Absender.')).toBeVisible()
+    expect(
+      screen.getByText(
+        /^Vom Server berechnet: bezahlt 100,00\s€, noch offen 110,00\s€$/u,
+        { selector: '[aria-live="polite"]' },
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('says “nichts” for a side without payments', async () => {
+    renderPage(respond({ ...apart, openTotals: [] }))
+    await ask('Was ist offen?')
+    const box = within(
+      await screen.findByRole('region', { name: 'Vom Server berechnet' }),
+    )
+    expect(
+      within(box.getByRole('group', { name: 'Noch offen' })).getByText(
+        'nichts',
+      ),
+    ).toBeVisible()
+  })
+
+  it.each([
+    [
+      ['sender'],
+      'Das habe ich nicht verstanden: den Absender. Frag bitte genauer.',
+    ],
+    [
+      ['period'],
+      'Das habe ich nicht verstanden: den Zeitraum. Frag bitte genauer.',
+    ],
+    [
+      ['sender', 'period'],
+      'Das habe ich nicht verstanden: den Absender und den Zeitraum. Frag bitte genauer.',
+    ],
+  ])('shows no amounts when %o is unclear', async (unclear, text) => {
+    renderPage(
+      respond({
+        ...sum,
+        basis: 'none',
+        unclear,
+        senderHint: '<b>XY</b>',
+        senders: [],
+        // Even if amounts came along, an unclear sum shows none.
+        totals: [{ currency: 'EUR', amountCents: 4200, count: 1 }],
+      }),
+    )
+    await ask('Wie viel habe ich an XY bezahlt?')
+    const box = within(
+      await screen.findByRole('region', { name: 'Vom Server berechnet' }),
+    )
+    expect(box.getByText(text)).toBeVisible()
+    expect(
+      box.getByText(
+        'Deshalb hat PostFuchs nichts gerechnet und zeigt keinen Betrag.',
+      ),
+    ).toBeVisible()
+    expect(
+      box.getByText(
+        'Zum Beispiel: „Wie viel habe ich 2026 an die Stadtwerke Musterstadt bezahlt?“',
+      ),
+    ).toBeVisible()
+    expect(box.queryByText(/€/u)).toBeNull()
+    expect(box.queryByText(/Zahlungen insgesamt/u)).toBeNull()
+    expect(
+      box.queryByRole('list', { name: 'Zahlungen in der Summe' }),
+    ).toBeNull()
+    expect(
+      box.queryAllByText(
+        'Als Absender hat die KI „<b>XY</b>“ erkannt. Dazu passt kein Absender in PostFuchs.',
+      ),
+    ).toHaveLength(unclear.includes('sender') ? 1 : 0)
+    expect(
+      screen.getByText(text, { selector: '[aria-live="polite"]' }),
+    ).toBeInTheDocument()
+  })
+
+  it.each([
+    [
+      'words',
+      'Gerechnet wurde mit Zahlungen aus Briefen, die zu diesen Wörtern passen: strom, <b>abschlag</b>',
+    ],
+    [
+      'sender-and-words',
+      'Gerechnet wurde nach Absender und mit Zahlungen aus Briefen, die zu diesen Wörtern passen: strom, <b>abschlag</b>',
+    ],
+    ['all', 'Gerechnet wurde mit allen Zahlungen im Zeitraum.'],
+  ])('names the basis %s', async (basis, text) => {
+    renderPage(respond({ ...sum, basis, words: ['strom', '<b>abschlag</b>'] }))
+    await ask('Was habe ich für Strom bezahlt?')
+    expect(
+      await questionCard('Was habe ich für Strom bezahlt?').findByText(text),
+    ).toBeVisible()
+  })
+
+  it('says why the sum is zero when no payment matches the words', async () => {
+    renderPage(
+      respond({
+        ...sum,
+        basis: 'words',
+        words: ['hundesteuer'],
+        senderHint: null,
+        senders: [],
+        totals: [],
+        paidTotals: [],
+        paymentCount: 0,
+        payments: [],
+        morePayments: 0,
+      }),
+    )
+    await ask('Was habe ich an Hundesteuer bezahlt?')
+    const card = questionCard('Was habe ich an Hundesteuer bezahlt?')
+    expect(
+      await card.findByText(
+        'Zu diesen Wörtern passt keine gespeicherte Zahlung: hundesteuer. Vielleicht steht es in deinen Briefen mit anderen Worten – frag dann anders.',
+      ),
+    ).toBeVisible()
+    expect(card.queryByText('Keine passende Zahlung gefunden.')).toBeNull()
+  })
+
+  it.each([
+    [
+      1,
+      1,
+      '1 Überweisung ohne Brief ist nicht mitgezählt.',
+      'Bei 1 Überweisung weicht der Betrag von den Zahlungen ab. Gerechnet wurde mit den Beträgen der Zahlungen.',
+    ],
+    [
+      3,
+      2,
+      '3 Überweisungen ohne Brief sind nicht mitgezählt.',
+      'Bei 2 Überweisungen weicht der Betrag von den Zahlungen ab. Gerechnet wurde mit den Beträgen der Zahlungen.',
+    ],
+  ])(
+    'notes %i transfers without a letter and %i with another amount',
+    async (without, different, withoutText, differentText) => {
+      renderPage(
+        respond({
+          ...sum,
+          transfersWithoutLetterNotCounted: without,
+          transfersWithDifferentAmount: different,
+        }),
+      )
+      await ask('Was habe ich bezahlt?')
+      const card = questionCard('Was habe ich bezahlt?')
+      expect(await card.findByText(withoutText)).toBeVisible()
+      expect(card.getByText(differentText)).toBeVisible()
+    },
+  )
+
+  it('shows a sum from the history the same way', async () => {
+    const { fetchMock } = fakeServer({
+      history: () => ({
+        entries: [
+          historyEntry(9, 'Was ist mit den Stadtwerken?', {
+            ...sumFields,
+            status: 'all',
+            totals: [],
+            paidTotals: [{ currency: 'EUR', amountCents: 10000, count: 1 }],
+            openTotals: [{ currency: 'EUR', amountCents: 11000, count: 1 }],
+            transfersWithoutLetterNotCounted: 2,
+          }),
+          historyEntry(8, 'Was habe ich an XY bezahlt?', {
+            ...sumFields,
+            basis: 'none',
+            unclear: ['sender'],
+            senderHint: 'XY',
+            senders: [],
+            totals: [],
+            paymentCount: 0,
+            payments: [],
+          }),
+        ],
+        hasMore: false,
+      }),
+    })
+    renderPage(fetchMock)
+    const card = await findCard('Was ist mit den Stadtwerken?')
+    expect(
+      within(card.getByRole('group', { name: 'Noch offen' })).getByText(
+        /^110,00\s€$/u,
+      ),
+    ).toBeVisible()
+    expect(
+      card.getByText('2 Überweisungen ohne Brief sind nicht mitgezählt.'),
+    ).toBeVisible()
+    const unclear = questionCard('Was habe ich an XY bezahlt?')
+    expect(
+      unclear.getByText(
+        'Das habe ich nicht verstanden: den Absender. Frag bitte genauer.',
+      ),
+    ).toBeVisible()
+    expect(unclear.queryByText(/€/u)).toBeNull()
+  })
+})
+
+describe('how it searched after the addendum', () => {
+  it.each([
+    [
+      'truncated',
+      'Die Antwort der KI mit den Suchwörtern war abgeschnitten. PostFuchs hat deshalb nur mit den Wörtern deiner Frage gesucht.',
+    ],
+    [
+      'invalid',
+      'Die KI hat die Suchwörter in unbrauchbarer Form geliefert. PostFuchs hat deshalb nur mit den Wörtern deiner Frage gesucht.',
+    ],
+  ])('says why only the question was searched: %s', async (fallback, text) => {
+    renderPage(
+      respond({ ...answer, search: { ...search, criteria: false, fallback } }),
+    )
+    await ask('Was steht da?')
+    const card = questionCard('Was steht da?')
+    await userEvent.setup().click(await card.findByText('So wurde gesucht'))
+    expect(card.getByText(text)).toBeVisible()
+  })
+})
+
+describe('sections', () => {
+  it('says once in the history that private letters are never included', async () => {
+    const { fetchMock } = fakeServer()
+    renderPage(fetchMock)
+    const history = within(
+      await screen.findByRole('region', { name: 'Verlauf' }),
+    )
+    expect(
+      history.getByText(
+        'Private Briefe und ihre Zahlungen sind in keiner dieser Antworten berücksichtigt.',
+      ),
+    ).toBeVisible()
+  })
+
+  it('keeps cancelled, failed and unsaved questions apart from the history', async () => {
+    let calls = 0
+    const { fetchMock } = fakeServer({
+      ask: () => {
+        calls++
+        if (calls === 1)
+          return Response.json(
+            { code: 'question-provider-busy' },
+            { status: 503 },
+          )
+        if (calls === 2)
+          return Response.json({ ...answer, saved: false, historyId: null })
+        return Response.json(answer)
+      },
+    })
+    renderPage(fetchMock)
+    await historyLoaded()
+    const user = userEvent.setup()
+    const field = screen.getByRole('textbox', {
+      name: 'Was möchtest du wissen?',
+    })
+    await user.type(field, 'Erste Frage{Enter}')
+    await (await findCard('Erste Frage')).findByRole('alert')
+    await user.clear(field)
+    await user.type(field, 'Zweite Frage{Enter}')
+    await (
+      await findCard('Zweite Frage')
+    ).findByText('Diese Antwort konnte nicht im Verlauf gespeichert werden.')
+    await user.clear(field)
+    await user.type(field, 'Dritte Frage{Enter}')
+    await (await findCard('Dritte Frage')).findByText(answer.answer)
+
+    const recent = screen.getByRole('region', { name: 'Gerade gefragt' })
+    expect(
+      within(recent).getByText(
+        'Diese Fragen stehen nicht im Verlauf. Verlässt du die Seite, sind sie weg.',
+      ),
+    ).toBeVisible()
+    const headings = (region: HTMLElement) =>
+      within(region)
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent)
+    expect(headings(recent)).toEqual([
+      'Deine Frage: Zweite Frage',
+      'Deine Frage: Erste Frage',
+    ])
+    expect(headings(screen.getByRole('region', { name: 'Verlauf' }))).toEqual([
+      'Deine Frage: Dritte Frage',
+    ])
+    // Both sections sit right under the page heading.
+    expect(
+      screen
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Gerade gefragt', 'Verlauf'])
+  })
+
+  it('has no section for questions just asked while there are none', async () => {
+    renderPage(respond(answer))
+    await historyLoaded()
+    expect(screen.queryByRole('region', { name: 'Gerade gefragt' })).toBeNull()
+  })
 })

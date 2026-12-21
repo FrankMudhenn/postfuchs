@@ -139,6 +139,14 @@ export function answeredFromResponse(
         morePayments: response.morePayments,
         privatePaymentsExcluded: response.privatePaymentsExcluded,
         legacyPaymentsExcluded: response.legacyPaymentsExcluded,
+        basis: response.basis,
+        words: response.words,
+        unclear: response.unclear,
+        paidTotals: response.paidTotals,
+        openTotals: response.openTotals,
+        transfersWithoutLetterNotCounted:
+          response.transfersWithoutLetterNotCounted,
+        transfersWithDifferentAmount: response.transfersWithDifferentAmount,
       }
       return {
         ...common,
@@ -180,20 +188,43 @@ export function periodText(period: QuestionSearch['period']) {
   return i18n.t('questions:period.to', { to })
 }
 
-export function sumAmounts(sum: Extract<QuestionOutcome, { result: 'sum' }>) {
-  return sum.totals
+type Sum = Extract<QuestionOutcome, { result: 'sum' }>
+type Totals = Sum['totals']
+
+function amounts(totals: Totals) {
+  return totals
     .map((total) => formatAmount(total.amountCents, total.currency))
     .join(', ')
+}
+
+/** What PostFuchs could not use; the sum then has no amounts at all. */
+export function unclearText(unclear: Sum['unclear']) {
+  const sender = unclear.includes('sender')
+  const period = unclear.includes('period')
+  const what =
+    sender && period ? 'both' : sender ? 'sender' : period ? 'period' : null
+  return what === null ? null : i18n.t(`questions:sum.unclear.${what}`)
+}
+
+/** The sum in one sentence for the live region. */
+export function sumAnnouncement(sum: Sum) {
+  const unclear = unclearText(sum.unclear)
+  if (unclear !== null) return unclear
+  if (sum.status === 'all')
+    return i18n.t('questions:sum.announceApart', {
+      paid: sum.paidTotals.length > 0 ? amounts(sum.paidTotals) : '–',
+      open: sum.openTotals.length > 0 ? amounts(sum.openTotals) : '–',
+    })
+  return sum.totals.length > 0
+    ? i18n.t('questions:sum.announce', { amounts: amounts(sum.totals) })
+    : i18n.t('questions:sum.none')
 }
 
 /** What the live region says when a question is answered. */
 export function announcementOf(answered: AnsweredQuestion) {
   const { outcome } = answered
   if (outcome.result === 'answer') return outcome.answer
-  if (outcome.result === 'sum')
-    return outcome.totals.length > 0
-      ? i18n.t('questions:sum.announce', { amounts: sumAmounts(outcome) })
-      : i18n.t('questions:sum.none')
+  if (outcome.result === 'sum') return sumAnnouncement(outcome)
   return i18n.t(
     outcome.excludedMatches > 0
       ? 'questions:entry.noAllowedMatches'
