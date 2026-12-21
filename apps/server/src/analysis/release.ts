@@ -13,6 +13,7 @@ import {
 } from 'drizzle-orm'
 import { aiSettings, documents } from '../db/schema.js'
 import { refile } from '../folders/filing.js'
+import { forgetLetter } from '../questions/history.js'
 import type { AnalysisDb, AnalysisTransaction } from './cases.js'
 import { unanalyzableErrors } from './errors.js'
 
@@ -281,6 +282,9 @@ export function markPrivate(
       db.$client
         .prepare('DELETE FROM folder_suggestion WHERE document_id = ?')
         .run(id)
+      // Questions whose answer or sum named the letter may repeat its
+      // content: they go with it, like everything else it shared.
+      forgetLetter(db.$client, id)
       refile(db.$client, now)
     }
     return marked

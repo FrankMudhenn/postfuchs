@@ -99,7 +99,8 @@ export function PhotoUploadDialog({
   legacyFolder: boolean
   onUploadStart?: () => void
   onUploadError?: (message: string) => void
-  onUploaded: (pages: number) => void
+  /** With the photos that went out, in page order. */
+  onUploaded: (pages: number, files: readonly File[]) => void
 }) {
   const { t } = useTranslation(['inbox', 'letter'])
   const locale = formatLocale()
@@ -240,11 +241,11 @@ export function PhotoUploadDialog({
       const bundle = await photoBundle(pages)
       if (closed.current) return null
       await uploadPhotos(client, bundle, name, intake, accountId)
-      return pages.length
+      return pages.map(({ file }) => file)
     },
-    onSuccess: (count) => {
-      if (count === null) return
-      onUploaded(count)
+    onSuccess: (files) => {
+      if (files === null) return
+      onUploaded(files.length, files)
       close()
     },
     onError: (error) => onUploadError?.(errorMessage(error)),

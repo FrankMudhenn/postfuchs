@@ -139,6 +139,8 @@ type BuildOptions = {
   }
   /** Clock for "today" (overdue payments, backup schedule); tests set it. */
   now?: () => Date
+  /** Tests only: history entries kept per account (questions/history.ts). */
+  questionHistoryLimit?: number
   /** How free space is measured (#69); tests pass their own. */
   storage?: Pick<StorageOptions, 'measure' | 'archiveTtlMs'>
   /** Backup to the NAS (#69); tests shorten waits or turn the timer off. */
@@ -631,6 +633,7 @@ export function buildApp(
       aiSettings,
       fetch: providerFetch,
       now: options.now,
+      historyLimit: options.questionHistoryLimit,
     }),
   )
   guardLettersInTrash(app, database)

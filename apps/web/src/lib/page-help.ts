@@ -9,6 +9,7 @@ export const pageHelpKeys = {
   '/ablage': 'filing',
   '/ablage/:id': 'letter',
   '/papierkorb': 'trash',
+  '/teilen': 'share',
   '/vertraege': 'contracts',
   '/vertraege/:id': 'contract',
   '/absender': 'senders',
@@ -34,6 +35,7 @@ export const sharedHelpSections: Partial<
 > = {
   signIn: ['installApp'],
   settings: ['installApp'],
+  share: ['installApp'],
   // Pages with fields for amounts or dates.
   payments: ['typing'],
   payment: ['typing'],

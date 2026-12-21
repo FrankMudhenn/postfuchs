@@ -34,6 +34,7 @@ import { LoginPage, SetupPage } from '@/pages/sign-in'
 import { StoragePage } from '@/pages/storage'
 import { TransferPage } from '@/pages/transfer'
 import { TrashPage } from '@/pages/trash'
+import { SharePage } from '@/pages/share'
 
 function StatusPage() {
   const { t } = useTranslation('settings')
@@ -165,6 +166,7 @@ function AppRoutes() {
           <Route path="/ablage/regal" element={<LegacyShelfRedirect />} />
           <Route path="/ablage/:id" element={<LetterPage />} />
           <Route path="/papierkorb" element={<TrashPage />} />
+          <Route path="/teilen" element={<SharePage />} />
           <Route path="/zu-erledigen" element={<PaymentsPage />} />
           <Route path="/zu-erledigen/:id" element={<PaymentPage />} />
           <Route path="/ueberweisungen/:id" element={<TransferPage />} />

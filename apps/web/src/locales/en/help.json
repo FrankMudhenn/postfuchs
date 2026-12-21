@@ -336,6 +336,7 @@
             "Letters from the scanner arrive here by themselves. You add other letters with “Upload PDF”; you can choose several PDFs at once, and each becomes a letter of its own. A file can be up to 50 MB.",
             "If even one file is too large or not a PDF, PostFuchs uploads none of the files you chose. Take out the wrong one and try again.",
             "A new letter does not appear straight away, but after a few seconds. If you are offline, nothing is uploaded; upload the files again later.",
+            "From your phone you can also use “Share”, for example for the attachment of an email: if PostFuchs is installed as an app with Chrome on Android, PostFuchs appears in the list for sharing. The files then wait on the page “Shared files” until you upload them there. On the iPhone this unfortunately does not work, because Safari does not offer it.",
             "With “Upload photos”, you turn phone photos into a letter. That window has its own help."
           ]
         },
@@ -1235,6 +1236,30 @@
           "heading": "Donating",
           "body": [
             "PostFuchs is free of charge. If you like, you can give something via Liberapay. It is voluntary and does not unlock anything."
+          ]
+        }
+      }
+    },
+    "share": {
+      "title": "Shared files",
+      "intro": "PDFs and photos you sent to PostFuchs with “Share” on your phone land here, for example the attachment of an email. Nothing is uploaded until you click it here.",
+      "actions": [
+        "Under “File as”, choose whether the files are filed as normal, private or old letters.",
+        "Upload PDFs with “Upload PDF”; each becomes a letter of its own.",
+        "Turn photos into one letter with “Upload photo as a letter …”. That window has its own help.",
+        "Use “Discard” to delete everything you do not want to upload."
+      ],
+      "notes": [
+        "Whatever you file as “Private” never goes to an AI provider.",
+        "Sharing only works when PostFuchs is installed as an app with Chrome on Android. On the iPhone, Safari unfortunately does not offer it."
+      ],
+      "more": {
+        "origin": {
+          "heading": "Where the files come from",
+          "body": [
+            "At the top you see when the files arrived. A website you do not know could also send files to this page. So only upload what you shared yourself, and discard everything else.",
+            "Only the latest share waits here; sharing something new replaces the old one. When you sign out, PostFuchs discards the shared files.",
+            "At once, PostFuchs takes at most 20 files with 100 MB in total, each at most 50 MB. Shared text and links are not saved."
           ]
         }
       }

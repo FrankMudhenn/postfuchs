@@ -153,6 +153,7 @@
   "question-provider-refused": "Der KI-Anbieter hat die Frage abgelehnt.",
   "question-model-unavailable": "Das eingestellte Modell ist beim KI-Anbieter nicht verfügbar. Bitte prüfe den Modellnamen in den Einstellungen.",
   "question-provider-failed": "Der KI-Anbieter hat keine brauchbare Antwort geliefert. Bitte versuch es noch einmal.",
+  "question-history-not-found": "Diesen Eintrag im Verlauf gibt es nicht mehr.",
   "backup-host-invalid": "Bitte gib die Adresse oder den Namen deines NAS im Heimnetz ein.",
   "backup-username-invalid": "Der Benutzername darf nur Buchstaben (A–Z), Ziffern, Punkte, Unterstriche und Bindestriche enthalten.",
   "backup-path-invalid": "Der Ordner darf nur Buchstaben (A–Z), Ziffern, Leerzeichen, Punkte, Unterstriche und Bindestriche enthalten, getrennt durch „/“.",

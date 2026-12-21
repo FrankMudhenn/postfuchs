@@ -5,6 +5,7 @@ import type {
 } from '@postfuchs/shared'
 import type { Secret } from '../config.js'
 import type { AnalysisErrorCode } from './errors.js'
+import type { CriteriaWire } from './criteria-prompt.js'
 import type { Extraction } from './extraction-schema.js'
 
 /** Preset models; the household can change them on the settings page. */
@@ -91,7 +92,20 @@ export interface Answerer {
     signal?: AbortSignal,
     language?: HouseholdLanguage,
   ): Promise<AnswerOutcome>
+  /**
+   * The first step (stage 2): search criteria from the question alone and
+   * today's date (YYYY-MM-DD). Nothing else goes along.
+   */
+  criteria(
+    question: string,
+    today: string,
+    signal?: AbortSignal,
+  ): Promise<CriteriaOutcome>
 }
+
+export type CriteriaOutcome =
+  | { result: CriteriaWire; usage: Usage; errorCode?: never }
+  | { result?: never; usage?: Usage; errorCode: AnalysisErrorCode }
 
 export type ProviderFetch = (
   input: string | URL | Request,
@@ -237,6 +251,9 @@ export const maxOutputTokens = 16000
 /** A question waits in the page: it gets less time than a letter. */
 export const questionTimeoutMs = 2 * 60 * 1000
 export const questionMaxOutputTokens = 2000
+/** The first step of a question: short, so a fault costs little time. */
+export const criteriaTimeoutMs = 20 * 1000
+export const criteriaMaxOutputTokens = 600
 
 /** A provider's models that can analyse letters, or why it could not say. */
 export type ModelListOutcome =

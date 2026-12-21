@@ -1,12 +1,15 @@
+import { randomUUID } from 'node:crypto'
 import type {
   AiProvider,
   ApiErrorCode,
+  QuestionCost,
   QuestionLetter,
   QuestionResponse,
 } from '@postfuchs/shared'
 import type { Database } from '../auth/accounts.js'
 import type { AnalysisErrorCode } from '../analysis/errors.js'
-import { runCost } from '../analysis/prices.js'
+import { runCost, type RunCost } from '../analysis/prices.js'
+import { localToday } from '../calendar.js'
 import type {
   Answerer,
   ProviderFetch,
@@ -19,7 +22,20 @@ import type { AiSettingsStore } from '../settings/ai-settings.js'
 import { householdLanguage } from '../settings/household.js'
 import { eligibleIds } from './eligible.js'
 import type { InstanceLimit } from './limit.js'
-import { searchLetters } from './search.js'
+import {
+  cleanCriteria,
+  matchSenders,
+  noCriteria,
+  searchInfo,
+} from './criteria.js'
+import { saveHistory } from './history.js'
+import {
+  privateLettersExist,
+  questionWords,
+  searchLetters,
+  searchPrivateLetters,
+} from './search.js'
+import { sumPayments } from './sum.js'
 
 export interface QuestionOptions {
   database: Database
@@ -31,6 +47,8 @@ export interface QuestionOptions {
   limit?: InstanceLimit
   /** Tests only: runs between the search and the check before sending. */
   beforeSend?: () => void
+  /** Tests only: entries kept per account (default maxHistoryEntries). */
+  historyLimit?: number
 }
 
 export type QuestionOutcome =
@@ -67,16 +85,42 @@ export function questionErrorOf(code: AnalysisErrorCode): {
 }
 
 /**
+ * Failures of the first step after which nothing can work: the key is
+ * refused, there is no balance, the model is unavailable, or the page gave
+ * up. Any other failure falls back to the words of the question.
+ */
+const stopsAtCriteria: readonly AnalysisErrorCode[] = [
+  'auth',
+  'billing',
+  'model_unavailable',
+  'aborted',
+]
+
+/** The cost of all requests of one question; unknown if any is. */
+function totalCost(costs: readonly RunCost[]): QuestionCost {
+  let microUsd = 0
+  for (const cost of costs) {
+    if (cost.kind === 'unknown') return { currency: 'USD', microUsd: null }
+    if (cost.kind === 'known') microUsd += cost.microUsd
+  }
+  return { currency: 'USD', microUsd }
+}
+
+/**
  * Answers a question from the letters. Reads only: no letter, payment or
- * task changes, and nothing is kept but the cost of the request.
+ * task changes. Kept are the cost of each request and, for `accountId`,
+ * the account's history entry.
  */
 export async function askQuestion(
   options: QuestionOptions,
   question: string,
   /** Aborted when the page gives up (closed connection). */
   signal?: AbortSignal,
+  /** The asking account; its history gets the entry. */
+  accountId?: number,
 ): Promise<QuestionOutcome> {
   const { database, aiSettings } = options
+  const { sqlite } = database
   const now = options.now ?? (() => new Date())
   const resolved = aiSettings.resolve()
   if (!resolved)
@@ -85,17 +129,112 @@ export async function askQuestion(
   // delivery), nothing goes to the provider.
   if (aiSettings.hold() !== undefined)
     return { error: { status: 409, code: 'question-held' } }
-  // Before the search and the request: each question may cost money.
+  // Before the search and the requests: each question may cost money. One
+  // question counts once, however many requests it makes.
   if (options.limit && !options.limit.take())
     return { error: { status: 429, code: 'rate-limited' } }
+  // The page is gone already: nothing goes out.
+  if (signal?.aborted)
+    return { error: { status: 503, code: 'question-provider-unreachable' } }
 
   const { provider, model } = resolved
-  const found = searchLetters(database.sqlite, provider, question)
+  const answerer = (options.answerer ?? createAnswerer)(provider, {
+    apiKey: resolved.apiKey,
+    model,
+    fetch: options.fetch,
+  })
+  const questionId = randomUUID()
+  const costs: RunCost[] = []
+  let answeredBy: string = model
+  const askedAt = now().toISOString()
+
+  // Step 1: search criteria from the question alone (criteria.ts).
+  const ownWords = questionWords(question)
+  let criteria = noCriteria
+  {
+    const startedAt = now().toISOString()
+    const outcome = await answerer.criteria(question, localToday(now()), signal)
+    costs.push(
+      recordRun(options, {
+        startedAt,
+        finishedAt: now().toISOString(),
+        provider,
+        requestedModel: model,
+        usage: outcome.usage,
+        errorCode: outcome.errorCode,
+        step: 'criteria',
+        questionId,
+      }),
+    )
+    if (outcome.usage) answeredBy = outcome.usage.model
+    if (outcome.errorCode !== undefined) {
+      if (signal?.aborted || stopsAtCriteria.includes(outcome.errorCode))
+        return { error: questionErrorOf(outcome.errorCode) }
+    } else criteria = cleanCriteria(outcome.result, ownWords)
+  }
+  if (signal?.aborted)
+    return { error: { status: 503, code: 'question-provider-unreachable' } }
+
+  const senders = matchSenders(sqlite, criteria.senderHint)
+  const search = searchInfo(criteria)
+  const privateExist = privateLettersExist(sqlite)
+
+  // A sum is worked out here and goes nowhere: no second request.
+  if (criteria.kind === 'sum') {
+    const { letterIds, ...sum } = sumPayments(sqlite, {
+      status: criteria.paymentStatus,
+      senderHint: criteria.senderHint,
+      senders,
+      period: criteria.period,
+    })
+    const cost = totalCost(costs)
+    const historyId = save(options, accountId, {
+      askedAt,
+      question,
+      stored: {
+        provider,
+        model: answeredBy,
+        cost,
+        privateMatchCount: 0,
+        outcome: {
+          ...sum,
+          result: 'sum',
+          payments: sum.payments.map(({ letter, ...payment }) => ({
+            ...payment,
+            documentId: letter.documentId,
+          })),
+        },
+      },
+      letters: letterIds,
+    })
+    return {
+      response: {
+        result: 'sum',
+        ...sum,
+        provider,
+        model: answeredBy,
+        cost,
+        privateLettersExist: privateExist,
+        saved: historyId !== null,
+        historyId,
+        search,
+      },
+    }
+  }
+
+  const filters = {
+    words: criteria.words,
+    senderIds: senders.map((sender) => sender.senderId),
+    period: criteria.period,
+  }
+  const found = searchLetters(sqlite, provider, question, filters)
+  // For the page only: never part of the request below, not even as a count.
+  const privates = searchPrivateLetters(sqlite, question, filters)
   options.beforeSend?.()
   // Right before sending, the rule once more: a letter that became private
   // or went to the trash meanwhile stays here.
   const allowed = eligibleIds(
-    database.sqlite,
+    sqlite,
     provider,
     found.letters.map((letter) => letter.documentId),
   )
@@ -104,17 +243,40 @@ export async function askQuestion(
   )
   const excludedMatches =
     found.excludedMatches + found.letters.length - letters.length
-  if (letters.length === 0)
-    return { response: { result: 'no-matches', excludedMatches } }
+  const pageOnly = {
+    privateMatches: privates.letters,
+    privateLettersExist: privateExist,
+    search,
+  }
+  if (letters.length === 0) {
+    const cost = totalCost(costs)
+    const historyId = save(options, accountId, {
+      askedAt,
+      question,
+      stored: {
+        provider,
+        model: answeredBy,
+        cost,
+        privateMatchCount: privates.count,
+        outcome: { result: 'no-matches', excludedMatches },
+      },
+      letters: [],
+    })
+    return {
+      response: {
+        result: 'no-matches',
+        excludedMatches,
+        provider,
+        model: answeredBy,
+        cost,
+        ...pageOnly,
+        saved: historyId !== null,
+        historyId,
+      },
+    }
+  }
 
-  // The page is gone already: nothing goes out.
-  if (signal?.aborted)
-    return { error: { status: 503, code: 'question-provider-unreachable' } }
-  const answerer = (options.answerer ?? createAnswerer)(provider, {
-    apiKey: resolved.apiKey,
-    model,
-    fetch: options.fetch,
-  })
+  // Step 2: the answer from the excerpts.
   const startedAt = now().toISOString()
   const outcome = await answerer.answer(
     question,
@@ -122,14 +284,18 @@ export async function askQuestion(
     signal,
     householdLanguage(database.db),
   )
-  recordRun(options, {
-    startedAt,
-    finishedAt: now().toISOString(),
-    provider,
-    requestedModel: model,
-    usage: outcome.usage,
-    errorCode: outcome.errorCode,
-  })
+  costs.push(
+    recordRun(options, {
+      startedAt,
+      finishedAt: now().toISOString(),
+      provider,
+      requestedModel: model,
+      usage: outcome.usage,
+      errorCode: outcome.errorCode,
+      step: 'answer',
+      questionId,
+    }),
+  )
   if (outcome.errorCode !== undefined)
     return { error: questionErrorOf(outcome.errorCode) }
 
@@ -143,21 +309,61 @@ export async function askQuestion(
     const letter = byLabel.get(label)
     if (letter && !sources.includes(letter)) sources.push(letter)
   }
-  const cost = runCost({ provider, ...outcome.usage })
+  const cost = totalCost(costs)
+  const usedLetters = letters.map((letter) => letter.letter)
+  const historyId = save(options, accountId, {
+    askedAt,
+    question,
+    stored: {
+      provider,
+      model: outcome.usage.model,
+      cost,
+      privateMatchCount: privates.count,
+      outcome: {
+        result: 'answer',
+        answer: outcome.result.answer,
+        sourceIds: sources.map((letter) => letter.documentId),
+        usedIds: usedLetters.map((letter) => letter.documentId),
+        excludedMatches,
+      },
+    },
+    letters: usedLetters.map((letter) => letter.documentId),
+  })
   return {
     response: {
       result: 'answer',
       answer: outcome.result.answer,
       sources,
-      usedLetters: letters.map((letter) => letter.letter),
+      usedLetters,
       excludedMatches,
       provider,
       model: outcome.usage.model,
-      cost: {
-        currency: 'USD',
-        microUsd: cost.kind === 'known' ? cost.microUsd : null,
-      },
+      cost,
+      ...pageOnly,
+      saved: historyId !== null,
+      historyId,
     },
+  }
+}
+
+/**
+ * Writes the history entry; a failure loses only the entry, never the
+ * answer. Nothing of it is logged.
+ */
+function save(
+  options: QuestionOptions,
+  accountId: number | undefined,
+  entry: Omit<Parameters<typeof saveHistory>[1], 'accountId'>,
+): number | null {
+  if (accountId === undefined) return null
+  try {
+    return saveHistory(
+      options.database,
+      { ...entry, accountId },
+      options.historyLimit,
+    )
+  } catch {
+    return null
   }
 }
 
@@ -191,8 +397,15 @@ function recordRun(
     requestedModel: string
     usage: Usage | undefined
     errorCode: AnalysisErrorCode | undefined
+    step: 'criteria' | 'answer'
+    questionId: string
   },
-) {
+): RunCost {
+  // Without reported usage the provider may still have billed the request
+  // (e.g. it was cut off): its cost is then unknown, not zero.
+  const usagePartial =
+    run.usage?.usagePartial ??
+    (run.errorCode !== undefined && !surelyNotBilled(run.errorCode))
   database.db
     .insert(questionRuns)
     .values({
@@ -207,11 +420,18 @@ function recordRun(
       outputTokens: run.usage?.outputTokens ?? null,
       cacheCreationInputTokens: run.usage?.cacheCreationInputTokens ?? null,
       cacheReadInputTokens: run.usage?.cacheReadInputTokens ?? null,
-      // Without reported usage the provider may still have billed the
-      // request (e.g. it was cut off): its cost is then unknown, not zero.
-      usagePartial:
-        run.usage?.usagePartial ??
-        (run.errorCode !== undefined && !surelyNotBilled(run.errorCode)),
+      usagePartial,
+      step: run.step,
+      questionId: run.questionId,
     })
     .run()
+  return runCost({
+    provider: run.provider,
+    model: run.usage?.model ?? null,
+    inputTokens: run.usage?.inputTokens ?? null,
+    outputTokens: run.usage?.outputTokens ?? null,
+    cacheCreationInputTokens: run.usage?.cacheCreationInputTokens ?? null,
+    cacheReadInputTokens: run.usage?.cacheReadInputTokens ?? null,
+    usagePartial,
+  })
 }

@@ -827,8 +827,54 @@ export const questionRuns = sqliteTable(
     usagePartial: integer('usage_partial', { mode: 'boolean' })
       .notNull()
       .default(false),
+    // A question makes up to two requests (stage 2): 'criteria' (search
+    // criteria from the question alone) and 'answer'. Each is a row, so
+    // that each is priced with the model that answered it; rows of one
+    // question share `question_id` (a random ID, null for older rows).
+    step: text('step', { enum: ['criteria', 'answer'] })
+      .notNull()
+      .default('answer'),
+    questionId: text('question_id'),
   },
   (table) => [index('question_run_started_idx').on(table.startedAt)],
+)
+
+// The local history of questions (stage 2), per account, deletable. Never
+// sent to a provider, never logged. `outcome` is JSON checked with
+// questions/history.ts. Removed with its account (deactivating an account
+// deletes it as well), and whenever a letter it names is deleted for good
+// or becomes private (question_history_document).
+export const questionHistory = sqliteTable(
+  'question_history',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    accountId: integer('account_id')
+      .notNull()
+      .references(() => userAccounts.id, { onDelete: 'cascade' }),
+    askedAt: text('asked_at').notNull(),
+    question: text('question').notNull(),
+    outcome: text('outcome').notNull(),
+  },
+  (table) => [
+    index('question_history_account_idx').on(table.accountId, table.id),
+  ],
+)
+
+// Every letter a history entry names (source, letter sent along, letter of
+// a payment in a sum). No foreign key to the letter: the letter's purge
+// deletes the entries through this table first (trash/trash.ts).
+export const questionHistoryDocuments = sqliteTable(
+  'question_history_document',
+  {
+    historyId: integer('history_id')
+      .notNull()
+      .references(() => questionHistory.id, { onDelete: 'cascade' }),
+    documentId: integer('document_id').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.historyId, table.documentId] }),
+    index('question_history_document_idx').on(table.documentId),
+  ],
 )
 
 // One row (id 1) for the whole instance: the household shares one provider.

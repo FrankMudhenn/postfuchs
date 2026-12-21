@@ -1,4 +1,9 @@
-import type { AiProvider, QuestionLetter } from '@postfuchs/shared'
+import {
+  maxPrivateMatches,
+  type AiProvider,
+  type QuestionLetter,
+} from '@postfuchs/shared'
+import { effectiveLetterDateSql } from '../calendar.js'
 import type { openDatabase } from '../database.js'
 import { activeDocument } from '../documents/active.js'
 import { textPages } from '../documents/queries.js'
@@ -44,11 +49,15 @@ const stopWords = new Set(
 )
 
 /** Lower case without diacritics, as the full-text index compares words. */
-function fold(text: string) {
+export function fold(text: string) {
   return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
 }
 
-const wordPattern = /[\p{L}\p{N}]+/gu
+export const wordPattern = /[\p{L}\p{N}]+/gu
+
+export function isStopWord(word: string) {
+  return stopWords.has(word)
+}
 
 /**
  * The search words of a question: letters and digits only (so nothing of
@@ -192,6 +201,67 @@ function excerptSize(excerpt: LetterExcerpt) {
   )
 }
 
+/** What the first step added to the words of the question (criteria.ts). */
+export interface SearchFilters {
+  /** Extra words, already cleaned; the question's words count anyway. */
+  words?: readonly string[]
+  /** Letters of these senders match as well (matched locally). */
+  senderIds?: readonly number[]
+  /** Only letters dated in this period (letter date, else arrival day). */
+  period?: { from: string | null; to: string | null } | null
+}
+
+type CandidateParams = {
+  match: string | null
+  senders: string
+  from: string | null
+  to: string | null
+}
+
+/**
+ * The letters matching the search, not yet filtered by the rule, as a
+ * table of `id` and `rank` (lower is better): full-text matches of the
+ * words, and letters of the matched senders (worst rank). Null if there is
+ * nothing to search for. Parameters: `@match`, `@senders`, `@from`, `@to`.
+ */
+function candidates(words: readonly string[], senderIds: readonly number[]) {
+  // The summary weighs more than the recognised text; the file name, also
+  // in the index, does not count.
+  const fts = `SELECT rowid AS id, bm25(document_fts, 2.0, 1.0, 0.0) AS rank
+    FROM document_fts WHERE document_fts MATCH @match`
+  // A letter found both ways keeps its full-text rank.
+  const bySender = `SELECT x.id, 0 AS rank FROM ${activeDocument} x
+    WHERE x.sender_id IN (SELECT value FROM json_each(@senders))${
+      words.length > 0
+        ? ` AND x.id NOT IN (SELECT rowid FROM document_fts
+            WHERE document_fts MATCH @match)`
+        : ''
+    }`
+  if (words.length > 0 && senderIds.length > 0)
+    return `(${fts} UNION ALL ${bySender})`
+  if (words.length > 0) return `(${fts})`
+  if (senderIds.length > 0) return `(${bySender})`
+  return null
+}
+
+/** Only letters dated in the period (both ends inclusive, may be open). */
+const inPeriod = `(@from IS NULL OR ${effectiveLetterDateSql('d.')} >= @from)
+  AND (@to IS NULL OR ${effectiveLetterDateSql('d.')} <= @to)`
+
+function searchTerms(question: string, filters: SearchFilters) {
+  const words = [...questionWords(question)]
+  for (const word of filters.words ?? [])
+    if (!words.includes(word)) words.push(word)
+  const senderIds = [...new Set(filters.senderIds ?? [])]
+  const params: CandidateParams = {
+    match: words.length > 0 ? ftsQuery(words) : null,
+    senders: JSON.stringify(senderIds),
+    from: filters.period?.from ?? null,
+    to: filters.period?.to ?? null,
+  }
+  return { words, table: candidates(words, senderIds), params }
+}
+
 /**
  * Searches the letters for a question and builds the excerpts that may go
  * to `provider`, best match first, within `questionLimits`.
@@ -200,24 +270,21 @@ export function searchLetters(
   sqlite: Sqlite,
   provider: AiProvider,
   question: string,
+  filters: SearchFilters = {},
 ): SearchResult {
-  const words = questionWords(question)
-  if (words.length === 0) return { letters: [], excludedMatches: 0 }
-  const match = ftsQuery(words)
-  // The summary weighs more than the recognised text; the file name, also
-  // in the index, does not count.
-  const matches = `(SELECT rowid AS id, bm25(document_fts, 2.0, 1.0, 0.0) AS rank
-    FROM document_fts WHERE document_fts MATCH @match)`
+  const { words, table: matches, params } = searchTerms(question, filters)
+  if (matches === null) return { letters: [], excludedMatches: 0 }
   const excludedMatches = sqlite
-    .prepare<{ match: string; provider: AiProvider }, number>(
+    .prepare<CandidateParams & { provider: AiProvider }, number>(
       `SELECT count(*) FROM ${matches} m
        JOIN ${activeDocument} d ON d.id = m.id
-       WHERE d.id NOT IN (SELECT x.id FROM ${eligibleDocument} x)`,
+       WHERE d.id NOT IN (SELECT x.id FROM ${eligibleDocument} x)
+         AND ${inPeriod}`,
     )
     .pluck()
-    .get({ match, provider })!
+    .get({ ...params, provider })!
   const rows = sqlite
-    .prepare<{ match: string; provider: AiProvider; limit: number }, Row>(
+    .prepare<CandidateParams & { provider: AiProvider; limit: number }, Row>(
       `SELECT d.id, d.subject, d.letter_date AS letterDate,
          d.ocr_text AS ocrText, s.name AS senderName, d.summary,
          -- Sent along is only what the analysis read from this very letter.
@@ -235,10 +302,11 @@ export function searchLetters(
        FROM ${matches} m
        JOIN ${eligibleDocument} d ON d.id = m.id
        LEFT JOIN sender s ON s.id = d.sender_id
+       WHERE ${inPeriod}
        ORDER BY m.rank, d.id
        LIMIT @limit`,
     )
-    .all({ match, provider, limit: questionLimits.maxLetters })
+    .all({ ...params, provider, limit: questionLimits.maxLetters })
 
   const letters: FoundLetter[] = []
   let total = 0
@@ -270,4 +338,51 @@ export function searchLetters(
     })
   }
   return { letters, excludedMatches }
+}
+
+/**
+ * Private letters (outside the trash) that match the same search: for the
+ * page only, never for the provider. `count` is all of them, `letters` the
+ * best `maxPrivateMatches`.
+ */
+export function searchPrivateLetters(
+  sqlite: Sqlite,
+  question: string,
+  filters: SearchFilters = {},
+): { letters: QuestionLetter[]; count: number } {
+  const { table: matches, params } = searchTerms(question, filters)
+  if (matches === null) return { letters: [], count: 0 }
+  const privateOnly = `d.source = 'privat' AND ${inPeriod}`
+  const count = sqlite
+    .prepare<CandidateParams, number>(
+      `SELECT count(*) FROM ${matches} m
+       JOIN ${activeDocument} d ON d.id = m.id
+       WHERE ${privateOnly}`,
+    )
+    .pluck()
+    .get(params)!
+  const letters = sqlite
+    .prepare<CandidateParams & { limit: number }, QuestionLetter>(
+      `SELECT d.id AS documentId, d.subject, s.name AS senderName,
+         d.letter_date AS letterDate
+       FROM ${matches} m
+       JOIN ${activeDocument} d ON d.id = m.id
+       LEFT JOIN sender s ON s.id = d.sender_id
+       WHERE ${privateOnly}
+       ORDER BY m.rank, d.id LIMIT @limit`,
+    )
+    .all({ ...params, limit: maxPrivateMatches })
+  return { letters, count }
+}
+
+/** Whether the household has a private letter outside the trash. */
+export function privateLettersExist(sqlite: Sqlite): boolean {
+  return (
+    sqlite
+      .prepare<[], number>(
+        `SELECT EXISTS (SELECT 1 FROM ${activeDocument} d WHERE d.source = 'privat')`,
+      )
+      .pluck()
+      .get() === 1
+  )
 }

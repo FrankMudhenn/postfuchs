@@ -1,7 +1,7 @@
 import type { Account } from '@postfuchs/shared'
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import type { openDatabase } from '../database.js'
-import { sessions, userAccounts } from '../db/schema.js'
+import { questionHistory, sessions, userAccounts } from '../db/schema.js'
 
 export type Database = ReturnType<typeof openDatabase>
 type Db = Database['db']
@@ -120,6 +120,9 @@ export function deactivateAccount(db: Db, id: number) {
     .where(eq(userAccounts.id, id))
     .run()
   deleteAccountSessions(db, id)
+  // The account's questions and answers go with it (its links as well,
+  // question_history_document cascades).
+  db.delete(questionHistory).where(eq(questionHistory.accountId, id)).run()
 }
 
 export function updatePassword(

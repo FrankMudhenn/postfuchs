@@ -181,6 +181,7 @@ export const apiErrorCodes = [
   'question-provider-refused',
   'question-model-unavailable',
   'question-provider-failed',
+  'question-history-not-found',
   // Backup
   'backup-host-invalid',
   'backup-username-invalid',
