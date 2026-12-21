@@ -35,7 +35,6 @@ const answer = {
   search: {
     criteria: true,
     fallback: null,
-    fallback: null,
     words: [],
     senderHint: null,
     period: null,
