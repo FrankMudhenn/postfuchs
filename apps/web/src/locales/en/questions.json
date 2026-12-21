@@ -1,12 +1,18 @@
 {
   "title": "Questions about your letters",
-  "intro": "PostFuchs searches at your home first. Only your question and matching excerpts from letters the AI has already analysed are sent to it. Private letters and your notes stay out.",
+  "intro": "PostFuchs answers your question in two steps:",
+  "steps": [
+    "First only your question goes to the AI, together with today's date. It suggests search words and a period.",
+    "PostFuchs searches with them at your home. Then excerpts from matching letters the AI has already analysed go to the AI. Private letters and your notes stay out."
+  ],
+  "introSum": "If you ask for a total, PostFuchs works it out itself. Then no letter and no payment goes to the AI.",
   "form": {
     "label": "What would you like to know?",
     "placeholder": "e.g. When does my electricity contract end?",
     "submit": "Ask",
     "submitting": "Asking …",
-    "notStored": "Questions and answers are not saved.",
+    "historyHint": "Questions and answers go into your history. It stays at your home.",
+    "alwaysSent": "Your question always goes to the AI – even if PostFuchs then finds nothing. Do not write anything the AI should not know.",
     "length": "{{count}} of {{max}} characters",
     "examplesLabel": "Or try one of these questions:",
     "examples": [
@@ -14,6 +20,30 @@
       "How much have I paid the electricity company this year?",
       "By when can I cancel my mobile phone contract?"
     ]
+  },
+  "history": {
+    "heading": "History",
+    "hint": "The history stays at your home and never goes to the AI. Each account sees only its own, at most 200 entries. If a letter is deleted for good or becomes private, the entries about it disappear.",
+    "loading": "Loading the history …",
+    "loadFailed": "The history could not be loaded.",
+    "reload": "Load again",
+    "empty": "No questions yet. Your questions and answers will appear here.",
+    "more": "Show older",
+    "loadingMore": "Loading older ones …",
+    "delete": "Delete from history",
+    "deleted": "Deleted from the history.",
+    "deleteAll": "Delete whole history",
+    "deleteAllTitle": "Delete the whole history?",
+    "deleteAllDescription": "All your questions and answers in the history will be deleted. This cannot be undone. The costs in the cost overview stay.",
+    "deleteAllConfirm": "Delete everything",
+    "deletingAll": "Deleting …",
+    "deletedAll": "The history has been deleted.",
+    "askedAt": "Asked on {{date}}",
+    "notSaved": "This answer could not be saved in the history.",
+    "hiddenLetters_one": "1 letter is no longer available (in the bin or private).",
+    "hiddenLetters_other": "{{count}} letters are no longer available (in the bin or private).",
+    "hiddenLettersSum_one": "1 letter is no longer available (in the bin or private); the total is from the time of the question.",
+    "hiddenLettersSum_other": "{{count}} letters are no longer available (in the bin or private); the total is from the time of the question."
   },
   "entry": {
     "yourQuestion": "Your question:",
@@ -30,8 +60,8 @@
     "costUnknown": "Cost of this question: unknown",
     "excluded_one": "1 more matching letter was left out because it is private or has not been analysed by this provider yet.",
     "excluded_other": "{{count}} more matching letters were left out because they are private or have not been analysed by this provider yet.",
-    "noMatches": "I found nothing about this in your letters. Nothing was sent to the AI.",
-    "noAllowedMatches": "I found nothing about this in your letters that may be sent to the AI. Nothing was sent to the AI.",
+    "noMatches": "I found nothing about this in your letters. Only your question went to the AI, no letter.",
+    "noAllowedMatches": "I found nothing about this in your letters that may be sent to the AI. Only your question went to the AI, no letter.",
     "excludedOnly_one": "1 matching letter was left out because it is private or has not been analysed by this provider yet.",
     "excludedOnly_other": "{{count}} matching letters were left out because they are private or have not been analysed by this provider yet.",
     "retry": "Try again",
@@ -40,6 +70,62 @@
     "mayHaveCost": "The question may still have cost something. The cost overview then lists it with an unknown cost.",
     "rateLimited": "Too many questions have been asked just now. Try again later – this can take up to an hour.",
     "offline": "You are offline. Nothing was sent.",
-    "sentDetails": "The subject, summary and text excerpts of these letters went to the AI. Sender and date only as written in the letter – not your own changes."
+    "sentDetails": "The subject, summary and text excerpts of these letters went to the AI. Sender and date only as written in the letter – not your own changes.",
+    "privateNotIncluded": "Private letters are not included here.",
+    "privateNotIncludedSum": "Private letters and their payments are not included here.",
+    "privateMatches": "Found in private letters – not sent to the AI",
+    "privateMatchCount_one": "1 private letter matched the search. It did not go to the AI.",
+    "privateMatchCount_other": "{{count}} private letters matched the search. They did not go to the AI.",
+    "periodUsed": "Only the period {{period}} was searched. Letters outside it are not included."
+  },
+  "period": {
+    "both": "{{from}} to {{to}}",
+    "from": "from {{from}}",
+    "to": "until {{to}}"
+  },
+  "search": {
+    "summary": "How it searched",
+    "noCriteria": "The AI did not suggest anything for the search. PostFuchs searched only with the words of your question.",
+    "words": "Search words from the AI, in addition to the words of your question: {{words}}",
+    "noWords": "No extra search words – only the words of your question.",
+    "period": "Period: {{period}}",
+    "noPeriod": "Period: none, all letters",
+    "sender": "Sender hint: {{hint}}",
+    "noSender": "Sender hint: none"
+  },
+  "sum": {
+    "heading": "Worked out by the server",
+    "byPostFuchs": "PostFuchs did the sum at your home, not the AI. Only what is saved in PostFuchs as a payment counts. Only your question went to the AI, no letter and no payment.",
+    "status": {
+      "paid": "Total of paid payments",
+      "open": "Total of open payments",
+      "all": "Total of paid and open payments"
+    },
+    "totalCount_one": "from 1 payment",
+    "totalCount_other": "from {{count}} payments",
+    "none": "No matching payment found.",
+    "paymentCount_one": "1 payment in total",
+    "paymentCount_other": "{{count}} payments in total",
+    "period": "Period: {{period}}",
+    "noPeriod": "Period: no limit",
+    "allSenders": "Senders: all",
+    "senders": "Senders: {{names}}",
+    "severalSenders": "Several senders match “{{hint}}”. All of them are included.",
+    "noSender": "No sender found that matches “{{hint}}”.",
+    "recipientMatched": "Payments whose recipient matches “{{hint}}” are included as well.",
+    "payments": "Payments in the total",
+    "morePayments_one": "and 1 more",
+    "morePayments_other": "and {{count}} more",
+    "dateKind": {
+      "paid": "paid on {{date}}",
+      "due": "due on {{date}}",
+      "letter": "letter of {{date}}"
+    },
+    "open": "open",
+    "privateExcluded_one": "1 matching payment from a private letter is not included.",
+    "privateExcluded_other": "{{count}} matching payments from private letters are not included.",
+    "legacyExcluded_one": "1 matching payment from old letters is not counted because it counts as settled.",
+    "legacyExcluded_other": "{{count}} matching payments from old letters are not counted because they count as settled.",
+    "announce": "Worked out by the server: {{amounts}}"
   }
 }

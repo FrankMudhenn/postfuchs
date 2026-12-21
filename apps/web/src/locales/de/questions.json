@@ -1,12 +1,18 @@
 {
   "title": "Fragen an deine Briefe",
-  "intro": "PostFuchs sucht zuerst bei dir zu Hause. An die KI gehen nur deine Frage und passende Ausschnitte aus Briefen, die sie schon ausgewertet hat. Private Briefe und deine Notizen bleiben draußen.",
+  "intro": "PostFuchs beantwortet deine Frage in zwei Schritten:",
+  "steps": [
+    "Zuerst geht nur deine Frage an die KI, zusammen mit dem heutigen Datum. Sie schlägt Suchwörter und einen Zeitraum vor.",
+    "Damit sucht PostFuchs bei dir zu Hause. Dann gehen Ausschnitte aus passenden Briefen an die KI, die sie schon ausgewertet hat. Private Briefe und deine Notizen bleiben draußen."
+  ],
+  "introSum": "Fragst du nach einer Summe, rechnet PostFuchs selbst. Dann geht kein Brief und keine Zahlung an die KI.",
   "form": {
     "label": "Was möchtest du wissen?",
     "placeholder": "z. B. Wann läuft mein Stromvertrag aus?",
     "submit": "Fragen",
     "submitting": "Die Frage läuft …",
-    "notStored": "Fragen und Antworten werden nicht gespeichert.",
+    "historyHint": "Fragen und Antworten kommen in deinen Verlauf. Er bleibt bei dir zu Hause.",
+    "alwaysSent": "Deine Frage geht immer an die KI – auch wenn PostFuchs danach nichts findet. Schreib nichts hinein, was die KI nicht wissen soll.",
     "length": "{{count}} von {{max}} Zeichen",
     "examplesLabel": "Oder probiere eine dieser Fragen:",
     "examples": [
@@ -14,6 +20,30 @@
       "Was habe ich dieses Jahr an den Stromanbieter gezahlt?",
       "Bis wann kann ich den Handyvertrag kündigen?"
     ]
+  },
+  "history": {
+    "heading": "Verlauf",
+    "hint": "Der Verlauf liegt nur bei dir zu Hause und geht nie an die KI. Jedes Konto sieht nur den eigenen, höchstens 200 Einträge. Wird ein Brief endgültig gelöscht oder privat, verschwinden die Einträge dazu.",
+    "loading": "Der Verlauf wird geladen …",
+    "loadFailed": "Der Verlauf konnte nicht geladen werden.",
+    "reload": "Erneut laden",
+    "empty": "Noch keine Fragen. Deine Fragen und Antworten erscheinen hier.",
+    "more": "Ältere anzeigen",
+    "loadingMore": "Ältere werden geladen …",
+    "delete": "Aus dem Verlauf löschen",
+    "deleted": "Aus dem Verlauf gelöscht.",
+    "deleteAll": "Ganzen Verlauf löschen",
+    "deleteAllTitle": "Ganzen Verlauf löschen?",
+    "deleteAllDescription": "Alle deine Fragen und Antworten im Verlauf werden gelöscht. Das lässt sich nicht rückgängig machen. Die Kosten in der Kostenübersicht bleiben.",
+    "deleteAllConfirm": "Alles löschen",
+    "deletingAll": "Wird gelöscht …",
+    "deletedAll": "Der Verlauf ist gelöscht.",
+    "askedAt": "Gefragt am {{date}}",
+    "notSaved": "Diese Antwort konnte nicht im Verlauf gespeichert werden.",
+    "hiddenLetters_one": "1 Brief ist nicht mehr verfügbar (im Papierkorb oder privat).",
+    "hiddenLetters_other": "{{count}} Briefe sind nicht mehr verfügbar (im Papierkorb oder privat).",
+    "hiddenLettersSum_one": "1 Brief ist nicht mehr verfügbar (im Papierkorb oder privat); die Summe stammt vom Zeitpunkt der Frage.",
+    "hiddenLettersSum_other": "{{count}} Briefe sind nicht mehr verfügbar (im Papierkorb oder privat); die Summe stammt vom Zeitpunkt der Frage."
   },
   "entry": {
     "yourQuestion": "Deine Frage:",
@@ -30,8 +60,8 @@
     "costUnknown": "Kosten dieser Frage: unbekannt",
     "excluded_one": "1 weiterer passender Brief wurde nicht einbezogen, weil er privat ist oder von diesem Anbieter noch nicht ausgewertet wurde.",
     "excluded_other": "{{count}} weitere passende Briefe wurden nicht einbezogen, weil sie privat sind oder von diesem Anbieter noch nicht ausgewertet wurden.",
-    "noMatches": "In deinen Briefen habe ich dazu nichts gefunden. Es wurde nichts an die KI geschickt.",
-    "noAllowedMatches": "In deinen Briefen habe ich dazu nichts gefunden, das an die KI gehen darf. Es wurde nichts an die KI geschickt.",
+    "noMatches": "In deinen Briefen habe ich dazu nichts gefunden. An die KI ging nur deine Frage, kein Brief.",
+    "noAllowedMatches": "In deinen Briefen habe ich dazu nichts gefunden, das an die KI gehen darf. An die KI ging nur deine Frage, kein Brief.",
     "excludedOnly_one": "1 passender Brief wurde nicht einbezogen, weil er privat ist oder von diesem Anbieter noch nicht ausgewertet wurde.",
     "excludedOnly_other": "{{count}} passende Briefe wurden nicht einbezogen, weil sie privat sind oder von diesem Anbieter noch nicht ausgewertet wurden.",
     "retry": "Noch einmal versuchen",
@@ -40,6 +70,62 @@
     "mayHaveCost": "Die Frage kann trotzdem etwas gekostet haben. In der Kostenübersicht steht sie dann mit unbekannten Kosten.",
     "rateLimited": "Gerade sind zu viele Fragen gestellt worden. Versuch es später noch einmal – das kann bis zu einer Stunde dauern.",
     "offline": "Keine Verbindung. Es wurde nichts gesendet.",
-    "sentDetails": "An die KI gingen Betreff, Zusammenfassung und Textausschnitte dieser Briefe. Absender und Datum nur so, wie sie im Brief stehen – nicht deine eigenen Änderungen."
+    "sentDetails": "An die KI gingen Betreff, Zusammenfassung und Textausschnitte dieser Briefe. Absender und Datum nur so, wie sie im Brief stehen – nicht deine eigenen Änderungen.",
+    "privateNotIncluded": "Private Briefe sind hier nicht berücksichtigt.",
+    "privateNotIncludedSum": "Private Briefe und ihre Zahlungen sind hier nicht berücksichtigt.",
+    "privateMatches": "In privaten Briefen gefunden – nicht an die KI gegangen",
+    "privateMatchCount_one": "1 privater Brief passte zur Suche. Er ging nicht an die KI.",
+    "privateMatchCount_other": "{{count}} private Briefe passten zur Suche. Sie gingen nicht an die KI.",
+    "periodUsed": "Gesucht wurde nur im Zeitraum {{period}}. Briefe außerhalb davon sind nicht dabei."
+  },
+  "period": {
+    "both": "{{from}} bis {{to}}",
+    "from": "ab {{from}}",
+    "to": "bis {{to}}"
+  },
+  "search": {
+    "summary": "So wurde gesucht",
+    "noCriteria": "Die KI hat keine Suchvorschläge geliefert. PostFuchs hat nur mit den Wörtern deiner Frage gesucht.",
+    "words": "Suchwörter der KI, zusätzlich zu den Wörtern deiner Frage: {{words}}",
+    "noWords": "Keine zusätzlichen Suchwörter – nur die Wörter deiner Frage.",
+    "period": "Zeitraum: {{period}}",
+    "noPeriod": "Zeitraum: keiner, alle Briefe",
+    "sender": "Absender-Hinweis: {{hint}}",
+    "noSender": "Absender-Hinweis: keiner"
+  },
+  "sum": {
+    "heading": "Vom Server berechnet",
+    "byPostFuchs": "Gerechnet hat PostFuchs bei dir zu Hause, nicht die KI. Es zählt nur, was in PostFuchs als Zahlung gespeichert ist. An die KI ging nur deine Frage, kein Brief und keine Zahlung.",
+    "status": {
+      "paid": "Summe der bezahlten Zahlungen",
+      "open": "Summe der offenen Zahlungen",
+      "all": "Summe der bezahlten und offenen Zahlungen"
+    },
+    "totalCount_one": "aus 1 Zahlung",
+    "totalCount_other": "aus {{count}} Zahlungen",
+    "none": "Keine passende Zahlung gefunden.",
+    "paymentCount_one": "1 Zahlung insgesamt",
+    "paymentCount_other": "{{count}} Zahlungen insgesamt",
+    "period": "Zeitraum: {{period}}",
+    "noPeriod": "Zeitraum: ohne Einschränkung",
+    "allSenders": "Absender: alle",
+    "senders": "Absender: {{names}}",
+    "severalSenders": "Mehrere Absender passen zu „{{hint}}“. Alle sind einbezogen.",
+    "noSender": "Keinen Absender gefunden, der zu „{{hint}}“ passt.",
+    "recipientMatched": "Auch Zahlungen, deren Empfänger zu „{{hint}}“ passt, sind einbezogen.",
+    "payments": "Zahlungen in der Summe",
+    "morePayments_one": "und 1 weitere",
+    "morePayments_other": "und {{count}} weitere",
+    "dateKind": {
+      "paid": "bezahlt am {{date}}",
+      "due": "fällig am {{date}}",
+      "letter": "Brief vom {{date}}"
+    },
+    "open": "offen",
+    "privateExcluded_one": "1 passende Zahlung aus einem privaten Brief ist nicht dabei.",
+    "privateExcluded_other": "{{count}} passende Zahlungen aus privaten Briefen sind nicht dabei.",
+    "legacyExcluded_one": "1 passende Zahlung aus dem Altbestand ist nicht gezählt, weil sie als erledigt gilt.",
+    "legacyExcluded_other": "{{count}} passende Zahlungen aus dem Altbestand sind nicht gezählt, weil sie als erledigt gelten.",
+    "announce": "Vom Server berechnet: {{amounts}}"
   }
 }

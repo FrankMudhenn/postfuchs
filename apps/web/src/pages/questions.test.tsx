@@ -34,6 +34,14 @@ const abschlag = {
   senderName: 'Stadtwerke Musterstadt',
   letterDate: '2026-02-03',
 }
+const kontoauszug = {
+  documentId: 31,
+  subject: 'Kontoauszug November',
+  senderName: 'Musterbank',
+  letterDate: '2026-11-30',
+}
+
+const search = { criteria: true, words: [], senderHint: null, period: null }
 
 const answer = {
   result: 'answer',
@@ -45,6 +53,166 @@ const answer = {
   provider: 'anthropic',
   model: 'claude-opus-5-5',
   cost: { currency: 'USD', microUsd: 18450 },
+  privateMatches: [],
+  privateLettersExist: false,
+  saved: true,
+  historyId: 4,
+  search,
+}
+
+function noMatches(excludedMatches: number) {
+  return {
+    result: 'no-matches',
+    excludedMatches,
+    provider: 'anthropic',
+    model: 'claude-opus-5-5',
+    cost: { currency: 'USD', microUsd: 19000 },
+    privateMatches: [],
+    privateLettersExist: false,
+    saved: true,
+    historyId: 6,
+    search,
+  }
+}
+
+const payment = {
+  paymentId: 88,
+  letter: {
+    documentId: 12,
+    subject: 'Abschlag Dezember',
+    senderName: 'Stadtwerke Musterstadt',
+    letterDate: '2026-11-20',
+  },
+  recipient: 'Stadtwerke Musterstadt',
+  amountCents: 3700,
+  currency: 'EUR',
+  status: 'bezahlt',
+  date: '2026-12-01',
+  dateKind: 'paid',
+}
+
+const sumFields = {
+  result: 'sum',
+  status: 'all',
+  senderHint: 'Stadtwerke',
+  senders: [{ senderId: 3, name: 'Stadtwerke Musterstadt' }],
+  recipientMatched: false,
+  period: { from: '2026-01-01', to: '2026-12-31' },
+  totals: [
+    { currency: 'EUR', amountCents: 44400, count: 12 },
+    { currency: 'CHF', amountCents: 12050, count: 1 },
+  ],
+  paymentCount: 13,
+  payments: [
+    payment,
+    {
+      paymentId: 90,
+      letter: {
+        documentId: 15,
+        subject: null,
+        senderName: 'Wasserwerk Beispielhausen',
+        letterDate: null,
+      },
+      recipient: 'Wasserwerk Beispielhausen',
+      amountCents: 12050,
+      currency: 'CHF',
+      status: 'offen',
+      date: '2026-12-30',
+      dateKind: 'due',
+    },
+    {
+      ...payment,
+      paymentId: 91,
+      letter: { ...payment.letter, documentId: 16, subject: 'Abschlag Juni' },
+      date: '2026-06-03',
+      dateKind: 'letter',
+    },
+  ],
+  morePayments: 10,
+  privatePaymentsExcluded: 1,
+  legacyPaymentsExcluded: 2,
+}
+
+const sum = {
+  ...sumFields,
+  provider: 'anthropic',
+  model: 'claude-opus-5-5',
+  cost: { currency: 'USD', microUsd: 21000 },
+  privateLettersExist: true,
+  saved: true,
+  historyId: 5,
+  search: {
+    criteria: true,
+    words: [],
+    senderHint: 'Stadtwerke',
+    period: { from: '2026-01-01', to: '2026-12-31' },
+  },
+}
+
+function historyEntry(id: number, question: string, outcome: unknown) {
+  return {
+    id,
+    askedAt: '2026-12-01T09:30:00.000Z',
+    question,
+    provider: 'anthropic',
+    model: 'claude-opus-5-5',
+    cost: { currency: 'USD', microUsd: 21300 },
+    privateMatchCount: 0,
+    hiddenLetters: 0,
+    outcome,
+  }
+}
+
+const emptyHistory = { entries: [], hasMore: false }
+
+type Reply = unknown | Response | (() => Response | Promise<Response>)
+
+/**
+ * The server, as far as the page talks to it: POST /api/questions answers
+ * with `ask`, the history routes with `history`, `deleteOne`, `deleteAll`.
+ * Every request is logged as "METHOD url".
+ */
+function fakeServer({
+  ask = answer,
+  askStatus = 200,
+  history = () => emptyHistory,
+  deleteOne = () => Response.json({ deleted: 1 }),
+  deleteAll = () => Response.json({ deleted: 3 }),
+}: {
+  ask?: Reply
+  askStatus?: number
+  history?: (url: string) => unknown
+  deleteOne?: (url: string) => Response | Promise<Response>
+  deleteAll?: () => Response | Promise<Response>
+} = {}) {
+  const log: string[] = []
+  const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+    const url = String(input)
+    const method = init?.method ?? 'GET'
+    log.push(`${method} ${url}`)
+    if (url.startsWith('/api/questions/history')) {
+      if (method === 'GET') return Response.json(history(url))
+      if (url === '/api/questions/history') return deleteAll()
+      return deleteOne(url)
+    }
+    if (typeof ask === 'function')
+      return (ask as () => Response | Promise<Response>)()
+    return Response.json(ask, { status: askStatus })
+  })
+  return { fetchMock, log }
+}
+
+function respond(body: unknown, status = 200) {
+  return fakeServer({ ask: body, askStatus: status }).fetchMock
+}
+
+/** The questions sent, as request bodies. */
+function questionsSent(fetchMock: ReturnType<typeof respond>) {
+  return fetchMock.mock.calls
+    .filter(
+      ([url, init]) => url === '/api/questions' && init?.method === 'POST',
+    )
+    .map(([, init]) => init!.body)
 }
 
 function Shell() {
@@ -98,10 +266,6 @@ function renderPage(fetchMock: typeof fetch) {
   return client
 }
 
-function respond(body: unknown, status = 200) {
-  return vi.fn<typeof fetch>(async () => Response.json(body, { status }))
-}
-
 async function ask(text: string) {
   const user = userEvent.setup()
   await user.type(
@@ -118,9 +282,25 @@ const costHint =
 // The live region repeats the answer for screen readers.
 const liveRegion = 'script, style, [aria-live]'
 
+async function findCard(question: string) {
+  return within(
+    await screen.findByRole('region', { name: `Deine Frage: ${question}` }),
+  )
+}
+
 function questionCard(question: string) {
   return within(
     screen.getByRole('region', { name: `Deine Frage: ${question}` }),
+  )
+}
+
+/** Waits until the (empty or loaded) history has arrived. */
+async function historyLoaded() {
+  expect(
+    await screen.findByRole('heading', { level: 2, name: 'Verlauf' }),
+  ).toBeVisible()
+  await vi.waitFor(() =>
+    expect(screen.queryByText('Der Verlauf wird geladen …')).toBeNull(),
   )
 }
 
@@ -137,24 +317,47 @@ afterEach(() => {
   sessionStorage.clear()
 })
 
-it('shows the introduction, the hint and the page heading', () => {
-  renderPage(respond(answer))
+it('shows the introduction in two steps, the hints and the headings', async () => {
+  const { fetchMock, log } = fakeServer()
+  renderPage(fetchMock)
   expect(
     screen.getByRole('heading', { level: 1, name: 'Fragen an deine Briefe' }),
   ).toBeVisible()
+  const steps = within(
+    screen.getByRole('list', {
+      name: 'PostFuchs beantwortet deine Frage in zwei Schritten:',
+    }),
+  ).getAllByRole('listitem')
+  expect(steps.map((step) => step.textContent)).toEqual([
+    'Zuerst geht nur deine Frage an die KI, zusammen mit dem heutigen Datum. Sie schlägt Suchwörter und einen Zeitraum vor.',
+    'Damit sucht PostFuchs bei dir zu Hause. Dann gehen Ausschnitte aus passenden Briefen an die KI, die sie schon ausgewertet hat. Private Briefe und deine Notizen bleiben draußen.',
+  ])
   expect(
     screen.getByText(
-      'PostFuchs sucht zuerst bei dir zu Hause. An die KI gehen nur deine Frage und passende Ausschnitte aus Briefen, die sie schon ausgewertet hat. Private Briefe und deine Notizen bleiben draußen.',
+      'Fragst du nach einer Summe, rechnet PostFuchs selbst. Dann geht kein Brief und keine Zahlung an die KI.',
+    ),
+  ).toBeVisible()
+  const field = screen.getByRole('textbox', { name: 'Was möchtest du wissen?' })
+  expect(field).toHaveAccessibleDescription(
+    'Deine Frage geht immer an die KI – auch wenn PostFuchs danach nichts findet. Schreib nichts hinein, was die KI nicht wissen soll. Fragen und Antworten kommen in deinen Verlauf. Er bleibt bei dir zu Hause. 0 von 500 Zeichen',
+  )
+  expect(field).toHaveAttribute('maxLength', '500')
+  await historyLoaded()
+  expect(
+    screen.getByText(
+      'Der Verlauf liegt nur bei dir zu Hause und geht nie an die KI. Jedes Konto sieht nur den eigenen, höchstens 200 Einträge. Wird ein Brief endgültig gelöscht oder privat, verschwinden die Einträge dazu.',
     ),
   ).toBeVisible()
   expect(
-    screen.getByRole('textbox', { name: 'Was möchtest du wissen?' }),
-  ).toHaveAccessibleDescription(
-    'Fragen und Antworten werden nicht gespeichert. 0 von 500 Zeichen',
-  )
+    screen.getByText(
+      'Noch keine Fragen. Deine Fragen und Antworten erscheinen hier.',
+    ),
+  ).toBeVisible()
+  // Nothing to delete yet.
   expect(
-    screen.getByRole('textbox', { name: 'Was möchtest du wissen?' }),
-  ).toHaveAttribute('maxLength', '500')
+    screen.queryByRole('button', { name: 'Ganzen Verlauf löschen' }),
+  ).toBeNull()
+  expect(log).toEqual(['GET /api/questions/history?limit=20'])
 })
 
 it('sends the trimmed question and shows the answer with its letters, cost and excluded matches', async () => {
@@ -168,35 +371,21 @@ it('sends the trimmed question and shows the answer with its letters, cost and e
       'Die Rechnung der Stadtwerke Musterstadt ist bis zum 15.12.2026 fällig.',
     ),
   ).toBeVisible()
-  expect(fetchMock).toHaveBeenCalledTimes(1)
-  expect(fetchMock).toHaveBeenCalledWith(
-    '/api/questions',
-    expect.objectContaining({
-      method: 'POST',
-      body: '{"question":"Wann muss ich die Stromrechnung bezahlen?"}',
-    }),
-  )
+  expect(questionsSent(fetchMock)).toEqual([
+    '{"question":"Wann muss ich die Stromrechnung bezahlen?"}',
+  ])
 
   const sources = within(
-    card.getByRole('heading', { level: 3, name: 'Aus diesen Briefen' })
+    card.getByRole('heading', { level: 4, name: 'Aus diesen Briefen' })
       .parentElement!,
   )
-  expect(
-    sources.getByRole('link', {
-      name: 'Jahresabrechnung Strom 2026 (öffnet in einem neuen Tab)',
-    }),
-  ).toHaveAttribute('href', '/ablage/12')
+  const link = sources.getByRole('link', {
+    name: 'Jahresabrechnung Strom 2026 (öffnet in einem neuen Tab)',
+  })
+  expect(link).toHaveAttribute('href', '/ablage/12')
   // A new tab keeps this page and its answer.
-  expect(
-    sources.getByRole('link', {
-      name: 'Jahresabrechnung Strom 2026 (öffnet in einem neuen Tab)',
-    }),
-  ).toHaveAttribute('target', '_blank')
-  expect(
-    sources.getByRole('link', {
-      name: 'Jahresabrechnung Strom 2026 (öffnet in einem neuen Tab)',
-    }),
-  ).toHaveAttribute('rel', 'noopener noreferrer')
+  expect(link).toHaveAttribute('target', '_blank')
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   expect(sources.getByText('Stadtwerke Musterstadt')).toBeVisible()
   expect(sources.getByText('20.11.2026')).toBeVisible()
   expect(sources.queryByText('Abschlagsplan')).toBeNull()
@@ -207,11 +396,18 @@ it('sends the trimmed question and shows the answer with its letters, cost and e
     ),
   ).toBeVisible()
   expect(card.getByText(/^Kosten dieser Frage: 0,02\s\$$/u)).toBeVisible()
+  // No private letters in the household: no hint about them.
+  expect(card.queryByText(/Private Briefe/u)).toBeNull()
+  // Saved: it can be deleted from the history.
+  expect(
+    card.getByRole('button', { name: 'Aus dem Verlauf löschen' }),
+  ).toBeVisible()
+  expect(card.queryByText(/nicht im Verlauf gespeichert/u)).toBeNull()
 
   // The answer takes the focus; the field is empty for the next question.
   expect(
     card.getByRole('heading', {
-      level: 2,
+      level: 3,
       name: 'Deine Frage: Wann muss ich die Stromrechnung bezahlen?',
     }),
   ).toHaveFocus()
@@ -269,17 +465,21 @@ it('says when the letters gave nothing for the answer, in the singular, with unk
   expect(card.getByText('Kosten dieser Frage: unbekannt')).toBeVisible()
 })
 
-it('says that nothing was found and nothing was sent', async () => {
-  renderPage(respond({ result: 'no-matches', excludedMatches: 0 }))
+it('says that nothing was found and that only the question went to the AI, with its cost', async () => {
+  renderPage(respond(noMatches(0)))
   await ask('Was steht im Mietvertrag?')
   const card = questionCard('Was steht im Mietvertrag?')
   expect(
     await card.findByText(
-      'In deinen Briefen habe ich dazu nichts gefunden. Es wurde nichts an die KI geschickt.',
+      'In deinen Briefen habe ich dazu nichts gefunden. An die KI ging nur deine Frage, kein Brief.',
     ),
   ).toBeVisible()
   expect(card.queryByText(/nicht einbezogen/u)).toBeNull()
-  expect(card.queryByText(/^Kosten dieser Frage/u)).toBeNull()
+  expect(card.queryByText(/Es wurde nichts an die KI/u)).toBeNull()
+  expect(card.getByText(/^Kosten dieser Frage: 0,02\s\$$/u)).toBeVisible()
+  expect(
+    card.getByText('Anbieter: Anthropic (Claude), Modell: claude-opus-5-5'),
+  ).toBeVisible()
 })
 
 it.each([
@@ -292,19 +492,664 @@ it.each([
     '3 passende Briefe wurden nicht einbezogen, weil sie privat sind oder von diesem Anbieter noch nicht ausgewertet wurden.',
   ],
 ])(
-  'names %i matching letter(s) that could not be sent when nothing went to the AI',
+  'names %i matching letter(s) that could not be sent when no letter went to the AI',
   async (excludedMatches, text) => {
-    renderPage(respond({ result: 'no-matches', excludedMatches }))
+    renderPage(respond(noMatches(excludedMatches)))
     await ask('Was steht im Mietvertrag?')
     const card = questionCard('Was steht im Mietvertrag?')
     expect(
       await card.findByText(
-        'In deinen Briefen habe ich dazu nichts gefunden, das an die KI gehen darf. Es wurde nichts an die KI geschickt.',
+        'In deinen Briefen habe ich dazu nichts gefunden, das an die KI gehen darf. An die KI ging nur deine Frage, kein Brief.',
       ),
     ).toBeVisible()
     expect(card.getByText(text)).toBeVisible()
   },
 )
+
+describe('private letters', () => {
+  it.each([
+    ['an answer', { ...answer, privateLettersExist: true }],
+    ['no matches', { ...noMatches(0), privateLettersExist: true }],
+  ])('says under %s that private letters are not included', async (_, body) => {
+    renderPage(respond(body))
+    await ask('Was steht im Mietvertrag?')
+    const card = questionCard('Was steht im Mietvertrag?')
+    expect(
+      await card.findByText('Private Briefe sind hier nicht berücksichtigt.'),
+    ).toBeVisible()
+  })
+
+  it('lists private matches apart, with links in a new tab', async () => {
+    renderPage(
+      respond({
+        ...noMatches(1),
+        privateMatches: [kontoauszug],
+        privateLettersExist: true,
+      }),
+    )
+    await ask('Wie hoch ist mein Kontostand?')
+    const card = questionCard('Wie hoch ist mein Kontostand?')
+    const heading = await card.findByRole('heading', {
+      level: 4,
+      name: 'In privaten Briefen gefunden – nicht an die KI gegangen',
+    })
+    const list = within(heading.parentElement!)
+    const link = list.getByRole('link', {
+      name: 'Kontoauszug November (öffnet in einem neuen Tab)',
+    })
+    expect(link).toHaveAttribute('href', '/ablage/31')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(list.getByText('Musterbank')).toBeVisible()
+    expect(list.getByText('30.11.2026')).toBeVisible()
+  })
+
+  it('has no list of private matches when there are none', async () => {
+    renderPage(respond({ ...answer, privateLettersExist: true }))
+    await ask('Was steht da?')
+    const card = questionCard('Was steht da?')
+    await card.findByText('Private Briefe sind hier nicht berücksichtigt.')
+    expect(
+      card.queryByRole('heading', { name: /In privaten Briefen/u }),
+    ).toBeNull()
+  })
+})
+
+describe('how it searched', () => {
+  it('names a period that was used without opening anything, and the details on request', async () => {
+    renderPage(
+      respond({
+        ...answer,
+        search: {
+          criteria: true,
+          words: ['<b>abschlag</b>', '**wasser**'],
+          senderHint: '<i>Stadtwerke</i>',
+          period: { from: '2026-01-01', to: '2026-06-30' },
+        },
+      }),
+    )
+    await ask('Wie hoch war der Abschlag?')
+    const card = questionCard('Wie hoch war der Abschlag?')
+    expect(
+      await card.findByText(
+        'Gesucht wurde nur im Zeitraum 01.01.2026 bis 30.06.2026. Briefe außerhalb davon sind nicht dabei.',
+      ),
+    ).toBeVisible()
+    const summary = card.getByText('So wurde gesucht')
+    expect(summary.closest('details')).not.toHaveAttribute('open')
+    await userEvent.setup().click(summary)
+    // Free text from the provider: shown as it is, never as markup.
+    expect(
+      card.getByText(
+        'Suchwörter der KI, zusätzlich zu den Wörtern deiner Frage: <b>abschlag</b>, **wasser**',
+      ),
+    ).toBeVisible()
+    expect(card.getByText('Absender-Hinweis: <i>Stadtwerke</i>')).toBeVisible()
+    expect(card.getByText('Zeitraum: 01.01.2026 bis 30.06.2026')).toBeVisible()
+    expect(
+      screen
+        .getByRole('region', {
+          name: 'Deine Frage: Wie hoch war der Abschlag?',
+        })
+        .querySelector('b, i, strong'),
+    ).toBeNull()
+    expect(card.queryByText(/keine Suchvorschläge/u)).toBeNull()
+  })
+
+  it.each([
+    [{ from: '2026-03-01', to: null }, 'ab 01.03.2026'],
+    [{ from: null, to: '2026-03-31' }, 'bis 31.03.2026'],
+  ])('names a period open at one end: %o', async (period, text) => {
+    renderPage(respond({ ...answer, search: { ...search, period } }))
+    await ask('Was kam im Frühjahr?')
+    expect(
+      await questionCard('Was kam im Frühjahr?').findByText(
+        `Gesucht wurde nur im Zeitraum ${text}. Briefe außerhalb davon sind nicht dabei.`,
+      ),
+    ).toBeVisible()
+  })
+
+  it('says when only the words of the question were searched', async () => {
+    renderPage(
+      respond({ ...noMatches(0), search: { ...search, criteria: false } }),
+    )
+    await ask('Was steht im Mietvertrag?')
+    const card = questionCard('Was steht im Mietvertrag?')
+    await userEvent.setup().click(await card.findByText('So wurde gesucht'))
+    expect(
+      card.getByText(
+        'Die KI hat keine Suchvorschläge geliefert. PostFuchs hat nur mit den Wörtern deiner Frage gesucht.',
+      ),
+    ).toBeVisible()
+    expect(
+      card.getByText(
+        'Keine zusätzlichen Suchwörter – nur die Wörter deiner Frage.',
+      ),
+    ).toBeVisible()
+    expect(card.getByText('Zeitraum: keiner, alle Briefe')).toBeVisible()
+    expect(card.getByText('Absender-Hinweis: keiner')).toBeVisible()
+    expect(card.queryByText(/^Gesucht wurde nur im Zeitraum/u)).toBeNull()
+  })
+})
+
+describe('sums', () => {
+  it('shows the sum the server worked out, per currency, with its payments and notes', async () => {
+    renderPage(respond(sum))
+    await ask('Wie viel habe ich 2026 an die Stadtwerke bezahlt?')
+    const card = questionCard(
+      'Wie viel habe ich 2026 an die Stadtwerke bezahlt?',
+    )
+    const box = within(
+      await card.findByRole('region', { name: 'Vom Server berechnet' }),
+    )
+    expect(
+      box.getByText(
+        'Gerechnet hat PostFuchs bei dir zu Hause, nicht die KI. Es zählt nur, was in PostFuchs als Zahlung gespeichert ist. An die KI ging nur deine Frage, kein Brief und keine Zahlung.',
+      ),
+    ).toBeVisible()
+    expect(
+      box.getByText('Summe der bezahlten und offenen Zahlungen'),
+    ).toBeVisible()
+    expect(box.getByText(/^444,00\s€$/u)).toBeVisible()
+    expect(box.getByText('aus 12 Zahlungen')).toBeVisible()
+    expect(box.getAllByText(/^120,50\sCHF$/u)).toHaveLength(2)
+    expect(box.getByText('aus 1 Zahlung')).toBeVisible()
+    expect(box.getByText('13 Zahlungen insgesamt')).toBeVisible()
+    expect(box.getByText('Zeitraum: 01.01.2026 bis 31.12.2026')).toBeVisible()
+    expect(box.getByText('Absender: Stadtwerke Musterstadt')).toBeVisible()
+    expect(box.queryByText(/Mehrere Absender/u)).toBeNull()
+
+    const payments = within(
+      box.getByRole('list', { name: 'Zahlungen in der Summe' }),
+    ).getAllByRole('listitem')
+    expect(payments.map((item) => item.textContent)).toEqual([
+      'Stadtwerke Musterstadt37,00\u00a0€bezahlt am 01.12.2026Abschlag Dezember (öffnet in einem neuen Tab)',
+      'Wasserwerk Beispielhausen120,50\u00a0CHFoffen · fällig am 30.12.2026Ohne Betreff (öffnet in einem neuen Tab)',
+      'Stadtwerke Musterstadt37,00\u00a0€Brief vom 03.06.2026Abschlag Juni (öffnet in einem neuen Tab)',
+    ])
+    const link = within(payments[0]!).getByRole('link')
+    expect(link).toHaveAttribute('href', '/ablage/12')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(box.getByText('und 10 weitere')).toBeVisible()
+    expect(
+      box.getByText(
+        '1 passende Zahlung aus einem privaten Brief ist nicht dabei.',
+      ),
+    ).toBeVisible()
+    expect(
+      box.getByText(
+        '2 passende Zahlungen aus dem Altbestand sind nicht gezählt, weil sie als erledigt gelten.',
+      ),
+    ).toBeVisible()
+    expect(
+      card.getByText(
+        'Private Briefe und ihre Zahlungen sind hier nicht berücksichtigt.',
+      ),
+    ).toBeVisible()
+    expect(card.getByText(/^Kosten dieser Frage: 0,02\s\$$/u)).toBeVisible()
+    expect(
+      card.getByText('Anbieter: Anthropic (Claude), Modell: claude-opus-5-5'),
+    ).toBeVisible()
+    // The sum's own period is shown in the box, not again as a search note.
+    expect(card.queryByText(/^Gesucht wurde nur im Zeitraum/u)).toBeNull()
+    expect(
+      screen.getByText(/^Vom Server berechnet: 444,00\s€, 120,50\sCHF$/u, {
+        selector: '[aria-live="polite"]',
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('uses the singular and plural of the notes the other way round', async () => {
+    renderPage(
+      respond({
+        ...sum,
+        status: 'paid',
+        totals: [{ currency: 'EUR', amountCents: 3700, count: 1 }],
+        paymentCount: 1,
+        payments: [payment],
+        morePayments: 1,
+        privatePaymentsExcluded: 3,
+        legacyPaymentsExcluded: 1,
+        privateLettersExist: false,
+      }),
+    )
+    await ask('Was habe ich bezahlt?')
+    const card = questionCard('Was habe ich bezahlt?')
+    expect(await card.findByText('Summe der bezahlten Zahlungen')).toBeVisible()
+    expect(card.getByText('1 Zahlung insgesamt')).toBeVisible()
+    expect(card.getByText('und 1 weitere')).toBeVisible()
+    expect(
+      card.getByText(
+        '3 passende Zahlungen aus privaten Briefen sind nicht dabei.',
+      ),
+    ).toBeVisible()
+    expect(
+      card.getByText(
+        '1 passende Zahlung aus dem Altbestand ist nicht gezählt, weil sie als erledigt gilt.',
+      ),
+    ).toBeVisible()
+    expect(card.queryByText(/sind hier nicht berücksichtigt/u)).toBeNull()
+  })
+
+  it('says honestly when no sender matched, without amounts, and shows the hint as text', async () => {
+    renderPage(
+      respond({
+        ...sum,
+        status: 'open',
+        senderHint: '<b>Stadt</b>werke',
+        senders: [],
+        recipientMatched: false,
+        period: null,
+        totals: [],
+        paymentCount: 0,
+        payments: [],
+        morePayments: 0,
+        privatePaymentsExcluded: 0,
+        legacyPaymentsExcluded: 0,
+      }),
+    )
+    await ask('Was ist bei den Stadtwerken offen?')
+    const card = questionCard('Was ist bei den Stadtwerken offen?')
+    expect(
+      await card.findByText(
+        'Keinen Absender gefunden, der zu „<b>Stadt</b>werke“ passt.',
+      ),
+    ).toBeVisible()
+    expect(card.getByText('Summe der offenen Zahlungen')).toBeVisible()
+    expect(card.getByText('Keine passende Zahlung gefunden.')).toBeVisible()
+    expect(card.getByText('0 Zahlungen insgesamt')).toBeVisible()
+    expect(card.getByText('Zeitraum: ohne Einschränkung')).toBeVisible()
+    expect(
+      card.queryByRole('list', { name: 'Zahlungen in der Summe' }),
+    ).toBeNull()
+    expect(
+      screen
+        .getByRole('region', {
+          name: 'Deine Frage: Was ist bei den Stadtwerken offen?',
+        })
+        .querySelector('b'),
+    ).toBeNull()
+  })
+
+  it('names several senders and a match by recipient as plain text', async () => {
+    renderPage(
+      respond({
+        ...sum,
+        senderHint: 'Werke',
+        senders: [
+          { senderId: 3, name: '<b>Stadtwerke</b> Musterstadt' },
+          { senderId: 4, name: 'Wasserwerk **Beispielhausen**' },
+        ],
+        recipientMatched: true,
+      }),
+    )
+    await ask('Was ging an die Werke?')
+    const card = questionCard('Was ging an die Werke?')
+    expect(
+      await card.findByText(
+        'Absender: <b>Stadtwerke</b> Musterstadt, Wasserwerk **Beispielhausen**',
+      ),
+    ).toBeVisible()
+    expect(
+      card.getByText(
+        'Mehrere Absender passen zu „Werke“. Alle sind einbezogen.',
+      ),
+    ).toBeVisible()
+    expect(
+      card.getByText(
+        'Auch Zahlungen, deren Empfänger zu „Werke“ passt, sind einbezogen.',
+      ),
+    ).toBeVisible()
+    expect(
+      screen
+        .getByRole('region', { name: 'Deine Frage: Was ging an die Werke?' })
+        .querySelector('b, strong'),
+    ).toBeNull()
+  })
+
+  it('says “Absender: alle” without a sender hint', async () => {
+    renderPage(respond({ ...sum, senderHint: null, senders: [] }))
+    await ask('Was habe ich 2026 bezahlt?')
+    expect(
+      await questionCard('Was habe ich 2026 bezahlt?').findByText(
+        'Absender: alle',
+      ),
+    ).toBeVisible()
+  })
+})
+
+describe('history', () => {
+  const older = historyEntry(3, 'Wann kam der Abschlagsplan?', {
+    result: 'answer',
+    answer: 'Der Abschlagsplan kam im Februar.',
+    sources: [abschlag],
+    usedLetters: [abschlag],
+    excludedMatches: 0,
+  })
+
+  it('loads the own history newest first, page by page, in the same cards', async () => {
+    const { fetchMock, log } = fakeServer({
+      history: (url) =>
+        url.includes('before=')
+          ? { entries: [older], hasMore: false }
+          : {
+              entries: [
+                {
+                  ...historyEntry(
+                    9,
+                    'Was habe ich an die Stadtwerke bezahlt?',
+                    sumFields,
+                  ),
+                  hiddenLetters: 2,
+                },
+                {
+                  ...historyEntry(7, 'Was steht im Mietvertrag?', {
+                    result: 'no-matches',
+                    excludedMatches: 0,
+                  }),
+                  privateMatchCount: 2,
+                },
+              ],
+              hasMore: true,
+            },
+    })
+    renderPage(fetchMock)
+    const user = userEvent.setup()
+    await screen.findAllByRole('region', { name: /^Deine Frage/u })
+    expect(
+      screen
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual([
+      'Deine Frage: Was habe ich an die Stadtwerke bezahlt?',
+      'Deine Frage: Was steht im Mietvertrag?',
+    ])
+    const sumCard = questionCard('Was habe ich an die Stadtwerke bezahlt?')
+    expect(sumCard.getByText('Gefragt am 01.12.2026')).toBeVisible()
+    expect(sumCard.getByText(/^444,00\s€$/u)).toBeVisible()
+    expect(
+      sumCard.getByText(
+        '2 Briefe sind nicht mehr verfügbar (im Papierkorb oder privat); die Summe stammt vom Zeitpunkt der Frage.',
+      ),
+    ).toBeVisible()
+    expect(sumCard.getByText(/^Kosten dieser Frage: 0,02\s\$$/u)).toBeVisible()
+    // The history keeps no search details.
+    expect(sumCard.queryByText('So wurde gesucht')).toBeNull()
+    const noneCard = questionCard('Was steht im Mietvertrag?')
+    expect(
+      noneCard.getByText(
+        '2 private Briefe passten zur Suche. Sie gingen nicht an die KI.',
+      ),
+    ).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Ältere anzeigen' }))
+    const answerCard = await findCard('Wann kam der Abschlagsplan?')
+    expect(
+      await answerCard.findByText('Der Abschlagsplan kam im Februar.'),
+    ).toBeVisible()
+    expect(
+      answerCard.getAllByRole('link', {
+        name: 'Abschlagsplan (öffnet in einem neuen Tab)',
+      })[0],
+    ).toHaveAttribute('href', '/ablage/7')
+    expect(screen.queryByRole('button', { name: 'Ältere anzeigen' })).toBeNull()
+    expect(log).toEqual([
+      'GET /api/questions/history?limit=20',
+      'GET /api/questions/history?limit=20&before=7',
+    ])
+  })
+
+  it('says one letter is no longer available, in the singular', async () => {
+    const { fetchMock } = fakeServer({
+      history: () => ({
+        entries: [{ ...older, hiddenLetters: 1 }],
+        hasMore: false,
+      }),
+    })
+    renderPage(fetchMock)
+    expect(
+      await (
+        await findCard('Wann kam der Abschlagsplan?')
+      ).findByText(
+        '1 Brief ist nicht mehr verfügbar (im Papierkorb oder privat).',
+      ),
+    ).toBeVisible()
+  })
+
+  it('puts a new answer on top and does not show it twice once the history has it', async () => {
+    let calls = 0
+    const { fetchMock } = fakeServer({
+      ask: { ...answer, historyId: 4 },
+      history: () =>
+        ++calls === 1
+          ? { entries: [older], hasMore: false }
+          : {
+              entries: [
+                historyEntry(4, 'Wann muss ich zahlen?', {
+                  result: 'answer',
+                  answer: answer.answer,
+                  sources: [strom],
+                  usedLetters: [strom],
+                  excludedMatches: 0,
+                }),
+                older,
+              ],
+              hasMore: false,
+            },
+    })
+    const client = renderPage(fetchMock)
+    await (
+      await findCard('Wann kam der Abschlagsplan?')
+    ).findByText('Der Abschlagsplan kam im Februar.')
+    await ask('Wann muss ich zahlen?')
+    await questionCard('Wann muss ich zahlen?').findByText(answer.answer)
+    const headings = () =>
+      screen
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent)
+    expect(headings()).toEqual([
+      'Deine Frage: Wann muss ich zahlen?',
+      'Deine Frage: Wann kam der Abschlagsplan?',
+    ])
+    await act(() => client.refetchQueries({ queryKey: ['questions'] }))
+    expect(calls).toBe(2)
+    expect(headings()).toEqual([
+      'Deine Frage: Wann muss ich zahlen?',
+      'Deine Frage: Wann kam der Abschlagsplan?',
+    ])
+  })
+
+  it('deletes one entry at once', async () => {
+    const { fetchMock, log } = fakeServer({
+      history: () => ({ entries: [older], hasMore: false }),
+    })
+    renderPage(fetchMock)
+    const card = await findCard('Wann kam der Abschlagsplan?')
+    await userEvent
+      .setup()
+      .click(
+        await card.findByRole('button', { name: 'Aus dem Verlauf löschen' }),
+      )
+    expect(
+      screen.queryByRole('region', {
+        name: 'Deine Frage: Wann kam der Abschlagsplan?',
+      }),
+    ).toBeNull()
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Verlauf' }),
+    ).toHaveFocus()
+    expect(
+      await screen.findByText('Aus dem Verlauf gelöscht.', {
+        selector: '[aria-live="polite"]',
+      }),
+    ).toBeInTheDocument()
+    expect(log).toContain('DELETE /api/questions/history/3')
+    expect(fetchMock.mock.calls.at(-1)![1]!.headers).toBeInstanceOf(Headers)
+    expect(
+      new Headers(fetchMock.mock.calls.at(-1)![1]!.headers).get('x-csrf-token'),
+    ).toBe('test-token')
+  })
+
+  it('deletes a new answer from the history too', async () => {
+    const { fetchMock, log } = fakeServer()
+    renderPage(fetchMock)
+    await historyLoaded()
+    await ask('Wann muss ich zahlen?')
+    const card = questionCard('Wann muss ich zahlen?')
+    await card.findByText(answer.answer)
+    await userEvent
+      .setup()
+      .click(card.getByRole('button', { name: 'Aus dem Verlauf löschen' }))
+    expect(
+      screen.queryByRole('region', {
+        name: 'Deine Frage: Wann muss ich zahlen?',
+      }),
+    ).toBeNull()
+    expect(log).toContain('DELETE /api/questions/history/4')
+  })
+
+  it('shows the entry again with the error when deleting fails', async () => {
+    const { fetchMock } = fakeServer({
+      history: () => ({ entries: [older], hasMore: false }),
+      deleteOne: () =>
+        Response.json({ code: 'internal', message: 'Fehler' }, { status: 500 }),
+    })
+    renderPage(fetchMock)
+    await userEvent.setup().click(
+      await (
+        await findCard('Wann kam der Abschlagsplan?')
+      ).findByRole('button', {
+        name: 'Aus dem Verlauf löschen',
+      }),
+    )
+    const card = await findCard('Wann kam der Abschlagsplan?')
+    expect(await card.findByRole('alert')).toBeVisible()
+    expect(card.getByText('Der Abschlagsplan kam im Februar.')).toBeVisible()
+  })
+
+  it('leaves an entry out that was already deleted elsewhere', async () => {
+    const { fetchMock } = fakeServer({
+      history: () => ({ entries: [older], hasMore: false }),
+      deleteOne: () =>
+        Response.json(
+          { code: 'question-history-not-found', message: 'weg' },
+          { status: 404 },
+        ),
+    })
+    renderPage(fetchMock)
+    await userEvent.setup().click(
+      await (
+        await findCard('Wann kam der Abschlagsplan?')
+      ).findByRole('button', {
+        name: 'Aus dem Verlauf löschen',
+      }),
+    )
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(screen.queryByRole('region', { name: /^Deine Frage/u })).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('deletes the whole history only after confirming', async () => {
+    const { fetchMock, log } = fakeServer({
+      history: () => ({ entries: [older], hasMore: false }),
+    })
+    renderPage(fetchMock)
+    const user = userEvent.setup()
+    await (
+      await findCard('Wann kam der Abschlagsplan?')
+    ).findByText('Der Abschlagsplan kam im Februar.')
+    await user.click(
+      screen.getByRole('button', { name: 'Ganzen Verlauf löschen' }),
+    )
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Ganzen Verlauf löschen?' }),
+    )
+    expect(
+      dialog.getByText(
+        'Alle deine Fragen und Antworten im Verlauf werden gelöscht. Das lässt sich nicht rückgängig machen. Die Kosten in der Kostenübersicht bleiben.',
+      ),
+    ).toBeVisible()
+    await user.click(dialog.getByRole('button', { name: 'Abbrechen' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(log.filter((line) => line.startsWith('DELETE'))).toEqual([])
+    expect(
+      screen.getByRole('region', {
+        name: 'Deine Frage: Wann kam der Abschlagsplan?',
+      }),
+    ).toBeVisible()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Ganzen Verlauf löschen' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Alles löschen' }))
+    expect(
+      await screen.findByText(
+        'Noch keine Fragen. Deine Fragen und Antworten erscheinen hier.',
+      ),
+    ).toBeVisible()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.queryByRole('region', { name: /^Deine Frage/u })).toBeNull()
+    expect(log.filter((line) => line.startsWith('DELETE'))).toEqual([
+      'DELETE /api/questions/history',
+    ])
+  })
+
+  it('keeps the dialog open with the error when deleting everything fails', async () => {
+    const { fetchMock } = fakeServer({
+      history: () => ({ entries: [older], hasMore: false }),
+      deleteAll: () =>
+        Response.json({ code: 'internal', message: 'Fehler' }, { status: 500 }),
+    })
+    renderPage(fetchMock)
+    const user = userEvent.setup()
+    await user.click(
+      await screen.findByRole('button', { name: 'Ganzen Verlauf löschen' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Alles löschen' }))
+    const dialog = within(screen.getByRole('dialog'))
+    expect(await dialog.findByRole('alert')).toBeVisible()
+    // The page behind the dialog is hidden from assistive technology.
+    expect(
+      screen.getByRole('region', {
+        name: 'Deine Frage: Wann kam der Abschlagsplan?',
+        hidden: true,
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('says when an answer could not be saved and offers no deleting', async () => {
+    renderPage(respond({ ...answer, saved: false, historyId: null }))
+    await ask('Wann muss ich zahlen?')
+    const card = questionCard('Wann muss ich zahlen?')
+    expect(
+      await card.findByText(
+        'Diese Antwort konnte nicht im Verlauf gespeichert werden.',
+      ),
+    ).toBeVisible()
+    expect(
+      card.queryByRole('button', { name: 'Aus dem Verlauf löschen' }),
+    ).toBeNull()
+  })
+
+  it('offers to load the history again when it fails', async () => {
+    let calls = 0
+    const { fetchMock } = fakeServer({
+      history: () => {
+        if (++calls === 1) throw new TypeError('Netzwerkfehler')
+        return { entries: [older], hasMore: false }
+      },
+    })
+    renderPage(fetchMock)
+    expect(
+      await screen.findByText('Der Verlauf konnte nicht geladen werden.'),
+    ).toBeVisible()
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Erneut laden' }))
+    expect(
+      await screen.findByText('Der Abschlagsplan kam im Februar.'),
+    ).toBeVisible()
+  })
+})
 
 describe('errors', () => {
   it.each([
@@ -384,7 +1229,7 @@ describe('errors', () => {
       ).toBeNull()
     expect(
       card.getByRole('heading', {
-        level: 2,
+        level: 3,
         name: 'Deine Frage: Wann kommt die Abrechnung?',
       }),
     ).toHaveFocus()
@@ -392,6 +1237,10 @@ describe('errors', () => {
     expect(
       screen.getByRole('textbox', { name: 'Was möchtest du wissen?' }),
     ).toHaveValue('Wann kommt die Abrechnung?')
+    // A failed question is not in the history: nothing to delete.
+    expect(
+      card.queryByRole('button', { name: 'Aus dem Verlauf löschen' }),
+    ).toBeNull()
   })
 
   it.each([
@@ -419,7 +1268,7 @@ describe('errors', () => {
   )
 
   it.each([
-    ['an unknown result', { result: 'vielleicht', excludedMatches: 0 }],
+    ['an unknown result', { ...answer, result: 'vielleicht' }],
     [
       'a letter ID as text',
       {
@@ -428,6 +1277,7 @@ describe('errors', () => {
         usedLetters: [{ ...strom, documentId: '12' }],
       },
     ],
+    ['a sum without its payments', { ...sum, payments: undefined }],
   ])(
     'shows an error for an answer with %s, without a link',
     async (_, body) => {
@@ -447,22 +1297,24 @@ describe('errors', () => {
   it('says so when offline and sends nothing', async () => {
     const fetchMock = respond(answer)
     renderPage(fetchMock)
+    await historyLoaded()
     onlineManager.setOnline(false)
     await ask('Wann kommt die Abrechnung?')
     expect(
       await questionCard('Wann kommt die Abrechnung?').findByRole('alert'),
     ).toHaveTextContent('Keine Verbindung. Es wurde nichts gesendet.')
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(questionsSent(fetchMock)).toEqual([])
     expect(screen.queryByText(costHint)).toBeNull()
   })
 
   it('asks the same question again with “Noch einmal versuchen”', async () => {
     let calls = 0
-    const fetchMock = vi.fn<typeof fetch>(async () =>
-      ++calls === 1
-        ? Response.json({ code: 'question-provider-busy' }, { status: 503 })
-        : Response.json(answer),
-    )
+    const { fetchMock } = fakeServer({
+      ask: () =>
+        ++calls === 1
+          ? Response.json({ code: 'question-provider-busy' }, { status: 503 })
+          : Response.json(answer),
+    })
     renderPage(fetchMock)
     const user = await ask('Wann kommt die Abrechnung?')
     const card = questionCard('Wann kommt die Abrechnung?')
@@ -479,10 +1331,10 @@ describe('errors', () => {
         { ignore: liveRegion },
       ),
     ).toBeVisible()
-    expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(fetchMock.mock.calls[1]![1]!.body).toBe(
+    expect(questionsSent(fetchMock)).toEqual([
       '{"question":"Wann kommt die Abrechnung?"}',
-    )
+      '{"question":"Wann kommt die Abrechnung?"}',
+    ])
     // The failed attempt is replaced, not kept beside the answer.
     expect(screen.queryByRole('alert')).toBeNull()
     expect(
@@ -510,7 +1362,7 @@ it('fills the field with an example question without sending it', async () => {
   expect(field).toHaveValue('Bis wann kann ich den Handyvertrag kündigen?')
   expect(field).toHaveFocus()
   await new Promise((resolve) => setTimeout(resolve, 50))
-  expect(fetchMock).not.toHaveBeenCalled()
+  expect(questionsSent(fetchMock)).toEqual([])
   expect(screen.queryByRole('region', { name: /^Deine Frage/u })).toBeNull()
 })
 
@@ -521,7 +1373,7 @@ it('does not send an empty question', async () => {
   const field = screen.getByRole('textbox', { name: 'Was möchtest du wissen?' })
   await user.click(screen.getByRole('button', { name: 'Fragen' }))
   await user.type(field, '   {Enter}')
-  expect(fetchMock).not.toHaveBeenCalled()
+  expect(questionsSent(fetchMock)).toEqual([])
   expect(field).toHaveFocus()
 })
 
@@ -540,7 +1392,7 @@ it('sends with the Enter key', async () => {
       { ignore: liveRegion },
     ),
   ).toBeVisible()
-  expect(fetchMock).toHaveBeenCalledTimes(1)
+  expect(questionsSent(fetchMock)).toHaveLength(1)
 })
 
 it('moves the focus to the answer after sending with the Enter key', async () => {
@@ -557,23 +1409,40 @@ it('moves the focus to the answer after sending with the Enter key', async () =>
   )
   expect(
     card.getByRole('heading', {
-      level: 2,
+      level: 3,
       name: 'Deine Frage: Wann muss ich zahlen?',
     }),
   ).toHaveFocus()
 })
 
-it('locks the button while a question runs and cancels it', async () => {
-  let signal: AbortSignal | undefined
-  const fetchMock = vi.fn<typeof fetch>(
-    (_, init) =>
-      new Promise<Response>((_resolve, reject) => {
-        signal = init?.signal ?? undefined
-        signal?.addEventListener('abort', () =>
-          reject(new DOMException('Abgebrochen', 'AbortError')),
-        )
-      }),
+/** A server whose answers to questions the test hands out one by one. */
+function heldFetch() {
+  const pending: {
+    resolve: (response: Response) => void
+    signal: AbortSignal | undefined
+  }[] = []
+  const { fetchMock } = fakeServer({
+    ask: () => {
+      throw new Error('replaced below')
+    },
+  })
+  const answerHistory = fetchMock.getMockImplementation()!
+  fetchMock.mockImplementation((input, init) =>
+    String(input).startsWith('/api/questions/history')
+      ? answerHistory(input, init)
+      : new Promise<Response>((resolve, reject) => {
+          const signal = init?.signal ?? undefined
+          pending.push({ resolve, signal })
+          signal?.addEventListener('abort', () =>
+            reject(new DOMException('Abgebrochen', 'AbortError')),
+          )
+        }),
   )
+  return { fetchMock, pending }
+}
+
+it('locks the button while a question runs and cancels it', async () => {
+  const { fetchMock, pending } = heldFetch()
   renderPage(fetchMock)
   const user = await ask('Wann kommt die Abrechnung?')
   const card = questionCard('Wann kommt die Abrechnung?')
@@ -589,16 +1458,20 @@ it('locks the button while a question runs and cancels it', async () => {
     screen.getByRole('textbox', { name: 'Was möchtest du wissen?' }),
     '{Enter}',
   )
-  expect(fetchMock).toHaveBeenCalledTimes(1)
+  expect(pending).toHaveLength(1)
 
   await user.click(card.getByRole('button', { name: 'Abbrechen' }))
-  expect(signal?.aborted).toBe(true)
+  expect(pending[0]!.signal?.aborted).toBe(true)
   // The card stays, says so and that it may have cost something.
   expect(card.getByText('Abgebrochen.', { ignore: liveRegion })).toBeVisible()
   expect(card.getByText(costHint)).toBeVisible()
   expect(card.queryByRole('status')).toBeNull()
   expect(screen.getByRole('button', { name: 'Fragen' })).toBeEnabled()
   expect(screen.queryByRole('alert')).toBeNull()
+  // A cancelled question is not in the history.
+  expect(
+    card.queryByRole('button', { name: 'Aus dem Verlauf löschen' }),
+  ).toBeNull()
   expect(
     screen.getByRole('textbox', { name: 'Was möchtest du wissen?' }),
   ).toHaveValue('Wann kommt die Abrechnung?')
@@ -618,88 +1491,90 @@ it('shows markup and Markdown in an answer as plain text, line breaks kept', asy
   expect(shown).toHaveClass('whitespace-pre-wrap')
 })
 
-it('keeps nothing once the page is left and opened again', async () => {
-  const client = renderPage(respond(answer))
+// Since the history (stage 2) the server keeps finished questions per
+// account, so a page opened again shows them from the server; what the
+// page itself held is gone, and nothing is in browser storage.
+it('shows the history from the server once the page is left and opened again', async () => {
+  let saved = false
+  const { fetchMock, log } = fakeServer({
+    ask: () => {
+      saved = true
+      return Response.json(answer)
+    },
+    history: () => ({
+      entries: saved
+        ? [
+            historyEntry(4, 'Wann muss ich die Stromrechnung bezahlen?', {
+              result: 'answer',
+              answer: answer.answer,
+              sources: [strom],
+              usedLetters: [strom, abschlag],
+              excludedMatches: 2,
+            }),
+          ]
+        : [],
+      hasMore: false,
+    }),
+  })
+  const client = renderPage(fetchMock)
   const user = await ask('Wann muss ich die Stromrechnung bezahlen?')
-  await screen.findByText(
-    'Die Rechnung der Stadtwerke Musterstadt ist bis zum 15.12.2026 fällig.',
-    { ignore: liveRegion },
-  )
+  await screen.findByText(answer.answer, { ignore: liveRegion })
   await user.click(screen.getByRole('link', { name: 'Woanders hin' }))
-  await user.click(screen.getByRole('link', { name: 'Zurück zu den Fragen' }))
-  expect(
-    screen.getByRole('heading', { level: 1, name: 'Fragen an deine Briefe' }),
-  ).toBeVisible()
-  expect(screen.queryByText(/Stadtwerke Musterstadt/u)).toBeNull()
-  expect(screen.queryByRole('region', { name: /^Deine Frage/u })).toBeNull()
+  // Left: nothing of it stays in the page's memory.
+  expect(client.getQueryCache().findAll({ queryKey: ['questions'] })).toEqual(
+    [],
+  )
   expect(client.getMutationCache().getAll()).toEqual([])
+  await user.click(screen.getByRole('link', { name: 'Zurück zu den Fragen' }))
+  const card = questionCard('Wann muss ich die Stromrechnung bezahlen?')
+  expect(await card.findByText(answer.answer)).toBeVisible()
+  expect(card.getByText('Gefragt am 01.12.2026')).toBeVisible()
+  expect(log.filter((line) => line.startsWith('GET'))).toHaveLength(2)
   const stored = JSON.stringify({ ...localStorage, ...sessionStorage })
   expect(stored).not.toContain('Stromrechnung')
   expect(stored).not.toContain('Musterstadt')
 })
 
-it('keeps nothing after signing out', async () => {
+it('keeps nothing in the page after signing out', async () => {
   vi.spyOn(browserPage, 'reload').mockImplementation(() => undefined)
-  const client = renderPage(respond(answer))
+  const { fetchMock } = fakeServer({
+    history: () => ({
+      entries: [
+        historyEntry(3, 'Wann kam der Abschlagsplan?', {
+          result: 'answer',
+          answer: 'Der Abschlagsplan kam im Februar.',
+          sources: [abschlag],
+          usedLetters: [abschlag],
+          excludedMatches: 0,
+        }),
+      ],
+      hasMore: false,
+    }),
+  })
+  const client = renderPage(fetchMock)
   await ask('Wann muss ich die Stromrechnung bezahlen?')
-  await screen.findByText(
-    'Die Rechnung der Stadtwerke Musterstadt ist bis zum 15.12.2026 fällig.',
-    { ignore: liveRegion },
-  )
-  endPage(client)
+  await screen.findByText(answer.answer, { ignore: liveRegion })
+  await screen.findByText('Der Abschlagsplan kam im Februar.')
+  act(() => endPage(client))
   expect(await screen.findByText('Anmeldeseite')).toBeVisible()
   expect(screen.queryByText(/Stadtwerke Musterstadt/u)).toBeNull()
+  expect(screen.queryByText(/Abschlagsplan/u)).toBeNull()
   expect(client.getMutationCache().getAll()).toEqual([])
-  // Signed in again: the page starts empty.
-  act(() => client.setQueryData(sessionKey, session))
-  await userEvent
-    .setup()
-    .click(screen.getByRole('link', { name: 'Wieder zu den Fragen' }))
-  expect(
-    screen.getByRole('heading', { level: 1, name: 'Fragen an deine Briefe' }),
-  ).toBeVisible()
-  expect(screen.queryByRole('region', { name: /^Deine Frage/u })).toBeNull()
-  expect(screen.queryByText(/Stadtwerke Musterstadt/u)).toBeNull()
-  expect(
-    screen.getByRole('textbox', { name: 'Was möchtest du wissen?' }),
-  ).toHaveValue('')
+  expect(client.getQueryCache().findAll({ queryKey: ['questions'] })).toEqual(
+    [],
+  )
+  const stored = JSON.stringify({ ...localStorage, ...sessionStorage })
+  expect(stored).not.toContain('Abschlagsplan')
+  expect(stored).not.toContain('Stromrechnung')
 })
 
 it('cancels a running question when the page is left', async () => {
-  let signal: AbortSignal | undefined
-  const fetchMock = vi.fn<typeof fetch>(
-    (_, init) =>
-      new Promise<Response>((_resolve, reject) => {
-        signal = init?.signal ?? undefined
-        signal?.addEventListener('abort', () =>
-          reject(new DOMException('Abgebrochen', 'AbortError')),
-        )
-      }),
-  )
+  const { fetchMock, pending } = heldFetch()
   renderPage(fetchMock)
   const user = await ask('Wann kommt die Abrechnung?')
   await user.click(screen.getByRole('link', { name: 'Woanders hin' }))
-  expect(signal?.aborted).toBe(true)
+  expect(pending[0]!.signal?.aborted).toBe(true)
 })
-
-/** A fetch whose answers the test hands out one by one. */
-function heldFetch() {
-  const pending: {
-    resolve: (response: Response) => void
-    signal: AbortSignal | undefined
-  }[] = []
-  const fetchMock = vi.fn<typeof fetch>(
-    (_, init) =>
-      new Promise<Response>((resolve, reject) => {
-        const signal = init?.signal ?? undefined
-        pending.push({ resolve, signal })
-        signal?.addEventListener('abort', () =>
-          reject(new DOMException('Abgebrochen', 'AbortError')),
-        )
-      }),
-  )
-  return { fetchMock, pending }
-}
 
 it('moves the focus to the question sent again with “Noch einmal versuchen”', async () => {
   const { fetchMock, pending } = heldFetch()
@@ -715,7 +1590,7 @@ it('moves the focus to the question sent again with “Noch einmal versuchen”'
   expect(again.getByRole('status')).toBeVisible()
   expect(
     again.getByRole('heading', {
-      level: 2,
+      level: 3,
       name: 'Deine Frage: Wann kommt die Abrechnung?',
     }),
   ).toHaveFocus()
@@ -729,14 +1604,11 @@ it('leaves the focus in the field when an answer arrives while typing', async ()
   await user.clear(field)
   await user.type(field, 'Nächste Frage')
   act(() => pending[0]!.resolve(Response.json(answer)))
-  const live = await screen.findByText(
-    'Die Rechnung der Stadtwerke Musterstadt ist bis zum 15.12.2026 fällig.',
-    { selector: '[aria-live="polite"]' },
-  )
+  const live = await screen.findByText(answer.answer, {
+    selector: '[aria-live="polite"]',
+  })
   expect(live).toBeInTheDocument()
-  await questionCard('Wann muss ich zahlen?').findByText(
-    'Die Rechnung der Stadtwerke Musterstadt ist bis zum 15.12.2026 fällig.',
-  )
+  await questionCard('Wann muss ich zahlen?').findByText(answer.answer)
   expect(field).toHaveFocus()
   expect(field).toHaveValue('Nächste Frage')
 })
@@ -752,7 +1624,7 @@ it('sends a new question right after “Abbrechen”', async () => {
   )
   expect(pending[0]!.signal?.aborted).toBe(true)
   await user.keyboard('{Enter}')
-  expect(fetchMock).toHaveBeenCalledTimes(2)
+  expect(pending).toHaveLength(2)
   expect(
     screen.getAllByRole('region', {
       name: 'Deine Frage: Wann kommt die Abrechnung?',
@@ -779,7 +1651,7 @@ it('keeps “Noch einmal versuchen” locked and the failed card while another q
   const retry = failed.getByRole('button', { name: 'Noch einmal versuchen' })
   expect(retry).toBeDisabled()
   await user.click(retry)
-  expect(fetchMock).toHaveBeenCalledTimes(2)
+  expect(pending).toHaveLength(2)
   expect(failed.getByRole('alert')).toBeVisible()
 })
 
@@ -790,16 +1662,40 @@ it('switches off the browser’s autocomplete for the question', () => {
   ).toHaveAttribute('autocomplete', 'off')
 })
 
-it('forgets questions and answers when the browser hides the page', async () => {
-  renderPage(respond(answer))
+it('forgets questions, answers and the history when the browser hides the page, and loads the history again when shown', async () => {
+  const { fetchMock, log } = fakeServer({
+    history: () => ({
+      entries: [
+        historyEntry(3, 'Wann kam der Abschlagsplan?', {
+          result: 'answer',
+          answer: 'Der Abschlagsplan kam im Februar.',
+          sources: [abschlag],
+          usedLetters: [abschlag],
+          excludedMatches: 0,
+        }),
+      ],
+      hasMore: false,
+    }),
+  })
+  const client = renderPage(fetchMock)
   await ask('Wann muss ich die Stromrechnung bezahlen?')
-  await screen.findByText(
-    'Die Rechnung der Stadtwerke Musterstadt ist bis zum 15.12.2026 fällig.',
-    { ignore: liveRegion },
-  )
+  await screen.findByText(answer.answer, { ignore: liveRegion })
+  await screen.findByText('Der Abschlagsplan kam im Februar.')
   act(() => {
     window.dispatchEvent(new Event('pagehide'))
   })
   expect(screen.queryByRole('region', { name: /^Deine Frage/u })).toBeNull()
   expect(screen.queryByText(/Stadtwerke Musterstadt/u)).toBeNull()
+  expect(screen.queryByText(/Abschlagsplan/u)).toBeNull()
+  expect(client.getQueryData(['questions', 'history'])).toBeUndefined()
+  expect(log.filter((line) => line.startsWith('GET'))).toHaveLength(1)
+  act(() => {
+    window.dispatchEvent(
+      new PageTransitionEvent('pageshow', { persisted: true }),
+    )
+  })
+  expect(
+    await screen.findByText('Der Abschlagsplan kam im Februar.'),
+  ).toBeVisible()
+  expect(log.filter((line) => line.startsWith('GET'))).toHaveLength(2)
 })
