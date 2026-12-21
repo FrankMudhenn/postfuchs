@@ -763,7 +763,7 @@
           "heading": "Was an die KI geht und was nicht",
           "body": [
             "Erster Schritt: Deine Frage geht zusammen mit dem heutigen Datum an den KI-Anbieter, den du in den Einstellungen gewählt hast. Aus deinen Briefen geht dabei nichts mit, auch keine Absender und keine Beträge. Die KI schlägt Suchwörter, einen Absender, einen Zeitraum und die Art der Frage vor. Das geschieht bei jeder Frage, auch wenn PostFuchs danach nichts findet.",
-            "Zweiter Schritt: Damit sucht PostFuchs in deinen Briefen, bei dir zu Hause. Die Wörter deiner Frage zählen dabei immer mit. Liefert der erste Schritt nichts Brauchbares, sucht PostFuchs nur mit ihnen. Von passenden Briefen, die dieser Anbieter schon ausgewertet hat, gehen Ausschnitte an die KI, höchstens von 8 Briefen und nur so viel Text, wie in eine Frage passt. Findet PostFuchs keinen Brief, der mitgehen darf, geht im zweiten Schritt nichts hinaus."
+            "Zweiter Schritt: Damit sucht PostFuchs in deinen Briefen, bei dir zu Hause. Die Wörter deiner Frage zählen dabei immer mit. Liefert der erste Schritt nichts Brauchbares, sucht PostFuchs nur mit ihnen und sagt unter „So wurde gesucht“, warum. Von passenden Briefen, die dieser Anbieter schon ausgewertet hat, gehen Ausschnitte an die KI, höchstens von 8 Briefen und nur so viel Text, wie in eine Frage passt. Findet PostFuchs keinen Brief, der mitgehen darf, geht im zweiten Schritt nichts hinaus."
           ],
           "list": [
             "Briefe, die du als „Privat“ abgelegt hast, gehen nie mit. Passen sie zur Suche, zeigt PostFuchs sie dir unter der Antwort in einer eigenen Liste, nur hier auf der Seite.",
@@ -779,13 +779,16 @@
           "heading": "Summen rechnet PostFuchs selbst",
           "body": [
             "Fragst du, wie viel du bezahlt hast oder was noch offen ist, rechnet PostFuchs die Summe bei dir zu Hause aus. An die KI ging dann nur deine Frage im ersten Schritt. Kein Brief und keine Zahlung geht hinaus, und eine zweite Anfrage gibt es nicht.",
-            "Es zählt nur, was in PostFuchs als Zahlung gespeichert ist. Beträge in verschiedenen Währungen werden nie zusammengezählt. Unter der Summe stehen bis zu 50 Zahlungen, jeweils mit dem Datum, nach dem der Zeitraum gerechnet wurde: der Tag der Zahlung, sonst die Frist, sonst das Briefdatum."
+            "Unter der Summe steht, wonach gerechnet wurde: nach dem erkannten Absender, nach Briefen, die zu den Wörtern deiner Frage passen (zum Beispiel Strom), nach beidem, oder mit allen Zahlungen im Zeitraum, wenn die Frage weder Absender noch Inhalt nennt. Passt zu den Wörtern keine Zahlung, steht das statt einer Summe da.",
+            "Versteht PostFuchs den Absender oder den Zeitraum nicht, rät es nicht: Es zeigt dann keinen Betrag und bittet dich, genauer zu fragen.",
+            "Es zählt nur, was in PostFuchs als Zahlung gespeichert ist. Beträge in verschiedenen Währungen werden nie zusammengezählt. Fragst du nach bezahlten und offenen Zahlungen zugleich, stehen beide Summen getrennt da und werden nie addiert, denn eine offene Mahnung kann dieselbe Forderung sein wie eine bezahlte Rechnung. Unter der Summe stehen bis zu 50 Zahlungen, jeweils mit dem Datum, nach dem der Zeitraum gerechnet wurde: der Tag der Zahlung, sonst die Frist, sonst das Briefdatum."
           ],
           "list": [
             "Zahlungen aus privaten Briefen zählen nie mit. Unter der Summe steht nur, wie viele es waren.",
             "Zahlungen aus dem Altbestand gelten als erledigt und zählen nicht mit. Auch sie stehen nur als Zahl da.",
+            "Überweisungen, die du ohne Brief eingetragen hast, zählen nicht mit. Unter der Summe steht, wie viele es im Zeitraum gab. Weicht eine Überweisung vom Betrag ihrer Zahlungen ab, rechnet PostFuchs mit den Beträgen der Zahlungen und sagt das.",
             "Zahlungen aus Briefen im Papierkorb, ersetzte Zahlungen und solche, bei denen nichts zu bezahlen ist, zählen nicht mit.",
-            "Den Absender gleicht PostFuchs mit den Namen im Absender-Verzeichnis, ihren anderen Schreibweisen und dem Empfänger der Zahlung ab. Passen mehrere, zählen alle und werden genannt. Passt keiner, steht das statt einer Summe da."
+            "Den Absender gleicht PostFuchs mit den Namen im Absender-Verzeichnis, ihren anderen Schreibweisen und dem Empfänger der Zahlung ab. Passen mehrere, zählen alle und werden genannt."
           ]
         },
         "cost": {
@@ -800,9 +803,9 @@
         "stored": {
           "heading": "Der Verlauf",
           "body": [
-            "Jede beantwortete Frage kommt in deinen Verlauf: die Frage, die Antwort oder Summe, die Briefe dazu, Anbieter, Modell und Kosten. Abgebrochene und gescheiterte Fragen kommen nicht hinein. Private Treffer merkt sich PostFuchs nur als Zahl.",
+            "Jede beantwortete und gespeicherte Frage kommt in deinen Verlauf: die Frage, die Antwort oder Summe, die Briefe dazu, Anbieter, Modell und Kosten. Laufende, abgebrochene, gescheiterte und nicht gespeicherte Fragen stehen darüber unter „Gerade gefragt“ und sind weg, wenn du die Seite verlässt. Private Treffer merkt sich PostFuchs nur als Zahl; private Briefe und ihre Zahlungen sind in keiner Antwort im Verlauf berücksichtigt.",
             "Der Verlauf liegt nur in deinem PostFuchs bei dir zu Hause, nicht im Browser, und geht nie an die KI. Jedes Konto sieht nur den eigenen. PostFuchs behält höchstens 200 Einträge, die ältesten fallen heraus.",
-            "Liegt ein Brief im Papierkorb oder ist er privat, nennt der Verlauf ihn nicht mehr und sagt nur, wie viele Briefe nicht mehr verfügbar sind. Eine Summe bleibt, wie sie zum Zeitpunkt der Frage war. Wird ein Brief endgültig gelöscht oder mit „Doch privat“ privat gemacht, löscht PostFuchs die Einträge, die ihn nennen. Wird dein Konto gelöscht, ist auch dein Verlauf weg.",
+            "Liegt ein Brief im Papierkorb oder ist er privat, nennt der Verlauf ihn nicht mehr und sagt nur, wie viele Briefe nicht mehr verfügbar sind. Bei einer Summe wird nur die Liste der Zahlungen kürzer; Betrag und Zahl bleiben, wie sie zum Zeitpunkt der Frage waren. Wird ein Brief endgültig gelöscht oder mit „Doch privat“ privat gemacht, löscht PostFuchs die Einträge, die ihn nennen. Wird dein Konto gelöscht, ist auch dein Verlauf weg.",
             "Gelöschte Einträge lassen sich nicht zurückholen. Die Kosten in der Kostenübersicht bleiben."
           ]
         },

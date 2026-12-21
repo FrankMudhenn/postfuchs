@@ -761,7 +761,7 @@
           "heading": "What is sent to the AI and what is not",
           "body": [
             "First step: your question goes, together with today's date, to the AI provider you chose in the settings. Nothing from your letters goes with it, no senders and no amounts either. The AI suggests search words, a sender, a period and the kind of question. This happens for every question, even if PostFuchs then finds nothing.",
-            "Second step: PostFuchs searches your letters with these suggestions, at your home. The words of your question always count too. If the first step gives nothing usable, PostFuchs searches with them alone. From matching letters this provider has already analysed, excerpts go to the AI, from at most 8 letters and only as much text as fits into one question. If PostFuchs finds no letter that may be included, nothing goes out in the second step."
+            "Second step: PostFuchs searches your letters with these suggestions, at your home. The words of your question always count too. If the first step gives nothing usable, PostFuchs searches with them alone and says why under “How it searched”. From matching letters this provider has already analysed, excerpts go to the AI, from at most 8 letters and only as much text as fits into one question. If PostFuchs finds no letter that may be included, nothing goes out in the second step."
           ],
           "list": [
             "Letters you filed as “Private” are never included. If they match the search, PostFuchs shows them to you below the answer in a list of their own, only here on the page.",
@@ -777,13 +777,16 @@
           "heading": "PostFuchs works out totals itself",
           "body": [
             "If you ask how much you have paid or what is still open, PostFuchs works out the total at your home. Only your question went to the AI, in the first step. No letter and no payment goes out, and there is no second request.",
-            "Only what is saved in PostFuchs as a payment counts. Amounts in different currencies are never added up. Below the total you see up to 50 payments, each with the date the period was worked out by: the day of payment, otherwise the due date, otherwise the letter date."
+            "Below the total you see what it was worked out by: the recognised sender, letters that match the words of your question (for example electricity), both, or all payments in the period if the question names neither a sender nor a subject. If no payment matches the words, the page says so instead of showing a total.",
+            "If PostFuchs does not understand the sender or the period, it does not guess: it shows no amount and asks you to be more precise.",
+            "Only what is saved in PostFuchs as a payment counts. Amounts in different currencies are never added up. If you ask for paid and open payments at once, both totals are shown apart and never added up, because an open reminder can be the same claim as a paid invoice. Below the total you see up to 50 payments, each with the date the period was worked out by: the day of payment, otherwise the due date, otherwise the letter date."
           ],
           "list": [
             "Payments from private letters never count. Below the total you only see how many there were.",
             "Payments from old letters count as settled and are not included. They are only shown as a number too.",
+            "Transfers you entered without a letter are not included. Below the total you see how many there were in the period. If a transfer differs from the amount of its payments, PostFuchs uses the amounts of the payments and says so.",
             "Payments from letters in the bin, replaced payments and payments with nothing to pay are not included.",
-            "PostFuchs matches the sender with the names in the sender list, their other spellings and the recipient of the payment. If several match, all of them count and are named. If none matches, the page says so instead of showing a total."
+            "PostFuchs matches the sender with the names in the sender list, their other spellings and the recipient of the payment. If several match, all of them count and are named."
           ]
         },
         "cost": {
@@ -798,9 +801,9 @@
         "stored": {
           "heading": "The history",
           "body": [
-            "Every answered question goes into your history: the question, the answer or total, the letters it names, provider, model and cost. Cancelled and failed questions are not kept. Of private matches PostFuchs keeps only the number.",
+            "Every answered and saved question goes into your history: the question, the answer or total, the letters it names, provider, model and cost. Questions that are running, cancelled, failed or not saved are shown above it under “Just asked” and are gone once you leave the page. Of private matches PostFuchs keeps only the number; private letters and their payments are not included in any answer in the history.",
             "The history is kept only in your PostFuchs at your home, not in the browser, and never goes to the AI. Each account sees only its own. PostFuchs keeps at most 200 entries; the oldest drop out.",
-            "If a letter is in the bin or private, the history no longer names it and only says how many letters are no longer available. A total stays as it was when you asked. If a letter is deleted for good or made private with “Make private”, PostFuchs deletes the entries that name it. If your account is deleted, your history is gone too.",
+            "If a letter is in the bin or private, the history no longer names it and only says how many letters are no longer available. For a total only the list of payments gets shorter; amount and number stay as they were when you asked. If a letter is deleted for good or made private with “Make private”, PostFuchs deletes the entries that name it. If your account is deleted, your history is gone too.",
             "Deleted entries cannot be brought back. The costs in the cost overview stay."
           ]
         },
