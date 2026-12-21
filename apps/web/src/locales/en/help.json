@@ -743,46 +743,65 @@
     },
     "questions": {
       "title": "Questions about your letters",
-      "intro": "Here you ask in your own words about what your letters say. PostFuchs searches on its own first and sends only matching excerpts to the AI.",
+      "intro": "Here you ask in your own words about what your letters say, or for the total of your payments. Answered questions go into your history.",
       "actions": [
-        "Type a question and send it with “Ask” or the Enter key.",
-        "Click an example question: it goes into the field and is only sent when you click “Ask”.",
-        "Stop a question that is running with “Cancel”. It may still have cost something.",
+        "Type a question and send it with “Ask” or the Enter key. An example question only fills the field.",
+        "Stop a question that is running with “Cancel”. It may still have cost something. After an error, “Try again” asks the same question again.",
         "Under “From these letters”, open the letter the answer is based on. It opens in a new tab, and the answer here stays.",
-        "If something goes wrong, ask the same question again with “Try again”."
+        "Under “How it searched”, see which words, period and sender PostFuchs searched with.",
+        "In the history, page back with “Show older” and remove single entries with “Delete from history”.",
+        "Delete all your entries at once with “Delete whole history”. PostFuchs asks first."
       ],
       "notes": [
-        "Questions and answers are not saved. Once you leave the page, they are gone.",
+        "Your question always goes to the AI, even if PostFuchs then finds nothing. Do not write anything the AI should not know.",
         "The AI can be wrong. The letter itself is always what counts."
       ],
       "more": {
         "sent": {
           "heading": "What is sent to the AI and what is not",
           "body": [
-            "PostFuchs first searches your letters for your question, at your home. If it finds nothing, nothing is sent to the AI and it costs nothing.",
-            "Otherwise PostFuchs sends your question and excerpts from at most 8 matching letters to the AI provider you chose in the settings. Only letters this provider has already analysed are included. If more letters match, only the best matches go, and only as much text as fits into one question."
+            "First step: your question goes, together with today's date, to the AI provider you chose in the settings. Nothing from your letters goes with it, no senders and no amounts either. The AI suggests search words, a sender, a period and the kind of question. This happens for every question, even if PostFuchs then finds nothing.",
+            "Second step: PostFuchs searches your letters with these suggestions, at your home. The words of your question always count too. If the first step gives nothing usable, PostFuchs searches with them alone. From matching letters this provider has already analysed, excerpts go to the AI, from at most 8 letters and only as much text as fits into one question. If PostFuchs finds no letter that may be included, nothing goes out in the second step."
           ],
           "list": [
-            "Letters you filed as “Private” are never included.",
+            "Letters you filed as “Private” are never included. If they match the search, PostFuchs shows them to you below the answer in a list of their own, only here on the page.",
             "Letters in the bin, your notes and summaries you wrote yourself are never included.",
-            "Below the answer you see how many matching letters could not be included because they are private or have not been analysed by this provider yet, but not which ones. Matching letters left out only because of the limit of 8 letters are not counted."
+            "Below the answer you see how many matching letters could not be included because they are private or have not been analysed by this provider yet. Matching letters left out only because of the limit of 8 letters are not counted.",
+            "If the AI suggested a period, it is shown below the answer. Letters outside it were not searched. If the period is wrong, ask again more precisely."
           ],
           "after": [
             "Below the answer you can expand which letters were sent to the AI. Their subject, summary and text excerpts were sent. Sender and date were sent only as written in the letter, not with your own changes."
           ]
         },
+        "sum": {
+          "heading": "PostFuchs works out totals itself",
+          "body": [
+            "If you ask how much you have paid or what is still open, PostFuchs works out the total at your home. Only your question went to the AI, in the first step. No letter and no payment goes out, and there is no second request.",
+            "Only what is saved in PostFuchs as a payment counts. Amounts in different currencies are never added up. Below the total you see up to 50 payments, each with the date the period was worked out by: the day of payment, otherwise the due date, otherwise the letter date."
+          ],
+          "list": [
+            "Payments from private letters never count. Below the total you only see how many there were.",
+            "Payments from old letters count as settled and are not included. They are only shown as a number too.",
+            "Payments from letters in the bin, replaced payments and payments with nothing to pay are not included.",
+            "PostFuchs matches the sender with the names in the sender list, their other spellings and the recipient of the payment. If several match, all of them count and are named. If none matches, the page says so instead of showing a total."
+          ]
+        },
         "cost": {
           "heading": "What a question costs",
           "body": [
-            "Every question that goes to the AI costs money with the provider. Below the answer you see roughly what this question cost. The costs are included in the cost overview under Settings → AI.",
+            "Every question costs money with the provider, even if PostFuchs finds nothing or works out a total, because the first step always goes out. An answer from your letters takes two requests, a total or a question without matching letters one. Below the answer you see roughly what the question cost.",
+            "In the cost overview under Settings → AI, every request counts as a run of its own, so an answer from your letters counts twice.",
             "If you cancel a question or it fails at the provider, it may still have cost something. The cost overview then lists it with an unknown cost.",
-            "That is why an example question is never sent on its own. PostFuchs accepts at most 10 questions per minute per account and at most 60 questions per hour for all accounts together, including questions that found nothing."
+            "That is why an example question is never sent on its own. PostFuchs accepts at most 10 questions per minute per account and at most 60 questions per hour for all accounts together, including questions that found nothing and totals."
           ]
         },
         "stored": {
-          "heading": "Nothing is saved",
+          "heading": "The history",
           "body": [
-            "PostFuchs keeps neither your question nor the answer, not even in the browser. Only the cost is saved. Once you sign out or leave the page, questions and answers are gone."
+            "Every answered question goes into your history: the question, the answer or total, the letters it names, provider, model and cost. Cancelled and failed questions are not kept. Of private matches PostFuchs keeps only the number.",
+            "The history is kept only in your PostFuchs at your home, not in the browser, and never goes to the AI. Each account sees only its own. PostFuchs keeps at most 200 entries; the oldest drop out.",
+            "If a letter is in the bin or private, the history no longer names it and only says how many letters are no longer available. A total stays as it was when you asked. If a letter is deleted for good or made private with “Make private”, PostFuchs deletes the entries that name it. If your account is deleted, your history is gone too.",
+            "Deleted entries cannot be brought back. The costs in the cost overview stay."
           ]
         },
         "wrong": {
