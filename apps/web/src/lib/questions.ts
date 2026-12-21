@@ -212,8 +212,14 @@ export function sumAnnouncement(sum: Sum) {
   if (unclear !== null) return unclear
   if (sum.status === 'all')
     return i18n.t('questions:sum.announceApart', {
-      paid: sum.paidTotals.length > 0 ? amounts(sum.paidTotals) : '–',
-      open: sum.openTotals.length > 0 ? amounts(sum.openTotals) : '–',
+      paid:
+        sum.paidTotals.length > 0
+          ? amounts(sum.paidTotals)
+          : i18n.t('questions:sum.nothing'),
+      open:
+        sum.openTotals.length > 0
+          ? amounts(sum.openTotals)
+          : i18n.t('questions:sum.nothing'),
     })
   return sum.totals.length > 0
     ? i18n.t('questions:sum.announce', { amounts: amounts(sum.totals) })

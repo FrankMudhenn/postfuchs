@@ -1775,6 +1775,12 @@ describe('sums after the addendum', () => {
         'nichts',
       ),
     ).toBeVisible()
+    expect(
+      screen.getByText(
+        /^Vom Server berechnet: bezahlt 100,00\s€, noch offen nichts$/u,
+        { selector: '[aria-live="polite"]' },
+      ),
+    ).toBeInTheDocument()
   })
 
   it.each([
