@@ -78,7 +78,20 @@ export function apiClient(app: FastifyInstance) {
     return accountSchema.parse(response.json<unknown>())
   }
 
-  return { send, session, signUp }
+  /** What a request over a real connection must carry, as the page sends it. */
+  function requestHeaders(): Record<string, string> {
+    return {
+      cookie: Object.entries(cookies)
+        .map(([name, value]) => `${name}=${value}`)
+        .join('; '),
+      ...(token ? { 'x-csrf-token': token } : {}),
+      ...(accountId !== undefined
+        ? { 'x-postfuchs-account': String(accountId) }
+        : {}),
+    }
+  }
+
+  return { send, session, signUp, requestHeaders }
 }
 
 /** The provider choice a page can show before asking for another analysis. */

@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
+import type { z } from 'zod'
 import { aiModelSchema } from '@postfuchs/shared'
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import type { BetaMessage } from '@anthropic-ai/sdk/resources/beta/messages'
@@ -6,6 +7,16 @@ import type { AnalysisErrorCode } from '../errors.js'
 import { rejectedRequestCode } from '../rejected-request.js'
 import { extractionWireSchema, fromWire } from '../extraction-schema.js'
 import { systemPrompt, userPrompt } from '../prompt.js'
+import {
+  answerSystemPrompt,
+  answerUserPrompt,
+  answerWireSchema,
+} from '../answer-prompt.js'
+import {
+  criteriaSystemPrompt,
+  criteriaUserPrompt,
+  criteriaWireSchema,
+} from '../criteria-prompt.js'
 import {
   analysisTimeoutMs,
   keyCheckTimeoutMs,
@@ -18,6 +29,11 @@ import {
   neverConnected,
   uncertainHttpError,
   type Extractor,
+  type Answerer,
+  questionMaxOutputTokens,
+  questionTimeoutMs,
+  criteriaMaxOutputTokens,
+  criteriaTimeoutMs,
   keyCheckOutcome,
   type KeyCheckOutcome,
   maxScannedModels,
@@ -116,6 +132,45 @@ function createClient(
   })
 }
 
+/** Usage of an answer, and whether it is partial (see #38). */
+function messageUsage(response: BetaMessage, model: string) {
+  const serviceTier = response.usage?.service_tier
+  const iterations = response.usage?.iterations ?? []
+  const malformedIterations =
+    !Array.isArray(iterations) ||
+    iterations.some((iteration) => typeof iteration?.type !== 'string')
+  const input = tokenCount(response.usage?.input_tokens)
+  const output = tokenCount(response.usage?.output_tokens)
+  const cacheWrite = tokenCount(
+    response.usage?.cache_creation_input_tokens ?? 0,
+  )
+  const cacheRead = tokenCount(response.usage?.cache_read_input_tokens ?? 0)
+  const responseModel = aiModelSchema.safeParse(response.model)
+  const usage: Usage = {
+    model: responseModel.data ?? model,
+    stopReason:
+      response.stop_reason && stopReasons.has(response.stop_reason)
+        ? response.stop_reason
+        : null,
+    inputTokens: input ?? 0,
+    outputTokens: output ?? 0,
+    cacheCreationInputTokens: cacheWrite ?? 0,
+    cacheReadInputTokens: cacheRead ?? 0,
+    usagePartial:
+      !responseModel.success ||
+      input === undefined ||
+      output === undefined ||
+      cacheWrite === undefined ||
+      cacheRead === undefined ||
+      malformedIterations ||
+      iterations.length > 1 ||
+      iterations.some((iteration) => iteration.type === 'fallback_message') ||
+      response.stop_reason === 'refusal' ||
+      (serviceTier != null && serviceTier !== 'standard'),
+  }
+  return { usage, malformedIterations }
+}
+
 export function createAnthropicExtractor(options: ProviderOptions): Extractor {
   const { model } = options
   const client = createClient(options, analysisTimeoutMs)
@@ -162,44 +217,9 @@ export function createAnthropicExtractor(options: ProviderOptions): Extractor {
         if (response === undefined)
           return { errorCode: 'invalid_output', retry: false }
 
-        const serviceTier = response.usage?.service_tier
-        const iterations = response.usage?.iterations ?? []
-        const malformedIterations =
-          !Array.isArray(iterations) ||
-          iterations.some((iteration) => typeof iteration?.type !== 'string')
-        const input = tokenCount(response.usage?.input_tokens)
-        const output = tokenCount(response.usage?.output_tokens)
-        const cacheWrite = tokenCount(
-          response.usage?.cache_creation_input_tokens ?? 0,
-        )
-        const cacheRead = tokenCount(
-          response.usage?.cache_read_input_tokens ?? 0,
-        )
-        const responseModel = aiModelSchema.safeParse(response.model)
-        usage = {
-          model: responseModel.data ?? model,
-          stopReason:
-            response.stop_reason && stopReasons.has(response.stop_reason)
-              ? response.stop_reason
-              : null,
-          inputTokens: input ?? 0,
-          outputTokens: output ?? 0,
-          cacheCreationInputTokens: cacheWrite ?? 0,
-          cacheReadInputTokens: cacheRead ?? 0,
-          usagePartial:
-            !responseModel.success ||
-            input === undefined ||
-            output === undefined ||
-            cacheWrite === undefined ||
-            cacheRead === undefined ||
-            malformedIterations ||
-            iterations.length > 1 ||
-            iterations.some(
-              (iteration) => iteration.type === 'fallback_message',
-            ) ||
-            response.stop_reason === 'refusal' ||
-            (serviceTier != null && serviceTier !== 'standard'),
-        }
+        const read = messageUsage(response, model)
+        usage = read.usage
+        const { malformedIterations } = read
         if (malformedIterations) return { errorCode: 'invalid_output', usage }
 
         const content = response.content
@@ -245,6 +265,135 @@ export function createAnthropicExtractor(options: ProviderOptions): Extractor {
           return { errorCode: 'invalid_output', usage, retry: false }
         return { errorCode: apiErrorCode(error) }
       }
+    },
+  }
+}
+
+/**
+ * One request with fixed instructions and one text, answered in a fixed
+ * structure: shared by the two steps of a question (see questions/).
+ */
+async function structuredRequest<T>(
+  client: Anthropic,
+  model: string,
+  request: {
+    system: string
+    text: string
+    format: ReturnType<typeof betaZodOutputFormat<z.ZodType<T>>>
+    maxTokens: number
+    effort: 'low' | 'medium'
+  },
+  signal: AbortSignal | undefined,
+): Promise<
+  | { result: T; usage: Usage; errorCode?: never }
+  | { result?: never; usage?: Usage; errorCode: AnalysisErrorCode }
+> {
+  let received = false
+  let usage: Usage | undefined
+  try {
+    const raw = await client.beta.messages
+      .create(
+        {
+          model,
+          max_tokens: request.maxTokens,
+          betas: ['server-side-fallback-2026-07-01'],
+          fallbacks: 'default',
+          output_config: { effort: request.effort, format: request.format },
+          system: request.system,
+          messages: [
+            {
+              role: 'user',
+              content: [{ type: 'text', text: request.text }],
+            },
+          ],
+        },
+        { signal },
+      )
+      .asResponse()
+    received = true
+    const response = await readAnalysisResponse<BetaMessage>(raw)
+    if (response === undefined) return { errorCode: 'invalid_output' }
+    const read = messageUsage(response, model)
+    usage = read.usage
+    if (read.malformedIterations) return { errorCode: 'invalid_output', usage }
+    const content = response.content
+    if (
+      !Array.isArray(content) ||
+      content.some((block) => typeof block?.type !== 'string')
+    )
+      return { errorCode: 'invalid_output', usage }
+    let lastFallback = -1
+    for (const [index, block] of content.entries()) {
+      if (block.type === 'fallback') lastFallback = index
+    }
+    if (lastFallback >= 0) usage.usagePartial = true
+    if (
+      response.stop_reason === 'refusal' ||
+      response.stop_reason === 'max_tokens'
+    )
+      return { errorCode: response.stop_reason, usage }
+    const blocks = content
+      .slice(lastFallback + 1)
+      .filter((block) => block.type === 'text')
+    if (
+      blocks.length === 0 ||
+      blocks.some((block) => typeof block.text !== 'string')
+    )
+      return { errorCode: 'invalid_output', usage }
+    try {
+      return {
+        result: request.format.parse(
+          blocks.map((block) => block.text).join(''),
+        ) as T,
+        usage,
+      }
+    } catch {
+      return { errorCode: 'invalid_output', usage }
+    }
+  } catch (error) {
+    if (received) return { errorCode: 'invalid_output', usage }
+    return { errorCode: apiErrorCode(error) }
+  }
+}
+
+/** Answers questions from letter excerpts (see questions/). */
+export function createAnthropicAnswerer(options: ProviderOptions): Answerer {
+  const { model } = options
+  const client = createClient(options, questionTimeoutMs)
+  const criteriaClient = createClient(options, criteriaTimeoutMs)
+  const answerFormat = betaZodOutputFormat(answerWireSchema)
+  const criteriaFormat = betaZodOutputFormat(criteriaWireSchema)
+
+  return {
+    provider: 'anthropic',
+    model,
+    answer(question, excerpts, signal, language = 'de') {
+      return structuredRequest(
+        client,
+        model,
+        {
+          system: answerSystemPrompt(language),
+          text: answerUserPrompt(question, excerpts),
+          format: answerFormat,
+          maxTokens: questionMaxOutputTokens,
+          effort: 'medium',
+        },
+        signal,
+      )
+    },
+    criteria(question, today, signal) {
+      return structuredRequest(
+        criteriaClient,
+        model,
+        {
+          system: criteriaSystemPrompt(),
+          text: criteriaUserPrompt(question, today),
+          format: criteriaFormat,
+          maxTokens: criteriaMaxOutputTokens,
+          effort: 'low',
+        },
+        signal,
+      )
     },
   }
 }

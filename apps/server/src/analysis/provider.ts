@@ -5,6 +5,7 @@ import type {
 } from '@postfuchs/shared'
 import type { Secret } from '../config.js'
 import type { AnalysisErrorCode } from './errors.js'
+import type { CriteriaWire } from './criteria-prompt.js'
 import type { Extraction } from './extraction-schema.js'
 
 /** Preset models; the household can change them on the settings page. */
@@ -56,6 +57,55 @@ export interface Extractor {
     language?: HouseholdLanguage,
   ): Promise<ExtractionOutcome>
 }
+
+/** An excerpt of one letter, as it goes along with a question. */
+export interface LetterExcerpt {
+  /** A neutral label (B1, B2, …), never the letter's number in PostFuchs. */
+  label: string
+  senderName: string
+  letterDate: string
+  subject: string
+  summary: string
+  text: string
+}
+
+/** The provider's answer: its text and the labels of the letters it used. */
+export interface QuestionAnswer {
+  answer: string
+  sources: string[]
+}
+
+export type AnswerOutcome =
+  | { result: QuestionAnswer; usage: Usage; errorCode?: never }
+  | { result?: never; usage?: Usage; errorCode: AnalysisErrorCode }
+
+/**
+ * The second capability of a provider: answer a question from excerpts of
+ * letters. Which letters may go along is decided before (questions/).
+ */
+export interface Answerer {
+  readonly provider: AiProvider
+  readonly model: string
+  answer(
+    question: string,
+    excerpts: readonly LetterExcerpt[],
+    signal?: AbortSignal,
+    language?: HouseholdLanguage,
+  ): Promise<AnswerOutcome>
+  /**
+   * The first step (stage 2): search criteria from the question alone and
+   * today's date (YYYY-MM-DD). Nothing else goes along.
+   */
+  criteria(
+    question: string,
+    today: string,
+    signal?: AbortSignal,
+  ): Promise<CriteriaOutcome>
+}
+
+export type CriteriaOutcome =
+  | { result: CriteriaWire; usage: Usage; errorCode?: never }
+  | { result?: never; usage?: Usage; errorCode: AnalysisErrorCode }
 
 export type ProviderFetch = (
   input: string | URL | Request,
@@ -198,6 +248,13 @@ export const providerMaxRetries = 0
 export const analysisTimeoutMs = 5 * 60 * 1000
 export const keyCheckTimeoutMs = 15 * 1000
 export const maxOutputTokens = 16000
+/** A question waits in the page: it gets less time than a letter. */
+export const questionTimeoutMs = 2 * 60 * 1000
+export const questionMaxOutputTokens = 2000
+/** The first step of a question: short, so a fault costs little time. */
+export const criteriaTimeoutMs = 20 * 1000
+// Room for models that think before answering; a cut-off answer falls back.
+export const criteriaMaxOutputTokens = 1200
 
 /** A provider's models that can analyse letters, or why it could not say. */
 export type ModelListOutcome =

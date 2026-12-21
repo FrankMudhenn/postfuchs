@@ -226,6 +226,25 @@ export const germanErrorMessages: Record<ApiErrorCode, string> = {
     'Der Stand der Analyse hat sich inzwischen geändert, deshalb hat PostFuchs keinen Brief geschickt. Sieh dir den neuen Stand an, bevor du es erneut versuchst.',
   'analysis-hold-not-released':
     'Der Brief kann gerade nicht geschickt werden, zum Beispiel weil sein Text noch einmal gelesen wird. PostFuchs hat ihn nicht geschickt. Versuch es später noch einmal.',
+  // Questions about the letters
+  'question-ai-key-missing':
+    'Für Fragen an deine Briefe fehlt ein KI-Schlüssel. Du kannst ihn in den Einstellungen eintragen.',
+  'question-held':
+    'Die Analyse ist gerade angehalten (siehe Einstellungen → KI). Solange schickt PostFuchs auch keine Fragen los.',
+  'question-provider-auth':
+    'Der KI-Anbieter hat den Schlüssel abgelehnt. Bitte prüfe ihn in den Einstellungen.',
+  'question-provider-billing':
+    'Beim KI-Anbieter ist das Guthaben aufgebraucht oder eine Ausgabengrenze erreicht.',
+  'question-provider-busy':
+    'Der KI-Anbieter ist gerade ausgelastet. Bitte versuch es in einigen Minuten noch einmal.',
+  'question-provider-unreachable':
+    'Der KI-Anbieter ist gerade nicht erreichbar oder hat nicht rechtzeitig geantwortet. Bitte versuch es später noch einmal.',
+  'question-provider-refused': 'Der KI-Anbieter hat die Frage abgelehnt.',
+  'question-model-unavailable':
+    'Das eingestellte Modell ist beim KI-Anbieter nicht verfügbar. Bitte prüfe den Modellnamen in den Einstellungen.',
+  'question-provider-failed':
+    'Der KI-Anbieter hat keine brauchbare Antwort geliefert. Bitte versuch es noch einmal.',
+  'question-history-not-found': 'Diesen Eintrag im Verlauf gibt es nicht mehr.',
   // Backup
   'backup-host-invalid': backupIssueMessages['backup-host-invalid'],
   'backup-username-invalid': backupIssueMessages['backup-username-invalid'],

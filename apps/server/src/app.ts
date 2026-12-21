@@ -38,6 +38,7 @@ import {
 } from './documents/large-pages.js'
 import { renderPage } from './ingestion/tools.js'
 import { registerNoteRoutes } from './notes/routes.js'
+import { registerQuestionRoutes } from './questions/routes.js'
 import { startPlannerStatistics } from './planner-statistics.js'
 import { registerTaskRoutes } from './tasks/routes.js'
 import { registerPaymentRoutes } from './payments/routes.js'
@@ -138,6 +139,8 @@ type BuildOptions = {
   }
   /** Clock for "today" (overdue payments, backup schedule); tests set it. */
   now?: () => Date
+  /** Tests only: history entries kept per account (questions/history.ts). */
+  questionHistoryLimit?: number
   /** How free space is measured (#69); tests pass their own. */
   storage?: Pick<StorageOptions, 'measure' | 'archiveTtlMs'>
   /** Backup to the NAS (#69); tests shorten waits or turn the timer off. */
@@ -623,6 +626,16 @@ export function buildApp(
     }),
   )
   app.after(() => registerHouseholdRoutes(app, database))
+  // Questions about the letters; the rate limit needs the plugin first.
+  app.after(() =>
+    registerQuestionRoutes(app, {
+      database,
+      aiSettings,
+      fetch: providerFetch,
+      now: options.now,
+      historyLimit: options.questionHistoryLimit,
+    }),
+  )
   guardLettersInTrash(app, database)
   // Larger page images for zooming the preview (#146).
   const largePages = createLargePages({

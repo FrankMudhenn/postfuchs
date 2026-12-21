@@ -351,6 +351,20 @@
       "when": 1797080242550,
       "tag": "0049_sicherung_nach_wiederherstellung",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "6",
+      "when": 1797806348131,
+      "tag": "0050_fragen_kosten",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "6",
+      "when": 1797812513107,
+      "tag": "0051_fragen_verlauf",
+      "breakpoints": true
     }
   ]
 }

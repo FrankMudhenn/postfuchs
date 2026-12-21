@@ -64,19 +64,26 @@ export function analysisCostOverview(
   // trash or deleted for good (then its usage is in deleted_analysis_run).
   const runs = sqlite
     .prepare<
-      [string, string, string, string, string],
+      [string, string, string, string, string, string, string, string],
       StoredUsage & { month: string }
     >(
       `SELECT ${usageColumns}, ${monthSql} AS month
        FROM analysis_run WHERE started_at >= ? AND ${monthSql} BETWEEN ? AND ?
        UNION ALL
        SELECT ${usageColumns}, month
-       FROM deleted_analysis_run WHERE month BETWEEN ? AND ?`,
+       FROM deleted_analysis_run WHERE month BETWEEN ? AND ?
+       UNION ALL
+       -- Questions about the letters count with their provider.
+       SELECT ${usageColumns}, ${monthSql} AS month
+       FROM question_run WHERE started_at >= ? AND ${monthSql} BETWEEN ? AND ?`,
     )
     .iterate(
       earliestStart,
       earliestMonth,
       currentMonth,
+      earliestMonth,
+      currentMonth,
+      earliestStart,
       earliestMonth,
       currentMonth,
     )

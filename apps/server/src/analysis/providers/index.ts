@@ -1,5 +1,6 @@
 import type { AiProvider } from '@postfuchs/shared'
 import type {
+  Answerer,
   Extractor,
   KeyCheckOutcome,
   ModelListOutcome,
@@ -7,11 +8,13 @@ import type {
 } from '../provider.js'
 import {
   checkAnthropicKey,
+  createAnthropicAnswerer,
   createAnthropicExtractor,
   listAnthropicModels,
 } from './anthropic.js'
 import {
   checkOpenAiKey,
+  createOpenAiAnswerer,
   createOpenAiExtractor,
   listOpenAiModels,
 } from './openai.js'
@@ -19,11 +22,13 @@ import {
 const providers = {
   anthropic: {
     extractor: createAnthropicExtractor,
+    answerer: createAnthropicAnswerer,
     check: checkAnthropicKey,
     list: listAnthropicModels,
   },
   openai: {
     extractor: createOpenAiExtractor,
+    answerer: createOpenAiAnswerer,
     check: checkOpenAiKey,
     list: listOpenAiModels,
   },
@@ -31,6 +36,7 @@ const providers = {
   AiProvider,
   {
     extractor: (options: ProviderOptions) => Extractor
+    answerer: (options: ProviderOptions) => Answerer
     check: (
       options: ProviderOptions,
       signal?: AbortSignal,
@@ -63,4 +69,11 @@ export function listProviderModels(
   signal?: AbortSignal,
 ): Promise<ModelListOutcome> {
   return providers[provider].list(options, signal)
+}
+
+export function createAnswerer(
+  provider: AiProvider,
+  options: ProviderOptions,
+): Answerer {
+  return providers[provider].answerer(options)
 }
