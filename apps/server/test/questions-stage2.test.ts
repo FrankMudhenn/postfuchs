@@ -425,9 +425,11 @@ it('stops the first step when the page closes the connection and sends no letter
           return Promise.resolve({ errorCode: 'unknown' })
         },
         criteria: (_question, _today, signal) => {
+          // The page gives up while the provider's answer is on its way
+          // (reported as a broken connection, which alone would fall back).
           controller.abort()
           expect(signal?.aborted).toBe(true)
-          return Promise.resolve({ errorCode: 'aborted' })
+          return Promise.resolve({ errorCode: 'network' })
         },
       }),
       now,
