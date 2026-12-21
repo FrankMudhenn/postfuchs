@@ -394,7 +394,7 @@ test.describe('mit nachgestellter Antwort des Servers', () => {
     await expect(card.getByText('Abgebrochen.', { exact: true })).toBeVisible()
     await expect(
       card.getByText(
-        'Die Frage kann trotzdem etwas gekostet haben. In der Kostenübersicht steht sie dann mit unbekannten Kosten.',
+        'Die Frage kann trotzdem etwas gekostet haben. Das steht dann in der Kostenübersicht.',
       ),
     ).toBeVisible()
     await expect(askButton(page)).toBeEnabled()
@@ -505,6 +505,90 @@ test.describe('mit nachgestellter Antwort des Servers', () => {
     }
   })
 
+  test('Bezahlt und offen stehen getrennt, am Handy bei 320 Pixeln ohne Überlauf', async ({
+    page,
+    isMobile,
+  }) => {
+    await fakeQuestions(page, (route) =>
+      route.fulfill({
+        json: {
+          ...sum,
+          status: 'all',
+          totals: [],
+          paidTotals: [{ currency: 'EUR', amountCents: 10000, count: 1 }],
+          openTotals: [
+            { currency: 'EUR', amountCents: 11000, count: 1 },
+            { currency: 'CHF', amountCents: 987654321, count: 1 },
+          ],
+        },
+      }),
+    )
+    await fakeHistory(page, [])
+    if (isMobile) await page.setViewportSize({ width: 320, height: 640 })
+    await page.goto('/fragen')
+    await field(page).fill('Was ist bei den Stadtwerken bezahlt und offen?')
+    await askButton(page).click()
+    const box = questionCard(
+      page,
+      'Was ist bei den Stadtwerken bezahlt und offen?',
+    ).getByRole('region', { name: 'Vom Server berechnet', exact: true })
+    const paid = box.getByRole('group', { name: 'Bezahlt', exact: true })
+    const open = box.getByRole('group', { name: 'Noch offen', exact: true })
+    await expect(paid.getByText(/^100,00\s€$/u)).toBeVisible()
+    await expect(open.getByText(/^110,00\s€$/u)).toBeVisible()
+    await expect(box.getByText(/210,00/u)).toHaveCount(0)
+    await expectNoHorizontalOverflow(page)
+    const boxBounds = await box.boundingBox()
+    if (!boxBounds) throw new Error('Die Summen-Karte ist unsichtbar.')
+    for (const group of [paid, open]) {
+      const bounds = await group.boundingBox()
+      if (!bounds) throw new Error('Eine Summe ist unsichtbar.')
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(
+        boxBounds.x + boxBounds.width,
+      )
+    }
+  })
+
+  test('Eine nicht verstandene Summe zeigt keinen Betrag, sondern bittet um eine genauere Frage', async ({
+    page,
+  }) => {
+    await fakeQuestions(page, (route) =>
+      route.fulfill({
+        json: {
+          ...sum,
+          basis: 'none',
+          unclear: ['sender'],
+          senderHint: 'XY',
+          senders: [],
+          totals: [],
+          paidTotals: [],
+          paymentCount: 0,
+          payments: [],
+          morePayments: 0,
+        },
+      }),
+    )
+    await fakeHistory(page, [])
+    await page.goto('/fragen')
+    await field(page).fill('Wie viel habe ich an XY bezahlt?')
+    await askButton(page).click()
+    const box = questionCard(
+      page,
+      'Wie viel habe ich an XY bezahlt?',
+    ).getByRole('region', { name: 'Vom Server berechnet', exact: true })
+    await expect(
+      box.getByText(
+        'Das habe ich nicht verstanden: den Absender. Frag bitte genauer.',
+      ),
+    ).toBeVisible()
+    await expect(
+      box.getByText(
+        'Zum Beispiel: „Wie viel habe ich 2026 an die Stadtwerke Musterstadt bezahlt?“',
+      ),
+    ).toBeVisible()
+    await expect(box.getByText(/€/u)).toHaveCount(0)
+  })
+
   test('Verlauf: einen Eintrag löschen, dann den ganzen Verlauf nach Rückfrage', async ({
     page,
   }) => {
@@ -517,7 +601,10 @@ test.describe('mit nachgestellter Antwort des Servers', () => {
     const first = questionCard(page, 'Wann kommt die Abrechnung?')
     await expect(first.getByText('Gefragt am 01.12.2026')).toBeVisible()
     await first
-      .getByRole('button', { name: 'Aus dem Verlauf löschen', exact: true })
+      .getByRole('button', {
+        name: 'Aus dem Verlauf löschen: Wann kommt die Abrechnung?',
+        exact: true,
+      })
       .click()
     await expect(first).toHaveCount(0)
     await expect(
