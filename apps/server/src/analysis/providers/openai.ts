@@ -1,4 +1,5 @@
 import OpenAI from 'openai'
+import type { z } from 'zod'
 import { aiModelSchema } from '@postfuchs/shared'
 import { zodTextFormat } from 'openai/helpers/zod'
 import type { Response as OpenAiResponse } from 'openai/resources/responses/responses'
@@ -11,6 +12,11 @@ import {
   answerUserPrompt,
   answerWireSchema,
 } from '../answer-prompt.js'
+import {
+  criteriaSystemPrompt,
+  criteriaUserPrompt,
+  criteriaWireSchema,
+} from '../criteria-prompt.js'
 import {
   analysisTimeoutMs,
   keyCheckOutcome,
@@ -25,9 +31,10 @@ import {
   uncertainHttpError,
   type Extractor,
   type Answerer,
-  type AnswerOutcome,
   questionMaxOutputTokens,
   questionTimeoutMs,
+  criteriaMaxOutputTokens,
+  criteriaTimeoutMs,
   type KeyCheckOutcome,
   maxScannedModels,
   type ModelListOutcome,
@@ -272,95 +279,142 @@ export function createOpenAiExtractor(options: ProviderOptions): Extractor {
   }
 }
 
+/**
+ * One request with fixed instructions and one text, answered in a fixed
+ * structure: shared by the two steps of a question (see questions/).
+ */
+async function structuredRequest<T>(
+  client: OpenAI,
+  model: string,
+  request: {
+    instructions: string
+    text: string
+    format: ReturnType<typeof zodTextFormat>
+    schema: z.ZodType<T>
+    maxTokens: number
+    effort: 'low' | 'medium'
+  },
+  signal: AbortSignal | undefined,
+): Promise<
+  | { result: T; usage: Usage; errorCode?: never }
+  | { result?: never; usage?: Usage; errorCode: AnalysisErrorCode }
+> {
+  let received = false
+  let usage: Usage | undefined
+  try {
+    const raw = await client.responses
+      .create(
+        {
+          model,
+          // Not kept as application state at OpenAI.
+          store: false,
+          max_output_tokens: request.maxTokens,
+          reasoning: { effort: request.effort },
+          instructions: request.instructions,
+          text: { format: request.format },
+          input: [
+            {
+              role: 'user',
+              content: [{ type: 'input_text', text: request.text }],
+            },
+          ],
+        },
+        { signal },
+      )
+      .asResponse()
+    received = true
+    const response = await readAnalysisResponse<OpenAiResponse>(raw)
+    if (response === undefined) return { errorCode: 'invalid_output' }
+    const reason = response.incomplete_details?.reason ?? null
+    usage = responseUsage(response, model)
+    if (response.status === 'incomplete')
+      return {
+        errorCode:
+          reason === 'max_output_tokens'
+            ? 'max_tokens'
+            : reason === 'content_filter'
+              ? 'refusal'
+              : 'invalid_output',
+        usage,
+      }
+    if (response.status !== 'completed')
+      return {
+        errorCode:
+          response.status === 'failed'
+            ? failedResponseCode(response.error?.code)
+            : 'invalid_output',
+        usage,
+      }
+    try {
+      const parts = response.output.flatMap((item) => {
+        if (typeof item.type !== 'string') throw new Error()
+        if (item.type !== 'message') return []
+        if (!Array.isArray(item.content)) throw new Error()
+        return item.content
+      })
+      if (parts.some((part) => part.type === 'refusal'))
+        return { errorCode: 'refusal', usage }
+      const chunks = parts.filter((part) => part.type === 'output_text')
+      if (
+        chunks.length === 0 ||
+        chunks.some((part) => typeof part.text !== 'string')
+      )
+        return { errorCode: 'invalid_output', usage }
+      return {
+        result: request.schema.parse(
+          JSON.parse(chunks.map((part) => part.text).join('')),
+        ),
+        usage,
+      }
+    } catch {
+      return { errorCode: 'invalid_output', usage }
+    }
+  } catch (error) {
+    if (received) return { errorCode: 'invalid_output', usage }
+    return { errorCode: apiErrorCode(error) }
+  }
+}
+
 /** Answers questions from letter excerpts (see questions/). */
 export function createOpenAiAnswerer(options: ProviderOptions): Answerer {
   const { model } = options
   const client = createClient(options, questionTimeoutMs)
-  const format = zodTextFormat(answerWireSchema, 'letter_answer')
+  const criteriaClient = createClient(options, criteriaTimeoutMs)
+  const answerFormat = zodTextFormat(answerWireSchema, 'letter_answer')
+  const criteriaFormat = zodTextFormat(criteriaWireSchema, 'search_criteria')
 
   return {
     provider: 'openai',
     model,
-    async answer(question, excerpts, signal, language = 'de') {
-      let received = false
-      let usage: AnswerOutcome['usage']
-      try {
-        const raw = await client.responses
-          .create(
-            {
-              model,
-              // Not kept as application state at OpenAI.
-              store: false,
-              max_output_tokens: questionMaxOutputTokens,
-              reasoning: { effort: 'medium' },
-              instructions: answerSystemPrompt(language),
-              text: { format },
-              input: [
-                {
-                  role: 'user',
-                  content: [
-                    {
-                      type: 'input_text',
-                      text: answerUserPrompt(question, excerpts),
-                    },
-                  ],
-                },
-              ],
-            },
-            { signal },
-          )
-          .asResponse()
-        received = true
-        const response = await readAnalysisResponse<OpenAiResponse>(raw)
-        if (response === undefined) return { errorCode: 'invalid_output' }
-        const reason = response.incomplete_details?.reason ?? null
-        usage = responseUsage(response, model)
-        if (response.status === 'incomplete')
-          return {
-            errorCode:
-              reason === 'max_output_tokens'
-                ? 'max_tokens'
-                : reason === 'content_filter'
-                  ? 'refusal'
-                  : 'invalid_output',
-            usage,
-          }
-        if (response.status !== 'completed')
-          return {
-            errorCode:
-              response.status === 'failed'
-                ? failedResponseCode(response.error?.code)
-                : 'invalid_output',
-            usage,
-          }
-        try {
-          const parts = response.output.flatMap((item) => {
-            if (typeof item.type !== 'string') throw new Error()
-            if (item.type !== 'message') return []
-            if (!Array.isArray(item.content)) throw new Error()
-            return item.content
-          })
-          if (parts.some((part) => part.type === 'refusal'))
-            return { errorCode: 'refusal', usage }
-          const chunks = parts.filter((part) => part.type === 'output_text')
-          if (
-            chunks.length === 0 ||
-            chunks.some((part) => typeof part.text !== 'string')
-          )
-            return { errorCode: 'invalid_output', usage }
-          return {
-            result: answerWireSchema.parse(
-              JSON.parse(chunks.map((part) => part.text).join('')),
-            ),
-            usage,
-          }
-        } catch {
-          return { errorCode: 'invalid_output', usage }
-        }
-      } catch (error) {
-        if (received) return { errorCode: 'invalid_output', usage }
-        return { errorCode: apiErrorCode(error) }
-      }
+    answer(question, excerpts, signal, language = 'de') {
+      return structuredRequest(
+        client,
+        model,
+        {
+          instructions: answerSystemPrompt(language),
+          text: answerUserPrompt(question, excerpts),
+          format: answerFormat,
+          schema: answerWireSchema,
+          maxTokens: questionMaxOutputTokens,
+          effort: 'medium',
+        },
+        signal,
+      )
+    },
+    criteria(question, today, signal) {
+      return structuredRequest(
+        criteriaClient,
+        model,
+        {
+          instructions: criteriaSystemPrompt(),
+          text: criteriaUserPrompt(question, today),
+          format: criteriaFormat,
+          schema: criteriaWireSchema,
+          maxTokens: criteriaMaxOutputTokens,
+          effort: 'low',
+        },
+        signal,
+      )
     },
   }
 }

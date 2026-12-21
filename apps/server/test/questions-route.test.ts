@@ -25,7 +25,11 @@ import {
 } from './fake-anthropic.js'
 import { openAiResponse } from './fake-openai.js'
 import { tempEnvironment } from './fixtures.js'
-import { questionDatabase, seedLetter } from './questions-fixture.js'
+import {
+  claudeCriteria,
+  questionDatabase,
+  seedLetter,
+} from './questions-fixture.js'
 
 const anthropicKey = 'sk-ant-erfunden-Fragen7Zebra9Wolke-1A2B'
 const openAiKey = 'sk-proj-erfunden-Fragen5Birke2Eibe-C3D4'
@@ -152,29 +156,46 @@ it('says that a key is missing and sends nothing', async () => {
   expect(fake.calls).toHaveLength(0)
 })
 
-it('answers "no matches" without asking the provider', async () => {
+it('answers "no matches" without sending any letter', async () => {
   const { client, fake, database } = await startApp()
   await withKey(client)
   seedHousehold(database)
+  fake.replies.push(claudeCriteria())
   const response = await client.send('POST', '/api/questions', {
     question: 'Wann kommt der Schornsteinfeger?',
   })
   expect(response.statusCode).toBe(200)
-  expect(response.json()).toEqual({ result: 'no-matches', excludedMatches: 0 })
-  expect(fake.calls).toHaveLength(0)
-  expect(database.db.select().from(questionRuns).all()).toEqual([])
+  expect(response.json()).toMatchObject({
+    result: 'no-matches',
+    excludedMatches: 0,
+    // 100 input and 20 output tokens of the first step only.
+    cost: { currency: 'USD', microUsd: 800 },
+  })
+  // Only the first step: no letter went out.
+  expect(fake.calls).toHaveLength(1)
+  expect(
+    database.db
+      .select()
+      .from(questionRuns)
+      .all()
+      .map((run) => run.step),
+  ).toEqual(['criteria'])
 })
 
-it('reports matches it may not send as a number only, without asking', async () => {
+it('reports matches it may not send as a number only, without sending a letter', async () => {
   const { client, fake, database } = await startApp()
   await withKey(client)
   seedHousehold(database)
+  fake.replies.push(claudeCriteria())
   const response = await client.send('POST', '/api/questions', {
     question: 'Moorlilie Silberdistel Schlehdorn Wacholderhang',
   })
   expect(response.statusCode).toBe(200)
-  expect(response.json()).toEqual({ result: 'no-matches', excludedMatches: 3 })
-  expect(fake.calls).toHaveLength(0)
+  expect(response.json()).toMatchObject({
+    result: 'no-matches',
+    excludedMatches: 3,
+  })
+  expect(fake.calls).toHaveLength(1)
 })
 
 it('sends only excerpts of allowed letters and keeps only the cost', async () => {
@@ -182,6 +203,7 @@ it('sends only excerpts of allowed letters and keeps only the cost', async () =>
   await withKey(client)
   const { water } = seedHousehold(database)
   fake.replies.push(
+    claudeCriteria(),
     claudeAnswer('Der neue Abschlag beträgt 37,00 Euro im Monat.', [
       'B1',
       'B7',
@@ -198,7 +220,8 @@ it('sends only excerpts of allowed letters and keeps only the cost', async () =>
     senderName: 'Stadtwerke Musterstadt',
     letterDate: '2026-11-03',
   }
-  expect(questionResponseSchema.parse(response.json())).toEqual({
+  const data = questionResponseSchema.parse(response.json())
+  expect(data).toMatchObject({
     result: 'answer',
     answer: 'Der neue Abschlag beträgt 37,00 Euro im Monat.',
     // B7 and 42 never went along: dropped. B1 only once.
@@ -207,12 +230,14 @@ it('sends only excerpts of allowed letters and keeps only the cost', async () =>
     excludedMatches: 3,
     provider: 'anthropic',
     model: 'claude-opus-5-5',
-    // 842 input and 209 output tokens at 4 and 20 USD per million tokens.
-    cost: { currency: 'USD', microUsd: 7548 },
+    // Answer: 842 input and 209 output tokens at 4 and 20 USD per million
+    // tokens (7548); first step: 100 and 20 (800).
+    cost: { currency: 'USD', microUsd: 8348 },
+    saved: true,
   })
 
-  expect(fake.calls).toHaveLength(1)
-  const [call] = fake.calls
+  expect(fake.calls).toHaveLength(2)
+  const [, call] = fake.calls
   expect(call?.url).toBe('https://api.anthropic.com/v1/messages')
   expect(call?.apiKey).toBe(anthropicKey)
   const body = JSON.stringify(call?.body)
@@ -247,14 +272,44 @@ it('sends only excerpts of allowed letters and keeps only the cost', async () =>
       provider: 'anthropic',
       model: 'claude-opus-5-5',
       requestedModel: 'claude-opus-5-5',
+      inputTokens: 100,
+      outputTokens: 20,
+      cacheCreationInputTokens: 0,
+      cacheReadInputTokens: 0,
+      usagePartial: false,
+      step: 'criteria',
+      questionId: runs[0]!.questionId,
+    },
+    {
+      id: 2,
+      startedAt: '2026-11-25T10:00:00.000Z',
+      finishedAt: '2026-11-25T10:00:00.000Z',
+      outcome: 'complete',
+      errorCode: null,
+      provider: 'anthropic',
+      model: 'claude-opus-5-5',
+      requestedModel: 'claude-opus-5-5',
       inputTokens: 842,
       outputTokens: 209,
       cacheCreationInputTokens: 0,
       cacheReadInputTokens: 0,
       usagePartial: false,
+      step: 'answer',
+      questionId: runs[0]!.questionId,
     },
   ])
-  // Neither question nor answer is kept anywhere, nor logged.
+  expect(runs[0]!.questionId).toMatch(/^[0-9a-f-]{36}$/u)
+  // Question and answer are kept only in the account's history (stage 2),
+  // never in the cost records and never logged.
+  expect(
+    database.sqlite
+      .prepare('SELECT question FROM question_history')
+      .pluck()
+      .all(),
+  ).toEqual([question])
+  database.sqlite.prepare('DELETE FROM question_history').run()
+  database.sqlite.pragma('wal_checkpoint(TRUNCATE)')
+  database.sqlite.exec('VACUUM')
   const stored = databaseBytes(config.dataDir)
   expect(stored).not.toContain('neue Abschlag Kupferhain')
   expect(stored).not.toContain('Euro im Monat')
@@ -270,10 +325,10 @@ it('sends only excerpts of allowed letters and keeps only the cost', async () =>
           provider: 'anthropic',
           cost: {
             // The seeded analysis runs carry no usage: no cost of their own.
-            knownMicroUsd: 7548,
+            knownMicroUsd: 8348,
             unknownRuns: 0,
-            runs: 4,
-            pricedRuns: 1,
+            runs: 5,
+            pricedRuns: 2,
           },
         },
         {
@@ -290,6 +345,22 @@ it('asks OpenAI without storing the response there, with its own letters', async
   await withKey(client, 'openai')
   const { otherProvider } = seedHousehold(database)
   fake.replies.push(
+    openAiResponse(null, {
+      content: [
+        {
+          type: 'output_text',
+          text: JSON.stringify({
+            kind: 'find_letters',
+            words: [],
+            sender: null,
+            from: null,
+            to: null,
+            payment_status: null,
+          }),
+          annotations: [],
+        },
+      ],
+    }),
     openAiResponse(null, {
       content: [
         {
@@ -316,7 +387,12 @@ it('asks OpenAI without storing the response there, with its own letters', async
     excludedMatches: 3,
     provider: 'openai',
   })
-  const [call] = fake.calls
+  expect(fake.calls).toHaveLength(2)
+  expect(fake.calls[0]?.body).toMatchObject({
+    store: false,
+    max_output_tokens: 600,
+  })
+  const [, call] = fake.calls
   expect(call?.url).toBe('https://api.openai.com/v1/responses')
   expect(call?.body).toMatchObject({ store: false, max_output_tokens: 2000 })
   const body = JSON.stringify(call?.body)
@@ -359,7 +435,7 @@ it.each([
     const { client, fake, database } = await startApp()
     await withKey(client)
     seedHousehold(database)
-    fake.replies.push(reply)
+    fake.replies.push(claudeCriteria(), reply)
     const response = await client.send('POST', '/api/questions', {
       question: 'Abschlag Kupferhain?',
     })
@@ -367,10 +443,18 @@ it.each([
     expect(response.json()).toMatchObject({ code })
     expect(response.body).not.toContain('Stadtwerke Musterstadt GmbH')
     const runs = database.db.select().from(questionRuns).all()
-    expect(runs).toHaveLength(1)
-    expect(runs[0]?.outcome).toBe('error')
+    expect(runs).toHaveLength(2)
+    expect(runs[0]?.outcome).toBe('complete')
+    expect(runs[1]?.outcome).toBe('error')
     // Possibly billed without reported usage: unknown, never zero.
-    expect(runs[0]?.usagePartial).toBe(costUnknown)
+    expect(runs[1]?.usagePartial).toBe(costUnknown)
+    // A failed question is not kept in the history.
+    expect(
+      database.sqlite
+        .prepare('SELECT count(*) FROM question_history')
+        .pluck()
+        .get(),
+    ).toBe(0)
     const [month] = analysisCostOverview(database.sqlite, now()).months
     expect(
       month?.providers.find((entry) => entry.provider === 'anthropic')?.cost
@@ -401,6 +485,7 @@ it('stops the request to the provider when the page closes the connection', asyn
   })
   request.on('error', () => undefined)
   fake.replies.push(
+    claudeCriteria(),
     (init) =>
       new Promise<Response>((_resolve, reject) => {
         // Without the abort, the request would end as a broken connection.
@@ -422,8 +507,21 @@ it('stops the request to the provider when the page closes the connection', asyn
       timeout: 5000,
     })
     .toMatchObject([
-      { outcome: 'error', errorCode: 'aborted', usagePartial: true },
+      { step: 'criteria', outcome: 'complete' },
+      {
+        step: 'answer',
+        outcome: 'error',
+        errorCode: 'aborted',
+        usagePartial: true,
+      },
     ])
+  // An aborted question is not kept in the history.
+  expect(
+    database.sqlite
+      .prepare('SELECT count(*) FROM question_history')
+      .pluck()
+      .get(),
+  ).toBe(0)
 })
 
 /** An answerer that records what it got; a dependency of the service. */
@@ -447,6 +545,27 @@ function recordingAnswerer(sources: string[] = ['B1']) {
         },
       })
     },
+    // The first step suggests nothing: only the question's words count.
+    criteria: () =>
+      Promise.resolve({
+        result: {
+          kind: 'find_letters' as const,
+          words: [],
+          sender: null,
+          from: null,
+          to: null,
+          payment_status: null,
+        },
+        usage: {
+          model: 'claude-opus-5-5',
+          stopReason: 'end_turn',
+          inputTokens: 100,
+          outputTokens: 20,
+          cacheCreationInputTokens: 0,
+          cacheReadInputTokens: 0,
+          usagePartial: false,
+        },
+      }),
   })
   return { seen, answerer }
 }
@@ -547,8 +666,9 @@ it('sends nothing when every letter found went to the trash meanwhile', async ()
     },
     'Abschlag Kupferhain',
   )
-  expect(outcome).toEqual({
-    response: { result: 'no-matches', excludedMatches: 1 },
+  expect(outcome.response).toMatchObject({
+    result: 'no-matches',
+    excludedMatches: 1,
   })
   expect(seen).toEqual([])
 })
@@ -603,12 +723,12 @@ it('sends only the sender and date the analysis read from the letter itself', as
     ocrText: 'Kupferhain Brief sieben',
     letterDate: '2026-03-02',
   })
-  fake.replies.push(claudeAnswer('Erfundene Antwort.', []))
+  fake.replies.push(claudeCriteria(), claudeAnswer('Erfundene Antwort.', []))
   const response = await client.send('POST', '/api/questions', {
     question: 'Kupferhain Brief',
   })
   expect(response.statusCode).toBe(200)
-  const body = JSON.stringify(fake.calls[0]?.body)
+  const body = JSON.stringify(fake.calls[1]?.body)
   for (const hidden of [
     'Getippt Tante Erna',
     'Umbenannt Spitzname',

@@ -153,6 +153,7 @@
   "question-provider-refused": "The AI provider refused the question.",
   "question-model-unavailable": "The selected model is not available from the AI provider. Check the model name in the settings.",
   "question-provider-failed": "The AI provider did not give a usable answer. Try again.",
+  "question-history-not-found": "This history entry no longer exists.",
   "backup-host-invalid": "Enter the address or name of the NAS on your home network.",
   "backup-username-invalid": "The username can only contain letters (A–Z), digits, dots, underscores and hyphens.",
   "backup-path-invalid": "Folder names can only contain letters (A–Z), digits, spaces, dots, underscores and hyphens. Separate them with “/”.",

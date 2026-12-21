@@ -1,11 +1,13 @@
 import { createHash } from 'node:crypto'
 import type { AiProvider, UserEditableField } from '@postfuchs/shared'
 import { onTestFinished } from 'vitest'
+import type { CriteriaWire } from '../src/analysis/criteria-prompt.js'
 import type { AnalysisErrorCode } from '../src/analysis/errors.js'
 import { loadConfig, type Config } from '../src/config.js'
 import { openDatabase } from '../src/database.js'
 import { analysisRuns, documents, notes } from '../src/db/schema.js'
 import { findOrCreateSender } from '../src/documents/queries.js'
+import { message } from './fake-anthropic.js'
 import { tempEnvironment } from './fixtures.js'
 
 type Database = ReturnType<typeof openDatabase>
@@ -113,4 +115,25 @@ export function questionDatabase(
     database.sqlite.close()
   })
   return database
+}
+
+/** The first step's answer as Claude sends it (usage 100 in, 20 out). */
+export function claudeCriteria(criteria: Partial<CriteriaWire> = {}) {
+  return message(null, {
+    content: [
+      {
+        type: 'text',
+        text: JSON.stringify({
+          kind: 'find_letters',
+          words: [],
+          sender: null,
+          from: null,
+          to: null,
+          payment_status: null,
+          ...criteria,
+        }),
+      },
+    ],
+    usage: { input_tokens: 100, output_tokens: 20 },
+  })
 }

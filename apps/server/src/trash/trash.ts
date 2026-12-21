@@ -36,6 +36,7 @@ import { removeLargePages } from '../documents/large-pages.js'
 import { withLetterLock } from '../ingestion/letter-lock.js'
 import { compactNoteIndex, deleteLetterHistory } from '../notes/queries.js'
 import { deleteLetterTasks } from '../tasks/queries.js'
+import { forgetLetter } from '../questions/history.js'
 import { refile } from '../folders/filing.js'
 import { letterFolder, removeLetterFiles } from './files.js'
 
@@ -533,6 +534,8 @@ function deleteLetterRows(
   sqlite.prepare('DELETE FROM analysis_run WHERE document_id = ?').run(id)
   deleteLetterTasks(sqlite, id)
   deleteLetterHistory(sqlite, id)
+  // Questions whose answer or sum named the letter may repeat its content.
+  forgetLetter(sqlite, id)
   // The full-text entry goes with the row (trigger document_fts_delete).
   sqlite.prepare('DELETE FROM document WHERE id = ?').run(id)
 

@@ -244,6 +244,7 @@ export const germanErrorMessages: Record<ApiErrorCode, string> = {
     'Das eingestellte Modell ist beim KI-Anbieter nicht verfügbar. Bitte prüfe den Modellnamen in den Einstellungen.',
   'question-provider-failed':
     'Der KI-Anbieter hat keine brauchbare Antwort geliefert. Bitte versuch es noch einmal.',
+  'question-history-not-found': 'Diesen Eintrag im Verlauf gibt es nicht mehr.',
   // Backup
   'backup-host-invalid': backupIssueMessages['backup-host-invalid'],
   'backup-username-invalid': backupIssueMessages['backup-username-invalid'],
